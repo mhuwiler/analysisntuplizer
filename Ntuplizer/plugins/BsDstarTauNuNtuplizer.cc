@@ -2,7 +2,7 @@
 
 
 //===================================================================================================================
-BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer( edm::EDGetTokenT<pat::MuonCollection> muonToken,
+BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollection> muonToken,
     edm::EDGetTokenT<reco::VertexCollection> verticeToken,
     edm::EDGetTokenT<reco::BeamSpot> bsToken,
     edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken,
@@ -18,16 +18,16 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer( edm::EDGetTokenT<pat::MuonCollecti
     std::map<std::string,
     std::string>& runStrings,
     NtupleBranches* nBranches)
-    : CandidateNtuplizer( nBranches )
-    , muonToken_( muonToken )
-    , verticeToken_( verticeToken )
-    , bsToken_( bsToken )
+    : CandidateNtuplizer(nBranches)
+    , muonToken_(muonToken)
+    , verticeToken_(verticeToken)
+    , bsToken_(bsToken)
     , packedpfcandidatesToken_(packedpfcandidatesToken)
     , losttrackToken_(losttrackToken)
-    , HLTtriggersToken_	( triggertoken )
-    , triggerObjects_	( triggerobject )
-    , genParticlesToken_( genptoken )
-    , genTauToken_( genttoken )
+    , HLTtriggersToken_(triggertoken)
+    , triggerObjects_(triggerobject)
+    , genParticlesToken_(genptoken)
+    , genTauToken_(genttoken)
     , runOnMC_(runFlags["runOnMC"])
     , useDNN_(runFlags["useDNN"])
     , c_dz(runValues["dzcut"])
@@ -391,6 +391,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<std::string> finalTriggerName; 
     bool isTriggered = checkTriggers(HLTtriggers_, trigNames, finalTriggerName); 
 
+    if(!isTriggered) return false; //TODO: really? 
+    nBranches_->cutflow_perevt->Fill(1);
+
+    // evt Triggered
+
 
     /********************************************************************
     *
@@ -399,22 +404,19 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     *
     ********************************************************************/
 
-    event.getByToken(verticeToken_   , vertices_     );
-    event.getByToken(bsToken_   , beamspot_     );
-    event.getByToken(muonToken_	, muons_    );
-    event.getByToken(triggerObjects_  , triggerObjects);
+    event.getByToken(verticeToken_ , vertices_);
+    event.getByToken(bsToken_ , beamspot_);
+    event.getByToken(muonToken_	, muons_ );
+    event.getByToken(triggerObjects_ , triggerObjects);
 
     std::vector<pat::Muon> muoncollection;
     muoncollection.clear();
 
-    if(!isTriggered) return false;
-    nBranches_->cutflow_perevt->Fill(1);
 
-    // evt Triggered
+    // Getting trigger matched muons
 
     for(size_t imuon = 0; imuon < muons_->size(); ++ imuon)
     {
-
         const pat::Muon & muon = (*muons_)[imuon];
 
         if(muon.pt() < 4) continue;
@@ -430,7 +432,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //    if(TMath::Abs(muon.muonBestTrack()->dz(firstGoodVertex->position())) > 0.5) continue;
 
 
-        // Trigger matching
+        // Trigger matching of muon 
 
         bool trigMatch = false;
 
@@ -477,10 +479,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         muoncollection.push_back(muon);
     }
 
-
     //  std::cout << "number of matched muon = " << muoncollection.size() << std::endl;
-    if(!( muoncollection.size() >= 1)) return false;
+    
+    if(!(muoncollection.size() >= 1)) return false;
     nBranches_->cutflow_perevt->Fill(2);
+
+
+    // Identifying the muon vertex 
 
     iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder);
 
@@ -501,6 +506,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     closestVertex = *(vertices_->begin());
     Float_t max_dz = 999;
 
+    // Looping over all vertices and finding the colosest in z 
+
     for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
     {
         Float_t _dz_ = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
@@ -518,6 +525,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
     }
 
+    // now closestVertex contains the reco::Vertex closest in z to the muon vertex 
+
 
 
   /********************************************************************
@@ -528,7 +537,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
    ********************************************************************/
 
     event.getByToken(packedpfcandidatesToken_, packedpfcandidates_);
-    event.getByToken(losttrackToken_, losttrack_);
+    event.getByToken(losttrackToken_, losttrack_); // not used? // TODO: remove 
 
     // This is for constructing D* meson
     std::vector<pat::PackedCandidate> pfcollection_pre;

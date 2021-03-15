@@ -2,5 +2,6 @@
 mounteos
 cp flatTuple100k.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/
 cp flatTuple10000.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/
-cp flatTuple10000.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/
+cp flatTuple1M.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/
+cp flatTuple.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/
 
