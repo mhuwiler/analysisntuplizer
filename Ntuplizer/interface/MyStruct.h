@@ -39,12 +39,32 @@ public:
     particle_cand candidate;
     Float_t pt = -1;
     TLorentzVector vector;
-    Int_t kidx = -1;
+    Int_t kidx = -1;  // Index of pat::PackedCandidate inside collection std::vector 
     Int_t pidx = -1;
     Int_t qk = -9999;
     Int_t qp = -9999;
 }; 
 
+class DstarCandidate 
+{
+public: 
+    DstarCandidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, particle_cand cand, TLorentzVector LorentzVector, Float_t pT, Int_t idx, Int_t charge, const D0Candidate& refD0)
+      : particle(kinematicParticle), vertex(kinematicVertex), candidate(cand), vector(LorentzVector), pt(pT), D0(refD0), spidx(idx), qsp(charge) {}; 
+
+    DstarCandidate() = default; 
+
+    RefCountedKinematicParticle particle;
+    RefCountedKinematicVertex vertex;
+    particle_cand candidate;
+    TLorentzVector vector;
+    Float_t pt = -1; 
+    D0Candidate D0; 
+    Int_t spidx; 
+    Int_t qsp; 
+
+}; 
+
+// TODO: change indices to reference, to avoid undefined behaviour in case of different collections 
 
 
 struct taucand{

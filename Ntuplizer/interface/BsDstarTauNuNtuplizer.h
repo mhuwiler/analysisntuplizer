@@ -168,6 +168,7 @@ public:
     bool checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& finalTriggerName); 
 
     D0Candidate reconstructD0Candidate(std::vector<pat::PackedCandidate> pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    DstarCandidate reconstructDstarCandidate(std::vector<pat::PackedCandidate> pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
   
 private:
     edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
