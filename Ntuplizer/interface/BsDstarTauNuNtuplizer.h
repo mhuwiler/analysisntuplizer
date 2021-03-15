@@ -166,6 +166,8 @@ public:
     Int_t decaymode_id(std::string str); 
 
     bool checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& finalTriggerName); 
+
+    D0Candidate reconstructD0Candidate(std::vector<pat::PackedCandidate> pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
   
 private:
     edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
@@ -191,6 +193,15 @@ private:
     edm::ESHandle<TransientTrackBuilder> builder; 
 
     const MagneticField *fMagneticField; 
+
+    KinematicParticleFactoryFromTransientTrack pFactory;
+    KinematicParticleVertexFitter kpvFitter;
+
+    edm::ESHandle<MagneticField> fieldHandle;
+
+    //AnalyticalImpactPointExtrapolator extrapolator;
+
+    reco::Vertex closestVertex;
 
     ParticleMass muon_mass = 0.1056583; 
     ParticleMass jpsi_mass = 3.09687; 

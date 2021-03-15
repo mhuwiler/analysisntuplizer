@@ -373,6 +373,143 @@ bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTt
     return isTriggered; 
 }
 
+D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(std::vector<pat::PackedCandidate> pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator) 
+{
+    //////////////////////////////
+    // constructing phi meson ...
+
+
+    //  std::cout << "Starts to build D* meson out of " << numOfch_pre << " pion candidates" << std::endl;
+    Int_t numOfch_pre = (size_t)pfcollection_pre.size(); 
+
+    //   particle_cand Phi_cand;
+    RefCountedKinematicParticle D0_part_rec;    // TODO: cleanup this 
+    RefCountedKinematicVertex D0_vertex_rec;
+    particle_cand D0cand_rec;
+    Float_t D0_max_pt = -1;
+    TLorentzVector D0_tlv_highest;
+    //  Float_t D0_vprob_highest = -9;
+    Int_t kidx = -1;
+    Int_t pidx = -1;
+    Int_t qk = -9;
+    Int_t qp = -9;
+    D0Candidate myCand; 
+
+    for(int iii = 0; iii < numOfch_pre; iii ++)
+    {
+        pat::PackedCandidate pf1 = pfcollection_pre[iii];
+    //    const reco::Track pf1_track = pf1.pseudoTrack();
+
+        for(int jjj = iii+1; jjj < numOfch_pre; jjj ++)
+        {
+            pat::PackedCandidate pf2 = pfcollection_pre[jjj];
+      //      const reco::Track pf2_track = pf2.pseudoTrack();
+
+            Int_t charge = pf1.charge() + pf2.charge();
+
+            if(TMath::Abs(charge)!=0) continue;
+
+      //      bool massflag = false;
+
+            for(int kp=0; kp<2; kp++)
+            {
+
+                TLorentzVector tlv_kaon;
+                TLorentzVector tlv_pion;
+
+                std::vector<RefCountedKinematicParticle> D0Particles;
+
+                if(kp==0)
+                {
+                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], pion_mass, chi, ndf, pion_sigma));
+
+                    tlv_kaon.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
+                    tlv_pion.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
+
+                }
+                else
+                {
+                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], pion_mass, chi, ndf, pion_sigma));
+
+                    tlv_pion.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_pion);
+                    tlv_kaon.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_kaon);
+                }
+
+                TLorentzVector tlv_D0 = tlv_kaon + tlv_pion;
+                //  Float_t D0_mass = D0_part->currentState().mass();
+                Float_t D0_mass = tlv_D0.M();
+               //   std::cout << "D0 mass = "<< D0_mass << std::endl;
+                if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
+
+
+                //reconstructing a J/Psi decay
+                RefCountedKinematicTree D0Tree = kpvFitter.fit(D0Particles);
+
+                if(D0Tree->isEmpty() || !D0Tree->isValid() || !D0Tree->isConsistent()) continue;
+
+                //creating the particle fitter
+                KinematicParticleFitter csFitter;
+
+                // creating the constraint
+                KinematicConstraint* D0_constraint = new MassKinematicConstraint(d0_mass, d0_sigma);
+                //the constrained fit
+                D0Tree = csFitter.fit(D0_constraint, D0Tree);
+
+                //getting the J/Psi KinematicParticle
+                D0Tree->movePointerToTheTop();
+                RefCountedKinematicParticle D0_part = D0Tree->currentParticle();
+                if(!D0_part->currentState().isValid()) continue;
+
+                RefCountedKinematicVertex D0_vertex = D0Tree->currentDecayVertex();
+                if(!D0_vertex->vertexIsValid()) continue;
+
+                if(TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom()) <= 0.1) continue;
+
+                particle_cand D0cand;
+                D0cand = calculateIPvariables(extrapolator, D0_part, D0_vertex, closestVertex);
+
+                //    if(Taucand.fls3d < 3) continue;
+
+                // 6.1.2020 commented out
+                if(D0cand.fls3d < 2) continue;
+
+                Float_t D0_pt = D0_part->currentState().globalMomentum().perp();
+
+
+
+                //  std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
+                //
+                //  math::PtEtaPhiMLorentzVector part1 = daughter_p4(children, 0);
+                //  math::PtEtaPhiMLorentzVector part2 = daughter_p4(children, 1);
+                //
+                //  math::PtEtaPhiMLorentzVector tlv_D0 = part1 + part2;
+
+
+
+                if(D0_max_pt < D0_pt)
+                {
+                    D0_max_pt = D0_pt;
+                    D0cand_rec = D0cand;
+                    D0_vertex_rec = D0_vertex;
+                    kidx = (kp==0 ? iii : jjj);
+                    pidx = (kp==0 ? jjj : iii);
+                    D0_tlv_highest = tlv_D0;
+                    //      D0_vprob_highest = TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom());
+                    D0_part_rec = D0_part;
+                    qk = (kp==0 ? pf1.charge() : pf2.charge());
+                    qp = (kp==0 ? pf2.charge() : pf1.charge());
+
+                    myCand = D0Candidate(D0_part, D0_vertex, D0cand, tlv_D0, D0_pt, kidx, pidx, qk, qp); 
+                }
+            }
+        }
+    }
+    
+    return myCand; 
+}
+
 
 bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::EventSetup& iSetup)
 {
@@ -487,22 +624,18 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     // Identifying the muon vertex 
 
-    iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder);
+    iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder); // TODO: move this into the constructor 
 
     const reco::TrackRef track_muon = muoncollection[0].muonBestTrack();
     reco::TransientTrack tt_muon = (*builder).build(track_muon);
 
-    KinematicParticleFactoryFromTransientTrack pFactory;
-    KinematicParticleVertexFitter kpvFitter;
-
-    edm::ESHandle<MagneticField> fieldHandle;
-    iSetup.get<IdealMagneticFieldRecord>().get(fieldHandle);
+    iSetup.get<IdealMagneticFieldRecord>().get(fieldHandle);    // TODO: put this at top 
     fMagneticField = fieldHandle.product();
 
-    AnalyticalImpactPointExtrapolator extrapolator(fMagneticField);
+    AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
 
 
-    reco::Vertex closestVertex;
+    //reco::Vertex closestVertex;
     closestVertex = *(vertices_->begin());
     Float_t max_dz = 999;
 
@@ -1022,136 +1155,23 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         }
     }
-    //////////////////////////////
-    // constructing phi meson ...
 
+    D0Candidate D0cand = reconstructD0Candidate(pfcollection_pre, mytracks_pre, extrapolator); 
 
-    //  std::cout << "Starts to build D* meson out of " << numOfch_pre << " pion candidates" << std::endl;
-
-    //   particle_cand Phi_cand;
-    RefCountedKinematicParticle D0_part_rec;
-    RefCountedKinematicVertex D0_vertex_rec;
-    particle_cand D0cand_rec;
-    Float_t D0_max_pt = -1;
-    TLorentzVector D0_tlv_highest;
-    //  Float_t D0_vprob_highest = -9;
-    Int_t kidx = -1;
-    Int_t pidx = -1;
-    Int_t qk = -9;
-    Int_t qp = -9;
-
-    for(int iii = 0; iii < numOfch_pre; iii ++)
-    {
-        pat::PackedCandidate pf1 = pfcollection_pre[iii];
-    //    const reco::Track pf1_track = pf1.pseudoTrack();
-
-        for(int jjj = iii+1; jjj < numOfch_pre; jjj ++)
-        {
-            pat::PackedCandidate pf2 = pfcollection_pre[jjj];
-      //      const reco::Track pf2_track = pf2.pseudoTrack();
-
-            Int_t charge = pf1.charge() + pf2.charge();
-
-            if(TMath::Abs(charge)!=0) continue;
-
-      //      bool massflag = false;
-
-            for(int kp=0; kp<2; kp++)
-            {
-
-                TLorentzVector tlv_kaon;
-                TLorentzVector tlv_pion;
-
-                std::vector<RefCountedKinematicParticle> D0Particles;
-
-                if(kp==0)
-                {
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], kaon_mass, chi, ndf, kaon_sigma));
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], pion_mass, chi, ndf, pion_sigma));
-
-                    tlv_kaon.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
-                    tlv_pion.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
-
-                }
-                else
-                {
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], kaon_mass, chi, ndf, kaon_sigma));
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], pion_mass, chi, ndf, pion_sigma));
-
-                    tlv_pion.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_pion);
-                    tlv_kaon.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_kaon);
-                }
-
-                TLorentzVector tlv_D0 = tlv_kaon + tlv_pion;
-                //	Float_t D0_mass = D0_part->currentState().mass();
-                Float_t D0_mass = tlv_D0.M();
-	           //	std::cout << "D0 mass = "<< D0_mass << std::endl;
-                if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
-
-
-                //reconstructing a J/Psi decay
-                RefCountedKinematicTree D0Tree = kpvFitter.fit(D0Particles);
-
-                if(D0Tree->isEmpty() || !D0Tree->isValid() || !D0Tree->isConsistent()) continue;
-
-                //creating the particle fitter
-                KinematicParticleFitter csFitter;
-
-                // creating the constraint
-                KinematicConstraint* D0_constraint = new MassKinematicConstraint(d0_mass, d0_sigma);
-                //the constrained fit
-                D0Tree = csFitter.fit(D0_constraint, D0Tree);
-
-                //getting the J/Psi KinematicParticle
-                D0Tree->movePointerToTheTop();
-                RefCountedKinematicParticle D0_part = D0Tree->currentParticle();
-                if(!D0_part->currentState().isValid()) continue;
-
-                RefCountedKinematicVertex D0_vertex = D0Tree->currentDecayVertex();
-                if(!D0_vertex->vertexIsValid()) continue;
-
-                if(TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom()) <= 0.1) continue;
-
-                particle_cand D0cand;
-                D0cand = calculateIPvariables(extrapolator, D0_part, D0_vertex, closestVertex);
-
-                //	  if(Taucand.fls3d < 3) continue;
-
-                // 6.1.2020 commented out
-                if(D0cand.fls3d < 2) continue;
-
-                Float_t D0_pt = D0_part->currentState().globalMomentum().perp();
-
-
-
-                //	std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
-                //
-                //	math::PtEtaPhiMLorentzVector part1 = daughter_p4(children, 0);
-                //	math::PtEtaPhiMLorentzVector part2 = daughter_p4(children, 1);
-                //
-                //	math::PtEtaPhiMLorentzVector tlv_D0 = part1 + part2;
-
-
-
-                if(D0_max_pt < D0_pt)
-                {
-                   D0_max_pt = D0_pt;
-                   D0cand_rec = D0cand;
-                   D0_vertex_rec = D0_vertex;
-                   kidx = (kp==0 ? iii : jjj);
-                   pidx = (kp==0 ? jjj : iii);
-                   D0_tlv_highest = tlv_D0;
-            	  //	  D0_vprob_highest = TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom());
-                   D0_part_rec = D0_part;
-                   qk = (kp==0 ? pf1.charge() : pf2.charge());
-                   qp = (kp==0 ? pf2.charge() : pf1.charge());
-                }
-            }
-        }
-    }
+    RefCountedKinematicParticle D0_part_rec = D0cand.particle;  // TODO: cleanup this hack !!!   
+    RefCountedKinematicVertex D0_vertex_rec = D0cand.vertex;
+    particle_cand D0cand_rec = D0cand.candidate;
+    Float_t D0_max_pt = D0cand.pt;
+    TLorentzVector D0_tlv_highest = D0cand.vector;
+    Int_t kidx = D0cand.kidx;
+    Int_t pidx = D0cand.pidx;
+    Int_t qk = D0cand.qk;
+    Int_t qp = D0cand.qp;
 
     if(D0_max_pt==-1) return false;
+    
     nBranches_->cutflow_perevt->Fill(3);
+    
 
     //  std::cout << "D0 candidate found with mass = " << D0_tlv_highest.M() << std::endl;
 

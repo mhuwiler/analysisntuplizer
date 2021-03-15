@@ -1,6 +1,10 @@
 #ifndef MyStruct_H
 #define MyStruct_H
 
+#include "RecoVertex/KinematicFitPrimitives/interface/RefCountedKinematicTree.h"
+#include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
+
+
 struct particle_cand 
 {
   
@@ -19,7 +23,27 @@ struct particle_cand
   // opening angle
   Float_t alpha;
   
-};
+}; 
+
+
+class D0Candidate 
+{
+public: 
+    D0Candidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, particle_cand cand, TLorentzVector LorentzVector, Float_t pT, Int_t kidx, Int_t pidx, Int_t chargek, Int_t chargep)
+      : particle(kinematicParticle), vertex(kinematicVertex), candidate(cand), pt(pT), vector(LorentzVector), kidx(kidx), pidx(pidx), qk(chargek), qp(chargep) {}; 
+
+    D0Candidate() = default; 
+
+    RefCountedKinematicParticle particle;
+    RefCountedKinematicVertex vertex;
+    particle_cand candidate;
+    Float_t pt = -1;
+    TLorentzVector vector;
+    Int_t kidx = -1;
+    Int_t pidx = -1;
+    Int_t qk = -9999;
+    Int_t qp = -9999;
+}; 
 
 
 
