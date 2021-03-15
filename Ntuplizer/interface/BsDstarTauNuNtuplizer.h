@@ -167,8 +167,12 @@ public:
 
     bool checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& finalTriggerName); 
 
-    D0Candidate reconstructD0Candidate(std::vector<pat::PackedCandidate> pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
-    DstarCandidate reconstructDstarCandidate(std::vector<pat::PackedCandidate> pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    D0Candidate reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    DstarCandidate reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<taucand> reconstructTauCandidate(edm::Event const & event, std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
+    void resetVectors(); 
+    void resetVariables(); 
   
 private:
     edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
@@ -203,6 +207,16 @@ private:
     //AnalyticalImpactPointExtrapolator extrapolator;
 
     reco::Vertex closestVertex;
+
+    Int_t npf_after_dnn = 0; 
+    Int_t npf_before_dnn = 0; 
+    Int_t isgen3 = 0; 
+    Int_t isgen3matched = 0; 
+    Int_t npf_qr = 0; 
+
+    std::vector<Int_t> vec_gentaudm; 
+    std::vector<TLorentzVector> vec_gentaup4; 
+    std::vector<std::vector<TLorentzVector>> gps; 
 
     ParticleMass muon_mass = 0.1056583; 
     ParticleMass jpsi_mass = 3.09687; 
