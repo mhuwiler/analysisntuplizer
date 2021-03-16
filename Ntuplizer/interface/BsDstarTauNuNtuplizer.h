@@ -85,6 +85,8 @@
 #include "FWCore/ParameterSet/interface/FileInPath.h"
 #include "PhysicsTools/TensorFlow/interface/TensorFlow.h"
 
+#include "helper.h"
+
 #include <tuple>
 #include <sstream>
 #include <iostream>
