@@ -902,7 +902,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             Float_t doca3d = _cur3DIP_pf.second.value();
             Float_t doca3de = _cur3DIP_pf.second.error();
-            Float_t doca3ds = _cur3DIP_pf.second.significance();
+            Float_t doca3ds = _cur3DIP_pf.second.significance(); 
+
+            std::cout << "Doca 3D: " << doca3d << std::endl; 
+
+            if (doca3d > 0.3) continue; 
 
       //      Float_t _dR1 = reco::deltaR(pf.eta(), pf.phi(),
       //                  mu1_fit->eta(), mu1_fit->phi());
