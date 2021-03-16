@@ -896,6 +896,14 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
             helper::printout(DstarVertex); 
 
+            reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
+            TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
+            std::pair<bool,Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, closestVertex);
+
+            Float_t doca3d = _cur3DIP_pf.second.value();
+            Float_t doca3de = _cur3DIP_pf.second.error();
+            Float_t doca3ds = _cur3DIP_pf.second.significance();
+
       //      Float_t _dR1 = reco::deltaR(pf.eta(), pf.phi(),
       //                  mu1_fit->eta(), mu1_fit->phi());
       //

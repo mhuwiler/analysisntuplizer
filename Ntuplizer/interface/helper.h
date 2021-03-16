@@ -173,7 +173,7 @@ class helper{
 					       reco::Vertex refitVertex);
 
   // absolute impact parameter
-  std::pair<bool, Measurement1D> absoluteImpactParameter(const TrajectoryStateOnSurface& tsos,
+  static std::pair<bool, Measurement1D> absoluteImpactParameter(const TrajectoryStateOnSurface& tsos,
 							 RefCountedKinematicVertex vertex,
 							 VertexDistance& distanceComputer);
 
@@ -189,7 +189,7 @@ class helper{
 								 RefCountedKinematicVertex vertex,
 								 reco::Vertex wrtVertex);
 
-  std::pair<bool, Measurement1D> signedImpactParameter3D(const TrajectoryStateOnSurface& tsos,
+  static std::pair<bool, Measurement1D> signedImpactParameter3D(const TrajectoryStateOnSurface& tsos,
 							 RefCountedKinematicVertex vertex,
 							 reco::Vertex wrtVertex);
 
