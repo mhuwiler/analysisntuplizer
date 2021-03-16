@@ -157,7 +157,7 @@ class helper{
   Float_t getMinDoca(std::vector<RefCountedKinematicParticle> &kinParticles);
   
   // nagivator of the kinematic fit class
-  void printout(const RefCountedKinematicVertex& myVertex);
+  static void printout(const RefCountedKinematicVertex& myVertex);
   void printout(const RefCountedKinematicParticle& myParticle);
   void printout(const RefCountedKinematicTree& myTree);
   

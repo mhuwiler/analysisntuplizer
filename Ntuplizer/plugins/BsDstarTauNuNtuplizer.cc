@@ -893,6 +893,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             if(TMath::Abs(pf.pdgId())!=211) continue;
             if(TMath::Abs(pf.eta()) > 2.5) continue;
 
+            RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
+            helper::printout(DstarVertex); 
+
       //      Float_t _dR1 = reco::deltaR(pf.eta(), pf.phi(),
       //                  mu1_fit->eta(), mu1_fit->phi());
       //
