@@ -922,6 +922,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             // mass square like other analysis 
 
+            nBranches_->tau_doca.push_back(doca3d); 
+            nBranches_->tau_docaerror.push_back(doca3de); 
+            nBranches_->tau_docasigma.push_back(doca3ds); 
+            nBranches_->tau_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
+
       //      Float_t _dR1 = reco::deltaR(pf.eta(), pf.phi(),
       //                  mu1_fit->eta(), mu1_fit->phi());
       //
@@ -1460,6 +1465,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) iso,
                     (Float_t) ntracks,
                     (Float_t) iso_mindoca, 
+                    //(Float_t) doca3d, 
+                    //(Float_t) doca3de, 
+                    //(Float_t) doca3ds, 
+                    //(Float_t) dRDstarPiTrack, 
                 };
 
                //   std::cout << cands.size() << std::endl;

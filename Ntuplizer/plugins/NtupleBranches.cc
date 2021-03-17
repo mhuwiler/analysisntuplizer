@@ -1013,6 +1013,10 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_tau_pi3_eta", &BsDstarTauNu_tau_pi3_eta );
     tree_->Branch("BsDstarTauNu_tau_pi3_phi", &BsDstarTauNu_tau_pi3_phi );
     tree_->Branch("BsDstarTauNu_tau_pi3_mass", &BsDstarTauNu_tau_pi3_mass );
+    tree_->Branch("tau_doca", &tau_doca); 
+    tree_->Branch("tau_docaerror", &tau_docaerror); 
+    tree_->Branch("tau_docasigma", &tau_docasigma); 
+    tree_->Branch("tau_tracks_dR_Dstar", &tau_tracks_dR_Dstar); 
 
 
     tree_->Branch("BsDstarTauNu_PV_vx", &BsDstarTauNu_PV_vx );
@@ -2068,6 +2072,10 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_tau_pi3_eta.clear();
   BsDstarTauNu_tau_pi3_phi.clear();
   BsDstarTauNu_tau_pi3_mass.clear();
+  tau_doca.clear(); 
+  tau_docaerror.clear(); 
+  tau_docasigma.clear(); 
+  tau_tracks_dR_Dstar.clear(); 
 
   BsDstarTauNu_B_pt.clear();
   BsDstarTauNu_B_eta.clear();

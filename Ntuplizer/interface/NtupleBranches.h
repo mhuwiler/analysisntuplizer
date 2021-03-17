@@ -1036,6 +1036,10 @@ public:
   std::vector<int>       BsDstarTauNu_tau_pfidx1;
   std::vector<int>       BsDstarTauNu_tau_pfidx2;
   std::vector<int>       BsDstarTauNu_tau_pfidx3;
+  std::vector<float> tau_doca; 
+  std::vector<float> tau_docaerror; 
+  std::vector<float> tau_docasigma; 
+  std::vector<float> tau_tracks_dR_Dstar; 
 
 
   std::vector<float>                BsDstarTauNu_B_pt      ;
