@@ -898,7 +898,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
             TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
-            std::pair<bool,Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, closestVertex);
+            std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, closestVertex);
 
             Float_t doca3d = _cur3DIP_pf.second.value();
             Float_t doca3de = _cur3DIP_pf.second.error();
@@ -906,7 +906,20 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             std::cout << "Doca 3D: " << doca3d << std::endl; 
 
-            if (abs(doca3d) > 0.3) continue; 
+            if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
+
+            // TODO: check deltaR Dstar pi track 
+
+            // Delta z between track and chosen PV  < 0.12 cm for J/Psi
+
+
+            // Pick highest in pT, look at B distribution
+
+            // compute q^2 look at Yuta J/Psi tau ntupliser
+
+            // B mass as function of Dstar mass 2D plot 
+
+            // mass square like other analysis 
 
       //      Float_t _dR1 = reco::deltaR(pf.eta(), pf.phi(),
       //                  mu1_fit->eta(), mu1_fit->phi());
