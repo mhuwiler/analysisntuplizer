@@ -909,8 +909,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
 
             // TODO: check deltaR Dstar pi track 
+            Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());  
 
-            // Delta z between track and chosen PV  < 0.12 cm for J/Psi
+            // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
 
 
             // Pick highest in pT, look at B distribution
@@ -1458,7 +1459,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) Bcand.alpha,
                     (Float_t) iso,
                     (Float_t) ntracks,
-                    (Float_t) iso_mindoca,
+                    (Float_t) iso_mindoca, 
                 };
 
                //   std::cout << cands.size() << std::endl;
