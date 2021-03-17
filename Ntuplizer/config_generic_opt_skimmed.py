@@ -50,7 +50,7 @@ options.register( 'runUpToEarlyF',
 
 
 
-options.maxEvents = 1000
+options.maxEvents = 1000000
 #options.maxEvents = -1
 
 #data file
@@ -67,8 +67,11 @@ options.maxEvents = 1000
 #options.inputFiles = 'file:/scratch/ytakahas/E342DC18-5142-1545-B077-D4405CE0BF05.root'
 
 #import DASToole.Dataset as Dataset
+import BParkingFiles
 
-options.inputFiles = [
+options.inputFiles = BParkingFiles.FILES
+
+localfiles = [
  "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/4682963C-2EFF-FF4D-B234-8ED5973F70E4.root",
 "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/0639BC54-D852-F24C-BA2C-41A95B5C3EC5.root",
 "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/6A143A1A-D7A6-0B4D-9A7C-C7A0F36384FB.root",
