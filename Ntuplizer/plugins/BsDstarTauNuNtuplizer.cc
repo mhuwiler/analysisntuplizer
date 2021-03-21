@@ -906,7 +906,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             std::cout << "Doca 3D: " << doca3d << std::endl; 
 
-            if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
+            //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
 
             // TODO: check deltaR Dstar pi track 
             Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());  
@@ -921,6 +921,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             // B mass as function of Dstar mass 2D plot 
 
             // mass square like other analysis 
+
+            // Check if raw from B-parked (subset about 1%)  use real dataset 
 
             nBranches_->tau_doca.push_back(doca3d); 
             nBranches_->tau_docaerror.push_back(doca3de); 
@@ -1226,7 +1228,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
 
                 std::vector<RefCountedKinematicParticle> allParticles;
-                allParticles.push_back(pFactory.particle(mytracks[iii], pion_mass, chi, ndf, pion_sigma));
+                allParticles.push_back(pFactory.particle(mytracks[iii], pion_mass, chi, ndf, pion_sigma)); // TODO: why using again the pions and not the tau? 
                 allParticles.push_back(pFactory.particle(mytracks[jjj], pion_mass, chi, ndf, pion_sigma));
                 allParticles.push_back(pFactory.particle(mytracks[kkk], pion_mass, chi, ndf, pion_sigma));
 
