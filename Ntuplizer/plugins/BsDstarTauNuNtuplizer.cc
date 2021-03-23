@@ -1231,6 +1231,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 allParticles.push_back(pFactory.particle(mytracks[iii], pion_mass, chi, ndf, pion_sigma)); // TODO: why using again the pions and not the tau? 
                 allParticles.push_back(pFactory.particle(mytracks[jjj], pion_mass, chi, ndf, pion_sigma));
                 allParticles.push_back(pFactory.particle(mytracks[kkk], pion_mass, chi, ndf, pion_sigma));
+                //allParticles.push_back(tau_part); 
 
                 RefCountedKinematicParticle Ds_part_rec = DstarCand.particle; // TODO: clean 
                 allParticles.push_back(Ds_part_rec);
@@ -1479,7 +1480,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         }
     }
 
+    std::cout << "Before sorting. " << std::endl; 
     sort(cands.begin(), cands.end());
+    std::cout << "After sorting. " << std::endl; 
+
+    //std::vector<taucand> result; 
+    //if (cands.size() > 0) result.push_back(cands.at(0)); 
 
     return cands; 
 }
@@ -1953,10 +1959,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		TLorentzVector Tlv_Ds;
 		TLorentzVector Tlv_tau;
 
-		nBranches_->BsDstarTauNu_B_pt.push_back(cands[ic].cand_b_pt);
-		nBranches_->BsDstarTauNu_B_eta.push_back(cands[ic].cand_b_eta);
-		nBranches_->BsDstarTauNu_B_phi.push_back(cands[ic].cand_b_phi);
-		nBranches_->BsDstarTauNu_B_mass.push_back(cands[ic].cand_b_mass);
+		//nBranches_->BsDstarTauNu_B_pt.push_back(cands[ic].cand_b_pt);
+		//nBranches_->BsDstarTauNu_B_eta.push_back(cands[ic].cand_b_eta);
+		//nBranches_->BsDstarTauNu_B_phi.push_back(cands[ic].cand_b_phi);
+		//nBranches_->BsDstarTauNu_B_mass.push_back(cands[ic].cand_b_mass);
 
 		Tlv_B.SetPtEtaPhiM(cands[ic].cand_b_pt,
 	 		cands[ic].cand_b_eta,
