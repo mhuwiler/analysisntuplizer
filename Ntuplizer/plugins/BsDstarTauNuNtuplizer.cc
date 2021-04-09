@@ -123,6 +123,11 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
 
 }
 
+bool TauSorting(const taucand& cand1, const taucand& cand2) 
+{
+  return cand1.cand_tau_pt < cand2.cand_tau_pt; 
+}
+
 //===================================================================================================================
 BsDstarTauNuNtuplizer::~BsDstarTauNuNtuplizer( void )
 {
@@ -1518,15 +1523,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     * and  HLT_Dimuon0_Jpsi3p5_Muon2_v
     ********************************************************************/
 
-    event.getByToken(HLTtriggersToken_, HLTtriggers_);
-    const edm::TriggerNames& trigNames = event.triggerNames(*HLTtriggers_);
+    //event.getByToken(HLTtriggersToken_, HLTtriggers_);
+    //const edm::TriggerNames& trigNames = event.triggerNames(*HLTtriggers_);
 
     resetVariables(); 
 
-    std::vector<std::string> finalTriggerName; 
-    bool isTriggered = checkTriggers(HLTtriggers_, trigNames, finalTriggerName); 
+    //std::vector<std::string> finalTriggerName; 
+    //bool isTriggered = checkTriggers(HLTtriggers_, trigNames, finalTriggerName); 
 
-    if(!isTriggered) return false; //TODO: really? 
+    //if(!isTriggered) return false; //TODO: really? 
     nBranches_->cutflow_perevt->Fill(1);
 
     // evt Triggered
@@ -1541,16 +1546,16 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     event.getByToken(verticeToken_ , vertices_);
     event.getByToken(bsToken_ , beamspot_);
-    event.getByToken(muonToken_	, muons_ );
-    event.getByToken(triggerObjects_ , triggerObjects);
+    //event.getByToken(muonToken_	, muons_ );
+    //event.getByToken(triggerObjects_ , triggerObjects);
 
-    std::vector<pat::Muon> muoncollection;
-    muoncollection.clear();
+    //std::vector<pat::Muon> muoncollection;
+    //muoncollection.clear();
 
 
     // Getting trigger matched muons
 
-    for(size_t imuon = 0; imuon < muons_->size(); ++ imuon)
+    /*for(size_t imuon = 0; imuon < muons_->size(); ++ imuon)
     {
         const pat::Muon & muon = (*muons_)[imuon];
 
@@ -1617,15 +1622,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     //  std::cout << "number of matched muon = " << muoncollection.size() << std::endl;
     
     if(!(muoncollection.size() >= 1)) return false;
-    nBranches_->cutflow_perevt->Fill(2);
+    nBranches_->cutflow_perevt->Fill(2); */
 
 
     // Identifying the muon vertex 
 
     iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder); // TODO: move this into the constructor 
 
-    const reco::TrackRef track_muon = muoncollection[0].muonBestTrack();
-    reco::TransientTrack tt_muon = (*builder).build(track_muon);
+    //const reco::TrackRef track_muon = muoncollection[0].muonBestTrack();
+    //reco::TransientTrack tt_muon = (*builder).build(track_muon);
 
     iSetup.get<IdealMagneticFieldRecord>().get(fieldHandle);    // TODO: put this at top 
     fMagneticField = fieldHandle.product();
@@ -1639,19 +1644,29 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     // Looping over all vertices and finding the colosest in z 
 
+    Double_t pt2 = -999.; 
+
     for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
     {
-        Float_t _dz_ = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
+        //Float_t _dz_ = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
 
         //bool isFake = (vtx->chi2()==0 && vtx->ndof()==0);
         //if( !isFake && vtx->ndof()>=4. && vtx->position().Rho()<=2.0 && fabs(vtx->position().Z())<=24.0) {
         //  irstGoodVertex = vtx;
         //  reak;
         //}
+        Double_t localpt2 = 0.; 
 
-        if(_dz_ < max_dz)
+        for (auto it = vtx->tracks_begin(); it != vtx->tracks_end(); it++) 
         {
-            max_dz = _dz_;
+            auto trackpt = it->get()->pt(); 
+            localpt2 += trackpt*trackpt; 
+        }
+
+
+        if(localpt2 > pt2)
+        {
+            pt2 = localpt2;
             closestVertex = *vtx;
         }
     }
@@ -1938,7 +1953,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 		std::vector<RefCountedKinematicParticle> allParticles4doc;
 
-		allParticles4doc.push_back(pFactory.particle(tt_muon, muon_mass, chi, ndf, muon_sigma));
+		//allParticles4doc.push_back(pFactory.particle(tt_muon, muon_mass, chi, ndf, muon_sigma));
 		allParticles4doc.push_back(pFactory.particle(mytracks[cands[ic].cand_tau_id1], pion_mass, chi, ndf, pion_sigma));
 		allParticles4doc.push_back(pFactory.particle(mytracks[cands[ic].cand_tau_id2], pion_mass, chi, ndf, pion_sigma));
 		allParticles4doc.push_back(pFactory.particle(mytracks[cands[ic].cand_tau_id3], pion_mass, chi, ndf, pion_sigma));
@@ -2005,7 +2020,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
 
-	nBranches_->BsDstarTauNu_mu1_pt.push_back(muoncollection[0].pt());
+	/*nBranches_->BsDstarTauNu_mu1_pt.push_back(muoncollection[0].pt());
 	nBranches_->BsDstarTauNu_mu1_eta.push_back(muoncollection[0].eta());
 	nBranches_->BsDstarTauNu_mu1_phi.push_back(muoncollection[0].phi());
 	nBranches_->BsDstarTauNu_mu1_mass.push_back(muoncollection[0].mass());
@@ -2024,7 +2039,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 	nBranches_->BsDstarTauNu_PV_vx.push_back(vertices_->begin()->position().x());
 	nBranches_->BsDstarTauNu_PV_vy.push_back(vertices_->begin()->position().y());
-	nBranches_->BsDstarTauNu_PV_vz.push_back(vertices_->begin()->position().z());
+	nBranches_->BsDstarTauNu_PV_vz.push_back(vertices_->begin()->position().z());*/
 
 		//      if(myVertex.isValid()){
 		//	nBranches_->BsDstarTauNu_bbPV_refit_vx.push_back(myVertex.position().x());
