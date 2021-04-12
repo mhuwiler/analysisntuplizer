@@ -373,14 +373,14 @@ bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTt
     return isTriggered; 
 }
 
-D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator) 
+D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& tracks, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     //////////////////////////////
     // constructing phi meson ...
 
 
     //  std::cout << "Starts to build D* meson out of " << numOfch_pre << " pion candidates" << std::endl;
-    Int_t numOfch_pre = static_cast<size_t>(pfcollection_pre.size()); 
+    Int_t numOfch_pre = static_cast<size_t>(pfcollection.size()); 
 
     //   particle_cand Phi_cand;
     RefCountedKinematicParticle D0_part_rec;    // TODO: cleanup this 
@@ -397,12 +397,12 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 
     for(int iii = 0; iii < numOfch_pre; iii ++)
     {
-        pat::PackedCandidate pf1 = pfcollection_pre[iii];
+        pat::PackedCandidate pf1 = pfcollection[iii];
     //    const reco::Track pf1_track = pf1.pseudoTrack();
 
         for(int jjj = iii+1; jjj < numOfch_pre; jjj ++)
         {
-            pat::PackedCandidate pf2 = pfcollection_pre[jjj];
+            pat::PackedCandidate pf2 = pfcollection[jjj];
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
             Int_t charge = pf1.charge() + pf2.charge();
@@ -421,8 +421,8 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 
                 if(kp==0)
                 {
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], kaon_mass, chi, ndf, kaon_sigma));
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], pion_mass, chi, ndf, pion_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[iii], kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[jjj], pion_mass, chi, ndf, pion_sigma));
 
                     tlv_kaon.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
                     tlv_pion.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
@@ -430,8 +430,8 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
                 }
                 else
                 {
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], kaon_mass, chi, ndf, kaon_sigma));
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], pion_mass, chi, ndf, pion_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[jjj], kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[iii], pion_mass, chi, ndf, pion_sigma));
 
                     tlv_pion.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_pion);
                     tlv_kaon.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_kaon);
@@ -511,7 +511,7 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 }
 
 
-DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator) 
+DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcandidates, const std::vector<reco::TransientTrack>& tracks, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     RefCountedKinematicParticle Ds_part_rec;
     RefCountedKinematicVertex Ds_vertex_rec;
@@ -531,21 +531,21 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
     RefCountedKinematicParticle D0_part_rec = D0cand.particle;
     Int_t qp = D0cand.qp; 
 
-    Int_t numOfch_pre = static_cast<size_t>(pfcollection_pre.size()); 
+    Int_t numOfch_pre = static_cast<size_t>(pfcandidates.size()); 
 
     for(int kkk = 0; kkk <numOfch_pre; kkk ++)
     {
         if(kkk==kidx || kkk == pidx) continue;
 
-        pat::PackedCandidate pf = pfcollection_pre[kkk];
+        pat::PackedCandidate pf = pfcandidates[kkk];
 
         if(pf.charge()!=qp) continue;
 
         std::vector<RefCountedKinematicParticle> DstarParticles;
 
-    //    DstarParticles.push_back(pFactory.particle(mytracks_pre[kidx], kaon_mass, chi, ndf, kaon_sigma));
-    //    DstarParticles.push_back(pFactory.particle(mytracks_pre[pidx], pion_mass, chi, ndf, pion_sigma));
-        DstarParticles.push_back(pFactory.particle(mytracks_pre[kkk], pion_mass, chi, ndf, pion_sigma));
+    //    DstarParticles.push_back(pFactory.particle(tracks[kidx], kaon_mass, chi, ndf, kaon_sigma));
+    //    DstarParticles.push_back(pFactory.particle(tracks[pidx], pion_mass, chi, ndf, pion_sigma));
+        DstarParticles.push_back(pFactory.particle(tracks[kkk], pion_mass, chi, ndf, pion_sigma));
         DstarParticles.push_back(D0_part_rec);
 
 
