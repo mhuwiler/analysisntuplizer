@@ -163,7 +163,7 @@ class helper{
   
 
   // calculate IP related variables
-  Candidate calculateIPvariables(AnalyticalImpactPointExtrapolator extrapolator,
+  static Candidate calculateIPvariables(AnalyticalImpactPointExtrapolator extrapolator,
 				     RefCountedKinematicParticle particle,
 				     RefCountedKinematicVertex vertex,
 				     reco::Vertex wrtVertex);

@@ -12,6 +12,33 @@ public:
     : lip(longitudinalIP), lips(longitudinalIPsig), pvip(IPtoPV), pvips(IPtoPVsig), fl3d(flightSignificance3D), fls3d(flightSignificance3Dsig), alpha(openingangle) {}; 
   Candidate(const Candidate& other) = default; 
   Candidate() = default; 
+  Candidate(const RefCountedKinematicParticle& kinematicParticle, const RefCountedKinematicVertex& kinematicVertex, const TLorentzVector& LorentzVector, Float_t pT)
+    : particle(kinematicParticle), vertex(kinematicVertex), vector(LorentzVector), pt(pT) {}; 
+
+  inline void setLIP(Float_t newLongIP) { lip = newLongIP; }; // not const reference for basic types (more efficient thanks to optimizations)
+  inline void setLIPsig(Float_t newLIPsig) { lips = newLIPsig; }; 
+  inline void setPVIP(Float_t newPVIP) { pvip = newPVIP; }; 
+  inline void setPVIPsig(Float_t newPVIPsig) { pvips = newPVIPsig; }; 
+  inline void setFL(Float_t newFL) { fl3d = newFL; }; 
+  inline void setFLsig(Float_t newFLsig) { fls3d = newFLsig; }; 
+  inline void setAlpha(Float_t newAngle) { alpha = newAngle; }; 
+
+  inline Float_t LIP() const { return lip; }; 
+  inline Float_t LIPsig() const { return lips; }; 
+  inline Float_t PVIP() const { return pvip; }; 
+  inline Float_t PVIPsig() const { return pvips; }; 
+  inline Float_t FL() const { return fl3d; }; // maybe rename? 
+  inline Float_t FLsig() const { return fls3d; }; 
+  inline Float_t Alpha() const { return alpha; }; 
+
+  //inline RefCountedKinematicParticle& particle() { return particle; }; 
+  void setParticle(RefCountedKinematicParticle newParticle) { particle = newParticle; }; 
+
+
+  RefCountedKinematicParticle particle;
+  RefCountedKinematicVertex vertex; 
+  TLorentzVector vector; 
+  Float_t pt = -1;
 
   // Longitudinal impact parameter and its significance
   Float_t lip;
@@ -35,14 +62,10 @@ class D0Candidate : public Candidate
 {
 public: 
     D0Candidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t kidx, Int_t pidx, Int_t chargek, Int_t chargep)
-      : Candidate(cand), particle(kinematicParticle), vertex(kinematicVertex), pt(pT), vector(LorentzVector), kidx(kidx), pidx(pidx), qk(chargek), qp(chargep) {}; 
+      : Candidate(cand), kidx(kidx), pidx(pidx), qk(chargek), qp(chargep) {}; 
 
     D0Candidate() = default; 
 
-    RefCountedKinematicParticle particle;
-    RefCountedKinematicVertex vertex;
-    Float_t pt = -1;
-    TLorentzVector vector;
     Int_t kidx = -1;  // Index of pat::PackedCandidate inside collection std::vector 
     Int_t pidx = -1;
     Int_t qk = -9999;
