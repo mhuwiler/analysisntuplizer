@@ -5,9 +5,14 @@
 #include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
 
 
-struct particle_cand 
+class Candidate 
 {
-  
+public: 
+  Candidate(Float_t longitudinalIP, Float_t longitudinalIPsig, Float_t IPtoPV, Float_t IPtoPVsig, Float_t flightSignificance3D, Float_t flightSignificance3Dsig, Float_t openingangle)
+    : lip(longitudinalIP), lips(longitudinalIPsig), pvip(IPtoPV), pvips(IPtoPVsig), fl3d(flightSignificance3D), fls3d(flightSignificance3Dsig), alpha(openingangle) {}; 
+  Candidate(const Candidate& other) = default; 
+  Candidate() = default; 
+
   // Longitudinal impact parameter and its significance
   Float_t lip;
   Float_t lips;
@@ -26,17 +31,16 @@ struct particle_cand
 }; 
 
 
-class D0Candidate 
+class D0Candidate : public Candidate
 {
 public: 
-    D0Candidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, particle_cand cand, TLorentzVector LorentzVector, Float_t pT, Int_t kidx, Int_t pidx, Int_t chargek, Int_t chargep)
-      : particle(kinematicParticle), vertex(kinematicVertex), candidate(cand), pt(pT), vector(LorentzVector), kidx(kidx), pidx(pidx), qk(chargek), qp(chargep) {}; 
+    D0Candidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t kidx, Int_t pidx, Int_t chargek, Int_t chargep)
+      : Candidate(cand), particle(kinematicParticle), vertex(kinematicVertex), pt(pT), vector(LorentzVector), kidx(kidx), pidx(pidx), qk(chargek), qp(chargep) {}; 
 
     D0Candidate() = default; 
 
     RefCountedKinematicParticle particle;
     RefCountedKinematicVertex vertex;
-    particle_cand candidate;
     Float_t pt = -1;
     TLorentzVector vector;
     Int_t kidx = -1;  // Index of pat::PackedCandidate inside collection std::vector 
@@ -45,17 +49,16 @@ public:
     Int_t qp = -9999;
 }; 
 
-class DstarCandidate 
+class DstarCandidate : public Candidate
 {
 public: 
-    DstarCandidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, particle_cand cand, TLorentzVector LorentzVector, Float_t pT, Int_t idx, Int_t charge, const D0Candidate& refD0)
-      : particle(kinematicParticle), vertex(kinematicVertex), candidate(cand), vector(LorentzVector), pt(pT), D0(refD0), spidx(idx), qsp(charge) {}; 
+    DstarCandidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t idx, Int_t charge, const D0Candidate& refD0)
+      : Candidate(cand), particle(kinematicParticle), vertex(kinematicVertex), vector(LorentzVector), pt(pT), D0(refD0), spidx(idx), qsp(charge) {}; 
 
     DstarCandidate() = default; 
 
     RefCountedKinematicParticle particle;
     RefCountedKinematicVertex vertex;
-    particle_cand candidate;
     TLorentzVector vector;
     Float_t pt = -1; 
     D0Candidate D0; 

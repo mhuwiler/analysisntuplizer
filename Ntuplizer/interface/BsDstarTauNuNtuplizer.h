@@ -143,7 +143,7 @@ public:
 
     std::tuple<Float_t, TransientVertex> vertexProb(const std::vector<reco::TransientTrack>& tracks); 
 
-    particle_cand calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, 
+    Candidate calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, 
 		const RefCountedKinematicParticle& particle, 
 		const RefCountedKinematicVertex& vertex, 
 		const reco::Vertex& wrtVertex); 
