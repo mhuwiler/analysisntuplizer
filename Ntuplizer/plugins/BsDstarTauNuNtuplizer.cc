@@ -247,7 +247,7 @@ std::tuple<Float_t, TransientVertex> BsDstarTauNuNtuplizer::vertexProb( const st
 
 //adapt absoluteImpactParameter functionality for RefCountedKinematicVertex
 std::pair<bool, Measurement1D> BsDstarTauNuNtuplizer::absoluteImpactParameter(const TrajectoryStateOnSurface& tsos,
-    RefCountedKinematicVertex vertex,
+    const RefCountedKinematicVertex& vertex,
     VertexDistance& distanceComputer)
 {
     if (!tsos.isValid())
@@ -265,10 +265,10 @@ std::pair<bool, Measurement1D> BsDstarTauNuNtuplizer::absoluteImpactParameter(co
 
 
 
-particle_cand BsDstarTauNuNtuplizer::calculateIPvariables(AnalyticalImpactPointExtrapolator extrapolator,
-    RefCountedKinematicParticle particle,
-    RefCountedKinematicVertex vertex,
-    reco::Vertex wrtVertex)
+particle_cand BsDstarTauNuNtuplizer::calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator,
+    const RefCountedKinematicParticle& particle,
+    const RefCountedKinematicVertex& vertex,
+    const reco::Vertex& wrtVertex)
 {
 
     TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(), RecoVertex::convertPos(wrtVertex.position()));
