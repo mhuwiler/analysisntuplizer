@@ -456,7 +456,7 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
                 if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
 
                 
-                calculateIPvariables(D0cand, extrapolator, closestVertex); // TODO: remove D0_part and D0_vertex 
+                D0cand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(D0cand, extrapolator, closestVertex); 
 
                 //    if(Taucand.fls3d < 3) continue;
 
@@ -567,7 +567,7 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue;
 
-        calculateIPvariables(Dstarcand, extrapolator, closestVertex);
+        Dstarcand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(Dstarcand, extrapolator, closestVertex);
 
         //    if(Taucand.fls3d < 3) continue;
 

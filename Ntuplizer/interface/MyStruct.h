@@ -3,6 +3,9 @@
 
 #include "RecoVertex/KinematicFitPrimitives/interface/RefCountedKinematicTree.h"
 #include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
+#include "TrackingTools/GeomPropagators/interface/AnalyticalImpactPointExtrapolator.h"
+#include "TLorentzVector.h"
+
 
 
 class Candidate 
@@ -36,8 +39,10 @@ public:
   //inline RefCountedKinematicParticle& particle() { return particle; }; 
   void setParticle(RefCountedKinematicParticle newParticle) { particle = newParticle; }; 
 
+  void calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex); 
 
-  RefCountedKinematicParticle particle;
+
+  RefCountedKinematicParticle particle; // TODO: make them pointers to check existence 
   RefCountedKinematicVertex vertex; 
   TLorentzVector vector; 
   Float_t pt = -1;
