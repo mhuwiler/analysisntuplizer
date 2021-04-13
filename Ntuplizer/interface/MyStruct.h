@@ -31,6 +31,8 @@ public:
   inline Float_t FLsig() const { return fls3d; }; 
   inline Float_t Alpha() const { return alpha; }; 
 
+  inline Float_t mass() const { return vector.M(); }; 
+
   //inline RefCountedKinematicParticle& particle() { return particle; }; 
   void setParticle(RefCountedKinematicParticle newParticle) { particle = newParticle; }; 
 
@@ -76,14 +78,10 @@ class DstarCandidate : public Candidate
 {
 public: 
     DstarCandidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t idx, Int_t charge, const D0Candidate& refD0)
-      : Candidate(cand), particle(kinematicParticle), vertex(kinematicVertex), vector(LorentzVector), pt(pT), D0(refD0), spidx(idx), qsp(charge) {}; 
+      : Candidate(cand), D0(refD0), spidx(idx), qsp(charge) {}; 
 
     DstarCandidate() = default; 
 
-    RefCountedKinematicParticle particle;
-    RefCountedKinematicVertex vertex;
-    TLorentzVector vector;
-    Float_t pt = -1; 
     D0Candidate D0; 
     Int_t spidx; 
     Int_t qsp; 

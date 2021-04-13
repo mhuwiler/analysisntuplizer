@@ -500,15 +500,6 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 
 DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcandidates, const std::vector<reco::TransientTrack>& tracks, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
-    RefCountedKinematicParticle Ds_part_rec;
-    RefCountedKinematicVertex Ds_vertex_rec;
-    Candidate Dscand_rec;
-    Float_t Ds_max_pt = -1;
-    TLorentzVector Ds_tlv_highest;
-    //  Float_t Ds_vprob_highest = -9;
-    //Int_t sidx = -1;
-    Int_t qsp = -9;
-
     DstarCandidate myCand; 
 
     Int_t kidx = D0cand.kidx; 
@@ -528,6 +519,8 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         if(pf.charge()!=qp) continue;
 
+        DstarCandidate Dstarcand; 
+
         std::vector<RefCountedKinematicParticle> DstarParticles;
 
     //    DstarParticles.push_back(pFactory.particle(tracks[kidx], kaon_mass, chi, ndf, kaon_sigma));
@@ -546,8 +539,8 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         tlv_spion.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), pion_mass);
     //    TLorentzVector tlv_Ds = tlv_D0 + tlv_spion;
-        TLorentzVector tlv_Ds = D0_tlv_highest + tlv_spion;
-        Float_t Ds_mass = tlv_Ds.M();
+        Dstarcand.vector = D0_tlv_highest + tlv_spion;
+        Float_t Ds_mass = Dstarcand.mass(); 
 
     //    Float_t Dsmass = Ds_part->currentState().mass();
     //    std::cout << "Ds mass = " << Ds_mass << std::endl;
@@ -568,23 +561,22 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         //getting the J/Psi KinematicParticle
         DsTree->movePointerToTheTop();
-        RefCountedKinematicParticle Ds_part = DsTree->currentParticle();
-        if(!Ds_part->currentState().isValid()) continue;
+        Dstarcand.particle = DsTree->currentParticle();
+        if(!Dstarcand.particle->currentState().isValid()) continue;
 
-        RefCountedKinematicVertex Ds_vertex = DsTree->currentDecayVertex();
-        if(!Ds_vertex->vertexIsValid()) continue;
+        Dstarcand.vertex = DsTree->currentDecayVertex();
+        if(!Dstarcand.vertex->vertexIsValid()) continue;
 
-        if(TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom()) <= 0.1) continue;
+        if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue;
 
-        Candidate Dscand;
-        Dscand = helper::calculateIPvariables(extrapolator, Ds_part, Ds_vertex, closestVertex);
+        calculateIPvariables(Dstarcand, extrapolator, Dstarcand.particle, Dstarcand.vertex, closestVertex);
 
         //    if(Taucand.fls3d < 3) continue;
 
         // 6.1.2020 commented out
-        if(Dscand.fls3d < 2) continue;
+        if(Dstarcand.fls3d < 2) continue;
 
-        Float_t Ds_pt = Ds_part->currentState().globalMomentum().perp();
+        Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();
 
 
         //    std::vector< RefCountedKinematicParticle > children = DsTree->finalStateParticles();
@@ -596,18 +588,14 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         //    math::PtEtaPhiMLorentzVector tlv_Ds = part1 + part2;
 
-        if(Ds_max_pt < Ds_pt)
+        if(myCand.pt < Dstarcand.pt)
         {
-            Ds_max_pt = Ds_pt;
-            Dscand_rec = Dscand;
-            Ds_part_rec = Ds_part;
-            Ds_vertex_rec = Ds_vertex;
-            Ds_tlv_highest = tlv_Ds;
         //      Ds_vprob_highest = TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom());
             //sidx = kkk;
-            qsp = pf.charge(); 
+            Dstarcand.qsp = pf.charge(); 
+            Dstarcand.D0 = D0cand; 
 
-            myCand = DstarCandidate(Ds_part, Ds_vertex, Dscand, tlv_Ds, Ds_pt, kkk, qsp, D0cand); 
+            myCand = Dstarcand; 
         }
     }
 
