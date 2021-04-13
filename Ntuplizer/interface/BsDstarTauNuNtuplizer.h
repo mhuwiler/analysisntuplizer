@@ -145,8 +145,6 @@ public:
 
     void calculateIPvariables(Candidate& cand, 
         const AnalyticalImpactPointExtrapolator& extrapolator, 
-		const RefCountedKinematicParticle& particle, 
-		const RefCountedKinematicVertex& vertex, 
 		const reco::Vertex& wrtVertex); 
   
     std::pair<bool, Measurement1D> absoluteImpactParameter(const TrajectoryStateOnSurface& tsos, 

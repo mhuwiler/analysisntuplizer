@@ -267,12 +267,10 @@ std::pair<bool, Measurement1D> BsDstarTauNuNtuplizer::absoluteImpactParameter(co
 
 void BsDstarTauNuNtuplizer::calculateIPvariables(Candidate& cand, 
     const AnalyticalImpactPointExtrapolator& extrapolator,
-    const RefCountedKinematicParticle& particle,
-    const RefCountedKinematicVertex& vertex,
     const reco::Vertex& wrtVertex)
 {
 
-    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(), RecoVertex::convertPos(wrtVertex.position()));
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(cand.particle->currentState().freeTrajectoryState(), RecoVertex::convertPos(wrtVertex.position()));
 
 
     VertexDistance3D a3d;
@@ -281,8 +279,8 @@ void BsDstarTauNuNtuplizer::calculateIPvariables(Candidate& cand,
     std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
 
     // flight length
-    cand.setFL(a3d.distance(wrtVertex, vertex->vertexState()).value());
-    Float_t fl3de = a3d.distance(wrtVertex, vertex->vertexState()).error();
+    cand.setFL(a3d.distance(wrtVertex, cand.vertex->vertexState()).value());
+    Float_t fl3de = a3d.distance(wrtVertex, cand.vertex->vertexState()).error();
 
     if(fl3de!=0) cand.setFLsig(cand.FL()/fl3de);
     else cand.setFLsig(-999.); 
@@ -302,13 +300,13 @@ void BsDstarTauNuNtuplizer::calculateIPvariables(Candidate& cand,
     else cand.setPVIPsig(-999.);
 
     // opening angle
-    const TVector3 plab = TVector3(particle->currentState().globalMomentum().x(),
-    particle->currentState().globalMomentum().y(),
-    particle->currentState().globalMomentum().z());
+    const TVector3 plab = TVector3(cand.particle->currentState().globalMomentum().x(),
+    cand.particle->currentState().globalMomentum().y(),
+    cand.particle->currentState().globalMomentum().z());
 
-    const TVector3 tv3diff = TVector3(vertex->vertexState().position().x() - wrtVertex.position().x(),
-        vertex->vertexState().position().y() - wrtVertex.position().y(),
-        vertex->vertexState().position().z() - wrtVertex.position().z());
+    const TVector3 tv3diff = TVector3(cand.vertex->vertexState().position().x() - wrtVertex.position().x(),
+        cand.vertex->vertexState().position().y() - wrtVertex.position().y(),
+        cand.vertex->vertexState().position().z() - wrtVertex.position().z());
 
     if(plab.Mag() != 0. && tv3diff.Mag()!=0)
     {
@@ -458,7 +456,7 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
                 if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
 
                 
-                calculateIPvariables(D0cand, extrapolator, D0cand.particle, D0cand.vertex, closestVertex); // TODO: remove D0_part and D0_vertex 
+                calculateIPvariables(D0cand, extrapolator, closestVertex); // TODO: remove D0_part and D0_vertex 
 
                 //    if(Taucand.fls3d < 3) continue;
 
@@ -569,7 +567,7 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue;
 
-        calculateIPvariables(Dstarcand, extrapolator, Dstarcand.particle, Dstarcand.vertex, closestVertex);
+        calculateIPvariables(Dstarcand, extrapolator, closestVertex);
 
         //    if(Taucand.fls3d < 3) continue;
 
