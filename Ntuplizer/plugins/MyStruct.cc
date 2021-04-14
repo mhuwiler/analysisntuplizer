@@ -9,7 +9,7 @@
 
 
 void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator,
-    const reco::Vertex& wrtVertex)
+    const reco::Vertex& wrtVertex) 
 {
 
     TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(), RecoVertex::convertPos(wrtVertex.position()));
@@ -17,8 +17,10 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
 
     VertexDistance3D a3d;
 
-    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // TODO: is this along z direction
+    std::pair<bool,Measurement1D> currentZIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // TODO: is this along z direction
+    std::pair<bool,Measurement1D> ZIP = IPTools::signedDecayLength3D(particle->refittedTransientTrack(), GlobalVector(0,0,1), wrtVertex); // does the same
     std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
+    std::pair<bool,Measurement1D> nominal3DIP = IPTools::absoluteImpactParameter3D(particle->refittedTransientTrack(), wrtVertex); // does the same 
 
     // flight length
     fl3d = a3d.distance(wrtVertex, vertex->vertexState()).value(); // Why not static? 
@@ -28,9 +30,9 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
     else fls3d = -999.; 
 
     // longitudinal impact parameters
-    lip = currentIp.second.value();
+    lip = currentZIp.second.value();
 
-    if(currentIp.second.error()!=0) lips = currentIp.second.significance();
+    if(currentZIp.second.error()!=0) lips = currentZIp.second.significance();
     else lips = -999.;
 
     // impact parameter to the PV

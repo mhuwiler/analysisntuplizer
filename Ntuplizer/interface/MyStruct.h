@@ -48,7 +48,7 @@ public:
   Float_t pt = -1;
 
   // Longitudinal impact parameter and its significance
-  Float_t lip;
+  Float_t lip; // TODO: change those to Measurement1D returned from IPTools 
   Float_t lips;
   
   // Impact parameter for the PV and its significance
