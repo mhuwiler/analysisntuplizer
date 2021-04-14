@@ -17,11 +17,11 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
 
     VertexDistance3D a3d;
 
-    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex);
+    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // TODO: is this along z direction
     std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
 
     // flight length
-    fl3d = a3d.distance(wrtVertex, vertex->vertexState()).value();
+    fl3d = a3d.distance(wrtVertex, vertex->vertexState()).value(); // Why not static? 
     Float_t fl3de = a3d.distance(wrtVertex, vertex->vertexState()).error();
 
     if(fl3de!=0) fls3d = fl3d/fl3de;
@@ -29,30 +29,28 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
 
     // longitudinal impact parameters
     lip = currentIp.second.value();
-    Float_t lipe = currentIp.second.error();
 
-    if(lipe!=0) lips = lip/lipe;
+    if(currentIp.second.error()!=0) lips = currentIp.second.significance();
     else lips = -999.;
 
     // impact parameter to the PV
     pvip = cur3DIP.second.value();
-    Float_t pvipe = cur3DIP.second.error();
 
-    if(pvipe!=0) pvips=pvip/pvipe;
-    else pvips=-999.;
+    if(cur3DIP.second.error()!=0) pvips=cur3DIP.second.significance(); 
+    else pvips=-999.; 
 
     // opening angle
     const TVector3 plab = TVector3(particle->currentState().globalMomentum().x(),
     particle->currentState().globalMomentum().y(),
     particle->currentState().globalMomentum().z());
 
-    const TVector3 tv3diff = TVector3(vertex->vertexState().position().x() - wrtVertex.position().x(),
+    const TVector3 flightlength = TVector3(vertex->vertexState().position().x() - wrtVertex.position().x(),
         vertex->vertexState().position().y() - wrtVertex.position().y(),
         vertex->vertexState().position().z() - wrtVertex.position().z());
 
-    if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+    if(plab.Mag() != 0. && flightlength.Mag()!=0)
     {
-        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag());
+        alpha = plab.Dot(flightlength) / (plab.Mag() * flightlength.Mag());
     }
     else 
     {
