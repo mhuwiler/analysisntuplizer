@@ -1,0 +1,101 @@
+#ifndef CutFlowMonitor_h
+#define CutFlowMonitor_h
+
+
+#include "TH1.h"
+#include <map>
+#include <vector>
+
+
+class CutFlow 
+{
+public: 
+    CutFlow(const TString& name, const TString& title) : histName(name), histTitle(title) {}; // We do not want to set a default directory. If it is not set, the histogram will be written to the gDirectory at this time. 
+    CutFlow(const TString& name, const TString& title, TDirectory *const aDirectory) : CutFlow(name, title) 
+    {
+        SetDirectory(aDirectory); 
+    }; 
+    void Add(const TString& cutname, Int_t value) 
+    {
+        cutyields.push_back(std::pair<TString, Int_t>(cutname, value)); 
+    }; 
+
+    void sort(); 
+
+    void SetDirectory(TDirectory *const aDirectory) 
+    {
+        directory = aDirectory; 
+        wasSet = true; 
+    }; 
+
+    void Increment(TString cutname) 
+    {
+        auto it = std::find_if(cutyields.begin(), cutyields.end(), keymatch(cutname)); 
+        if (it != cutyields.end()) 
+        {
+            it->second++; 
+        }
+        else 
+        {
+            cutyields.push_back(std::make_pair(cutname, 1)); 
+        }
+    }; 
+
+    bool WriteHistogram() 
+    {
+        if (wasSet) 
+        {
+            directory->cd(); 
+        }
+        TH1 *hist = GenerateHistogram(); 
+        hist->Write(); 
+        return true; 
+    }; 
+
+    TH1* GenerateHistogram() 
+    {
+        TH1* histo = new TH1F("cutflow", "Cut flow", cutyields.size(), -0.5, cutyields.size()-1); 
+        for (unsigned int i=0; i<cutyields.size(); i++) 
+        {
+            histo->SetBinContent(i+1, cutyields.at(i).second); 
+            histo->GetXaxis()->SetBinLabel(i+1, cutyields.at(i).first); 
+        }
+        return histo; 
+    }; 
+
+    void reset(); 
+
+    void clear(); 
+
+
+
+  Float_t nCuts; 
+
+private: 
+    // Matching function for use in std::find_if 
+    struct keymatch 
+    {
+        keymatch(TString key) : keyToMatch(key) {};  
+        bool operator()(std::pair<TString, Int_t> element) 
+        {
+            return element.first == keyToMatch; 
+        }; 
+        TString keyToMatch; 
+    }; 
+
+    std::vector<std::pair<TString, Int_t> > cutyields; 
+
+    TDirectory *directory = nullptr; 
+    bool wasSet = false; 
+
+    TString histName; 
+    TString histTitle; 
+
+
+}; 
+
+
+
+
+
+#endif

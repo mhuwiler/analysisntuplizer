@@ -1609,6 +1609,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     closestVertex = *(vertices_->begin());
     Float_t max_dz = 999;
 
+    // Initial number of events 
+    nBranches_->cutflow->Increment("Initial"); 
+
     // Looping over all vertices and finding the colosest in z 
 
     for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
@@ -1702,7 +1705,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     if(D0cands.empty()) return false;
     
-    nBranches_->cutflow_perevt->Fill(3);
+    nBranches_->cutflow_perevt->Fill(3); 
+    nBranches_->cutflow->Increment("D0 reco"); 
     
 
     //  std::cout << "D0 candidate found with mass = " << D0_tlv_highest.M() << std::endl;
@@ -1737,6 +1741,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(Ds_max_pt==-1) return false;
     nBranches_->cutflow_perevt->Fill(4);
 
+    nBranches_->cutflow->Increment("Dstar reco"); 
+
     std::cout << "(D0, Ds) candidates found with mass = (" << D0_tlv_highest.M() << " " << Ds_tlv_highest.M() << ")" << std::endl; 
     //std::cout << "Starts to build tau candidate out of " << numOfch << " pion candidates" << std::endl; // TODO: reenable 
 
@@ -1757,6 +1763,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     if(cands.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
+
+    nBranches_->cutflow->Increment("Tau reco"); 
 
   //    std::cout << "step1" << std::endl;
 
