@@ -5,6 +5,7 @@
 #include "TH1.h"
 #include <map>
 #include <vector>
+#include "TDirectory.h"
 
 
 class CutFlow 
@@ -28,33 +29,38 @@ public:
         wasSet = true; 
     }; 
 
-    void Increment(TString cutname) 
+    void Increment(TString cutname, Float_t step = 1.) 
     {
         auto it = std::find_if(cutyields.begin(), cutyields.end(), keymatch(cutname)); 
         if (it != cutyields.end()) 
         {
-            it->second++; 
+            it->second += step; 
         }
         else 
         {
-            cutyields.push_back(std::make_pair(cutname, 1)); 
+            cutyields.push_back(std::make_pair(cutname, step)); 
         }
     }; 
 
     bool WriteHistogram() 
     {
+        auto cachedir = gDirectory; 
+
         if (wasSet) 
         {
-            directory->cd(); 
+            directory->cd(); // TODO: cache the previous directory and restore it after writing 
         }
         TH1 *hist = GenerateHistogram(); 
         hist->Write(); 
+
+        cachedir->cd(); 
+
         return true; 
     }; 
 
     TH1* GenerateHistogram() 
     {
-        TH1* histo = new TH1F("cutflow", "Cut flow", cutyields.size(), -0.5, cutyields.size()-1); 
+        TH1* histo = new TH1F(histName, histTitle, cutyields.size(), -0.5, cutyields.size()-1); 
         for (unsigned int i=0; i<cutyields.size(); i++) 
         {
             histo->SetBinContent(i+1, cutyields.at(i).second); 
