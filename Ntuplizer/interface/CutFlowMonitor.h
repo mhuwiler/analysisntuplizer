@@ -6,6 +6,7 @@
 #include <map>
 #include <vector>
 #include "TDirectory.h"
+#include <iostream>
 
 
 class CutFlow 
@@ -21,7 +22,10 @@ public:
         cutyields.push_back(std::pair<TString, Int_t>(cutname, value)); 
     }; 
 
-    void sort(); 
+    void sort() 
+    {
+        std::sort(cutyields.begin(), cutyields.end(), sortbysecond); 
+    }; 
 
     void SetDirectory(TDirectory *const aDirectory) 
     {
@@ -60,7 +64,7 @@ public:
 
     TH1* GenerateHistogram() 
     {
-        TH1* histo = new TH1F(histName, histTitle, cutyields.size(), -0.5, cutyields.size()-1); 
+        TH1* histo = new TH1F(histName, histTitle, cutyields.size(), -0.5, cutyields.size()-1); // TODO: delete object
         for (unsigned int i=0; i<cutyields.size(); i++) 
         {
             histo->SetBinContent(i+1, cutyields.at(i).second); 
@@ -69,9 +73,34 @@ public:
         return histo; 
     }; 
 
-    void reset(); 
+    void Print() 
+    {
+        std::cout << "CutFlow: " << histTitle << std::endl; 
+        for (unsigned int i=0; i<cutyields.size(); i++) 
+        {
+            std::cout << "\t"+cutyields.at(i).first << ": " << cutyields.at(i).second << std::endl; 
+        }
+        if (cutyields.size()==0) std::cout << "[empty]" << std::endl; 
+        std::cout << std::endl; 
+    }
 
-    void clear(); 
+    static bool sortbysecond(const std::pair<TString, Int_t>& a, const std::pair<TString, Int_t>& b) 
+    {
+        return a.second > b.second; 
+    }
+
+    void reset() 
+    {
+        for (unsigned int i=0; i<cutyields.size(); i++) 
+        {
+            cutyields[i].second = 0; 
+        }
+    }; 
+
+    void clear() 
+    {
+        cutyields.clear(); 
+    }; 
 
 
 
