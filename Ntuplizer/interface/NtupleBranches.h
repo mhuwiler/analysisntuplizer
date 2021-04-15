@@ -53,6 +53,8 @@ public:
   TH1F* cutflow_perevt ;
   TH1F* hammer_width;
   CutFlow *cutflow; 
+  CutFlow *D0cutflow; 
+  CutFlow *Dstarcutflow; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;

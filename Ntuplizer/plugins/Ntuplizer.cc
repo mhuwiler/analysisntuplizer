@@ -112,6 +112,10 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->cutflow = new CutFlow("cutflow", "Cut flow generated with CutFlowMonitor", fs->getBareDirectory()); 
 
+  nBranches_->D0cutflow = new CutFlow("D0cutflow", "Cut flow for D0 reconstruction", fs->getBareDirectory()); 
+
+  nBranches_->Dstarcutflow = new CutFlow("Dstarcutflow", "Cut flow for Dstar reconstruction", fs->getBareDirectory()); 
+
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
   
   /* Histogram for genParticles */ 
@@ -256,6 +260,8 @@ Ntuplizer::~Ntuplizer()
    nTuplizers_.clear();
 
    nBranches_->cutflow->WriteHistogram(); 
+   nBranches_->D0cutflow->WriteHistogram(); 
+   nBranches_->Dstarcutflow->WriteHistogram(); 
    
    delete nBranches_;
    

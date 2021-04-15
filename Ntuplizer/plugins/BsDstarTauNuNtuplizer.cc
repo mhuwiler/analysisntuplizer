@@ -392,9 +392,13 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(const std
             pat::PackedCandidate pf2 = pfcollection[jjj];
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
+            nBranches_->D0cutflow->Increment("Initial"); 
+
             Int_t charge = pf1.charge() + pf2.charge();
 
             if(TMath::Abs(charge)!=0) continue;
+
+            nBranches_->D0cutflow->Increment("Charge matching"); 
 
       //      bool massflag = false;
 
@@ -431,11 +435,15 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(const std
                //   std::cout << "D0 mass = "<< D0_mass << std::endl;
                 if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
 
+                nBranches_->D0cutflow->Increment("D0 mass window"); 
+
 
                 //reconstructing a J/Psi decay
                 RefCountedKinematicTree D0Tree = kpvFitter.fit(D0Particles);
 
                 if(D0Tree->isEmpty() || !D0Tree->isValid() || !D0Tree->isConsistent()) continue;
+
+                nBranches_->D0cutflow->Increment("D0 kinematic fit"); 
 
                 //creating the particle fitter
                 KinematicParticleFitter csFitter;
@@ -450,10 +458,16 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(const std
                 D0cand.particle = D0Tree->currentParticle();
                 if(!D0cand.particle->currentState().isValid()) continue;
 
+                nBranches_->D0cutflow->Increment("D0 kinematic fit w. mass constraint"); 
+
                 D0cand.vertex = D0Tree->currentDecayVertex();
                 if(!D0cand.vertex->vertexIsValid()) continue;
 
+                nBranches_->D0cutflow->Increment("D0 valid vertex "); 
+
                 if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
+
+                nBranches_->D0cutflow->Increment("D0 verteex probability"); 
 
                 
                 D0cand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(D0cand, extrapolator, closestVertex); 
@@ -462,6 +476,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(const std
 
                 // 6.1.2020 commented out
                 if(D0cand.fls3d < 2) continue;
+
+                nBranches_->D0cutflow->Increment("D0 flight significance"); 
 
                 D0cand.pt = D0cand.particle->currentState().globalMomentum().perp();
 
@@ -505,12 +521,17 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
     for (auto D0cand : D0cands) 
     { 
+        nBranches_->Dstarcutflow->Increment("Initial"); 
 
         for(int kkk = 0; kkk <numCand; kkk ++)
         {
             if(kkk==D0cand.kidx || kkk == D0cand.pidx) continue;    
 
+            nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
+
             pat::PackedCandidate pf = pfcandidates[kkk];    
+
+            nBranches_->Dstarcutflow->Increment("Dstar charge"); 
 
             if(pf.charge()!=D0cand.qp) continue;    
 
@@ -541,10 +562,14 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
         //    std::cout << "Ds mass = " << Ds_mass << std::endl;
             if(!(Ds_mass < (mass_Dstar + 0.03) && Ds_mass > (mass_Dstar - 0.03))) continue; 
 
+            nBranches_->Dstarcutflow->Increment("Dstar mass window"); 
+
             //reconstructing a J/Psi decay
             RefCountedKinematicTree DsTree = kpvFitter.fit(DstarParticles); 
 
             if(DsTree->isEmpty() || !DsTree->isValid() || !DsTree->isConsistent()) continue;    
+
+            nBranches_->Dstarcutflow->Increment("Dstar kinematic fit"); 
 
             //creating the particle fitter
             KinematicParticleFitter csFitter;   
@@ -559,10 +584,16 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
             Dstarcand.particle = DsTree->currentParticle();
             if(!Dstarcand.particle->currentState().isValid()) continue; 
 
+            nBranches_->Dstarcutflow->Increment("Dstar kinematic fit w. mass constraint"); 
+
             Dstarcand.vertex = DsTree->currentDecayVertex();
             if(!Dstarcand.vertex->vertexIsValid()) continue;    
 
+            nBranches_->Dstarcutflow->Increment("Dstar valid vertex "); 
+
             if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue;  
+
+            nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
             Dstarcand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(Dstarcand, extrapolator, closestVertex);    
 
@@ -570,6 +601,8 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
             // 6.1.2020 commented out
             if(Dstarcand.fls3d < 2) continue;   
+
+            nBranches_->Dstarcutflow->Increment("Dstar flight significance"); 
 
             Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();  
     
