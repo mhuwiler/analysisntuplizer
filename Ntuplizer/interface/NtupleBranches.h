@@ -28,6 +28,7 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "TMatrixD.h"
 #include "TMatrix.h"
+#include "../interface/CutFlowMonitor.h"
 
 #include "TTree.h"
 #include "TLorentzVector.h"
@@ -51,6 +52,7 @@ public:
   /* Cutflow */
   TH1F* cutflow_perevt ;
   TH1F* hammer_width;
+  CutFlow *cutflow; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;
