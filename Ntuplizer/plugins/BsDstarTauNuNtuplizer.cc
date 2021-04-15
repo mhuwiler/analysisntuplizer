@@ -392,13 +392,13 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(const std
             pat::PackedCandidate pf2 = pfcollection[jjj];
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
-            nBranches_->D0cutflow->Increment("Initial"); 
+            nBranches_->D0cutflow->Increment("Initial", 2); 
 
             Int_t charge = pf1.charge() + pf2.charge();
 
             if(TMath::Abs(charge)!=0) continue;
 
-            nBranches_->D0cutflow->Increment("Charge matching"); 
+            nBranches_->D0cutflow->Increment("Charge matching", 2); 
 
       //      bool massflag = false;
 
