@@ -500,22 +500,16 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 {
     DstarCandidate myCand; 
 
-    Int_t kidx = D0cand.kidx; 
-    Int_t pidx = D0cand.pidx; 
-
-    TLorentzVector D0_tlv_highest = D0cand.vector;  // TODO: access directly 
-    RefCountedKinematicParticle D0_part_rec = D0cand.particle;
-    Int_t qp = D0cand.qp; 
 
     Int_t numCand = static_cast<size_t>(pfcandidates.size()); 
 
     for(int kkk = 0; kkk <numCand; kkk ++)
     {
-        if(kkk==kidx || kkk == pidx) continue;
+        if(kkk==D0cand.kidx || kkk == D0cand.pidx) continue;
 
         pat::PackedCandidate pf = pfcandidates[kkk];
 
-        if(pf.charge()!=qp) continue;
+        if(pf.charge()!=D0cand.qp) continue;
 
         DstarCandidate Dstarcand; 
 
@@ -524,7 +518,7 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
     //    DstarParticles.push_back(pFactory.particle(tracks[kidx], kaon_mass, chi, ndf, kaon_sigma));
     //    DstarParticles.push_back(pFactory.particle(tracks[pidx], pion_mass, chi, ndf, pion_sigma));
         DstarParticles.push_back(pFactory.particle(tracks[kkk], pion_mass, chi, ndf, pion_sigma));
-        DstarParticles.push_back(D0_part_rec);
+        DstarParticles.push_back(D0cand.particle);
 
 
     //    TLorentzVector tlv_D0;
@@ -537,7 +531,7 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         tlv_spion.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), pion_mass);
     //    TLorentzVector tlv_Ds = tlv_D0 + tlv_spion;
-        Dstarcand.vector = D0_tlv_highest + tlv_spion;
+        Dstarcand.vector = D0cand.vector + tlv_spion;
         Float_t Ds_mass = Dstarcand.mass(); 
 
     //    Float_t Dsmass = Ds_part->currentState().mass();
