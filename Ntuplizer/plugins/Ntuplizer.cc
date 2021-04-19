@@ -262,6 +262,15 @@ Ntuplizer::~Ntuplizer()
    nBranches_->cutflow->WriteHistogram(); 
    nBranches_->D0cutflow->WriteHistogram(); 
    nBranches_->Dstarcutflow->WriteHistogram(); 
+
+   nBranches_->D0cutflow->Print(); 
+   nBranches_->D0cutflow->sort(); 
+   nBranches_->D0cutflow->Print(); 
+   nBranches_->D0cutflow->reset(); 
+   nBranches_->D0cutflow->Print(); 
+   nBranches_->D0cutflow->clear(); 
+   nBranches_->D0cutflow->Print(); 
+   
    
    delete nBranches_;
    
