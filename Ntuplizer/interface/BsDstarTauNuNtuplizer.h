@@ -143,13 +143,12 @@ public:
 
     std::tuple<Float_t, TransientVertex> vertexProb(const std::vector<reco::TransientTrack>& tracks); 
 
-    particle_cand calculateIPvariables(AnalyticalImpactPointExtrapolator extrapolator, 
-		RefCountedKinematicParticle particle, 
-		RefCountedKinematicVertex vertex, 
-		reco::Vertex wrtVertex); 
+    void calculateIPvariables(Candidate& cand, 
+        const AnalyticalImpactPointExtrapolator& extrapolator, 
+		const reco::Vertex& wrtVertex); 
   
     std::pair<bool, Measurement1D> absoluteImpactParameter(const TrajectoryStateOnSurface& tsos, 
-		RefCountedKinematicVertex vertex, 
+		const RefCountedKinematicVertex& vertex, 
 		VertexDistance& distanceComputer); 
 
 

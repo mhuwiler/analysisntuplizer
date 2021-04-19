@@ -131,7 +131,7 @@ void helper::printout(const RefCountedKinematicTree& myTree){
 }
 
 
-particle_cand helper::calculateIPvariables(
+Candidate helper::calculateIPvariables(
 					   AnalyticalImpactPointExtrapolator extrapolator,
 					   RefCountedKinematicParticle particle,
 					   RefCountedKinematicVertex vertex,
@@ -184,7 +184,7 @@ particle_cand helper::calculateIPvariables(
         alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag());
     }
 
-    particle_cand cand = {
+    Candidate cand = {
         lip,
         lips,
         pvip, 
