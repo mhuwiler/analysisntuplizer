@@ -252,7 +252,7 @@ std::tuple<Float_t, TransientVertex> BsDstarTauNuNtuplizer::vertexProb( const st
 
 //adapt absoluteImpactParameter functionality for RefCountedKinematicVertex
 std::pair<bool, Measurement1D> BsDstarTauNuNtuplizer::absoluteImpactParameter(const TrajectoryStateOnSurface& tsos,
-    RefCountedKinematicVertex vertex,
+    const RefCountedKinematicVertex& vertex,
     VertexDistance& distanceComputer)
 {
     if (!tsos.isValid())
@@ -270,13 +270,12 @@ std::pair<bool, Measurement1D> BsDstarTauNuNtuplizer::absoluteImpactParameter(co
 
 
 
-particle_cand BsDstarTauNuNtuplizer::calculateIPvariables(AnalyticalImpactPointExtrapolator extrapolator,
-    RefCountedKinematicParticle particle,
-    RefCountedKinematicVertex vertex,
-    reco::Vertex wrtVertex)
+void BsDstarTauNuNtuplizer::calculateIPvariables(Candidate& cand, 
+    const AnalyticalImpactPointExtrapolator& extrapolator,
+    const reco::Vertex& wrtVertex)
 {
 
-    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(), RecoVertex::convertPos(wrtVertex.position()));
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(cand.particle->currentState().freeTrajectoryState(), RecoVertex::convertPos(wrtVertex.position()));
 
 
     VertexDistance3D a3d;
@@ -285,46 +284,46 @@ particle_cand BsDstarTauNuNtuplizer::calculateIPvariables(AnalyticalImpactPointE
     std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
 
     // flight length
-    Float_t fl3d = a3d.distance(wrtVertex, vertex->vertexState()).value();
-    Float_t fl3de = a3d.distance(wrtVertex, vertex->vertexState()).error();
-    Float_t fls3d = -1;
+    cand.setFL(a3d.distance(wrtVertex, cand.vertex->vertexState()).value());
+    Float_t fl3de = a3d.distance(wrtVertex, cand.vertex->vertexState()).error();
 
-    if(fl3de!=0) fls3d = fl3d/fl3de;
+    if(fl3de!=0) cand.setFLsig(cand.FL()/fl3de);
+    else cand.setFLsig(-999.); 
 
     // longitudinal impact parameters
-    Float_t lip = currentIp.second.value();
+    cand.setLIP(currentIp.second.value());
     Float_t lipe = currentIp.second.error();
-    Float_t lips = -1;
 
-    if(lipe!=0) lips = lip/lipe;
+    if(lipe!=0) cand.setLIPsig(cand.LIP()/lipe);
+    else cand.setLIPsig(-999.);
 
     // impact parameter to the PV
-    Float_t pvip = cur3DIP.second.value();
+    cand.setPVIP(cur3DIP.second.value());
     Float_t pvipe = cur3DIP.second.error();
-    Float_t pvips = -1;
 
-    if(pvipe!=0) pvips = pvip/pvipe;
+    if(pvipe!=0) cand.setPVIPsig(cand.PVIP()/pvipe);
+    else cand.setPVIPsig(-999.);
 
     // opening angle
-    TVector3 plab = TVector3(particle->currentState().globalMomentum().x(),
-    particle->currentState().globalMomentum().y(),
-    particle->currentState().globalMomentum().z());
+    const TVector3 plab = TVector3(cand.particle->currentState().globalMomentum().x(),
+    cand.particle->currentState().globalMomentum().y(),
+    cand.particle->currentState().globalMomentum().z());
 
-    const TVector3 tv3diff = TVector3(vertex->vertexState().position().x() - wrtVertex.position().x(),
-        vertex->vertexState().position().y() - wrtVertex.position().y(),
-        vertex->vertexState().position().z() - wrtVertex.position().z());
-
-    Float_t alpha = -1;
+    const TVector3 tv3diff = TVector3(cand.vertex->vertexState().position().x() - wrtVertex.position().x(),
+        cand.vertex->vertexState().position().y() - wrtVertex.position().y(),
+        cand.vertex->vertexState().position().z() - wrtVertex.position().z());
 
     if(plab.Mag() != 0. && tv3diff.Mag()!=0)
     {
-        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag());
+        cand.setAlpha(plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()));
+    }
+    else 
+    {
+        cand.setAlpha(-999.); 
     }
 
-    particle_cand cand = {lip, lips, pvip, pvips, fl3d, fls3d, alpha};
+    //cand = {lip, lips, pvip, pvips, fl3d, fls3d, alpha};
 
-
-    return cand;
 }
 
 
@@ -378,36 +377,24 @@ bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTt
     return isTriggered; 
 }
 
-D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator) 
+D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& tracks, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
-    //////////////////////////////
-    // constructing phi meson ...
+    // Constructing the D0 candidate
 
 
-    //  std::cout << "Starts to build D* meson out of " << numOfch_pre << " pion candidates" << std::endl;
-    Int_t numOfch_pre = static_cast<size_t>(pfcollection_pre.size()); 
+    //  std::cout << "Starts to build D* meson out of " << numCand << " pion candidates" << std::endl;
+    Int_t numCand = static_cast<size_t>(pfcollection.size()); 
 
-    //   particle_cand Phi_cand;
-    RefCountedKinematicParticle D0_part_rec;    // TODO: cleanup this 
-    RefCountedKinematicVertex D0_vertex_rec;
-    particle_cand D0cand_rec;
-    Float_t D0_max_pt = -1;
-    TLorentzVector D0_tlv_highest;
-    //  Float_t D0_vprob_highest = -9;
-    Int_t kidx = -1;
-    Int_t pidx = -1;
-    Int_t qk = -9;
-    Int_t qp = -9;
     D0Candidate myCand; 
 
-    for(int iii = 0; iii < numOfch_pre; iii ++)
+    for(int iii = 0; iii < numCand; iii ++)
     {
-        pat::PackedCandidate pf1 = pfcollection_pre[iii];
+        pat::PackedCandidate pf1 = pfcollection[iii];
     //    const reco::Track pf1_track = pf1.pseudoTrack();
 
-        for(int jjj = iii+1; jjj < numOfch_pre; jjj ++)
+        for(int jjj = iii+1; jjj < numCand; jjj ++)
         {
-            pat::PackedCandidate pf2 = pfcollection_pre[jjj];
+            pat::PackedCandidate pf2 = pfcollection[jjj];
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
             nBranches_->D0cutflow->Increment("Initial", 2); 
@@ -422,6 +409,7 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 
             for(int kp=0; kp<2; kp++)
             {
+                D0Candidate D0cand;
 
                 TLorentzVector tlv_kaon;
                 TLorentzVector tlv_pion;
@@ -430,8 +418,8 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 
                 if(kp==0)
                 {
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], kaon_mass, chi, ndf, kaon_sigma));
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], pion_mass, chi, ndf, pion_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[iii], kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[jjj], pion_mass, chi, ndf, pion_sigma));
 
                     tlv_kaon.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
                     tlv_pion.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
@@ -439,16 +427,16 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
                 }
                 else
                 {
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[jjj], kaon_mass, chi, ndf, kaon_sigma));
-                    D0Particles.push_back(pFactory.particle(mytracks_pre[iii], pion_mass, chi, ndf, pion_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[jjj], kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[iii], pion_mass, chi, ndf, pion_sigma));
 
                     tlv_pion.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_pion);
                     tlv_kaon.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_kaon);
                 }
 
-                TLorentzVector tlv_D0 = tlv_kaon + tlv_pion;
+                D0cand.vector = tlv_kaon + tlv_pion;
                 //  Float_t D0_mass = D0_part->currentState().mass();
-                Float_t D0_mass = tlv_D0.M();
+                Float_t D0_mass = D0cand.vector.M();
                //   std::cout << "D0 mass = "<< D0_mass << std::endl;
                 if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
 
@@ -466,28 +454,27 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
                 KinematicParticleFitter csFitter;
 
                 // creating the constraint
-                KinematicConstraint* D0_constraint = new MassKinematicConstraint(d0_mass, d0_sigma);
+                KinematicConstraint* D0_constraint = new MassKinematicConstraint(d0_mass, d0_sigma);    // TODO: put outside function 
                 //the constrained fit
                 D0Tree = csFitter.fit(D0_constraint, D0Tree);
 
                 //getting the J/Psi KinematicParticle
                 D0Tree->movePointerToTheTop();
-                RefCountedKinematicParticle D0_part = D0Tree->currentParticle();
-                if(!D0_part->currentState().isValid()) continue;
+                D0cand.particle = D0Tree->currentParticle();
+                if(!D0cand.particle->currentState().isValid()) continue;
 
                 nBranches_->D0cutflow->Increment("D0 kinematic fit w. mass constraint"); 
 
-                RefCountedKinematicVertex D0_vertex = D0Tree->currentDecayVertex();
-                if(!D0_vertex->vertexIsValid()) continue;
+                D0cand.vertex = D0Tree->currentDecayVertex();
+                if(!D0cand.vertex->vertexIsValid()) continue;
 
                 nBranches_->D0cutflow->Increment("D0 valid vertex "); 
 
-                if(TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom()) <= 0.1) continue;
+                if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
 
                 nBranches_->D0cutflow->Increment("D0 verteex probability"); 
 
-                particle_cand D0cand;
-                D0cand = calculateIPvariables(extrapolator, D0_part, D0_vertex, closestVertex);
+                D0cand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(D0cand, extrapolator, closestVertex); 
 
                 //    if(Taucand.fls3d < 3) continue;
 
@@ -496,7 +483,7 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 
                 nBranches_->D0cutflow->Increment("D0 flight significance"); 
 
-                Float_t D0_pt = D0_part->currentState().globalMomentum().perp();
+                D0cand.pt = D0cand.particle->currentState().globalMomentum().perp();
 
 
 
@@ -509,21 +496,18 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 
 
 
-                if(D0_max_pt < D0_pt)
+                if(myCand.pt < D0cand.pt)   // TODO: save all candidates 
                 {
-                    D0_max_pt = D0_pt;
-                    D0cand_rec = D0cand;
-                    D0_vertex_rec = D0_vertex;
-                    kidx = (kp==0 ? iii : jjj);
-                    pidx = (kp==0 ? jjj : iii);
-                    D0_tlv_highest = tlv_D0;
+                    D0cand.kidx = (kp==0 ? iii : jjj);
+                    D0cand.pidx = (kp==0 ? jjj : iii);
                     //      D0_vprob_highest = TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom());
-                    D0_part_rec = D0_part;
-                    qk = (kp==0 ? pf1.charge() : pf2.charge());
-                    qp = (kp==0 ? pf2.charge() : pf1.charge());
+                    D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
+                    D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    myCand = D0Candidate(D0_part, D0_vertex, D0cand, tlv_D0, D0_pt, kidx, pidx, qk, qp); 
+                    myCand = D0cand; 
                 }
+
+                delete D0_constraint; 
             }
         }
     }
@@ -532,17 +516,8 @@ D0Candidate BsDstarTauNuNtuplizer::reconstructD0Candidate(const std::vector<pat:
 }
 
 
-DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator) 
+DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcandidates, const std::vector<reco::TransientTrack>& tracks, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
-    RefCountedKinematicParticle Ds_part_rec;
-    RefCountedKinematicVertex Ds_vertex_rec;
-    particle_cand Dscand_rec;
-    Float_t Ds_max_pt = -1;
-    TLorentzVector Ds_tlv_highest;
-    //  Float_t Ds_vprob_highest = -9;
-    //Int_t sidx = -1;
-    Int_t qsp = -9;
-
     DstarCandidate myCand; 
 
     Int_t kidx = D0cand.kidx; 
@@ -552,9 +527,9 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
     RefCountedKinematicParticle D0_part_rec = D0cand.particle;
     Int_t qp = D0cand.qp; 
 
-    Int_t numOfch_pre = static_cast<size_t>(pfcollection_pre.size()); 
+    Int_t numCand = static_cast<size_t>(pfcandidates.size()); 
 
-    for(int kkk = 0; kkk <numOfch_pre; kkk ++)
+    for(int kkk = 0; kkk <numCand; kkk ++)
     {
         nBranches_->Dstarcutflow->Increment("Initial"); 
 
@@ -562,17 +537,19 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
 
-        pat::PackedCandidate pf = pfcollection_pre[kkk];
+        pat::PackedCandidate pf = pfcandidates[kkk];
 
         if(pf.charge()!=qp) continue; 
 
         nBranches_->Dstarcutflow->Increment("Dstar charge"); 
 
+        DstarCandidate Dstarcand; 
+
         std::vector<RefCountedKinematicParticle> DstarParticles;
 
-    //    DstarParticles.push_back(pFactory.particle(mytracks_pre[kidx], kaon_mass, chi, ndf, kaon_sigma));
-    //    DstarParticles.push_back(pFactory.particle(mytracks_pre[pidx], pion_mass, chi, ndf, pion_sigma));
-        DstarParticles.push_back(pFactory.particle(mytracks_pre[kkk], pion_mass, chi, ndf, pion_sigma));
+    //    DstarParticles.push_back(pFactory.particle(tracks[kidx], kaon_mass, chi, ndf, kaon_sigma));
+    //    DstarParticles.push_back(pFactory.particle(tracks[pidx], pion_mass, chi, ndf, pion_sigma));
+        DstarParticles.push_back(pFactory.particle(tracks[kkk], pion_mass, chi, ndf, pion_sigma));
         DstarParticles.push_back(D0_part_rec);
 
 
@@ -586,8 +563,8 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         tlv_spion.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), pion_mass);
     //    TLorentzVector tlv_Ds = tlv_D0 + tlv_spion;
-        TLorentzVector tlv_Ds = D0_tlv_highest + tlv_spion;
-        Float_t Ds_mass = tlv_Ds.M();
+        Dstarcand.vector = D0_tlv_highest + tlv_spion;
+        Float_t Ds_mass = Dstarcand.mass(); 
 
     //    Float_t Dsmass = Ds_part->currentState().mass();
     //    std::cout << "Ds mass = " << Ds_mass << std::endl;
@@ -612,31 +589,31 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         //getting the J/Psi KinematicParticle
         DsTree->movePointerToTheTop();
-        RefCountedKinematicParticle Ds_part = DsTree->currentParticle();
-        if(!Ds_part->currentState().isValid()) continue;
+        Dstarcand.particle = DsTree->currentParticle();
+        if(!Dstarcand.particle->currentState().isValid()) continue;
 
         nBranches_->Dstarcutflow->Increment("Dstar kinematic fit w. mass constraint"); 
 
-        RefCountedKinematicVertex Ds_vertex = DsTree->currentDecayVertex();
-        if(!Ds_vertex->vertexIsValid()) continue;
+        Dstarcand.vertex = DsTree->currentDecayVertex();
+        if(!Dstarcand.vertex->vertexIsValid()) continue;
 
         nBranches_->Dstarcutflow->Increment("Dstar valid vertex "); 
 
-        if(TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom()) <= 0.1) continue;
+        if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue;
 
         nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
-        particle_cand Dscand;
-        Dscand = calculateIPvariables(extrapolator, Ds_part, Ds_vertex, closestVertex);
+        Dstarcand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(Dstarcand, extrapolator, closestVertex);
+
 
         //    if(Taucand.fls3d < 3) continue;
 
         // 6.1.2020 commented out
-        if(Dscand.fls3d < 2) continue;
+        if(Dstarcand.fls3d < 2) continue;
 
         nBranches_->Dstarcutflow->Increment("Dstar flight significance"); 
 
-        Float_t Ds_pt = Ds_part->currentState().globalMomentum().perp();
+        Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();
 
 
         //    std::vector< RefCountedKinematicParticle > children = DsTree->finalStateParticles();
@@ -648,18 +625,14 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
         //    math::PtEtaPhiMLorentzVector tlv_Ds = part1 + part2;
 
-        if(Ds_max_pt < Ds_pt)
+        if(myCand.pt < Dstarcand.pt)
         {
-            Ds_max_pt = Ds_pt;
-            Dscand_rec = Dscand;
-            Ds_part_rec = Ds_part;
-            Ds_vertex_rec = Ds_vertex;
-            Ds_tlv_highest = tlv_Ds;
         //      Ds_vprob_highest = TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom());
             //sidx = kkk;
-            qsp = pf.charge(); 
+            Dstarcand.qsp = pf.charge(); 
+            Dstarcand.D0 = D0cand; 
 
-            myCand = DstarCandidate(Ds_part, Ds_vertex, Dscand, tlv_Ds, Ds_pt, kkk, qsp, D0cand); 
+            myCand = Dstarcand; 
         }
     }
 
@@ -987,7 +960,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     }
 
     // retrieve gen. information
-    //Int_t numOfch_pre = (size_t)pfcollection_pre.size();
+    //Int_t numCand = (size_t)pfcollection_pre.size();
     Int_t numOfch = static_cast<size_t>(pfcollection.size()); 
 
 
@@ -1241,8 +1214,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //
                //     math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
 
-                particle_cand Taucand;
-                Taucand = calculateIPvariables(extrapolator, tau_part, tau_vertex, closestVertex);
+                Candidate Taucand;
+                Taucand = helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, closestVertex);
 
                //     if(Taucand.fls3d < 3) continue;
 
@@ -1292,8 +1265,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     const auto& Taucand = bc_children.at(0);
                //     const auto& JPcand = bc_children.at(1);
 
-                particle_cand Bcand;
-                Bcand = calculateIPvariables(extrapolator, bc_part, bc_vertex, closestVertex);
+                Candidate Bcand;
+                Bcand = helper::calculateIPvariables(extrapolator, bc_part, bc_vertex, closestVertex);
 
 
                 std::vector< RefCountedKinematicParticle > bc_children = bcTree->finalStateParticles();
@@ -1780,7 +1753,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     RefCountedKinematicParticle D0_part_rec = D0cand.particle;  // TODO: cleanup this hack !!!   
     RefCountedKinematicVertex D0_vertex_rec = D0cand.vertex;
-    particle_cand D0cand_rec = D0cand.candidate;
+    //Candidate D0cand_rec = D0cand.candidate;
     Float_t D0_max_pt = D0cand.pt;
     TLorentzVector D0_tlv_highest = D0cand.vector;
     Int_t kidx = D0cand.kidx;
@@ -1805,7 +1778,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     DstarCandidate Dstarcand = reconstructDstarCandidate(pfcollection_pre, mytracks_pre, D0cand, extrapolator); 
     RefCountedKinematicParticle Ds_part_rec = Dstarcand.particle;
     RefCountedKinematicVertex Ds_vertex_rec = Dstarcand.vertex;
-    particle_cand Dscand_rec = Dstarcand.candidate;
+    //Candidate Dscand_rec = Dstarcand.candidate;
     Float_t Ds_max_pt = Dstarcand.pt;
     TLorentzVector Ds_tlv_highest = Dstarcand.vector;
     Int_t sidx = Dstarcand.spidx;
@@ -2105,13 +2078,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_D0_phi.push_back(D0_part_rec->currentState().globalMomentum().phi());
 	nBranches_->BsDstarTauNu_D0_mass.push_back(D0_part_rec->currentState().mass());
 	nBranches_->BsDstarTauNu_D0_vprob.push_back(TMath::Prob(D0_part_rec->chiSquared(), D0_part_rec->degreesOfFreedom()));
-	nBranches_->BsDstarTauNu_D0_lip.push_back(D0cand_rec.lip);
-	nBranches_->BsDstarTauNu_D0_lips.push_back(D0cand_rec.lips);
-	nBranches_->BsDstarTauNu_D0_pvip.push_back(D0cand_rec.pvip);
-	nBranches_->BsDstarTauNu_D0_pvips.push_back(D0cand_rec.pvips);
-	nBranches_->BsDstarTauNu_D0_fl3d.push_back(D0cand_rec.fl3d);
-	nBranches_->BsDstarTauNu_D0_fls3d.push_back(D0cand_rec.fls3d);
-	nBranches_->BsDstarTauNu_D0_alpha.push_back(D0cand_rec.alpha);
+	nBranches_->BsDstarTauNu_D0_lip.push_back(D0cand.lip);
+	nBranches_->BsDstarTauNu_D0_lips.push_back(D0cand.lips);
+	nBranches_->BsDstarTauNu_D0_pvip.push_back(D0cand.pvip);
+	nBranches_->BsDstarTauNu_D0_pvips.push_back(D0cand.pvips);
+	nBranches_->BsDstarTauNu_D0_fl3d.push_back(D0cand.fl3d);
+	nBranches_->BsDstarTauNu_D0_fls3d.push_back(D0cand.fls3d);
+	nBranches_->BsDstarTauNu_D0_alpha.push_back(D0cand.alpha);
 	nBranches_->BsDstarTauNu_D0_vx.push_back(D0_vertex_rec->vertexState().position().x());
 	nBranches_->BsDstarTauNu_D0_vy.push_back(D0_vertex_rec->vertexState().position().y());
 	nBranches_->BsDstarTauNu_D0_vz.push_back(D0_vertex_rec->vertexState().position().z());
@@ -2124,13 +2097,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_Ds_phi.push_back(Ds_part_rec->currentState().globalMomentum().phi());
 	nBranches_->BsDstarTauNu_Ds_mass.push_back(Ds_part_rec->currentState().mass());
 	nBranches_->BsDstarTauNu_Ds_vprob.push_back(TMath::Prob(Ds_part_rec->chiSquared(), Ds_part_rec->degreesOfFreedom()));
-	nBranches_->BsDstarTauNu_Ds_lip.push_back(Dscand_rec.lip);
-	nBranches_->BsDstarTauNu_Ds_lips.push_back(Dscand_rec.lips);
-	nBranches_->BsDstarTauNu_Ds_pvip.push_back(Dscand_rec.pvip);
-	nBranches_->BsDstarTauNu_Ds_pvips.push_back(Dscand_rec.pvips);
-	nBranches_->BsDstarTauNu_Ds_fl3d.push_back(Dscand_rec.fl3d);
-	nBranches_->BsDstarTauNu_Ds_fls3d.push_back(Dscand_rec.fls3d);
-	nBranches_->BsDstarTauNu_Ds_alpha.push_back(Dscand_rec.alpha);
+	nBranches_->BsDstarTauNu_Ds_lip.push_back(Dstarcand.lip);
+	nBranches_->BsDstarTauNu_Ds_lips.push_back(Dstarcand.lips);
+	nBranches_->BsDstarTauNu_Ds_pvip.push_back(Dstarcand.pvip);
+	nBranches_->BsDstarTauNu_Ds_pvips.push_back(Dstarcand.pvips);
+	nBranches_->BsDstarTauNu_Ds_fl3d.push_back(Dstarcand.fl3d);
+	nBranches_->BsDstarTauNu_Ds_fls3d.push_back(Dstarcand.fls3d);
+	nBranches_->BsDstarTauNu_Ds_alpha.push_back(Dstarcand.alpha);
 	nBranches_->BsDstarTauNu_Ds_vx.push_back(Ds_vertex_rec->vertexState().position().x());
 	nBranches_->BsDstarTauNu_Ds_vy.push_back(Ds_vertex_rec->vertexState().position().y());
 	nBranches_->BsDstarTauNu_Ds_vz.push_back(Ds_vertex_rec->vertexState().position().z());
