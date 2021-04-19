@@ -168,8 +168,8 @@ public:
 
     bool checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& finalTriggerName); 
 
-    D0Candidate reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
-    DstarCandidate reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const D0Candidate& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<D0Candidate> reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    DstarCandidate reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<taucand> reconstructTauCandidate(edm::Event const & event, std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 
