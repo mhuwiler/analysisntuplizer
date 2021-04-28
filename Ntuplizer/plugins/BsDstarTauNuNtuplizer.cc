@@ -521,10 +521,10 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
     for (auto D0cand : D0cands) 
     { 
-        nBranches_->Dstarcutflow->Increment("Initial"); 
-
         for(int kkk = 0; kkk <numCand; kkk ++)
         {
+            nBranches_->Dstarcutflow->Increment("Initial"); 
+
             if(kkk==D0cand.kidx || kkk == D0cand.pidx) continue;    
 
             nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
@@ -1531,8 +1531,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<std::string> finalTriggerName; 
     bool isTriggered = checkTriggers(HLTtriggers_, trigNames, finalTriggerName); 
 
+    nBranches_->cutflow->Increment("Initial"); 
+
     if(!isTriggered) return false; //TODO: really? 
     nBranches_->cutflow_perevt->Fill(1);
+
+    nBranches_->cutflow->Increment("Triggered"); 
+
 
     // evt Triggered
 
@@ -1624,6 +1629,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(!(muoncollection.size() >= 1)) return false;
     nBranches_->cutflow_perevt->Fill(2);
 
+    nBranches_->cutflow->Increment("Muon trigger match"); 
+
 
     // Identifying the muon vertex 
 
@@ -1643,7 +1650,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     Float_t max_dz = 999;
 
     // Initial number of events 
-    nBranches_->cutflow->Increment("Initial"); 
+    
 
     // Looping over all vertices and finding the colosest in z 
 
