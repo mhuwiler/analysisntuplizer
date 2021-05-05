@@ -1013,10 +1013,19 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_tau_pi3_eta", &BsDstarTauNu_tau_pi3_eta );
     tree_->Branch("BsDstarTauNu_tau_pi3_phi", &BsDstarTauNu_tau_pi3_phi );
     tree_->Branch("BsDstarTauNu_tau_pi3_mass", &BsDstarTauNu_tau_pi3_mass );
-    tree_->Branch("tau_doca", &tau_doca); 
-    tree_->Branch("tau_docaerror", &tau_docaerror); 
-    tree_->Branch("tau_docasigma", &tau_docasigma); 
-    tree_->Branch("tau_tracks_dR_Dstar", &tau_tracks_dR_Dstar); 
+    tree_->Branch("track_doca", &tau_doca); 
+    tree_->Branch("track_docaerror", &tau_docaerror); 
+    tree_->Branch("track_docasigma", &tau_docasigma); 
+    tree_->Branch("track_tracks_dR_Dstar", &tau_tracks_dR_Dstar); 
+    tree_->Branch("track_doca2D", &tau_doca2D); 
+    tree_->Branch("track_doca2Derror", &tau_doca2Derror); 
+    tree_->Branch("track_doca2Dsigma", &tau_doca2Dsigma); 
+    tree_->Branch("track_track_pvAssociationQuality", &tau_track_pvAssociationQuality); 
+    tree_->Branch("track_pt", &track_pt); 
+    tree_->Branch("track_eta", &track_eta); 
+    tree_->Branch("track_phi", &track_phi); 
+    tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
+    tree_->Branch("track_dzToPV", &track_dzToPV); 
 
 
     tree_->Branch("BsDstarTauNu_PV_vx", &BsDstarTauNu_PV_vx );
@@ -2076,6 +2085,15 @@ void NtupleBranches::reset( void ){
   tau_docaerror.clear(); 
   tau_docasigma.clear(); 
   tau_tracks_dR_Dstar.clear(); 
+  tau_doca2D.clear(); 
+  tau_doca2Derror.clear(); 
+  tau_doca2Dsigma.clear(); 
+  tau_track_pvAssociationQuality.clear(); 
+  track_pt.clear(); 
+  track_eta.clear(); 
+  track_phi.clear(); 
+  track_isAssociatedToPV.clear(); 
+  track_dzToPV.clear(); 
 
   BsDstarTauNu_B_pt.clear();
   BsDstarTauNu_B_eta.clear();

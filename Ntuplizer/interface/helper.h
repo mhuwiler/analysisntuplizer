@@ -185,7 +185,7 @@ class helper{
 								   RefCountedKinematicVertex vertex);
   
 
-  std::pair<bool, Measurement1D> signedTransverseImpactParameter(const TrajectoryStateOnSurface& tsos,
+  static std::pair<bool, Measurement1D> signedTransverseImpactParameter(const TrajectoryStateOnSurface& tsos,
 								 RefCountedKinematicVertex vertex,
 								 reco::Vertex wrtVertex);
 

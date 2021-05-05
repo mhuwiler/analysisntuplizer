@@ -904,6 +904,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
             TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
             std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, closestVertex);
+            //VertexDistance3D distanceComputer;
+            std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, closestVertex);
 
             Float_t doca3d = _cur3DIP_pf.second.value();
             Float_t doca3de = _cur3DIP_pf.second.error();
@@ -915,6 +917,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             // TODO: check deltaR Dstar pi track 
             Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());  
+
+            Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==closestVertex.position().z());
+            Float_t deltaZtoPV = pf.vz() - closestVertex.position().z();
 
             // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
 
@@ -933,6 +938,18 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             nBranches_->tau_docaerror.push_back(doca3de); 
             nBranches_->tau_docasigma.push_back(doca3ds); 
             nBranches_->tau_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
+            nBranches_->tau_doca2D.push_back(ip2D.second.value()); 
+            nBranches_->tau_doca2Derror.push_back(ip2D.second.error()); 
+            nBranches_->tau_docasigma.push_back(ip2D.second.significance()); 
+            nBranches_->track_eta.push_back(pf.eta()); 
+            nBranches_->track_pt.push_back(pf.pt()); 
+            nBranches_->track_phi.push_back(pf.phi()); 
+            nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
+            nBranches_->track_dzToPV.push_back(deltaZtoPV); 
+
+            // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
+
+
 
       //      Float_t _dR1 = reco::deltaR(pf.eta(), pf.phi(),
       //                  mu1_fit->eta(), mu1_fit->phi());
@@ -1536,8 +1553,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(!isTriggered) return false; //TODO: really? 
     nBranches_->cutflow_perevt->Fill(1);
 
-    nBranches_->cutflow->Increment("Triggered"); 
-
+    nBranches_->cutflow->Increment("Initial"); 
+    
 
     // evt Triggered
 
@@ -1808,7 +1825,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
   //    std::cout << "step1" << std::endl;
 
-    for(int ic=0; ic < (int)cands.size() && ic < 1; ic++)
+    for(int ic=0; ic < (int)cands.size() or ic < 1; ic++)
     {
   		Int_t _idx1 = cands[ic].cand_tau_id1;
   		Int_t _idx2 = cands[ic].cand_tau_id2;
