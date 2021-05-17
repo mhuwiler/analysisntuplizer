@@ -1026,6 +1026,20 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_phi", &track_phi); 
     tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
     tree_->Branch("track_dzToPV", &track_dzToPV); 
+    // Same for the genmatched tracks 
+    tree_->Branch("track_genmatched_doca", &track_genmatched_doca); 
+    tree_->Branch("track_genmatched_docaerror", &track_genmatched_docaerror); 
+    tree_->Branch("track_genmatched_docasigma", &track_genmatched_docasigma); 
+    tree_->Branch("track_genmatched_tracks_dR_Dstar", &track_genmatched_tracks_dR_Dstar); 
+    tree_->Branch("track_genmatched_doca2D", &track_genmatched_doca2D); 
+    tree_->Branch("track_genmatched_doca2Derror", &track_genmatched_doca2Derror); 
+    tree_->Branch("track_genmatched_doca2Dsigma", &track_genmatched_doca2Dsigma); 
+    tree_->Branch("track_genmatched_pvAssociationQuality", &track_genmatched_pvAssociationQuality); 
+    tree_->Branch("track_genmatched_pt", &track_genmatched_pt); 
+    tree_->Branch("track_genmatched_eta", &track_genmatched_eta); 
+    tree_->Branch("track_genmatched_phi", &track_genmatched_phi); 
+    tree_->Branch("track_genmatched_isAssociatedToPV", &track_genmatched_isAssociatedToPV); 
+    tree_->Branch("track_genmatched_dzToPV", &track_genmatched_dzToPV); 
 
 
     tree_->Branch("BsDstarTauNu_PV_vx", &BsDstarTauNu_PV_vx );
@@ -2094,6 +2108,19 @@ void NtupleBranches::reset( void ){
   track_phi.clear(); 
   track_isAssociatedToPV.clear(); 
   track_dzToPV.clear(); 
+  track_genmatched_doca.clear(); 
+  track_genmatched_docaerror.clear(); 
+  track_genmatched_docasigma.clear(); 
+  track_genmatched_tracks_dR_Dstar.clear(); 
+  track_genmatched_doca2D.clear(); 
+  track_genmatched_doca2Derror.clear(); 
+  track_genmatched_doca2Dsigma.clear(); 
+  track_genmatched_pvAssociationQuality.clear(); 
+  track_genmatched_pt.clear(); 
+  track_genmatched_eta.clear(); 
+  track_genmatched_phi.clear(); 
+  track_genmatched_isAssociatedToPV.clear(); 
+  track_genmatched_dzToPV.clear(); 
 
   BsDstarTauNu_B_pt.clear();
   BsDstarTauNu_B_eta.clear();
