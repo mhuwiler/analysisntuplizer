@@ -250,12 +250,16 @@ private:
     bool isMC; 
     bool useDNN_; 
 
+    bool debug; 
+
     float c_dz; 
     float c_fsig; 
     float c_vprob; 
     float c_dnn; 
 
     bool displayMCstats; 
+
+    TString genmatchoutputname = "BtoDstarTauNuNtuplizerGenContent.txt"; 
    
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 

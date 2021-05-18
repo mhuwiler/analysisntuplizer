@@ -42,6 +42,13 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     std::cout << "DNN file =" << dnnfile_ << std::endl;
     std::cout << "Confirm (dzcut, fsigcut, vprobcut) = " << c_dz << " " << c_fsig << " " << c_vprob << " " << c_dnn<< std::endl;
 
+    debug = true; 
+
+    // Empty file 
+    std::ofstream outputfile; 
+    outputfile.open(genmatchoutputname);
+    outputfile.close(); 
+
     if(useDNN_)
     {
     //    std::string dnnfilepath = "EXOVVNtuplizerRunII/Ntuplizer/" + dnnfile_;
@@ -551,6 +558,15 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
         {
             std::cout << genoutput.str(); 
             std::cerr << generror.str(); 
+            // Output the content to a file
+            if (debug) 
+            {
+                std::ofstream genmatchoutput; 
+                genmatchoutput.open(genmatchoutputname, ios::app); 
+                genmatchoutput << genoutput.str(); 
+                genmatchoutput << generror.str(); 
+                genmatchoutput.close(); 
+            }
             numGenSigPerEvent++; 
         }
         genoutput.str(std::string()); 
