@@ -494,8 +494,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                     if ((TMath::Abs(gdaughter.pdgId()) == 13) or (TMath::Abs(gdaughter.pdgId()) == 13)) 
                     {
                         // In case the tau decays muonically, abort and discard 
-                        break; 
                         discard = true; 
+                        break; 
                     }
 
                     if (TMath::Abs(gdaughter.pdgId()) == 211) 
@@ -508,7 +508,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                     else if (TMath::Abs(gdaughter.pdgId()) == 111) 
                     {
                         // A pi0 
-                        genoutput << "\t\t\tpi found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
+                        genoutput << "\t\t\tpi0 found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                         // Increment a pi0 counter 
                     }
                     else if (TMath::Abs(gdaughter.pdgId()) == 16) 
@@ -520,10 +520,12 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                     {
                         // Additional decay products 
                         generror << "WARNING: found additional daughter of tau, with PDGID " << gdaughter.pdgId() << " and " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
+                        //discard = true; 
                     }
 
-                    if (nTauPions == 3) n3prongTaus++; 
+                    
                 }
+                if (nTauPions == 3) n3prongTaus++; // TODO: Do we also want more than 3 pions? 
             }
             else if (TMath::Abs(daughter.pdgId()) == 16) 
             {
@@ -540,7 +542,9 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
         }
 
         // If we don't have a single 3-prong tau we discard 
-        if (n3prongTaus != 0) discard = true; 
+        if (n3prongTaus != 1) discard = true; // TODO: decide if we want one or more 
+
+        genoutput << "N 3 prong taus found: " << n3prongTaus << std::endl; 
 
         // If the event is valid, print out
         if (not discard) 
