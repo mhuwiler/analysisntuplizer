@@ -168,7 +168,9 @@ public:
 
     bool checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& finalTriggerName); 
 
-    std::vector<D0Candidate> reconstructD0Candidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    void doGenMatching(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection); 
+
+    std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
     DstarCandidate reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<taucand> reconstructTauCandidate(edm::Event const & event, std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
@@ -245,13 +247,15 @@ private:
     Float_t mass_B0 = 5.27963; 
 
 
-    bool runOnMC_; 
+    bool isMC; 
     bool useDNN_; 
 
     float c_dz; 
     float c_fsig; 
     float c_vprob; 
     float c_dnn; 
+
+    bool displayMCstats; 
    
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 
