@@ -1,0 +1,9 @@
+~*
+*.root
+*.log
+*.pyc
+*.txt
+*.png
+*.jpeg
+*.pdf
+

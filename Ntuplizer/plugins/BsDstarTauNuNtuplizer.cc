@@ -392,6 +392,12 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
     numGenSigPerEvent = 0; 
 
     genB0.clear(); 
+    genDstar.clear(); 
+    genD0.clear(); 
+    genTau.clear(); 
+    genPis.clear(); 
+    genTauPis.clear(); 
+    genD0Pis.clear(); 
 
 
     for(unsigned p=0; p < genParticles_->size(); ++p)
@@ -400,6 +406,10 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
         std::stringstream generror; 
         bool discard = false; 
         Int_t n3prongTaus = 0; 
+
+        // For intermediate storage (while might still get discarded)
+        const reco::GenParticle* localDstar, *localD0, *localTau, *localPis; 
+        std::vector<const reco::GenParticle*> localTauPis, localD0Pis; 
 
         const reco::GenParticle& particle = (*genParticles_)[p]; 
         if(TMath::Abs((*genParticles_)[p].pdgId())!=511) continue; // Select the B0 
@@ -428,6 +438,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                     genoutput << daughter.daughter(p)->pdgId() << " "; 
                 } 
                 genoutput << std::endl; 
+                localDstar = &daughter; 
 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
 
@@ -444,6 +455,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                             genoutput << gdaughter.daughter(p)->pdgId() << " "; 
                         } 
                         genoutput << std::endl; 
+                        localD0 = &gdaughter; 
+
                         if (gdaughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
 
                         for (int n=0; n<nGreatGrandDaughters; n++) 
@@ -454,12 +467,14 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                                 // The K , should not happen as K have pdgid of pi 
                                 genoutput << "\t\t\t\tK found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
+                                localD0Pis.push_back(&ggdaughter); // Treated the same way as pi in the reco
                             }
                             else if (TMath::Abs(ggdaughter.pdgId()) == 211) 
                             {
                                 // The pi 
                                 genoutput << "\t\t\t\tpi found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
+                                localD0Pis.push_back(&ggdaughter);
                             }
                             else 
                             {
@@ -474,6 +489,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                         // The slow pi  
                         genoutput << "\t\t\tpi found as daughter of a Dstar, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                         if (gdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
+                        localPis = &gdaughter; 
                     }
                     else 
                     {
@@ -491,6 +507,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                     genoutput << daughter.daughter(p)->pdgId() << " "; 
                 } 
                 genoutput << std::endl; 
+                localTau = &daughter; 
 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
 
@@ -513,6 +530,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                         genoutput << "\t\t\tpi found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                         if (gdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                         nTauPions++; 
+                        localTauPis.push_back(&gdaughter); 
                     }
                     else if (TMath::Abs(gdaughter.pdgId()) == 111) 
                     {
@@ -571,6 +589,13 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
             }
 
             genB0.push_back(&particle); 
+            genDstar.push_back(localDstar); 
+            genD0.push_back(localD0); 
+            genTau.push_back(localTau); 
+            genPis.push_back(localPis); 
+            genTauPis.push_back(localTauPis); 
+            genD0Pis.push_back(localD0Pis); 
+
             numGenSigPerEvent++; 
         }
         genoutput.str(std::string()); 
@@ -697,6 +722,38 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
     std::vector<D0Candidate> myCands; 
 
+    bool genmatched = false; 
+
+    // Unpacking the gen particles
+    std::cout << "Before unpacking " << std::endl; 
+    TLorentzVector genKP4, genPiP4; 
+    int validGenP4 = 0; 
+    if (genD0Pis.size() > 0) 
+    {
+        assert(genD0Pis.at(0).size() == 2); 
+        for (size_t m=0; m<genD0Pis.at(0).size(); m++) 
+        {
+            const reco::GenParticle* genparticle = genD0Pis.at(0).at(m); 
+            if (TMath::Abs(genparticle->pdgId()) == 321) 
+            {
+                genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                validGenP4+=1; 
+            }
+            else if (TMath::Abs(genparticle->pdgId()) == 211) 
+            {
+                genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                validGenP4 +=10; 
+            }
+            else 
+            {
+                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999; 
+            }
+        }
+        assert(validGenP4 == 11); 
+    }
+    std::cout << "After unpacking " << std::endl; 
+
     for(int iii = 0; iii < numCand; iii ++)
     {
         pat::PackedCandidate pf1 = pfcollection[iii];
@@ -728,7 +785,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 if(kp==0)
                 {
-                    D0Particles.push_back(pFactory.particle(tracks[iii], kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(tracks[iii], kaon_mass, chi, ndf, kaon_sigma)); 
                     D0Particles.push_back(pFactory.particle(tracks[jjj], pion_mass, chi, ndf, pion_sigma));
 
                     tlv_kaon.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
@@ -815,137 +872,37 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
                     D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    myCands.push_back(D0cand); 
+                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres)) genmatched = true; 
+
+                    if (genmatched or !isMC) myCands.push_back(D0cand); 
                 //}
 
                 delete D0_constraint; 
 
-                //Start pasted block 
-                if(isMC)
+                // Do genmatching 
+                if (genB0.size() > 0) 
                 {
-                    event.getByToken(genParticlesToken_ , genParticles_);
-                    event.getByToken(genTauToken_, genTaus_);
-
-                    Int_t numOfch = static_cast<size_t>(pfcollection.size()); 
-
-                    for(unsigned p=0; p < genParticles_->size(); ++p)
+                    auto myGenB0 = genB0.at(0); 
+                    for (size_t i=0; i<myGenB0->numberOfDaughters(); i++) 
                     {
-                        if(TMath::Abs((*genParticles_)[p].pdgId())!=421) continue;
-                        if(TMath::Abs((*genParticles_)[p].status())!=2) continue; // TODO: Do we want it to have decayed? yes presumably 
+                        auto genDstar = myGenB0->daughter(i); 
+                        if (genDstar->pdgId() != 413) continue; 
 
-                        std::cout << "\t D0 found with # of daughters = " << (*genParticles_)[p].numberOfDaughters() << " with mother = " << (*genParticles_)[p].mother(0)->pdgId() << std::endl;
-
-
-                        // calculate visible pt ...
-
-                        TLorentzVector genvis;
-                        std::vector<TLorentzVector> gp;
-                        //Bool_t matched = false;
-                        Int_t nprong = 0;
-                        TLorentzVector pdau; // Declaring here to optimize memory allocation 
-
-                        for(int idd = 0; idd < (int)(*genParticles_)[p].numberOfDaughters(); idd++)
+                        for (size_t j=0; j<genDstar->numberOfDaughters(); j++) 
                         {
-                            pdau = TLorentzVector(); // Clearing the content of the vector 
+                            auto genD0 = genDstar->daughter(j); 
 
-                            pdau.SetPtEtaPhiM((*genParticles_)[p].daughter(idd)->pt(),
-                                (*genParticles_)[p].daughter(idd)->eta(),
-                                (*genParticles_)[p].daughter(idd)->phi(),
-                                (*genParticles_)[p].daughter(idd)->mass());
-
-                            std::cout << "\t\t -> "; 
-                            pdau.Print(); 
-                            std::cout << std::endl; 
-
-                            genvis += pdau; 
-
-                            //bool matched = false; 
-
-                            if(TMath::Abs((*genParticles_)[p].daughter(idd)->pdgId())==211)
-                            {
-                                nprong += 1;
-                               // check matching to reco PF objects
-                                Float_t min_dr = 999;
-
-                                for(int kkk = 0; kkk < numOfch; kkk ++)
-                                {   
-                                    // Put the track quantities stuff here
-
-                                    pat::PackedCandidate _pf = pfcollection[kkk];
-
-                                    if(_pf.pdgId()!=(*genParticles_)[p].daughter(idd)->pdgId()) continue;
-
-                                    Float_t _dR = reco::deltaR(pdau.Eta(), pdau.Phi(), _pf.eta(), _pf.phi());
-
-                                    if(_dR < min_dr && _dR < 0.015 && _pf.pt()/pdau.Pt() < 1.15 && _pf.pt()/pdau.Pt() > 0.85)
-                                    {
-                                       //       if(_dR < min_dr && _dR < 0.1){
-                                        min_dr = _dR; 
-                                        //matched = true; 
-                                        std::cout << "Gen matched pion! " << std::endl; 
-                                    }
-
-                                   
-                                }
-
-                                gp.push_back(pdau);
-                            //    }
-                            }
                         }
-
-
-                        //if(nprong==2) isgen3 += 1;
-
-                        //////////////////////////
-                        // check decay mod. To do this, take matching with tau-genjet.
-                        //////////////////////////
-                        Float_t min_gendr = 999;
-                        //Int_t taugendm = -999;
-
-                        for(size_t i = 0; i < genTaus_->size(); ++ i)
-                        {
-                            const reco::GenJet & TauCand = (*genTaus_)[i];
-
-                            reco::Particle::LorentzVector visibleP4 = ((*genTaus_)[i]).p4();
-
-                            TLorentzVector visp4;
-                            visp4.SetPtEtaPhiM(visibleP4.pt(), visibleP4.eta(), visibleP4.phi(), visibleP4.mass());
-
-                            Float_t dRgen = genvis.DeltaR(visp4);
-
-                            if(dRgen < min_gendr && dRgen < 0.1)
-                            {
-                                min_gendr = dRgen;
-                                //taugendm = decaymode_id(JetMCTagUtils::genTauDecayMode(TauCand));
-                            }
-                        }
-
-
-
-
-
-                        if(gp.size()==2)
-                        {
-                            std::cout << "\t -----> This has been registered with mother = " << (*genParticles_)[p].mother(0)->pdgId() << std::endl;
-                            //gps.push_back(gp);
-                            //ppdgId.push_back((*genParticles_)[p].mother(0)->pdgId());
-                            //vec_gentau3pp4.push_back(genvis);
-
-                            //  if(TMath::Abs((*genParticles_)[p].mother(0)->pdgId())==541){
-                            //isgen3matched = matched;
-
-                        //  }
-                        //      }else{
-
-                        //      }
-                        }
-
-                         //    std::cout << "\t # of gen. taus with 3prong = " << gps.size() << std::endl;
-
                     }
                 }
-                // End pasted block
+
+
             }
+
+            //for (auto pion : genD0Pis.at(0)) 
+            //{
+               // Double_t dr = reco::deltaR(pf2.eta(), pf2.phi(), pion->eta(), pion->phi()); 
+            //}
         }
     }
     

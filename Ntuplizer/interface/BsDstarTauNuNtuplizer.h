@@ -263,7 +263,15 @@ private:
     Int_t numGenSigPerEvent = 0; 
     TString genmatchoutputname = "BtoDstarTauNuNtuplizerGenContent.txt"; 
 
+    Double_t fGenMatchDrThres = 0.015; 
+
     std::vector<const reco::GenParticle*> genB0; 
+    std::vector<const reco::GenParticle*> genDstar; 
+    std::vector<const reco::GenParticle*> genD0; 
+    std::vector<const reco::GenParticle*> genTau; 
+    std::vector<const reco::GenParticle*> genPis; 
+    std::vector<std::vector<const reco::GenParticle*> > genTauPis; 
+    std::vector<std::vector<const reco::GenParticle*> > genD0Pis;  
 
    
     tensorflow::MetaGraphDef* graphDef; 
