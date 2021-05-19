@@ -259,7 +259,12 @@ private:
 
     bool displayMCstats; 
 
+    // Data formats for Gen content
+    Int_t numGenSigPerEvent = 0; 
     TString genmatchoutputname = "BtoDstarTauNuNtuplizerGenContent.txt"; 
+
+    std::vector<const reco::GenParticle*> genB0; 
+
    
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 

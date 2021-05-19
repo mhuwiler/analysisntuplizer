@@ -389,7 +389,9 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
 
     Int_t numOfch = static_cast<size_t>(pfcollection.size()); // TODO: remove 
 
-    Int_t numGenSigPerEvent = 0; 
+    numGenSigPerEvent = 0; 
+
+    genB0.clear(); 
 
 
     for(unsigned p=0; p < genParticles_->size(); ++p)
@@ -567,6 +569,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                 genmatchoutput << generror.str(); 
                 genmatchoutput.close(); 
             }
+
+            genB0.push_back(&particle); 
             numGenSigPerEvent++; 
         }
         genoutput.str(std::string()); 
@@ -2183,6 +2187,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     Float_t ptsum = 0.;
 
     if(isMC) doGenMatching(event, pfcollection); 
+
+    if (genB0.size() > 0) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
 
 
     // Filter pat::PackedCandidates 
