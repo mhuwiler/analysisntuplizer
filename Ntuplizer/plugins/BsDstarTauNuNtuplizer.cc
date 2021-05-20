@@ -28,19 +28,19 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , triggerObjects_(triggerobject)
     , genParticlesToken_(genptoken)
     , genTauToken_(genttoken)
-    , isMC(runFlags["runOnMC"])
-    , useDNN_(runFlags["useDNN"])
-    , c_dz(runValues["dzcut"])
-    , c_fsig(runValues["fsigcut"])
+    , dzThres(runValues["dzcut"])
+    , flightSigThres(runValues["fsigcut"])
     , c_vprob(runValues["vprobcut"])
     , c_dnn(runValues["dnncut"])
     , displayMCstats(true)
+    , isMC(runFlags["runOnMC"])
+    , useDNN_(runFlags["useDNN"])
     , dnnfile_(runStrings["dnnfile"])
 {
 
     std::cout << "UseDNN = " << useDNN_ << std::endl;
     std::cout << "DNN file =" << dnnfile_ << std::endl;
-    std::cout << "Confirm (dzcut, fsigcut, vprobcut) = " << c_dz << " " << c_fsig << " " << c_vprob << " " << c_dnn<< std::endl;
+    std::cout << "Confirm (dzcut, fsigcut, vprobcut) = " << dzThres << " " << flightSigThres << " " << c_vprob << " " << c_dnn<< std::endl;
 
     debug = true; 
 
@@ -840,7 +840,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 nBranches_->D0cutflow->Increment("D0 verteex probability"); 
 
                 
-                D0cand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(D0cand, extrapolator, closestVertex); 
+                D0cand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(D0cand, extrapolator, muonVertex); 
 
                 //    if(Taucand.fls3d < 3) continue;
 
@@ -997,7 +997,7 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
             nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
-            Dstarcand.calculateIPvariables(extrapolator, closestVertex); //calculateIPvariables(Dstarcand, extrapolator, closestVertex);    
+            Dstarcand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);    
 
             //    if(Taucand.fls3d < 3) continue;   
 
@@ -1087,8 +1087,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
                     data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
                     data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-                    data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(closestVertex.position().z() - pf.pseudoTrack().vz());
-                    data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((closestVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((closestVertex.position().y() - pf.pseudoTrack().vy()), 2));
+                    data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
+                    data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
                     data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
 
                     label.matrix<int>()(0, count_dnn) = 0;
@@ -1101,18 +1101,18 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
 
             if(!pf.hasTrackDetails()) continue;
-            Float_t precut_dz = pf.vz() - closestVertex.position().z();
-            if(TMath::Abs(precut_dz) > c_dz) continue;
+            Float_t precut_dz = pf.vz() - muonVertex.position().z();
+            if(TMath::Abs(precut_dz) > dzThres) continue;
 
             npf_qr++;
 
 
             if(pf.pt() < 0.5) continue;
 
-               // use the PF candidates that come from closestVertex
-               //      if(pf.vertexRef()->z()!=closestVertex.position().z()) continue;
+               // use the PF candidates that come from muonVertex
+               //      if(pf.vertexRef()->z()!=muonVertex.position().z()) continue;
 
-               //      Float_t precut_dz = pf.vertexRef()->z() - closestVertex.position().z();
+               //      Float_t precut_dz = pf.vertexRef()->z() - muonVertex.position().z();
 
             Bool_t hpflag = pf.trackHighPurity();
             if(!hpflag) continue;
@@ -1161,8 +1161,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
                data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
                data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-               data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(closestVertex.position().z() - pf.pseudoTrack().vz());
-               data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((closestVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((closestVertex.position().y() - pf.pseudoTrack().vy()), 2));
+               data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
+               data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
                data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
 
                label.matrix<int>()(0, count_dnn) = 0;
@@ -1249,8 +1249,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     //  //  std::cout << "\t found list but removed due to no track details ..." << iii << " " << prefilter_pf.hasTrack Details()<< std::endl;
     //
     //
-    //  Float_t precut_dz = prefilter_pf.vz() - closestVertex.position().z();
-    //  if(TMath::Abs(precut_dz) > c_dz) continue;
+    //  Float_t precut_dz = prefilter_pf.vz() - muonVertex.position().z();
+    //  if(TMath::Abs(precut_dz) > dzThres) continue;
     //
     //  Bool_t hpflag = prefilter_pf.trackHighPurity();
     //  if(!hpflag) continue;
@@ -1275,39 +1275,42 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
 
     }
-    else
+    else // If use DNN 
     {
         for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
         {
             pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
 
-            if(pf.pt() < 0.5) continue;
+            // Quality cuts 
+            if(pf.pt() < 0.5) continue; 
+            if(TMath::Abs(pf.eta()) > 2.5) continue; 
             if(!pf.hasTrackDetails()) continue;
 
-      // use the PF candidates that come from closestVertex
-      //      if(pf.vertexRef()->z()!=closestVertex.position().z()) continue;
+            // PID cut 
+            if(TMath::Abs(pf.pdgId())!=211) continue;
 
-      //      Float_t precut_dz = pf.vertexRef()->z() - closestVertex.position().z();
-            Float_t precut_dz = pf.vz() - closestVertex.position().z();
-            if(TMath::Abs(precut_dz) > c_dz) continue;
+            // Require tracks within a dz windows of the trigger muon vertex 
+            Float_t precut_dz = pf.vz() - muonVertex.position().z();
+            if(TMath::Abs(precut_dz) > dzThres) continue;
 
+            // Track quality cuts 
             Bool_t hpflag = pf.trackHighPurity();
             if(!hpflag) continue;
             if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
             if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
             if(pf.pseudoTrack().normalizedChi2() > 100) continue;
+            
 
-            if(TMath::Abs(pf.pdgId())!=211) continue;
-            if(TMath::Abs(pf.eta()) > 2.5) continue;
-
+            // Accessing the Dstar vertex 
             RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
             helper::printout(DstarVertex); 
 
+            // Computing the IP to the Dstar vertex 
             reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
             TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
-            std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, closestVertex);
+            std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
             //VertexDistance3D distanceComputer;
-            std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, closestVertex);
+            std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);
 
             Float_t doca3d = _cur3DIP_pf.second.value();
             Float_t doca3de = _cur3DIP_pf.second.error();
@@ -1320,8 +1323,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             // TODO: check deltaR Dstar pi track 
             Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());  
 
-            Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==closestVertex.position().z());
-            Float_t deltaZtoPV = pf.vz() - closestVertex.position().z();
+            Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
+            Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
 
             // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
 
@@ -1370,6 +1373,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
         }
     }
+
+    // Common code for DNN and not 
 
     // retrieve gen. information
     //Int_t numCand = (size_t)pfcollection_pre.size();
@@ -1456,13 +1461,13 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                             RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
                             reco::TransientTrack  _track = (*builder).build(_pf.pseudoTrack());
                             TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
-                            std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, closestVertex);
+                            std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
                             //VertexDistance3D distanceComputer;
-                            std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, closestVertex);                             
+                            std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);                             
                             Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), _pf.eta(), _pf.phi());                  
 
-                            Bool_t isAssociate = static_cast<bool>(_pf.vertexRef()->z()==closestVertex.position().z());
-                            Float_t deltaZtoPV = _pf.vz() - closestVertex.position().z();
+                            Bool_t isAssociate = static_cast<bool>(_pf.vertexRef()->z()==muonVertex.position().z());
+                            Float_t deltaZtoPV = _pf.vz() - muonVertex.position().z();
 
                             nBranches_->track_genmatched_doca.push_back(_cur3DIP_pf.second.value()); 
                             nBranches_->track_genmatched_docaerror.push_back(_cur3DIP_pf.second.error()); 
@@ -1661,12 +1666,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
 
                 Candidate Taucand;
-                Taucand = helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, closestVertex);
+                Taucand = helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex);
 
                //     if(Taucand.fls3d < 3) continue;
 
                // 6.1.2020 commented out
-                if(Taucand.fls3d < c_fsig) continue;
+                if(Taucand.fls3d < flightSigThres) continue;
 
 
 
@@ -1712,7 +1717,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     const auto& JPcand = bc_children.at(1);
 
                 Candidate Bcand;
-                Bcand = helper::calculateIPvariables(extrapolator, bc_part, bc_vertex, closestVertex);
+                Bcand = helper::calculateIPvariables(extrapolator, bc_part, bc_vertex, muonVertex);
 
 
                 std::vector< RefCountedKinematicParticle > bc_children = bcTree->finalStateParticles();
@@ -2095,22 +2100,16 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
 
 
-    const reco::TrackRef track_muon = muoncollection[0].muonBestTrack();
-    reco::TransientTrack tt_muon = (*builder).build(track_muon);
-
-
-    //reco::Vertex closestVertex;
-    closestVertex = *(vertices_->begin());
-    Float_t max_dz = 999;
-
-    // Initial number of events 
+    const reco::TrackRef muonTrackRef = muoncollection[0].muonBestTrack();
+    reco::TransientTrack muonTrack = (*builder).build(muonTrackRef);    
     
 
     // Looping over all vertices and finding the colosest in z 
-
+    Float_t dzMuonVtx = 9999.;
+    muonVertex = *(vertices_->begin());
     for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
     {
-        Float_t _dz_ = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
+        Float_t localDz = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
 
         //bool isFake = (vtx->chi2()==0 && vtx->ndof()==0);
         //if( !isFake && vtx->ndof()>=4. && vtx->position().Rho()<=2.0 && fabs(vtx->position().Z())<=24.0) {
@@ -2118,14 +2117,14 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //  reak;
         //}
 
-        if(_dz_ < max_dz)
+        if(localDz < dzMuonVtx)
         {
-            max_dz = _dz_;
-            closestVertex = *vtx;
+            dzMuonVtx = localDz; 
+            muonVertex = *vtx; 
         }
     }
 
-    // now closestVertex contains the reco::Vertex closest in z to the muon vertex 
+    // now muonVertex contains the reco::Vertex closest in z to the muon vertex 
 
 
 
@@ -2145,7 +2144,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     // This is for constructing tau
     std::vector<pat::PackedCandidate> pfcollection;
-    std::vector<reco::TransientTrack> mytracks;
+    std::vector<reco::TransientTrack> mytracks; 
+
+    // TODO: why different collections? 
 
     Float_t ptsum = 0.;
 
@@ -2161,24 +2162,25 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
 
-        if(pf.pt() < 0.5) continue;
-        if(!pf.hasTrackDetails()) continue;
+        // Quality cuts 
+        if(pf.pt() < 0.5) continue; 
+        if(TMath::Abs(pf.eta()) > 2.5) continue; 
+        if(!pf.hasTrackDetails()) continue; 
 
-        // use the PF candidates that come from closestVertex
-        //      if(pf.vertexRef()->z()!=closestVertex.position().z()) continue;
+        // PID cut 
+        if(TMath::Abs(pf.pdgId())!=211) continue; 
 
-        //      Float_t precut_dz = pf.vertexRef()->z() - closestVertex.position().z();
-        Float_t precut_dz = pf.vz() - closestVertex.position().z();
-        if(TMath::Abs(precut_dz) > c_dz) continue;
+        // Require tracks within a dz windows of the trigger muon vertex 
+        Float_t precut_dz = pf.vz() - muonVertex.position().z();
+        if(TMath::Abs(precut_dz) > dzThres) continue; 
 
+        // Track quality cuts 
         Bool_t hpflag = pf.trackHighPurity();
         if(!hpflag) continue;
         if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
         if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
         if(pf.pseudoTrack().normalizedChi2() > 100) continue;
-
-        if(TMath::Abs(pf.pdgId())!=211) continue;
-        if(TMath::Abs(pf.eta()) > 2.5) continue;
+        
 
         pfcollection_pre.push_back(pf);
         reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
@@ -2417,7 +2419,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 		std::vector<RefCountedKinematicParticle> allParticles4doc;
 
-		allParticles4doc.push_back(pFactory.particle(tt_muon, muon_mass, chi, ndf, muon_sigma));
+		allParticles4doc.push_back(pFactory.particle(muonTrack, muon_mass, chi, ndf, muon_sigma));
 		allParticles4doc.push_back(pFactory.particle(mytracks[cands[ic].cand_tau_id1], pion_mass, chi, ndf, pion_sigma));
 		allParticles4doc.push_back(pFactory.particle(mytracks[cands[ic].cand_tau_id2], pion_mass, chi, ndf, pion_sigma));
 		allParticles4doc.push_back(pFactory.particle(mytracks[cands[ic].cand_tau_id3], pion_mass, chi, ndf, pion_sigma));
@@ -2490,11 +2492,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_mu1_mass.push_back(muoncollection[0].mass());
 	nBranches_->BsDstarTauNu_mu1_q.push_back(muoncollection[0].charge());
 	nBranches_->BsDstarTauNu_mu1_isLoose.push_back(muoncollection[0].isLooseMuon());
-	nBranches_->BsDstarTauNu_mu1_isTight.push_back(muoncollection[0].isTightMuon(closestVertex));
+	nBranches_->BsDstarTauNu_mu1_isTight.push_back(muoncollection[0].isTightMuon(muonVertex));
 	nBranches_->BsDstarTauNu_mu1_isPF.push_back(muoncollection[0].isPFMuon());
 	nBranches_->BsDstarTauNu_mu1_isGlobal.push_back(muoncollection[0].isGlobalMuon());
 	nBranches_->BsDstarTauNu_mu1_isTracker.push_back(muoncollection[0].isTrackerMuon());
-	nBranches_->BsDstarTauNu_mu1_isSoft.push_back(muoncollection[0].isSoftMuon(closestVertex));
+	nBranches_->BsDstarTauNu_mu1_isSoft.push_back(muoncollection[0].isSoftMuon(muonVertex));
 	nBranches_->BsDstarTauNu_mu1_vx.push_back(muoncollection[0].vx());
 	nBranches_->BsDstarTauNu_mu1_vy.push_back(muoncollection[0].vy());
 	nBranches_->BsDstarTauNu_mu1_vz.push_back(muoncollection[0].vz());
@@ -2515,9 +2517,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_bbPV_refit_vz.push_back(-1);
 		//      }
 
-	nBranches_->BsDstarTauNu_bbPV_vx.push_back(closestVertex.position().x());
-	nBranches_->BsDstarTauNu_bbPV_vy.push_back(closestVertex.position().y());
-	nBranches_->BsDstarTauNu_bbPV_vz.push_back(closestVertex.position().z());
+	nBranches_->BsDstarTauNu_bbPV_vx.push_back(muonVertex.position().x());
+	nBranches_->BsDstarTauNu_bbPV_vy.push_back(muonVertex.position().y());
+	nBranches_->BsDstarTauNu_bbPV_vz.push_back(muonVertex.position().z());
 
 
 		//////////////////////////////

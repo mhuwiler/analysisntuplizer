@@ -202,14 +202,32 @@ private:
 
     const MagneticField *fMagneticField; 
 
+    edm::ESHandle<MagneticField> fieldHandle;
+
     KinematicParticleFactoryFromTransientTrack pFactory;
     KinematicParticleVertexFitter kpvFitter;
 
-    edm::ESHandle<MagneticField> fieldHandle;
-
     //AnalyticalImpactPointExtrapolator extrapolator;
 
-    reco::Vertex closestVertex;
+    // Externally provided parameters 
+    float dzThres; 
+    float flightSigThres; 
+    float c_vprob; 
+    float c_dnn; 
+
+    // Steering flags 
+    bool debug; 
+
+    bool displayMCstats; 
+
+    bool isMC; 
+    bool useDNN_; 
+
+    std::string dnnfile_; 
+
+    // Internal arguments 
+
+    reco::Vertex muonVertex;
 
     Int_t npf_after_dnn = 0; 
     Int_t npf_before_dnn = 0; 
@@ -244,20 +262,7 @@ private:
     Float_t mass_pion = 0.139571; 
     Float_t mass_D0 = 1.86483; 
     Float_t mass_Dstar = 2.01026; 
-    Float_t mass_B0 = 5.27963; 
-
-
-    bool isMC; 
-    bool useDNN_; 
-
-    bool debug; 
-
-    float c_dz; 
-    float c_fsig; 
-    float c_vprob; 
-    float c_dnn; 
-
-    bool displayMCstats; 
+    Float_t mass_B0 = 5.27963; // TODO: cleanup this, why is it duplicate w.r.t above? 
 
     // Data formats for Gen content
     Int_t numGenSigPerEvent = 0; 
@@ -281,9 +286,6 @@ private:
     tensorflow::Tensor add_global; //(tensorflow::DT_FLOAT, { 1, 2 }); 
     tensorflow::Tensor isTraining; //(tensorflow::DT_FLOAT, { 1, 2 }); 
     tensorflow::Tensor norm; //(tensorflow::DT_FLOAT, { 1, 2 }); 
-
-   
-    std::string dnnfile_; 
 
     std::map<std::tuple<Int_t, Float_t, Float_t, Float_t>, std::vector<Int_t>> DNNidx; 
     std::map<std::tuple<Int_t, Float_t, Float_t, Float_t>, std::vector<Float_t>> DNNval; 
