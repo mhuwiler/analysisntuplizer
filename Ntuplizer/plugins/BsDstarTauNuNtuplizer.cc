@@ -725,7 +725,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
     bool genmatched = false; 
 
     // Unpacking the gen particles
-    std::cout << "Before unpacking " << std::endl; 
     TLorentzVector genKP4, genPiP4; 
     int validGenP4 = 0; 
     if (genD0Pis.size() > 0) 
@@ -752,7 +751,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         }
         assert(validGenP4 == 11); 
     }
-    std::cout << "After unpacking " << std::endl; 
 
     for(int iii = 0; iii < numCand; iii ++)
     {
@@ -879,23 +877,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 delete D0_constraint; 
 
-                // Do genmatching 
-                if (genB0.size() > 0) 
-                {
-                    auto myGenB0 = genB0.at(0); 
-                    for (size_t i=0; i<myGenB0->numberOfDaughters(); i++) 
-                    {
-                        auto genDstar = myGenB0->daughter(i); 
-                        if (genDstar->pdgId() != 413) continue; 
-
-                        for (size_t j=0; j<genDstar->numberOfDaughters(); j++) 
-                        {
-                            auto genD0 = genDstar->daughter(j); 
-
-                        }
-                    }
-                }
-
 
             }
 
@@ -916,6 +897,29 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
 
     Int_t numCand = static_cast<size_t>(pfcandidates.size()); 
+
+
+    bool genmatched = false; 
+
+    // Unpacking the gen particles
+    TLorentzVector genPisP4; 
+    int validGenP4 = 0; 
+    if (genPis.size() > 0) 
+    {
+        const reco::GenParticle* genparticle = genPis.at(0); 
+        assert(genparticle != nullptr); 
+        if (TMath::Abs(genparticle->pdgId()) == 211) 
+        {
+            genPisP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+            validGenP4 +=10; 
+        }
+        else 
+        {
+            std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+            validGenP4 = -9999; 
+        }
+        assert(validGenP4 == 10); 
+    }
 
     for (auto D0cand : D0cands) 
     { 
@@ -1014,7 +1018,9 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
             //    math::PtEtaPhiMLorentzVector tlv_Ds = part1 + part2;  
 
-            if(myCand.pt < Dstarcand.pt)
+            if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres)) genmatched = true; 
+
+            if((!isMC && genmatched)) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
             {
             //      Ds_vprob_highest = TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom());
                 //sidx = kkk;
