@@ -445,7 +445,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                 for (int k=0; k<nGrandDaughters; k++) 
                 {
                     const reco::GenParticle& gdaughter = *(static_cast<const reco::GenParticle*>(daughter.daughter(k))); 
-                    Int_t nGreatGrandDaughters = daughter.numberOfDaughters(); 
+                    Int_t nGreatGrandDaughters = gdaughter.numberOfDaughters(); 
                     if (TMath::Abs(gdaughter.pdgId()) == 421) 
                     {
                         // The D0 
