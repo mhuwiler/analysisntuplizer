@@ -480,8 +480,10 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                             {
                                 // Additional decay products 
                                 generror << "WARNING: found additional daughter of D0, with PDGID " << ggdaughter.pdgId() << " and " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
+                                discard = true; 
                             }
                         }
+                        if (localD0Pis.size() != 2) discard = true; 
 
                     }
                     else if (TMath::Abs(gdaughter.pdgId()) == 211) 
@@ -495,6 +497,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                     {
                         // Additional decay products 
                         generror << "WARNING: found additional daughter of Dstar, with PDGID " << gdaughter.pdgId() << " and " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
+                        discard = true; 
                     }
                 }
             }
