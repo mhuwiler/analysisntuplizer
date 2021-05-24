@@ -1039,185 +1039,170 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
     return myCand; 
 }
 
-
-std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator) 
+void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn) 
 {
-    gps.clear(); 
-    taucand candidate; 
+    std::vector<pfcand> pfcands;
 
-    //Int_t npf_before_dnn = 0;
-
-    Int_t kidx = DstarCand.D0.kidx; // TODO: fix this 
-    Int_t pidx = DstarCand.D0.pidx; 
-    Int_t sidx = DstarCand.spidx; 
-
-    std::vector<Float_t> mydnn; 
+    //      std::vector<pat::PackedCandidate> pfmuon;
 
 
-    if(useDNN_)
+    Int_t count_dnn = 0;
+    Int_t count_dnn_muon = 0;
+
+    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
     {
-        ///////////////////////////////
-        std::vector<pfcand> pfcands;
-        //      std::vector<pat::PackedCandidate> pfmuon;
+        pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
 
+  // first for the muon ...
 
-        Int_t count_dnn = 0;
-        Int_t count_dnn_muon = 0;
+  //    if(TMath::Abs(pf.pdgId())==13){
+  //      std::cout << pf.pt() << " " << pf.eta() << " " << pf.phi() << " " <<  TMath::Abs(pf.charge()) << " " <<  TMath::Abs(pf.pdgId()) << " " <<  pf.pt() << " " <<  pf.isGlobalMuon() << " " <<  pf.hasTrackDetails() << std::endl;
+  //    }
 
-        for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
+        if(TMath::Abs(pf.eta()) < 2.4 &&
+            TMath::Abs(pf.charge())==1 &&
+           //      TMath::Abs(pf.pdgId())==13 &&
+            pf.pt() > 7. &&
+            pf.isGlobalMuon() > 0.5 &&
+            pf.hasTrackDetails() > 0.5)
         {
-            pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
-
-      // first for the muon ...
-
-      //    if(TMath::Abs(pf.pdgId())==13){
-      //      std::cout << pf.pt() << " " << pf.eta() << " " << pf.phi() << " " <<  TMath::Abs(pf.charge()) << " " <<  TMath::Abs(pf.pdgId()) << " " <<  pf.pt() << " " <<  pf.isGlobalMuon() << " " <<  pf.hasTrackDetails() << std::endl;
-      //    }
-
-            if(TMath::Abs(pf.eta()) < 2.4 &&
-                TMath::Abs(pf.charge())==1 &&
-               //      TMath::Abs(pf.pdgId())==13 &&
-                pf.pt() > 7. &&
-                pf.isGlobalMuon() > 0.5 &&
-                pf.hasTrackDetails() > 0.5)
-            {
-                //    std::cout << "CHECK1: " <<count_dnn<< std::endl;
-
-                if(count_dnn < 50)
-                {
-                    data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
-                    data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
-                    data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
-                    data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
-                    data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-                    data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
-                    data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
-                    data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
-
-                    label.matrix<int>()(0, count_dnn) = 0;
-                    norm.matrix<float>()(0, count_dnn) = float(1);
-
-                    count_dnn_muon++;
-                    count_dnn++;
-                }
-            }
-
-
-            if(!pf.hasTrackDetails()) continue;
-            Float_t precut_dz = pf.vz() - muonVertex.position().z();
-            if(TMath::Abs(precut_dz) > dzThres) continue;
-
-            npf_qr++;
-
-
-            if(pf.pt() < 0.5) continue;
-
-               // use the PF candidates that come from muonVertex
-               //      if(pf.vertexRef()->z()!=muonVertex.position().z()) continue;
-
-               //      Float_t precut_dz = pf.vertexRef()->z() - muonVertex.position().z();
-
-            Bool_t hpflag = pf.trackHighPurity();
-            if(!hpflag) continue;
-            if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-            if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-            if(pf.pseudoTrack().normalizedChi2() > 100) continue;
-
-            if(TMath::Abs(pf.pdgId())!=211) continue;
-            if(TMath::Abs(pf.eta()) > 2.5) continue;
-
-      //    pfcollection.push_back(pf);
-      //    reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-      //    mytracks.push_back(tt_track);
-
-            npf_before_dnn++;
-
-            pfcand _cand_ = {(Int_t)ii, (Float_t) abs(precut_dz)};
-
-      //    std::cout << cands.size() << std::endl;
-            pfcands.push_back(_cand_);
-        }
-
-        //sorting by distance to the vertex
-        sort(pfcands.begin(), pfcands.end());
-
-        // filling information in for evaluation
-
-        //      for(int imu = 0; imu < (int)muoncollection.size() && imu<50; imu++){
-        //  const pat::Muon mu = muoncollection[imu];
-        //
-        //
-        //      }
-
-        for(size_t ic = 0; ic < pfcands.size(); ic++)
-        {
-            Int_t idx = pfcands[ic].cand_idx;
-
-            pat::PackedCandidate pf = (*packedpfcandidates_)[idx];
-
-      //    std::cout << "CHECK2: " <<count_dnn<< " " << pfcands[ic].cand_absdz <<std::endl;
+            //    std::cout << "CHECK1: " <<count_dnn<< std::endl;
 
             if(count_dnn < 50)
             {
-               data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
-               data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
-               data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
-               data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
-               data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-               data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
-               data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
-               data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
+                data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
+                data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
+                data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
+                data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
+                data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
+                data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
+                data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
+                data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
 
-               label.matrix<int>()(0, count_dnn) = 0;
-               norm.matrix<float>()(0, count_dnn) = float(1);
-               count_dnn++;
+                label.matrix<int>()(0, count_dnn) = 0;
+                norm.matrix<float>()(0, count_dnn) = float(1);
 
-               pfcollection.push_back(pf);
-               reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-               mytracks.push_back(tt_track);
-
+                count_dnn_muon++;
+                count_dnn++;
             }
-
-
         }
 
 
-        for(int ic=count_dnn; ic<50; ic++)
+        if(!pf.hasTrackDetails()) continue;
+        Float_t precut_dz = pf.vz() - muonVertex.position().z();
+        if(TMath::Abs(precut_dz) > dzThres) continue;
+
+        npf_qr++;
+
+
+        if(pf.pt() < 0.5) continue;
+
+           // use the PF candidates that come from muonVertex
+           //      if(pf.vertexRef()->z()!=muonVertex.position().z()) continue;
+
+           //      Float_t precut_dz = pf.vertexRef()->z() - muonVertex.position().z();
+
+        Bool_t hpflag = pf.trackHighPurity();
+        if(!hpflag) continue;
+        if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+        if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+        if(pf.pseudoTrack().normalizedChi2() > 100) continue;
+
+        if(TMath::Abs(pf.pdgId())!=211) continue;
+        if(TMath::Abs(pf.eta()) > 2.5) continue;
+
+  //    pfcollection.push_back(pf);
+  //    reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
+  //    mytracks.push_back(tt_track);
+
+        npf_before_dnn++;
+
+        pfcand _cand_ = {(Int_t)ii, (Float_t) abs(precut_dz)};
+
+  //    std::cout << cands.size() << std::endl;
+        pfcands.push_back(_cand_);
+    }
+
+    //sorting by distance to the vertex
+    sort(pfcands.begin(), pfcands.end());
+
+    // filling information in for evaluation
+
+    //      for(int imu = 0; imu < (int)muoncollection.size() && imu<50; imu++){
+    //  const pat::Muon mu = muoncollection[imu];
+    //
+    //
+    //      }
+
+    for(size_t ic = 0; ic < pfcands.size(); ic++)
+    {
+        Int_t idx = pfcands[ic].cand_idx;
+
+        pat::PackedCandidate pf = (*packedpfcandidates_)[idx];
+
+  //    std::cout << "CHECK2: " <<count_dnn<< " " << pfcands[ic].cand_absdz <<std::endl;
+
+        if(count_dnn < 50)
         {
-      //    std::cout << "CHECK3: " <<ic<< std::endl;
-            data.tensor<float, 3>()(0, ic, 0) = 0;
-            data.tensor<float, 3>()(0, ic, 1) = 0;
-            data.tensor<float, 3>()(0, ic, 2) = 0;
-            data.tensor<float, 3>()(0, ic, 3) = 0;
-            data.tensor<float, 3>()(0, ic, 4) = 0;
-            data.tensor<float, 3>()(0, ic, 5) = 0;
-            data.tensor<float, 3>()(0, ic, 6) = 0;
-            data.tensor<float, 3>()(0, ic, 7) = 0;
+           data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
+           data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
+           data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
+           data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
+           data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
+           data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
+           data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
+           data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
 
-            label.matrix<int>()(0, ic) = 0;
-            norm.matrix<float>()(0, ic) = float(1);
+           label.matrix<int>()(0, count_dnn) = 0;
+           norm.matrix<float>()(0, count_dnn) = float(1);
+           count_dnn++;
+
+           pfcollection.push_back(pf);
+           reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
+           mytracks.push_back(tt_track);
 
         }
 
 
-        add_global.matrix<float>()(0, 0) = float(count_dnn_muon); // Number of muons around 0.5 cm from PV
-        add_global.matrix<float>()(0, 1) = float(count_dnn/100); //Number of charged pf candidates around 0.5 cm from PV
-        isTraining.scalar<bool>()() = false; //Number of charged pf candidates around 0.5 cm from PV
+    }
 
 
-        std::vector<tensorflow::Tensor> outputs;
-        tensorflow::run(session, {{ "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", add_global } , {"Placeholder_3:0", isTraining}, {"Placeholder_4:0", norm}}, { "Reshape_13:0" }, &outputs);
+    for(int ic=count_dnn; ic<50; ic++)
+    {
+  //    std::cout << "CHECK3: " <<ic<< std::endl;
+        data.tensor<float, 3>()(0, ic, 0) = 0;
+        data.tensor<float, 3>()(0, ic, 1) = 0;
+        data.tensor<float, 3>()(0, ic, 2) = 0;
+        data.tensor<float, 3>()(0, ic, 3) = 0;
+        data.tensor<float, 3>()(0, ic, 4) = 0;
+        data.tensor<float, 3>()(0, ic, 5) = 0;
+        data.tensor<float, 3>()(0, ic, 6) = 0;
+        data.tensor<float, 3>()(0, ic, 7) = 0;
 
-        auto finalOutputTensor = outputs[0].tensor<float, 3>();
+        label.matrix<int>()(0, ic) = 0;
+        norm.matrix<float>()(0, ic) = float(1);
 
-    //      std::cout << "bg:" << finalOutputTensor(0, 0, 0) << std::endl;
-    //      std::cout << "count_muon, count_dnn = " << count_dnn_muon << " " << count_dnn << std::endl;
+    }
 
-        for(int ic=count_dnn_muon; ic<count_dnn; ic++)
-        {
-      //    std::cout << "pf dnn = " << ic << " " << finalOutputTensor(0, ic, 0) << " " << finalOutputTensor(0, ic, 1) << std::endl;
-            mydnn.push_back(finalOutputTensor(0, ic, 1));
-        }
+
+    add_global.matrix<float>()(0, 0) = float(count_dnn_muon); // Number of muons around 0.5 cm from PV
+    add_global.matrix<float>()(0, 1) = float(count_dnn/100); //Number of charged pf candidates around 0.5 cm from PV
+    isTraining.scalar<bool>()() = false; //Number of charged pf candidates around 0.5 cm from PV
+
+
+    std::vector<tensorflow::Tensor> outputs;
+    tensorflow::run(session, {{ "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", add_global } , {"Placeholder_3:0", isTraining}, {"Placeholder_4:0", norm}}, { "Reshape_13:0" }, &outputs);
+
+    auto finalOutputTensor = outputs[0].tensor<float, 3>();
+
+//      std::cout << "bg:" << finalOutputTensor(0, 0, 0) << std::endl;
+//      std::cout << "count_muon, count_dnn = " << count_dnn_muon << " " << count_dnn << std::endl;
+
+    for(int ic=count_dnn_muon; ic<count_dnn; ic++)
+    {
+  //    std::cout << "pf dnn = " << ic << " " << finalOutputTensor(0, ic, 0) << " " << finalOutputTensor(0, ic, 1) << std::endl;
+        mydnn.push_back(finalOutputTensor(0, ic, 1));
+    }
 
 
 
@@ -1275,109 +1260,96 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     /////////////////////////////////
     /////////////////////////////////
 
+    //return pfcollection; 
+    return; 
 
+}
+
+
+std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection_pre, std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator) 
+{
+    gps.clear(); 
+
+    //Int_t npf_before_dnn = 0;
+
+    Int_t kidx = DstarCand.D0.kidx; // TODO: fix this 
+    Int_t pidx = DstarCand.D0.pidx; 
+    Int_t sidx = DstarCand.spidx; 
+
+    std::vector<Float_t> mydnn; 
+
+
+    if(useDNN_)
+    {
+        ///////////////////////////////
+        filterPFcandidatesDNN(pfcollection, mytracks, mydnn); 
 
     }
     else // If use DNN 
     {
-        for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
-        {
-            pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
-
-            // Quality cuts 
-            if(pf.pt() < 0.5) continue; 
-            if(TMath::Abs(pf.eta()) > 2.5) continue; 
-            if(!pf.hasTrackDetails()) continue;
-
-            // PID cut 
-            if(TMath::Abs(pf.pdgId())!=211) continue;
-
-            // Require tracks within a dz windows of the trigger muon vertex 
-            Float_t precut_dz = pf.vz() - muonVertex.position().z();
-            if(TMath::Abs(precut_dz) > dzThres) continue;
-
-            // Track quality cuts 
-            Bool_t hpflag = pf.trackHighPurity();
-            if(!hpflag) continue;
-            if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-            if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-            if(pf.pseudoTrack().normalizedChi2() > 100) continue;
-            
-
-            // Accessing the Dstar vertex 
-            RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
-            helper::printout(DstarVertex); 
-
-            // Computing the IP to the Dstar vertex 
-            reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
-            TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
-            std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
-            //VertexDistance3D distanceComputer;
-            std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);
-
-            Float_t doca3d = _cur3DIP_pf.second.value();
-            Float_t doca3de = _cur3DIP_pf.second.error();
-            Float_t doca3ds = _cur3DIP_pf.second.significance(); 
-
-            std::cout << "Doca 3D: " << doca3d << std::endl; 
-
-            //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
-
-            // TODO: check deltaR Dstar pi track 
-            Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());  
-
-            Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
-            Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
-
-            // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
-
-
-            // Pick highest in pT, look at B distribution
-
-            // compute q^2 look at Yuta J/Psi tau ntupliser
-
-            // B mass as function of Dstar mass 2D plot 
-
-            // mass square like other analysis 
-
-            // Check if raw from B-parked (subset about 1%)  use real dataset 
-
-            nBranches_->tau_doca.push_back(doca3d); 
-            nBranches_->tau_docaerror.push_back(doca3de); 
-            nBranches_->tau_docasigma.push_back(doca3ds); 
-            nBranches_->tau_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
-            nBranches_->tau_doca2D.push_back(ip2D.second.value()); 
-            nBranches_->tau_doca2Derror.push_back(ip2D.second.error()); 
-            nBranches_->tau_docasigma.push_back(ip2D.second.significance()); 
-            nBranches_->track_eta.push_back(pf.eta()); 
-            nBranches_->track_pt.push_back(pf.pt()); 
-            nBranches_->track_phi.push_back(pf.phi()); 
-            nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
-            nBranches_->track_dzToPV.push_back(deltaZtoPV); 
-
-            // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
-
-
-
-      //      Float_t _dR1 = reco::deltaR(pf.eta(), pf.phi(),
-      //                  mu1_fit->eta(), mu1_fit->phi());
-      //
-      //      Float_t _dR2 = reco::deltaR(pf.eta(), pf.phi(),
-      //                  mu2_fit->eta(), mu2_fit->phi());
-      //
-      //
-      //      if(_dR1 < 0.1 || _dR2 < 0.1){
-      //    if(TMath::Abs(pf.pdgId()) == 13) continue;
-      //      }
-
-            pfcollection.push_back(pf);
-            reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-            mytracks.push_back(tt_track);
-
-        }
+        pfcollection = pfcollection_pre; 
     }
 
     // Common code for DNN and not 
+
+    for( size_t i = 0; i < pfcollection.size(); ++i) 
+    {
+        pat::PackedCandidate pf = pfcollection.at(i); 
+
+        // Accessing the Dstar vertex 
+        RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
+        helper::printout(DstarVertex); 
+
+        // Computing the IP to the Dstar vertex 
+        reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
+        TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
+        std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
+        //VertexDistance3D distanceComputer;
+        std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);
+
+        Float_t doca3d = _cur3DIP_pf.second.value();
+        Float_t doca3de = _cur3DIP_pf.second.error();
+        Float_t doca3ds = _cur3DIP_pf.second.significance(); 
+
+        std::cout << "Doca 3D: " << doca3d << std::endl; 
+
+        //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
+
+        // TODO: check deltaR Dstar pi track 
+        Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());  
+
+        Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
+        Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
+
+        // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
+
+
+        // Pick highest in pT, look at B distribution
+
+        // compute q^2 look at Yuta J/Psi tau ntupliser
+
+        // B mass as function of Dstar mass 2D plot 
+
+        // mass square like other analysis 
+
+        // Check if raw from B-parked (subset about 1%)  use real dataset 
+
+        nBranches_->tau_doca.push_back(doca3d); 
+        nBranches_->tau_docaerror.push_back(doca3de); 
+        nBranches_->tau_docasigma.push_back(doca3ds); 
+        nBranches_->tau_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
+        nBranches_->tau_doca2D.push_back(ip2D.second.value()); 
+        nBranches_->tau_doca2Derror.push_back(ip2D.second.error()); 
+        nBranches_->tau_docasigma.push_back(ip2D.second.significance()); 
+        nBranches_->track_eta.push_back(pf.eta()); 
+        nBranches_->track_pt.push_back(pf.pt()); 
+        nBranches_->track_phi.push_back(pf.phi()); 
+        nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
+        nBranches_->track_dzToPV.push_back(deltaZtoPV); 
+
+        // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
+
+    }
 
     // retrieve gen. information
     //Int_t numCand = (size_t)pfcollection_pre.size();
@@ -1571,6 +1543,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
         }
     }
+    // end if isMC 
 
     std::vector<taucand> cands;
 
@@ -2153,7 +2126,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     Float_t ptsum = 0.;
 
+    std::cout << "Before GenMatching. " << std::endl; 
     if(isMC) doGenMatching(event, pfcollection); 
+    std::cout << "After GenMatching. " << std::endl; 
 
     if (genB0.size() > 0) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
 
@@ -2185,7 +2160,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         if(pf.pseudoTrack().normalizedChi2() > 100) continue;
         
 
-        pfcollection_pre.push_back(pf);
+        pfcollection_pre.push_back(pf); // TODO: create a map of ref to PackedCandidate and the transient track 
         reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
         mytracks_pre.push_back(tt_track);
 
@@ -2248,7 +2223,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::cout << "(D0, Ds) candidates found with mass = (" << Dstarcand.D0.vector.M() << " " << Dstarcand.vector.M() << ")" << std::endl; 
     //std::cout << "Starts to build tau candidate out of " << numOfch << " pion candidates" << std::endl; // TODO: reenable 
 
-    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection, mytracks, Dstarcand, extrapolator); 
+    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection_pre, pfcollection, mytracks, Dstarcand, extrapolator); 
     Int_t numOfch = static_cast<size_t>(pfcollection.size()); 
 
     
