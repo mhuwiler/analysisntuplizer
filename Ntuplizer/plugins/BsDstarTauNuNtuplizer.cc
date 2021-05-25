@@ -1023,7 +1023,7 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
             if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres)) genmatched = true; 
 
-            if((!isMC && genmatched)) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
+            if((isMC && genmatched)) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
             {
             //      Ds_vprob_highest = TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom());
                 //sidx = kkk;
@@ -1266,7 +1266,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandida
 }
 
 
-std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection_pre, std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection_pre, std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks_pre, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     gps.clear(); 
 
@@ -1288,6 +1288,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     else // If use DNN 
     {
         pfcollection = pfcollection_pre; 
+        mytracks = mytracks_pre; 
     }
 
     // Common code for DNN and not 
@@ -2223,7 +2224,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::cout << "(D0, Ds) candidates found with mass = (" << Dstarcand.D0.vector.M() << " " << Dstarcand.vector.M() << ")" << std::endl; 
     //std::cout << "Starts to build tau candidate out of " << numOfch << " pion candidates" << std::endl; // TODO: reenable 
 
-    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection_pre, pfcollection, mytracks, Dstarcand, extrapolator); 
+    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection_pre, pfcollection, mytracks_pre, mytracks, Dstarcand, extrapolator); 
     Int_t numOfch = static_cast<size_t>(pfcollection.size()); 
 
     
