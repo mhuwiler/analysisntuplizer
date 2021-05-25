@@ -1295,9 +1295,53 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         event.getByToken(genParticlesToken_ , genParticles_);
         event.getByToken(genTauToken_, genTaus_);
 
+        TLorentzVector pi1, pi2, pi3; 
+        bool pi1set=0, pi2set=0, pi3set=0; 
+        int validGenP4 = 0; 
+        if (genTauPis.size() > 0) 
+        {
+            assert(genTauPis.at(0).size() == 3); 
+            for (size_t m=0; m<genTauPis.at(0).size(); m++) 
+            {
+                const reco::GenParticle* genparticle = genTauPis.at(0).at(m); 
+                if (TMath::Abs(genparticle->pdgId()) == 211) 
+                {
+                    if (!pi1set) 
+                    {
+                        pi1.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                        pi1set = true; 
+                        validGenP4+=1; 
+                    }
+                    else if (!pi2set) 
+                    {
+                        pi2.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                        pi2set = true; 
+                        validGenP4+=10; 
+                    }
+                    else if (!pi3set) 
+                    {
+                        pi3.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                        pi3set = true; 
+                        validGenP4+=100; 
+                    }
+                    else 
+                    {
+                        std::cerr << "ERROR: Additional pion daughter of tau with PDGID: " << genparticle->pdgId() << std::endl; 
+                        validGenP4 = -9999; 
+                    }
+                }
+                else 
+                {
+                    std::cerr << "ERROR: Additional decay product of tau with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999; 
+                }
+            }
+            assert(validGenP4 == 111); 
+        }
+
         for( unsigned p=0; p < genParticles_->size(); ++p)
         {
-            if(TMath::Abs((*genParticles_)[p].pdgId())!=15) continue;
+            if(TMath::Abs((*genParticles_)[p].pdgId())!=15) continue; // Start here
             if(TMath::Abs((*genParticles_)[p].status())!=2) continue;
 
             std::cout << "\t Tau found with # of daughters = " << (*genParticles_)[p].numberOfDaughters() << " with mother = " << (*genParticles_)[p].mother(0)->pdgId() << std::endl;
