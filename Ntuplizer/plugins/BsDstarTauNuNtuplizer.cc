@@ -1023,14 +1023,28 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
             if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres)) genmatched = true; 
 
-            if((isMC && genmatched)) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
+            if(isMC) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
             {
+                if (genmatched) 
+                {
             //      Ds_vprob_highest = TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom());
                 //sidx = kkk;
-                Dstarcand.qsp = pf.charge(); 
-                Dstarcand.D0 = D0cand;  
+                    Dstarcand.qsp = pf.charge(); 
+                    Dstarcand.D0 = D0cand;  
 
-                myCand = Dstarcand; 
+                    myCand = Dstarcand; 
+                }
+            }
+            else 
+            {   // Select the one with highest pT 
+                if (myCand.pt < Dstarcand.pt) 
+                {
+                    Dstarcand.qsp = pf.charge(); 
+                    Dstarcand.D0 = D0cand;  
+
+                    myCand = Dstarcand; 
+                }
+
             }
         }
 
