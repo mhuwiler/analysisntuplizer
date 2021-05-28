@@ -1265,6 +1265,12 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandida
 
 }
 
+bool BsDstarTauNuNtuplizer::genMatchPi(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4) 
+{
+    Double_t dR = reco::deltaR(genParticleP4.Eta(), genParticleP4.Phi(), pf.eta(), pf.phi());
+    return ((dR < fGenMatchDrThres) && (pf.pt()/genParticleP4.Pt() < 1.15) && (pf.pt()/genParticleP4.Pt() > 0.85)); 
+}
+
 
 std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
@@ -1339,6 +1345,79 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             assert(validGenP4 == 111); 
         }
 
+        TLorentzVector genvis = pi1 + pi2 + pi3;
+        Float_t lastDR1 = 9999., lastDR2 = 9999., lastDR3 = 9999.; 
+        bool matched1 = false, matched2 = false, matched3 = false; 
+        Int_t nMatched1 = 0, nMatched2 = 0, nMatched3 = 0; 
+
+        for (size_t i=0; i<pfcollection.size(); i++) 
+        {
+            pat::PackedCandidate pf = pfcollection[i]; 
+
+            Float_t dR1 = reco::deltaR(pi1.Eta(), pi1.Phi(), pf.eta(), pf.phi());
+            Float_t dR2 = reco::deltaR(pi1.Eta(), pi2.Phi(), pf.eta(), pf.phi());
+            Float_t dR3 = reco::deltaR(pi3.Eta(), pi3.Phi(), pf.eta(), pf.phi());
+
+            if (genMatchPi(pf, pi1)) 
+            {
+                matched1 = true; 
+                nMatched1++; 
+                if (dR1 < lastDR1) 
+                {
+                    lastDR1 = dR1; 
+                }
+            }
+
+            if (genMatchPi(pf, pi2)) 
+            {
+                matched2 = true; 
+                nMatched2++; 
+                if (dR2 < lastDR2) 
+                {
+                    lastDR2 = dR2; 
+                }
+            }
+            if (genMatchPi(pf, pi3)) 
+            {
+                matched3 = true; 
+                nMatched3++; 
+                if (dR3 < lastDR3) 
+                {
+                    lastDR3 = dR3; 
+                }
+            }
+
+            if (matched1 || matched2 || matched3) 
+            {
+                RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
+                reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
+                TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
+                std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
+                //VertexDistance3D distanceComputer;
+                std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);                             
+                Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());                  
+
+                Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
+                Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
+
+                nBranches_->track_genmatched_doca.push_back(_cur3DIP_pf.second.value()); 
+                nBranches_->track_genmatched_docaerror.push_back(_cur3DIP_pf.second.error()); 
+                nBranches_->track_genmatched_docasigma.push_back(_cur3DIP_pf.second.significance()); 
+                nBranches_->track_genmatched_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
+                nBranches_->track_genmatched_doca2D.push_back(ip2D.second.value()); 
+                nBranches_->track_genmatched_doca2Derror.push_back(ip2D.second.error()); 
+                nBranches_->track_genmatched_docasigma.push_back(ip2D.second.significance()); 
+                nBranches_->track_genmatched_eta.push_back(pf.eta()); 
+                nBranches_->track_genmatched_pt.push_back(pf.pt()); 
+                nBranches_->track_genmatched_phi.push_back(pf.phi()); 
+                nBranches_->track_genmatched_isAssociatedToPV.push_back(isAssociate); 
+                nBranches_->track_genmatched_dzToPV.push_back(deltaZtoPV); 
+            }
+
+
+        }
+
+
         for( unsigned p=0; p < genParticles_->size(); ++p)
         {
             if(TMath::Abs((*genParticles_)[p].pdgId())!=15) continue; // Start here
@@ -1349,7 +1428,6 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             // calculate visible pt ...
 
-            TLorentzVector genvis;
             std::vector<TLorentzVector> gp;
             Bool_t matched = false;
             Int_t nprong = 0;
@@ -1373,7 +1451,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (*genParticles_)[p].daughter(idd)->phi(),
                     (*genParticles_)[p].daughter(idd)->mass());
 
-                genvis += _genvis_; 
+                genvis += _genvis_; // TODO: find replacement for this 
 
                 //bool matched = false; 
 
