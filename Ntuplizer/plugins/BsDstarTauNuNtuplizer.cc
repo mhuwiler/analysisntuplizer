@@ -874,7 +874,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
                     D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < 1.15) && (tlv_pion.Pt()/genPiP4.Pt() > 0.85)) genmatched = true; 
+                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres)) genmatched = true; // && (tlv_pion.Pt()/genPiP4.Pt() < 1.15) && (tlv_pion.Pt()/genPiP4.Pt() > 0.85)
 
                     if (isMC) matchtable.push_back(std::pair<double, bool>(D0cand.pt, genmatched)); 
 
@@ -899,9 +899,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 	    sort(matchtable.rbegin(), matchtable.rend()); // works 
 	    for (unsigned int i=0; i<matchtable.size(); i++) 
 	    {
-	        //std::cout << "Candidate pT: " << matchtable.at(i).first << " genmmatched: " << matchtable.at(i).second << std::endl; 
 	        if (matchtable.at(i).second) nBranches_->D0GenmatchedPtRank = i;
-	        if (matchtable.at(i).second) std::cout << "Pt idx of genmatched: " << i << std::endl; 
 	    }
 	}
     
@@ -1075,8 +1073,7 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 	    sort(matchtable.rbegin(), matchtable.rend()); // works 
 	    for (unsigned int i=0; i<matchtable.size(); i++) 
 	    {
-	        std::cout << "Candidate pT: " << matchtable.at(i).first << std::endl; 
-	        if (matchtable.at(i).second == true) nBranches_->DstarGenmatchedPtRank = i;
+	        if (matchtable.at(i).second) nBranches_->DstarGenmatchedPtRank = i;
 	    }
 	}
 
