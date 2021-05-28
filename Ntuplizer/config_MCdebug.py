@@ -78,6 +78,7 @@ import BtoDstarTauNuMCfilesSecond
 
 options.inputFiles = [
   'root://storage01.lcg.cscs.ch//pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/MINIAOD/BtoDstarTauNu/FifthProductionFull/MINIAOD_156.root', 
+  'root://storage01.lcg.cscs.ch//pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/MINIAOD/BtoDstarTauNu/FifthProductionFull/MINIAOD_17.root', 
 ] #BtoDstarTauNuMCfilesSecond.FILES
 #[ "file:BPH-RunIIFall18GS-BtoDstarTauNuSig_step4_test.root",] #'/store/data/Run2018B/Charmonium/MINIAOD/17Sep2018-v1/10000/02CFE87F-7C17-1340-8300-FDA86C16D58C.root'
 #options.inputFiles = '/store/mc/RunIISummer16MiniAODv3/BcToJPsiMuNu_TuneCUEP8M1_13TeV-bcvegpy2-pythia8-evtgen/MINIAODSIM/PUMoriond17_94X_mcRun2_asymptotic_v3-v1/240000/E8EC0256-2F7F-EA11-8146-0CC47A6C06C6.root'
