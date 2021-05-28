@@ -1062,6 +1062,8 @@ public:
   std::vector<float> track_genmatched_isAssociatedToPV, track_genmatched_dzToPV; 
 
   Int_t numGeneratedSignal; 
+  Int_t DstarGenmatchedPtRank; 
+  Int_t D0GenmatchedPtRank; 
 
 
   std::vector<float>                BsDstarTauNu_B_pt      ;

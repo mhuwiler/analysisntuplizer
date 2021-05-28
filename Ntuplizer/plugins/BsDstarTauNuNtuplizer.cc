@@ -725,8 +725,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
     std::vector<D0Candidate> myCands; 
 
-    bool genmatched = false; 
-
     // Unpacking the gen particles
     TLorentzVector genKP4, genPiP4; 
     int validGenP4 = 0; 
@@ -755,6 +753,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         assert(validGenP4 == 11); 
     }
 
+    std:vector<std::pair<double, bool> > matchtable; 
+
     for(int iii = 0; iii < numCand; iii ++)
     {
         pat::PackedCandidate pf1 = pfcollection[iii];
@@ -778,6 +778,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             for(int kp=0; kp<2; kp++)
             {
                 D0Candidate D0cand;
+                bool genmatched = false; 
 
                 TLorentzVector tlv_kaon;
                 TLorentzVector tlv_pion;
@@ -873,7 +874,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
                     D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres)) genmatched = true; 
+                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < 1.15) && (tlv_pion.Pt()/genPiP4.Pt() > 0.85)) genmatched = true; 
+
+                    if (isMC) matchtable.push_back(std::pair<double, bool>(D0cand.pt, genmatched)); 
 
                     if (genmatched or !isMC) myCands.push_back(D0cand); 
                 //}
@@ -889,6 +892,18 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             //}
         }
     }
+
+    if (isMC) 
+    {
+  	  // Sort the table according to pT 
+	    sort(matchtable.rbegin(), matchtable.rend()); // works 
+	    for (unsigned int i=0; i<matchtable.size(); i++) 
+	    {
+	        //std::cout << "Candidate pT: " << matchtable.at(i).first << " genmmatched: " << matchtable.at(i).second << std::endl; 
+	        if (matchtable.at(i).second) nBranches_->D0GenmatchedPtRank = i;
+	        if (matchtable.at(i).second) std::cout << "Pt idx of genmatched: " << i << std::endl; 
+	    }
+	}
     
     return myCands; 
 }
@@ -901,8 +916,6 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
     Int_t numCand = static_cast<size_t>(pfcandidates.size()); 
 
-
-    bool genmatched = false; 
 
     // Unpacking the gen particles
     TLorentzVector genPisP4; 
@@ -924,6 +937,8 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
         assert(validGenP4 == 10); 
     }
 
+    std:vector<std::pair<double, bool> > matchtable; 
+
     for (auto D0cand : D0cands) 
     { 
         for(int kkk = 0; kkk <numCand; kkk ++)
@@ -940,7 +955,9 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
             if(pf.charge()!=D0cand.qp) continue;    
 
-            DstarCandidate Dstarcand;   
+            DstarCandidate Dstarcand;  
+
+            bool genmatched = false;  
 
             std::vector<RefCountedKinematicParticle> DstarParticles;    
 
@@ -1023,6 +1040,8 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
             if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres)) genmatched = true; 
 
+            if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, genmatched)); 
+
             if(isMC) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
             {
                 if (genmatched) 
@@ -1050,7 +1069,18 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 
     }
 
-    return myCand; 
+    if (isMC) 
+    {
+    	// Sort the table according to pT 
+	    sort(matchtable.rbegin(), matchtable.rend()); // works 
+	    for (unsigned int i=0; i<matchtable.size(); i++) 
+	    {
+	        std::cout << "Candidate pT: " << matchtable.at(i).first << std::endl; 
+	        if (matchtable.at(i).second == true) nBranches_->DstarGenmatchedPtRank = i;
+	    }
+	}
+
+    return myCand; // TODO: maybe also put out a vector here to avoid problems 
 }
 
 void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn) 
