@@ -1266,7 +1266,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandida
 }
 
 
-std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection_pre, std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks_pre, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     gps.clear(); 
 
@@ -1276,81 +1276,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     Int_t pidx = DstarCand.D0.pidx; 
     Int_t sidx = DstarCand.spidx; 
 
-    std::vector<Float_t> mydnn; 
-
-
-    if(useDNN_)
-    {
-        ///////////////////////////////
-        filterPFcandidatesDNN(pfcollection, mytracks, mydnn); 
-
-    }
-    else // If use DNN 
-    {
-        pfcollection = pfcollection_pre; 
-        mytracks = mytracks_pre; 
-    }
-
     // Common code for DNN and not 
-
-    for( size_t i = 0; i < pfcollection.size(); ++i) 
-    {
-        pat::PackedCandidate pf = pfcollection.at(i); 
-
-        // Accessing the Dstar vertex 
-        RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
-        helper::printout(DstarVertex); 
-
-        // Computing the IP to the Dstar vertex 
-        reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
-        TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
-        std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
-        //VertexDistance3D distanceComputer;
-        std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);
-
-        Float_t doca3d = _cur3DIP_pf.second.value();
-        Float_t doca3de = _cur3DIP_pf.second.error();
-        Float_t doca3ds = _cur3DIP_pf.second.significance(); 
-
-        std::cout << "Doca 3D: " << doca3d << std::endl; 
-
-        //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
-
-        // TODO: check deltaR Dstar pi track 
-        Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf.eta(), pf.phi());  
-
-        Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
-        Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
-
-        // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
-
-
-        // Pick highest in pT, look at B distribution
-
-        // compute q^2 look at Yuta J/Psi tau ntupliser
-
-        // B mass as function of Dstar mass 2D plot 
-
-        // mass square like other analysis 
-
-        // Check if raw from B-parked (subset about 1%)  use real dataset 
-
-        nBranches_->tau_doca.push_back(doca3d); 
-        nBranches_->tau_docaerror.push_back(doca3de); 
-        nBranches_->tau_docasigma.push_back(doca3ds); 
-        nBranches_->tau_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
-        nBranches_->tau_doca2D.push_back(ip2D.second.value()); 
-        nBranches_->tau_doca2Derror.push_back(ip2D.second.error()); 
-        nBranches_->tau_docasigma.push_back(ip2D.second.significance()); 
-        nBranches_->track_eta.push_back(pf.eta()); 
-        nBranches_->track_pt.push_back(pf.pt()); 
-        nBranches_->track_phi.push_back(pf.phi()); 
-        nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
-        nBranches_->track_dzToPV.push_back(deltaZtoPV); 
-
-        // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
-
-    }
 
     // retrieve gen. information
     //Int_t numCand = (size_t)pfcollection_pre.size();
@@ -2224,7 +2150,82 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::cout << "(D0, Ds) candidates found with mass = (" << Dstarcand.D0.vector.M() << " " << Dstarcand.vector.M() << ")" << std::endl; 
     //std::cout << "Starts to build tau candidate out of " << numOfch << " pion candidates" << std::endl; // TODO: reenable 
 
-    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection_pre, pfcollection, mytracks_pre, mytracks, Dstarcand, extrapolator); 
+    std::vector<Float_t> mydnn; 
+
+    if(useDNN_)
+    {
+        ///////////////////////////////
+        filterPFcandidatesDNN(pfcollection, mytracks, mydnn); 
+
+    }
+    else // If use DNN 
+    {
+        pfcollection = pfcollection_pre; 
+        mytracks = mytracks_pre; 
+    }
+
+    // Compute IP and doca to Dstar vertex 
+    for( size_t i = 0; i < pfcollection.size(); ++i) 
+    {
+        pat::PackedCandidate pf = pfcollection.at(i); 
+
+        // Accessing the Dstar vertex 
+        RefCountedKinematicVertex DstarVertex = Dstarcand.vertex; 
+        helper::printout(DstarVertex); 
+
+        // Computing the IP to the Dstar vertex 
+        reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
+        TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
+        std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
+        //VertexDistance3D distanceComputer;
+        std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);
+
+        Float_t doca3d = _cur3DIP_pf.second.value();
+        Float_t doca3de = _cur3DIP_pf.second.error();
+        Float_t doca3ds = _cur3DIP_pf.second.significance(); 
+
+        std::cout << "Doca 3D: " << doca3d << std::endl; 
+
+        //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
+
+        // TODO: check deltaR Dstar pi track 
+        Float_t dRDstarPiTrack = reco::deltaR(Dstarcand.vector.Eta(), Dstarcand.vector.Phi(), pf.eta(), pf.phi());  
+
+        Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
+        Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
+
+        // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
+
+
+        // Pick highest in pT, look at B distribution
+
+        // compute q^2 look at Yuta J/Psi tau ntupliser
+
+        // B mass as function of Dstar mass 2D plot 
+
+        // mass square like other analysis 
+
+        // Check if raw from B-parked (subset about 1%)  use real dataset 
+
+        nBranches_->tau_doca.push_back(doca3d); 
+        nBranches_->tau_docaerror.push_back(doca3de); 
+        nBranches_->tau_docasigma.push_back(doca3ds); 
+        nBranches_->tau_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
+        nBranches_->tau_doca2D.push_back(ip2D.second.value()); 
+        nBranches_->tau_doca2Derror.push_back(ip2D.second.error()); 
+        nBranches_->tau_docasigma.push_back(ip2D.second.significance()); 
+        nBranches_->track_eta.push_back(pf.eta()); 
+        nBranches_->track_pt.push_back(pf.pt()); 
+        nBranches_->track_phi.push_back(pf.phi()); 
+        nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
+        nBranches_->track_dzToPV.push_back(deltaZtoPV); 
+
+        // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
+
+    }
+
+
+    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection, mytracks, Dstarcand, mydnn, extrapolator); 
     Int_t numOfch = static_cast<size_t>(pfcollection.size()); 
 
     

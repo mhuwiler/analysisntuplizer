@@ -172,7 +172,7 @@ public:
 
     std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const AnalyticalImpactPointExtrapolator& extrapolator); 
     DstarCandidate reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
-    std::vector<taucand> reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection_pre, std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks_pre, std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<taucand> reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<pat::PackedCandidate>& pfcollection); 
     //std::vector<pat::PackedCandidate> 
     void filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn); 
@@ -271,7 +271,7 @@ private:
     Int_t numGenSigPerEvent = 0; 
     TString genmatchoutputname = "BtoDstarTauNuNtuplizerGenContent.txt"; 
 
-    Double_t fGenMatchDrThres = 0.015; 
+    Double_t fGenMatchDrThres = 0.015; // TODO: set this in the config file 
 
     std::vector<const reco::GenParticle*> genB0; 
     std::vector<const reco::GenParticle*> genDstar; 
