@@ -1337,6 +1337,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     std::vector<TLorentzVector> vec_gentaup4;
     std::vector<TLorentzVector> vec_gentau3pp4; 
 
+    // First do genmatch unpacking 
     if(isMC)
     {
         event.getByToken(genParticlesToken_ , genParticles_);
@@ -1519,6 +1520,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     }
     // end if isMC 
 
+
+    // Start the tau reconstruction so to say 
     std::vector<taucand> cands;
 
     for(int iii = 0; iii < numOfch; iii ++)
