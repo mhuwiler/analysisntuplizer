@@ -1349,9 +1349,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         if (genTauPis.size() > 0) 
         {
             assert(genTauPis.at(0).size() == 3); 
+            std::vector<TLorentzVector> gp; 
             for (size_t m=0; m<genTauPis.at(0).size(); m++) 
             {
                 const reco::GenParticle* genparticle = genTauPis.at(0).at(m); 
+                
                 if (TMath::Abs(genparticle->pdgId()) == 211) 
                 {
                     if (!pi1set) 
@@ -1359,18 +1361,21 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                         pi1.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
                         pi1set = true; 
                         validGenP4+=1; 
+                        gp.push_back(pi1); // TODO: clean this implementation 
                     }
                     else if (!pi2set) 
                     {
                         pi2.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
                         pi2set = true; 
                         validGenP4+=10; 
+                        gp.push_back(pi2); 
                     }
                     else if (!pi3set) 
                     {
                         pi3.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
                         pi3set = true; 
                         validGenP4+=100; 
+                        gp.push_back(pi3); 
                     }
                     else 
                     {
@@ -1385,6 +1390,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 }
             }
             assert(validGenP4 == 111); 
+            gps.push_back(gp); 
             isgen3 = true; 
 
         }
@@ -1522,7 +1528,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
 
     // Start the tau reconstruction so to say 
-    std::vector<taucand> cands;
+    std::vector<taucand> cands; 
+    std::vector<taucand> finalcands; 
 
     for(int iii = 0; iii < numOfch; iii ++)
     {
@@ -1642,6 +1649,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             //    if(vprob_3 == -9) continue;
 
 
+                // TODO: move B reconstruction code to a separate method 
 
                 std::vector<RefCountedKinematicParticle> allParticles;
                 allParticles.push_back(pFactory.particle(mytracks[iii], pion_mass, chi, ndf, pion_sigma)); // TODO: why using again the pions and not the tau? 
@@ -1696,7 +1704,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 for(int itrk = 0; itrk < numOfch;  itrk++)
                 {
                     if(itrk==iii || itrk==jjj || itrk==kkk) continue;
-                    if(itrk==kidx || itrk==pidx || itrk==sidx) continue;
+                    if(itrk==kidx || itrk==pidx || itrk==sidx) continue; // TODO: remove those tracks from the collection? 
 
                     iso += pfcollection[itrk].pt();
 
@@ -1735,6 +1743,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 // check gen. info.
 
 
+                // Do the genmatching of the tau candidate 
                 Bool_t isRight = false;
                 Bool_t isRight1 = false;
                 Bool_t isRight2 = false;
@@ -1747,59 +1756,59 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Float_t ptres3 = 999;
 
                 Int_t pid = -999;
-                Float_t matched_gentaupt = -999;
+                Float_t matched_gentaupt = -999; 
 
 
-                if(isMC)
+                if(isMC && (gps.size() > 0) )
                 {
-                    for(unsigned int mmm=0; mmm < gps.size(); mmm++)
+                    for(unsigned int iGen=0; iGen < gps.size(); iGen++)
                     {
 
                         Bool_t isRight1_ = false;
                         Bool_t isRight2_ = false;
                         Bool_t isRight3_ = false;
 
-                        std::vector<TLorentzVector> tlvs = gps[mmm];
+                        std::vector<TLorentzVector> tlvs = gps.at(iGen);
 
-                        for(unsigned int nnn=0; nnn < tlvs.size(); nnn++)
+                        for(unsigned int iPion=0; iPion < tlvs.size(); iPion++)
                         {
-                            if(reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi()) < 0.015 &&
-                                tau1_fit.Pt()/tlvs[nnn].Pt() > 0.85 &&
-                                tau1_fit.Pt()/tlvs[nnn].Pt() < 1.15)
+                            if(reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < 0.015 &&
+                                tau1_fit.Pt()/tlvs.at(iPion).Pt() > 0.85 &&
+                                tau1_fit.Pt()/tlvs.at(iPion).Pt() < 1.15)
                             {
                                 isRight1_ = true;
-                                dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi());
-                                ptres1 = tau1_fit.Pt()/tlvs[nnn].Pt();
-                      //        std::cout << "\t\t\t gen. Nr" << mmm << " (" << tlvs[nnn].Pt() << ", " << tlvs[nnn].Eta()  << ", " << tlvs[nnn].Phi() << ") is matched with PF index = " << iii << ", with (pt,eta,phi) = " << tau1_fit.Pt() << ", " << tau1_fit.Eta() << ", " << tau1_fit.Phi() <<  std::endl;
-                      //        std::cout << "\t\t\t fitted pt respoinse = " << (tau1_fit.Pt()/tlvs[nnn].Pt()) << ", delta_R = " << reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi())  << std::endl;
-                      //        std::cout << "\t\t\t original pt respoinse = " << (pf1.pt()/tlvs[nnn].Pt()) << ", delta_R = " << reco::deltaR(pf1.eta(), pf1.phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi())  << std::endl;
+                                dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
+                                ptres1 = tau1_fit.Pt()/tlvs.at(iPion).Pt();
+                      //        std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << iii << ", with (pt,eta,phi) = " << tau1_fit.Pt() << ", " << tau1_fit.Eta() << ", " << tau1_fit.Phi() <<  std::endl;
+                      //        std::cout << "\t\t\t fitted pt respoinse = " << (tau1_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
+                      //        std::cout << "\t\t\t original pt respoinse = " << (pf1.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf1.eta(), pf1.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                             }
 
-                            if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi()) < 0.015 &&
-                                tau2_fit.Pt()/tlvs[nnn].Pt() > 0.85 &&
-                                tau2_fit.Pt()/tlvs[nnn].Pt() < 1.15)
+                            if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < 0.015 &&
+                                tau2_fit.Pt()/tlvs.at(iPion).Pt() > 0.85 &&
+                                tau2_fit.Pt()/tlvs.at(iPion).Pt() < 1.15)
                             {
                                 isRight2_ = true;
-                                dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi());
-                                ptres2 = tau2_fit.Pt()/tlvs[nnn].Pt();
-                                //      std::cout << "\t\t\t gen. Nr" << mmm << " (" << tlvs[nnn].Pt() << ", " << tlvs[nnn].Eta()  << ", " << tlvs[nnn].Phi() << ") is matched with PF index = " << jjj << ", with (pt,eta,phi) = " << tau2_fit.Pt() << ", " << tau2_fit.Eta() << ", " << tau2_fit.Phi() <<  std::endl;
-                                //      std::cout << "\t\t\t fitted pt respoinse = " << (tau2_fit.Pt()/tlvs[nnn].Pt()) << ", delta_R = " << reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi())  << std::endl;
-                                //      std::cout << "\t\t\t original pt respoinse = " << (pf2.pt()/tlvs[nnn].Pt()) << ", delta_R = " << reco::deltaR(pf2.eta(), pf2.phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi())  << std::endl;
+                                dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
+                                ptres2 = tau2_fit.Pt()/tlvs.at(iPion).Pt();
+                                //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << jjj << ", with (pt,eta,phi) = " << tau2_fit.Pt() << ", " << tau2_fit.Eta() << ", " << tau2_fit.Phi() <<  std::endl;
+                                //      std::cout << "\t\t\t fitted pt respoinse = " << (tau2_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
+                                //      std::cout << "\t\t\t original pt respoinse = " << (pf2.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf2.eta(), pf2.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                             }
 
 
-                            if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi()) < 0.015 &&
-                                tau3_fit.Pt()/tlvs[nnn].Pt() > 0.85 &&
-                                tau3_fit.Pt()/tlvs[nnn].Pt() < 1.15)
+                            if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < 0.015 &&
+                                tau3_fit.Pt()/tlvs.at(iPion).Pt() > 0.85 &&
+                                tau3_fit.Pt()/tlvs.at(iPion).Pt() < 1.15)
                             {
                                 isRight3_ = true;
-                                dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi());
-                                ptres3 = tau3_fit.Pt()/tlvs[nnn].Pt();
-                      //        std::cout << "bgen. Nr" << mmm << " is matched with PF index = " << kkk << std::endl;
+                                dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
+                                ptres3 = tau3_fit.Pt()/tlvs.at(iPion).Pt();
+                      //        std::cout << "bgen. Nr" << iGen << " is matched with PF index = " << kkk << std::endl;
 
-                        //      std::cout << "\t\t\t gen. Nr" << mmm << " (" << tlvs[nnn].Pt() << ", " << tlvs[nnn].Eta()  << ", " << tlvs[nnn].Phi() << ") is matched with PF index = " << kkk << ", with (pt,eta,phi) = " << tau3_fit.Pt() << ", " << tau3_fit.Eta() << ", " << tau3_fit.Phi() <<  std::endl;
-                        //      std::cout << "\t\t\t fitted pt respoinse = " << (tau3_fit.Pt()/tlvs[nnn].Pt()) << ", delta_R = " << reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi())  << std::endl;
-                        //      std::cout << "\t\t\t original pt respoinse = " << (pf3.pt()/tlvs[nnn].Pt()) << ", delta_R = " << reco::deltaR(pf3.eta(), pf3.phi(), tlvs[nnn].Eta(), tlvs[nnn].Phi())  << std::endl;
+                        //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << kkk << ", with (pt,eta,phi) = " << tau3_fit.Pt() << ", " << tau3_fit.Eta() << ", " << tau3_fit.Phi() <<  std::endl;
+                        //      std::cout << "\t\t\t fitted pt respoinse = " << (tau3_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
+                        //      std::cout << "\t\t\t original pt respoinse = " << (pf3.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf3.eta(), pf3.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
 
                             }
 
@@ -1813,8 +1822,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                         if(isRight_)
                         {
                             isRight = true;
-                            pid = ppdgId[mmm];
-                            matched_gentaupt = vec_gentau3pp4[mmm].Pt();
+                            //pid = ppdgId[iGen];
+                            matched_gentaupt = vec_gentau3pp4[iGen].Pt();
                         }
                     }
                 }
@@ -1891,19 +1900,31 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 };
 
                //   std::cout << cands.size() << std::endl;
-               cands.push_back(_cand_);
+                if (isMC && isRight) // In case of MC we keep it if it is genmatched 
+                {
+                    finalcands.push_back(_cand_); 
+                }
+                // In case of data, we fill a vector with all candidates and sort them according to pT 
+                //else if (!isMC) 
+                {
+                    cands.push_back(_cand_); // TODO: do a pt gen amtching like D mesons 
+                }
             }
         }
     }
 
-    std::cout << "Before sorting. " << std::endl; 
-    sort(cands.begin(), cands.end());
-    std::cout << "After sorting. " << std::endl; 
+    if (!isMC) 
+    {
+        std::cout << "Before sorting. " << std::endl; 
+        sort(cands.begin(), cands.end());
+        std::cout << "After sorting. " << std::endl; 
+        if (cands.size() > 0) finalcands.push_back(cands.at(0)); // Keep the highest in pT 
+    }
 
     //std::vector<taucand> result; 
     //if (cands.size() > 0) result.push_back(cands.at(0)); 
 
-    return cands; 
+    return finalcands; 
 }
 
 void BsDstarTauNuNtuplizer::resetVectors() 
@@ -2297,7 +2318,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
   //    std::cout << "step1" << std::endl;
 
-    for(int ic=0; ic < (int)cands.size() or ic < 1; ic++)
+    for(int ic=0; ic < (int)cands.size(); ic++) //or ic < 1
     {
   		Int_t _idx1 = cands[ic].cand_tau_id1;
   		Int_t _idx2 = cands[ic].cand_tau_id2;
