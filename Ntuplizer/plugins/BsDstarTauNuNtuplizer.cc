@@ -1528,7 +1528,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
 
     // Start the tau reconstruction so to say 
-    std::vector<taucand> cands; 
+    std::vector<std::pair<taucand, bool>> cands; 
     std::vector<taucand> finalcands; 
 
     for(int iii = 0; iii < numOfch; iii ++)
@@ -1907,18 +1907,25 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 // In case of data, we fill a vector with all candidates and sort them according to pT 
                 //else if (!isMC) 
                 {
-                    cands.push_back(_cand_); // TODO: do a pt gen amtching like D mesons 
+                    cands.push_back(std::pair<taucand, bool>(_cand_, isRight)); 
                 }
             }
         }
     }
 
-    if (!isMC) 
+    std::cout << "Before sorting. " << std::endl; 
+    sort(cands.begin(), cands.end());
+    std::cout << "After sorting. " << std::endl; 
+    if (isMC) 
     {
-        std::cout << "Before sorting. " << std::endl; 
-        sort(cands.begin(), cands.end());
-        std::cout << "After sorting. " << std::endl; 
-        if (cands.size() > 0) finalcands.push_back(cands.at(0)); // Keep the highest in pT 
+        for (unsigned int i=0; i<cands.size(); i++) 
+        {
+            if (cands.at(i).second) nBranches_->TauGenmatchedPtRank = i;
+        }
+    }
+    else 
+    {
+        if (cands.size() > 0) finalcands.push_back(cands.at(0).first); // Keep the highest in pT 
     }
 
     //std::vector<taucand> result; 

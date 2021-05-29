@@ -1064,6 +1064,7 @@ public:
   Int_t numGeneratedSignal; 
   Int_t DstarGenmatchedPtRank; 
   Int_t D0GenmatchedPtRank; 
+  Int_t TauGenmatchedPtRank; 
 
 
   std::vector<float>                BsDstarTauNu_B_pt      ;
