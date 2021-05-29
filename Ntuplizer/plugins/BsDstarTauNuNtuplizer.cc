@@ -1384,12 +1384,53 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 }
             }
             assert(validGenP4 == 111); 
+            isgen3 = true; 
+
         }
 
-        TLorentzVector genvis = pi1 + pi2 + pi3;
+        TLorentzVector genvis = pi1 + pi2 + pi3; 
+
+        //////////////////////////
+        // check decay mod. To do this, take matching with tau-genjet.
+        //////////////////////////
+        if (genTau.size() > 0) 
+        {
+            Float_t min_gendr = 999;
+            Int_t taugendm = -999;
+
+            for(size_t i = 0; i < genTaus_->size(); ++ i)
+            {
+                const reco::GenJet & TauCand = (*genTaus_)[i];
+
+                reco::Particle::LorentzVector visibleP4 = ((*genTaus_)[i]).p4();
+
+                TLorentzVector visp4;
+                visp4.SetPtEtaPhiM(visibleP4.pt(), visibleP4.eta(), visibleP4.phi(), visibleP4.mass());
+
+                Float_t dRgen = genvis.DeltaR(visp4);
+
+                if(dRgen < min_gendr && dRgen < 0.1)
+                {
+                    min_gendr = dRgen;
+                    taugendm = decaymode_id(JetMCTagUtils::genTauDecayMode(TauCand));
+                }
+            }
+
+            vec_ppdgId.push_back(genTau.at(0)->mother(0)->pdgId());
+            vec_gentaudm.push_back(taugendm);
+            vec_gentaup4.push_back(genvis); // Would have been for any number of tau daughters
+
+        }
+
+        vec_gentau3pp4.push_back(genvis); // For 3 prong taus (identical to above)
+
+
+        // Here we will genmatch the tracks of the tau candidates 
         Float_t lastDR1 = 9999., lastDR2 = 9999., lastDR3 = 9999.; 
-        bool matched1 = false, matched2 = false, matched3 = false; 
+        bool matched1 = false, matched2 = false, matched3 = false, matched = false; 
         Int_t nMatched1 = 0, nMatched2 = 0, nMatched3 = 0; 
+
+        pat::PackedCandidate *match1 = nullptr, *match2 = nullptr, *match3 = nullptr; // The candidates that match best the genparticles 
 
         for (size_t i=0; i<pfcollection.size(); i++) 
         {
@@ -1399,6 +1440,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             Float_t dR2 = reco::deltaR(pi1.Eta(), pi2.Phi(), pf.eta(), pf.phi());
             Float_t dR3 = reco::deltaR(pi3.Eta(), pi3.Phi(), pf.eta(), pf.phi());
 
+            matched = false; 
+
             if (genMatchPi(pf, pi1)) 
             {
                 matched1 = true; 
@@ -1406,6 +1449,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 if (dR1 < lastDR1) 
                 {
                     lastDR1 = dR1; 
+                    match1 = &pf; 
                 }
             }
 
@@ -1416,6 +1460,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 if (dR2 < lastDR2) 
                 {
                     lastDR2 = dR2; 
+                    match2 = &pf; 
                 }
             }
             if (genMatchPi(pf, pi3)) 
@@ -1425,10 +1470,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 if (dR3 < lastDR3) 
                 {
                     lastDR3 = dR3; 
+                    match3 = &pf; 
                 }
             }
 
-            if (matched1 || matched2 || matched3) 
+            if (matched1 || matched2 || matched3) // All pf candidates that pass the matching criteria 
             {
                 RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
                 reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
@@ -1458,180 +1504,18 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
         }
 
+        if(matched) isgen3matched += 1;
 
-        for( unsigned p=0; p < genParticles_->size(); ++p)
-        {
-            if(TMath::Abs((*genParticles_)[p].pdgId())!=15) continue; // Start here
-            if(TMath::Abs((*genParticles_)[p].status())!=2) continue;
-
-            std::cout << "\t Tau found with # of daughters = " << (*genParticles_)[p].numberOfDaughters() << " with mother = " << (*genParticles_)[p].mother(0)->pdgId() << std::endl;
+        if (match1 || match2 || match3) {} // Hack for unused variable
 
 
-            // calculate visible pt ...
+        std::cout << "Number of times gen tau pions were matched (pi1, pi2, pi3): (" << nMatched1 << ", " << nMatched2 << ", " << nMatched3 << ")" << std::endl; 
+        //assert((nMatched1 == 1) && (nMatched2 == 1) && (nMatched3 == 1)); 
+           
 
-            std::vector<TLorentzVector> gp;
-            Bool_t matched = false;
-            Int_t nprong = 0;
+        // gp is now genTauPis and gps is genTaus 
 
-            for(int idd = 0; idd < (int)(*genParticles_)[p].numberOfDaughters(); idd++)
-            {
-                std::cout << "\t\t -> " << (*genParticles_)[p].daughter(idd)->pdgId() << " (pT, eta, phi) = "
-                    << (*genParticles_)[p].daughter(idd)->pt() << " "
-                    << (*genParticles_)[p].daughter(idd)->eta() << " "
-                    << (*genParticles_)[p].daughter(idd)->phi() << std::endl;
-
-
-                if(TMath::Abs((*genParticles_)[p].daughter(idd)->pdgId())==12 ||
-                    TMath::Abs((*genParticles_)[p].daughter(idd)->pdgId())==14 ||
-                    TMath::Abs((*genParticles_)[p].daughter(idd)->pdgId())==16) continue;
-
-
-                TLorentzVector _genvis_;
-                _genvis_.SetPtEtaPhiM((*genParticles_)[p].daughter(idd)->pt(),
-                    (*genParticles_)[p].daughter(idd)->eta(),
-                    (*genParticles_)[p].daughter(idd)->phi(),
-                    (*genParticles_)[p].daughter(idd)->mass());
-
-                genvis += _genvis_; // TODO: find replacement for this 
-
-                //bool matched = false; 
-
-                if(TMath::Abs((*genParticles_)[p].daughter(idd)->pdgId())==211)
-                {
-                    nprong += 1;
-                   // check matching to reco PF objects
-                    Float_t min_dr = 999;
-
-                    for(int kkk = 0; kkk < numOfch; kkk ++)
-                    {   
-                        // Put the track quantities stuff here
-
-                        pat::PackedCandidate _pf = pfcollection[kkk];
-
-                        if(_pf.pdgId()!=(*genParticles_)[p].daughter(idd)->pdgId()) continue;
-
-                        Float_t _dR = reco::deltaR(_genvis_.Eta(), _genvis_.Phi(), _pf.eta(), _pf.phi());
-
-                        if(_dR < min_dr && _dR < 0.015 && _pf.pt()/_genvis_.Pt() < 1.15 && _pf.pt()/_genvis_.Pt() > 0.85)
-                        {
-                           //       if(_dR < min_dr && _dR < 0.1){
-                            min_dr = _dR; 
-                            matched = true; 
-                            std::cout << "Gen matched pion! " << std::endl; 
-                        }
-
-                        if (matched) 
-                        {
-                            // TODO: refactor to recycle the information from before 
-                            RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
-                            reco::TransientTrack  _track = (*builder).build(_pf.pseudoTrack());
-                            TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
-                            std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
-                            //VertexDistance3D distanceComputer;
-                            std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);                             
-                            Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), _pf.eta(), _pf.phi());                  
-
-                            Bool_t isAssociate = static_cast<bool>(_pf.vertexRef()->z()==muonVertex.position().z());
-                            Float_t deltaZtoPV = _pf.vz() - muonVertex.position().z();
-
-                            nBranches_->track_genmatched_doca.push_back(_cur3DIP_pf.second.value()); 
-                            nBranches_->track_genmatched_docaerror.push_back(_cur3DIP_pf.second.error()); 
-                            nBranches_->track_genmatched_docasigma.push_back(_cur3DIP_pf.second.significance()); 
-                            nBranches_->track_genmatched_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
-                            nBranches_->track_genmatched_doca2D.push_back(ip2D.second.value()); 
-                            nBranches_->track_genmatched_doca2Derror.push_back(ip2D.second.error()); 
-                            nBranches_->track_genmatched_docasigma.push_back(ip2D.second.significance()); 
-                            nBranches_->track_genmatched_eta.push_back(_pf.eta()); 
-                            nBranches_->track_genmatched_pt.push_back(_pf.pt()); 
-                            nBranches_->track_genmatched_phi.push_back(_pf.phi()); 
-                            nBranches_->track_genmatched_isAssociatedToPV.push_back(isAssociate); 
-                            nBranches_->track_genmatched_dzToPV.push_back(deltaZtoPV); 
-                        }
-                    }
-
-                //    Float_t min_dr2 = 999;
-                //    for( size_t iii = 0; iii < packedpfcandidates_->size(); ++iii ){
-                //
-                //      pat::PackedCandidate pf = (*packedpfcandidates_)[iii];
-                //
-                //      if(pf.pdgId()!=(*genParticles_)[p].daughter(idd)->pdgId()) continue;
-                //
-                //      Float_t _dR = reco::deltaR(
-                //                     _genvis_.Eta(), _genvis_.Phi(),
-                //                     pf.eta(), pf.phi()
-                //                     );
-                //      if(_dR < min_dr2 && _dR < 0.1){
-                //        min_dr2 = _dR;
-                //      }
-                //    }
-                //
-                //    if(min_dr2!=999) std::cout << "pf matched !!!" << std::endl;
-
-
-                    //////////////////////////////////////
-                    //if(min_dr == 999) matched = false;
-                //    else std::cout << "matched!" << std::endl;
-                //    else{
-                    gp.push_back(_genvis_);
-                //    }
-                }
-            }
-
-
-            if(nprong==3) isgen3 += 1;
-
-            //////////////////////////
-            // check decay mod. To do this, take matching with tau-genjet.
-            //////////////////////////
-            Float_t min_gendr = 999;
-            Int_t taugendm = -999;
-
-            for(size_t i = 0; i < genTaus_->size(); ++ i)
-            {
-                const reco::GenJet & TauCand = (*genTaus_)[i];
-
-                reco::Particle::LorentzVector visibleP4 = ((*genTaus_)[i]).p4();
-
-                TLorentzVector visp4;
-                visp4.SetPtEtaPhiM(visibleP4.pt(), visibleP4.eta(), visibleP4.phi(), visibleP4.mass());
-
-                Float_t dRgen = genvis.DeltaR(visp4);
-
-                if(dRgen < min_gendr && dRgen < 0.1)
-                {
-                    min_gendr = dRgen;
-                    taugendm = decaymode_id(JetMCTagUtils::genTauDecayMode(TauCand));
-                }
-            }
-
-            vec_ppdgId.push_back((*genParticles_)[p].mother(0)->pdgId());
-            vec_gentaudm.push_back(taugendm);
-            vec_gentaup4.push_back(genvis);
-
-
-
-
-
-            if(gp.size()==3)
-            {
-                std::cout << "\t -----> This has been registered with mother = " << (*genParticles_)[p].mother(0)->pdgId() << std::endl;
-                gps.push_back(gp);
-                ppdgId.push_back((*genParticles_)[p].mother(0)->pdgId());
-                vec_gentau3pp4.push_back(genvis);
-
-                //  if(TMath::Abs((*genParticles_)[p].mother(0)->pdgId())==541){
-                //isgen3matched = matched;
-                if(matched) isgen3matched += 1;
-
-            //  }
-            //      }else{
-
-            //      }
-            }
-
-             //    std::cout << "\t # of gen. taus with 3prong = " << gps.size() << std::endl;
-
-        }
+        
     }
     // end if isMC 
 
