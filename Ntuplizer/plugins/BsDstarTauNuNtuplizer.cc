@@ -907,9 +907,10 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 }
 
 
-DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcandidates, const std::vector<reco::TransientTrack>& tracks, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcandidates, const std::vector<reco::TransientTrack>& tracks, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     DstarCandidate myCand; 
+    std::vector<DstarCandidate> cands; 
 
 
     Int_t numCand = static_cast<size_t>(pfcandidates.size()); 
@@ -1077,7 +1078,9 @@ DstarCandidate BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vecto
 	    }
 	}
 
-    return myCand; // TODO: maybe also put out a vector here to avoid problems 
+    if (myCand.pt != -1) cands.push_back(myCand); 
+
+    return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
 
 void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn) 
@@ -2200,7 +2203,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     *
     ********************************************************************/
 
-    DstarCandidate Dstarcand = reconstructDstarCandidate(pfcollection_pre, mytracks_pre, D0cands, extrapolator); 
+    std::vector<DstarCandidate> Dstarcands = reconstructDstarCandidate(pfcollection_pre, mytracks_pre, D0cands, extrapolator); 
     //RefCountedKinematicParticle Ds_part_rec = Dstarcand.particle;
     //RefCountedKinematicVertex Ds_vertex_rec = Dstarcand.vertex;
     //Candidate Dscand_rec = Dstarcand.candidate;
@@ -2220,10 +2223,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     
 
-    if(Dstarcand.pt==-1) return false;
+    if(Dstarcands.size() == 0) return false;
     nBranches_->cutflow_perevt->Fill(4);
 
     nBranches_->cutflow->Increment("Dstar reco"); 
+
+    DstarCandidate Dstarcand = Dstarcands.at(0); // TODO: fix this 
 
     std::cout << "(D0, Ds) candidates found with mass = (" << Dstarcand.D0.vector.M() << " " << Dstarcand.vector.M() << ")" << std::endl; 
     //std::cout << "Starts to build tau candidate out of " << numOfch << " pion candidates" << std::endl; // TODO: reenable 
