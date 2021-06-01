@@ -273,6 +273,8 @@ private:
     TString genmatchoutputname = "BtoDstarTauNuNtuplizerGenContent.txt"; 
 
     Double_t fGenMatchDrThres = 0.015; // TODO: set this in the config file 
+    Double_t fGenMatchPtRmax = 1.15; 
+    Double_t fGenMatchPtRmin = 0.85; 
 
     std::vector<const reco::GenParticle*> genB0; 
     std::vector<const reco::GenParticle*> genDstar; 

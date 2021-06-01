@@ -874,7 +874,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
                     D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres)) genmatched = true; // && (tlv_pion.Pt()/genPiP4.Pt() < 1.15) && (tlv_pion.Pt()/genPiP4.Pt() > 0.85)
+                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
 
                     if (isMC) matchtable.push_back(std::pair<double, bool>(D0cand.pt, genmatched)); 
 
@@ -1037,7 +1037,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             //    math::PtEtaPhiMLorentzVector tlv_Ds = part1 + part2;  
 
-            if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres)) genmatched = true; 
+            if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres) && (tlv_spion.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (tlv_spion.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
 
             if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, genmatched)); 
 
@@ -1312,7 +1312,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandida
 bool BsDstarTauNuNtuplizer::genMatchPi(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4) 
 {
     Double_t dR = reco::deltaR(genParticleP4.Eta(), genParticleP4.Phi(), pf.eta(), pf.phi());
-    return ((dR < fGenMatchDrThres) && (pf.pt()/genParticleP4.Pt() < 1.15) && (pf.pt()/genParticleP4.Pt() > 0.85)); 
+    return ((dR < fGenMatchDrThres) && (pf.pt()/genParticleP4.Pt() < fGenMatchPtRmax) && (pf.pt()/genParticleP4.Pt() > fGenMatchPtRmin)); 
 }
 
 
@@ -1777,9 +1777,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                         for(unsigned int iPion=0; iPion < tlvs.size(); iPion++)
                         {
-                            if(reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < 0.015 &&
-                                tau1_fit.Pt()/tlvs.at(iPion).Pt() > 0.85 &&
-                                tau1_fit.Pt()/tlvs.at(iPion).Pt() < 1.15)
+                            if(reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
+                                tau1_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
+                                tau1_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
                             {
                                 isRight1_ = true;
                                 dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
@@ -1789,9 +1789,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                       //        std::cout << "\t\t\t original pt respoinse = " << (pf1.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf1.eta(), pf1.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                             }
 
-                            if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < 0.015 &&
-                                tau2_fit.Pt()/tlvs.at(iPion).Pt() > 0.85 &&
-                                tau2_fit.Pt()/tlvs.at(iPion).Pt() < 1.15)
+                            if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
+                                tau2_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
+                                tau2_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
                             {
                                 isRight2_ = true;
                                 dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
@@ -1802,9 +1802,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                             }
 
 
-                            if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < 0.015 &&
-                                tau3_fit.Pt()/tlvs.at(iPion).Pt() > 0.85 &&
-                                tau3_fit.Pt()/tlvs.at(iPion).Pt() < 1.15)
+                            if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
+                                tau3_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
+                                tau3_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
                             {
                                 isRight3_ = true;
                                 dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
@@ -2302,7 +2302,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_dR_Dstar.push_back(dRDstarPiTrack); 
         nBranches_->track_doca2D.push_back(ip2D.second.value()); 
         nBranches_->track_doca2Derror.push_back(ip2D.second.error()); 
-        nBranches_->track_docasigma.push_back(ip2D.second.significance()); 
+        nBranches_->track_docasigma.push_back(ip2D.second.significance()); // TODO: fix this
         nBranches_->track_eta.push_back(pf.eta()); 
         nBranches_->track_pt.push_back(pf.pt()); 
         nBranches_->track_phi.push_back(pf.phi()); 
