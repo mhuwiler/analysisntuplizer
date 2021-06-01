@@ -1486,7 +1486,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 }
             }
 
-            if (matched1 || matched2 || matched3) // All pf candidates that pass the matching criteria 
+            if (matched) // All pf candidates that pass the matching criteria 
             {
                 RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
                 reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
@@ -1518,7 +1518,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
         if(matched) isgen3matched += 1;
 
-        if (match1 || match2 || match3) {} // Hack for unused variable
+        if (match1 || match2 || match3 || matched1 || matched2 || matched3) {} // Hack for unused variable
 
 
         std::cout << "Number of times gen tau pions were matched (pi1, pi2, pi3): (" << nMatched1 << ", " << nMatched2 << ", " << nMatched3 << ")" << std::endl; 
