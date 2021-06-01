@@ -1046,6 +1046,8 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("D0GenmatchedPtRank", &D0GenmatchedPtRank, "D0GenmatchedPtRank/I"); 
     tree_->Branch("TauGenmatchedPtRank", &TauGenmatchedPtRank, "TauGenmatchedPtRank/I"); 
 
+    tree_->Branch("track_pre_multiplicity", &track_pre_multiplicity, "track_pre_multiplicity/I"); 
+
 
     tree_->Branch("BsDstarTauNu_PV_vx", &BsDstarTauNu_PV_vx );
     tree_->Branch("BsDstarTauNu_PV_vy", &BsDstarTauNu_PV_vy );
@@ -2130,6 +2132,7 @@ void NtupleBranches::reset( void ){
   DstarGenmatchedPtRank = -1; 
   D0GenmatchedPtRank = -1; 
   TauGenmatchedPtRank = -1; 
+  track_pre_multiplicity = 0; 
 
   BsDstarTauNu_B_pt.clear();
   BsDstarTauNu_B_eta.clear();
