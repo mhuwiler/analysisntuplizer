@@ -1444,6 +1444,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
         for (size_t i=0; i<pfcollection.size(); i++) 
         {
+            Int_t idx = i; 
+            if (idx == kidx || idx == pidx || idx == sidx) continue; // TODO: fix this by matching tracks with reference 
             pat::PackedCandidate pf = pfcollection[i]; 
 
             Float_t dR1 = reco::deltaR(pi1.Eta(), pi1.Phi(), pf.eta(), pf.phi());
@@ -1934,6 +1936,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     //std::vector<taucand> result; 
     //if (cands.size() > 0) result.push_back(cands.at(0)); 
 
+    // TODO: add a reference to the pion tracks in the tau candidate 
+
     return finalcands; 
 }
 
@@ -2250,6 +2254,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // Compute IP and doca to Dstar vertex 
     for( size_t i = 0; i < pfcollection.size(); ++i) 
     {
+        Int_t idx = i; 
+        if (idx == Dstarcand.D0.kidx || idx == Dstarcand.D0.pidx || idx == Dstarcand.spidx) continue; // TODO: fix this by matching tracks with reference 
         pat::PackedCandidate pf = pfcollection.at(i); 
 
         // Accessing the Dstar vertex 
