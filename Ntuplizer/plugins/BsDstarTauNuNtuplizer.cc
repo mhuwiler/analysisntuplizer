@@ -1502,7 +1502,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->track_genmatched_doca.push_back(_cur3DIP_pf.second.value()); 
                 nBranches_->track_genmatched_docaerror.push_back(_cur3DIP_pf.second.error()); 
                 nBranches_->track_genmatched_docasigma.push_back(_cur3DIP_pf.second.significance()); 
-                nBranches_->track_genmatched_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
+                nBranches_->track_genmatched_dR_Dstar.push_back(dRDstarPiTrack); 
                 nBranches_->track_genmatched_doca2D.push_back(ip2D.second.value()); 
                 nBranches_->track_genmatched_doca2Derror.push_back(ip2D.second.error()); 
                 nBranches_->track_genmatched_docasigma.push_back(ip2D.second.significance()); 
@@ -2296,13 +2296,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         // Check if raw from B-parked (subset about 1%)  use real dataset 
 
-        nBranches_->tau_doca.push_back(doca3d); 
-        nBranches_->tau_docaerror.push_back(doca3de); 
-        nBranches_->tau_docasigma.push_back(doca3ds); 
-        nBranches_->tau_tracks_dR_Dstar.push_back(dRDstarPiTrack); 
-        nBranches_->tau_doca2D.push_back(ip2D.second.value()); 
-        nBranches_->tau_doca2Derror.push_back(ip2D.second.error()); 
-        nBranches_->tau_docasigma.push_back(ip2D.second.significance()); 
+        nBranches_->track_doca.push_back(doca3d); 
+        nBranches_->track_docaerror.push_back(doca3de); 
+        nBranches_->track_docasigma.push_back(doca3ds); 
+        nBranches_->track_dR_Dstar.push_back(dRDstarPiTrack); 
+        nBranches_->track_doca2D.push_back(ip2D.second.value()); 
+        nBranches_->track_doca2Derror.push_back(ip2D.second.error()); 
+        nBranches_->track_docasigma.push_back(ip2D.second.significance()); 
         nBranches_->track_eta.push_back(pf.eta()); 
         nBranches_->track_pt.push_back(pf.pt()); 
         nBranches_->track_phi.push_back(pf.phi()); 
