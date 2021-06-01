@@ -176,7 +176,7 @@ public:
     std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<pat::PackedCandidate>& pfcollection); 
     //std::vector<pat::PackedCandidate> 
     void filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn); 
-    bool genMatchPi(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4); 
+    bool genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR = -999.); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 
     void resetVariables(); 

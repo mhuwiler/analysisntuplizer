@@ -1309,9 +1309,9 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandida
 
 }
 
-bool BsDstarTauNuNtuplizer::genMatchPi(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4) 
+bool BsDstarTauNuNtuplizer::genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR) 
 {
-    Double_t dR = reco::deltaR(genParticleP4.Eta(), genParticleP4.Phi(), pf.eta(), pf.phi());
+    dR = reco::deltaR(genParticleP4.Eta(), genParticleP4.Phi(), pf.eta(), pf.phi());
     return ((dR < fGenMatchDrThres) && (pf.pt()/genParticleP4.Pt() < fGenMatchPtRmax) && (pf.pt()/genParticleP4.Pt() > fGenMatchPtRmin)); 
 }
 
@@ -1454,7 +1454,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             matched = false; 
 
-            if (genMatchPi(pf, pi1)) 
+            if (genMatchTrack(pf, pi1)) 
             {
                 matched1 = true; 
                 nMatched1++; 
@@ -1466,7 +1466,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 matched = true; 
             }
 
-            if (genMatchPi(pf, pi2)) 
+            if (genMatchTrack(pf, pi2)) 
             {
                 matched2 = true; 
                 nMatched2++; 
@@ -1477,7 +1477,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 }
                 matched = true; 
             }
-            if (genMatchPi(pf, pi3)) 
+            if (genMatchTrack(pf, pi3)) 
             {
                 matched3 = true; 
                 nMatched3++; 
