@@ -2313,7 +2313,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     }
 
-    nBranches_->tracks_pre_multiplicity = pfcollection_pre.size(); 
+    nBranches_->track_pre_multiplicity = pfcollection_pre.size(); 
 
 
     std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection, mytracks, Dstarcand, mydnn, extrapolator); 

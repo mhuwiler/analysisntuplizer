@@ -1066,7 +1066,7 @@ public:
   Int_t D0GenmatchedPtRank; 
   Int_t TauGenmatchedPtRank; 
 
-  Int_t tracks_pre_multiplicity; 
+  Int_t track_pre_multiplicity; 
 
 
   std::vector<float>                BsDstarTauNu_B_pt      ;
