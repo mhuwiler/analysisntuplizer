@@ -1463,6 +1463,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     lastDR1 = dR1; 
                     match1 = &pf; 
                 }
+                matched = true; 
             }
 
             if (genMatchPi(pf, pi2)) 
@@ -1474,6 +1475,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     lastDR2 = dR2; 
                     match2 = &pf; 
                 }
+                matched = true; 
             }
             if (genMatchPi(pf, pi3)) 
             {
@@ -1484,6 +1486,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     lastDR3 = dR3; 
                     match3 = &pf; 
                 }
+                matched = true; 
             }
 
             if (matched) // All pf candidates that pass the matching criteria 
