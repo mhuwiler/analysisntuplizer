@@ -1047,6 +1047,7 @@ public:
   std::vector<float> track_doca2D; 
   std::vector<float> track_doca2Derror; 
   std::vector<float> track_doca2Dsigma; 
+  std::vector<float> track_charge; 
   std::vector<float> track_pvAssociationQuality; 
   std::vector<float> track_pt, track_eta, track_phi; 
   std::vector<float> track_isAssociatedToPV, track_dzToPV; 
@@ -1058,6 +1059,7 @@ public:
   std::vector<float> track_genmatched_doca2Derror; 
   std::vector<float> track_genmatched_doca2Dsigma; 
   std::vector<float> track_genmatched_pvAssociationQuality; 
+  std::vector<float> track_genmatched_charge; 
   std::vector<float> track_genmatched_pt, track_genmatched_eta, track_genmatched_phi; 
   std::vector<float> track_genmatched_isAssociatedToPV, track_genmatched_dzToPV; 
 

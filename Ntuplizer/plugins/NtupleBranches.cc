@@ -1024,6 +1024,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_pt", &track_pt); 
     tree_->Branch("track_eta", &track_eta); 
     tree_->Branch("track_phi", &track_phi); 
+    tree_->Branch("track_charge", &track_charge); 
     tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
     tree_->Branch("track_dzToPV", &track_dzToPV); 
     // Same for the genmatched tracks 
@@ -1038,6 +1039,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_genmatched_pt", &track_genmatched_pt); 
     tree_->Branch("track_genmatched_eta", &track_genmatched_eta); 
     tree_->Branch("track_genmatched_phi", &track_genmatched_phi); 
+    tree_->Branch("track_genmatched_charge", &track_genmatched_charge); 
     tree_->Branch("track_genmatched_isAssociatedToPV", &track_genmatched_isAssociatedToPV); 
     tree_->Branch("track_genmatched_dzToPV", &track_genmatched_dzToPV); 
 
@@ -2113,6 +2115,7 @@ void NtupleBranches::reset( void ){
   track_pt.clear(); 
   track_eta.clear(); 
   track_phi.clear(); 
+  track_charge.clear(); 
   track_isAssociatedToPV.clear(); 
   track_dzToPV.clear(); 
   track_genmatched_doca.clear(); 
@@ -2126,6 +2129,7 @@ void NtupleBranches::reset( void ){
   track_genmatched_pt.clear(); 
   track_genmatched_eta.clear(); 
   track_genmatched_phi.clear(); 
+  track_genmatched_charge.clear(); 
   track_genmatched_isAssociatedToPV.clear(); 
   track_genmatched_dzToPV.clear(); 
   numGeneratedSignal = 0; 

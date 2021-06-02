@@ -1512,6 +1512,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->track_genmatched_eta.push_back(pf.eta()); 
                 nBranches_->track_genmatched_pt.push_back(pf.pt()); 
                 nBranches_->track_genmatched_phi.push_back(pf.phi()); 
+                nBranches_->track_genmatched_charge.push_back(pf.charge()); 
                 nBranches_->track_genmatched_isAssociatedToPV.push_back(isAssociate); 
                 nBranches_->track_genmatched_dzToPV.push_back(deltaZtoPV); 
             }
@@ -2309,6 +2310,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_eta.push_back(pf.eta()); 
         nBranches_->track_pt.push_back(pf.pt()); 
         nBranches_->track_phi.push_back(pf.phi()); 
+        nBranches_->track_charge.push_back(pf.charge()); 
         nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
 
