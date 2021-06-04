@@ -2149,9 +2149,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     Float_t ptsum = 0.;
 
-    std::cout << "Before GenMatching. " << std::endl; 
-    if(isMC) doGenMatching(event, pfcollection); 
-    std::cout << "After GenMatching. " << std::endl; 
+    if(isMC) 
+    {
+        std::cout << "Before GenMatching. " << std::endl; 
+        doGenMatching(event, pfcollection); 
+        std::cout << "After GenMatching. " << std::endl; 
+    }
+    
 
     if (genB0.size() > 0) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
 
