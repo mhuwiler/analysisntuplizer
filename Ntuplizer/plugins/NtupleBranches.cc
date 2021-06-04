@@ -1042,6 +1042,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_genmatched_charge", &track_genmatched_charge); 
     tree_->Branch("track_genmatched_isAssociatedToPV", &track_genmatched_isAssociatedToPV); 
     tree_->Branch("track_genmatched_dzToPV", &track_genmatched_dzToPV); 
+    tree_->Branch("gen_pi_eta", &gen_pi_eta); 
 
     tree_->Branch("numGeneratedSignal", &numGeneratedSignal, "numGeneratedSignal/I"); 
     tree_->Branch("DstraGenmatchedPtRank", &DstarGenmatchedPtRank, "DstarGenmatchedPtRank/I"); 
@@ -2133,6 +2134,7 @@ void NtupleBranches::reset( void ){
   track_genmatched_charge.clear(); 
   track_genmatched_isAssociatedToPV.clear(); 
   track_genmatched_dzToPV.clear(); 
+  gen_pi_eta.clear(); 
   numGeneratedSignal = 0; 
   DstarGenmatchedPtRank = -1; 
   D0GenmatchedPtRank = -1; 

@@ -534,8 +534,9 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
                         if (gdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                         nTauPions++; 
                         localTauPis.push_back(&gdaughter); 
+                        nBranches_->gen_pi_eta.push_back(gdaughter.eta()); 
                     }
-                    else if (TMath::Abs(gdaughter.pdgId()) == 111) 
+                    else if (TMath::Abs(gdaughter.pdgId()) == 111)  
                     {
                         // A pi0 
                         genoutput << "\t\t\tpi0 found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
