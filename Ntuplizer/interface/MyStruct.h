@@ -58,6 +58,8 @@ public:
   // Flight length and its significance
   Float_t fl3d;
   Float_t fls3d;
+
+  Float_t vtxProb; 
   
   // opening angle
   Float_t alpha;

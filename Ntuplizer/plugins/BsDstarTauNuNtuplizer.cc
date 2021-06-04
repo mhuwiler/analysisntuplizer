@@ -841,6 +841,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 nBranches_->D0cutflow->Increment("D0 valid vertex "); 
 
                 //if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
+                D0cand.vtxProb = TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()); 
 
                 nBranches_->D0cutflow->Increment("D0 verteex probability"); 
 
@@ -1013,7 +1014,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             nBranches_->Dstarcutflow->Increment("Dstar valid vertex "); 
 
-            //if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue;  
+            //if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue; 
+            Dstarcand.vtxProb = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
 
             nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
@@ -2617,7 +2619,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_D0_eta.push_back(Dstarcand.D0.particle->currentState().globalMomentum().eta());
 	nBranches_->BsDstarTauNu_D0_phi.push_back(Dstarcand.D0.particle->currentState().globalMomentum().phi());
 	nBranches_->BsDstarTauNu_D0_mass.push_back(Dstarcand.D0.particle->currentState().mass());
-	nBranches_->BsDstarTauNu_D0_vprob.push_back(TMath::Prob(Dstarcand.D0.particle->chiSquared(), Dstarcand.D0.particle->degreesOfFreedom()));
+	nBranches_->BsDstarTauNu_D0_vprob.push_back(Dstarcand.D0.vtxProb);
 	nBranches_->BsDstarTauNu_D0_lip.push_back(Dstarcand.D0.lip);
 	nBranches_->BsDstarTauNu_D0_lips.push_back(Dstarcand.D0.lips);
 	nBranches_->BsDstarTauNu_D0_pvip.push_back(Dstarcand.D0.pvip);
@@ -2636,7 +2638,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_Ds_eta.push_back(Dstarcand.particle->currentState().globalMomentum().eta());
 	nBranches_->BsDstarTauNu_Ds_phi.push_back(Dstarcand.particle->currentState().globalMomentum().phi());
 	nBranches_->BsDstarTauNu_Ds_mass.push_back(Dstarcand.particle->currentState().mass());
-	nBranches_->BsDstarTauNu_Ds_vprob.push_back(TMath::Prob(Dstarcand.particle->chiSquared(), Dstarcand.particle->degreesOfFreedom()));
+	nBranches_->BsDstarTauNu_Ds_vprob.push_back(Dstarcand.vtxProb);
 	nBranches_->BsDstarTauNu_Ds_lip.push_back(Dstarcand.lip);
 	nBranches_->BsDstarTauNu_Ds_lips.push_back(Dstarcand.lips);
 	nBranches_->BsDstarTauNu_Ds_pvip.push_back(Dstarcand.pvip);
