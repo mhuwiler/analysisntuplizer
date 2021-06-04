@@ -47,6 +47,8 @@ public:
   TLorentzVector vector; 
   Float_t pt = -1;
 
+  Bool_t genmatched = false; 
+
   // Longitudinal impact parameter and its significance
   Float_t lip; // TODO: change those to Measurement1D returned from IPTools 
   Float_t lips;

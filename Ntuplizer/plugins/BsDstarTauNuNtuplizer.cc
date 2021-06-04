@@ -878,9 +878,13 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                     if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
 
-                    if (isMC) matchtable.push_back(std::pair<double, bool>(D0cand.pt, genmatched)); 
+                    if (isMC) {
+                        matchtable.push_back(std::pair<double, bool>(D0cand.pt, genmatched)); 
+                        D0cand.genmatched = genmatched; 
+                    }
 
-                    if (genmatched or !isMC) myCands.push_back(D0cand); 
+                    //if (genmatched or !isMC) myCands.push_back(D0cand); 
+                    myCands.push_back(D0cand); 
                 //}
 
                 delete D0_constraint; 
@@ -1044,24 +1048,25 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, genmatched)); 
 
-            if(isMC) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
-            {
-                if (genmatched) 
-                {
-            //      Ds_vprob_highest = TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom());
-                //sidx = kkk;
-                    Dstarcand.qsp = pf.charge(); 
-                    Dstarcand.D0 = D0cand;  
+            //if(isMC) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
+            //{
+            //    if (genmatched) 
+            //    {
+            ////      Ds_vprob_highest = TMath::Prob(Ds_vertex->chiSquared(), Ds_vertex->degreesOfFreedom());
+            //    //sidx = kkk;
+            //        Dstarcand.qsp = pf.charge(); 
+            //        Dstarcand.D0 = D0cand;  
 
-                    myCand = Dstarcand; 
-                }
-            }
-            else 
+            //        myCand = Dstarcand; 
+            //    }
+            //}
+            //else 
             {   // Select the one with highest pT 
                 if (myCand.pt < Dstarcand.pt) 
                 {
                     Dstarcand.qsp = pf.charge(); 
                     Dstarcand.D0 = D0cand;  
+                    Dstarcand.genmatched = (D0cand.genmatched && genmatched); 
 
                     myCand = Dstarcand; 
                 }
@@ -1079,9 +1084,12 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 	    {
 	        if (matchtable.at(i).second) nBranches_->DstarGenmatchedPtRank = i;
 	    }
+        if ((myCand.pt != -1) && myCand.genmatched) cands.push_back(myCand); 
 	}
-
-    if (myCand.pt != -1) cands.push_back(myCand); 
+    else 
+    {
+        if (myCand.pt != -1) cands.push_back(myCand); 
+    }
 
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
@@ -1916,10 +1924,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 };
 
                //   std::cout << cands.size() << std::endl;
-                if (isMC && isRight) // In case of MC we keep it if it is genmatched 
-                {
-                    finalcands.push_back(_cand_); 
-                }
+                //if (isMC && isRight) // In case of MC we keep it if it is genmatched 
+                //{
+                //    finalcands.push_back(_cand_); 
+                //}
                 // In case of data, we fill a vector with all candidates and sort them according to pT 
                 //else if (!isMC) 
                 {
@@ -1937,6 +1945,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         for (unsigned int i=0; i<cands.size(); i++) 
         {
             if (cands.at(i).second) nBranches_->TauGenmatchedPtRank = i;
+        }
+        if (cands.size() > 0) 
+        {
+            if (cands.at(0).second) finalcands.push_back(cands.at(0).first); // Add the highest in pT only if it is genmatched 
         }
     }
     else 
