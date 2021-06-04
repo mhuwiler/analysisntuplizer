@@ -1585,6 +1585,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 TLorentzVector tlv_tau_pre = tlv_pion1 + tlv_pion2 + tlv_pion3;
                 if(tlv_tau_pre.Pt() < 3) continue;
 
+                //if (tlv_tau_pre.M() < 1.7) continue; 
+
                 //  Float_t taumass = tlv_tau_pre.M();
                 //  if(!(taumass > 0.2 && taumass < 1.5)) continue;
 
@@ -1621,6 +1623,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 if(!tau_part->currentState().isValid()) continue;
                 RefCountedKinematicVertex tau_vertex = tauTree->currentDecayVertex();
                 if(!tau_vertex->vertexIsValid()) continue;
+
+                if (tau_part->currentState().mass() < 1.7) continue; 
 
                // 6.1.2020 commented out
                 if(TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()) <= c_vprob) continue;
@@ -2243,24 +2247,24 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::vector<Float_t> mydnn; 
 
-    if(useDNN_)
-    {
-        ///////////////////////////////
-        filterPFcandidatesDNN(pfcollection, mytracks, mydnn); 
+//    if(useDNN_)
+//    {
+//        ///////////////////////////////
+//        filterPFcandidatesDNN(pfcollection, mytracks, mydnn); 
 
-    }
-    else // If use DNN 
-    {
-        pfcollection = pfcollection_pre; 
-        mytracks = mytracks_pre; 
-    }
+//    }
+//    else // If use DNN 
+//    {
+//        pfcollection = pfcollection_pre; 
+//        mytracks = mytracks_pre; 
+//    }
 
     // Compute IP and doca to Dstar vertex 
-    for( size_t i = 0; i < pfcollection.size(); ++i) 
+    for( size_t i = 0; i < pfcollection_pre.size(); ++i) 
     {
         Int_t idx = i; 
         if (idx == Dstarcand.D0.kidx || idx == Dstarcand.D0.pidx || idx == Dstarcand.spidx) continue; // TODO: fix this by matching tracks with reference 
-        pat::PackedCandidate pf = pfcollection.at(i); 
+        pat::PackedCandidate pf = pfcollection_pre.at(i); 
 
         // Accessing the Dstar vertex 
         RefCountedKinematicVertex DstarVertex = Dstarcand.vertex; 
@@ -2277,12 +2281,16 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         Float_t doca3de = _cur3DIP_pf.second.error();
         Float_t doca3ds = _cur3DIP_pf.second.significance(); 
 
+        if (doca3d > 0.06) continue; 
+        if (doca3d < -0.05) continue; 
+
         std::cout << "Doca 3D: " << doca3d << std::endl; 
 
         //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
 
         // TODO: check deltaR Dstar pi track 
         Float_t dRDstarPiTrack = reco::deltaR(Dstarcand.vector.Eta(), Dstarcand.vector.Phi(), pf.eta(), pf.phi());  
+        if (dRDstarPiTrack > 1.) continue; 
 
         Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
         Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
@@ -2314,11 +2322,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
 
+        pfcollection.push_back(pf); 
+        mytracks.push_back(_track); 
+
         // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
 
     }
 
     nBranches_->track_pre_multiplicity = pfcollection_pre.size(); 
+    nBranches_->track_multiplicity = pfcollection.size(); 
 
 
     std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection, mytracks, Dstarcand, mydnn, extrapolator); 
