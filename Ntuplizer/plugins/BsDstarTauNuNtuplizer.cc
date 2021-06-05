@@ -1635,7 +1635,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 RefCountedKinematicVertex tau_vertex = tauTree->currentDecayVertex();
                 if(!tau_vertex->vertexIsValid()) continue;
 
-                if (tau_part->currentState().mass() < 1.7) continue; 
+                if (tau_part->currentState().mass() > 1.7) continue; 
 
                // 6.1.2020 commented out
                 if(TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()) <= c_vprob) continue;
