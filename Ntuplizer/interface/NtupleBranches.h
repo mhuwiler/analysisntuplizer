@@ -1062,6 +1062,7 @@ public:
   std::vector<float> track_genmatched_charge; 
   std::vector<float> track_genmatched_pt, track_genmatched_eta, track_genmatched_phi; 
   std::vector<float> track_genmatched_isAssociatedToPV, track_genmatched_dzToPV; 
+  std::vector<int> track_isgenmatched; 
   std::vector<float> gen_pi_eta; 
 
   Int_t numGeneratedSignal; 

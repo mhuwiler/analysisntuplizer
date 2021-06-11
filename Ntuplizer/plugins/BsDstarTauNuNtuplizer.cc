@@ -1327,7 +1327,7 @@ bool BsDstarTauNuNtuplizer::genMatchTrack(const pat::PackedCandidate& pf, const 
 }
 
 
-std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks, std::vector<bool>& trackmatched, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     gps.clear(); 
 
@@ -1502,6 +1502,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             if (matched) // All pf candidates that pass the matching criteria 
             {
+                trackmatched[i] = true; 
                 RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
                 reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
                 TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
@@ -2351,12 +2352,19 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->track_pre_multiplicity = pfcollection_pre.size(); 
     nBranches_->track_multiplicity = pfcollection.size(); 
 
+    std::vector<bool> matched(pfcollection.size(), false); 
 
-    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection, mytracks, Dstarcand, mydnn, extrapolator); 
+
+    std::vector<taucand> cands = reconstructTauCandidate(event, pfcollection, mytracks, matched, Dstarcand, mydnn, extrapolator); 
     Int_t numOfch = static_cast<size_t>(pfcollection.size()); 
 
     
 
+    for (bool genmatch : matched) //  TODO: fix this 
+    {
+        nBranches_->track_isgenmatched.push_back(genmatch); 
+    }
+    assert(nBranches_->track_isgenmatched.size() == nBranches_->track_pt.size()); 
     //  std::vector<Int_t> dict_idx;
     Int_t ncomb = 0;
 
