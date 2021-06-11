@@ -9,7 +9,7 @@ config["RUNONMC"] = False
 #-----------------------------------------#
 
 #--------- For taus ----------#
-config["USEDNN"] = False
+config["USEDNN"] = True
 config["DZCUT"] = 0.12 # this is fixed !!
 config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1
@@ -42,19 +42,11 @@ config["ISTRUTH"] = False
 
 config["DOGENHIST"] = (True and config["RUNONMC"]);
 
-if config["DOJPSITAU"]:
-    config["DNNFILE"] = "data/DNN/BcJPsi/DUMMY"
 
-elif config["DOBSTAUTAU"] or config["DOBSDSTARTAUNU"]:
-    config["DNNFILE"] = "data/DNN/BsTauTau_semilep/DUMMY"    
-
-elif config["DOBSTAUTAUFH"] or config["DOBSTAUTAUFH_mr"]:
-    config["DNNFILE"] = "data/DNN/BsTauTau_fullhad/DUMMY"
-    config["DNNCUT"] = 0.47
-    config["FSIGCUT"] = 2
-    config["VPROBCUT"] = 0.05
-else:
-    config["DNNFILE"] = "data/DNN/BcJPsi/DUMMY"
+config["DNNFILE"] = "data/DNN/BtoDstarTauNu/perparticle/DUMMY" #"data/DNN/BcJPsi/DUMMY"
+config["DNNFILE_PERPF"] = "data/DNN/BtoDstarTauNu/perparticle/DUMMY" #"data/DNN/BcJPsi/TAU_UL18/DUMMY"
+config["DNNFILE_PEREVT"] = "data/DNN/BtoDstarTauNu/perevent/DUMMY" #"data/DNN/BcJPsi/TAU_class/DUMMY"
+config["BWEIGHTFILE"] = "data/BWEIGHT/decay_weight.root"
 
 
 #--------- JEC ----------#
