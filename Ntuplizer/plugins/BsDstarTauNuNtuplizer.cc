@@ -716,13 +716,13 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
 }
 
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& tracks, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<pat::PackedCandidate, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     // Constructing the D0 candidate
 
 
     //  std::cout << "Starts to build D* meson out of " << numCand << " pion candidates" << std::endl;
-    Int_t numCand = static_cast<size_t>(pfcollection.size()); 
+    Int_t numCand = static_cast<size_t>(tracksprefiltered.size()); 
 
     std::vector<D0Candidate> myCands; 
 
@@ -758,12 +758,12 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
     for(int iii = 0; iii < numCand; iii ++)
     {
-        pat::PackedCandidate pf1 = pfcollection[iii];
+        const pat::PackedCandidate& pf1 = tracksprefiltered.at(iii).first;
     //    const reco::Track pf1_track = pf1.pseudoTrack();
 
         for(int jjj = iii+1; jjj < numCand; jjj ++)
         {
-            pat::PackedCandidate pf2 = pfcollection[jjj];
+            const pat::PackedCandidate& pf2 = tracksprefiltered.at(jjj).first;
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
             nBranches_->D0cutflow->Increment("Initial", 2); 
@@ -788,8 +788,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 if(kp==0)
                 {
-                    D0Particles.push_back(pFactory.particle(tracks[iii], kaon_mass, chi, ndf, kaon_sigma)); 
-                    D0Particles.push_back(pFactory.particle(tracks[jjj], pion_mass, chi, ndf, pion_sigma));
+                    D0Particles.push_back(pFactory.particle(tracksprefiltered.at(iii).second, kaon_mass, chi, ndf, kaon_sigma)); 
+                    D0Particles.push_back(pFactory.particle(tracksprefiltered.at(jjj).second, pion_mass, chi, ndf, pion_sigma));
 
                     tlv_kaon.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
                     tlv_pion.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
@@ -797,8 +797,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 }
                 else
                 {
-                    D0Particles.push_back(pFactory.particle(tracks[jjj], kaon_mass, chi, ndf, kaon_sigma));
-                    D0Particles.push_back(pFactory.particle(tracks[iii], pion_mass, chi, ndf, pion_sigma));
+                    D0Particles.push_back(pFactory.particle(tracksprefiltered.at(jjj).second, kaon_mass, chi, ndf, kaon_sigma));
+                    D0Particles.push_back(pFactory.particle(tracksprefiltered.at(iii).second, pion_mass, chi, ndf, pion_sigma));
 
                     tlv_pion.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_pion);
                     tlv_kaon.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_kaon);
@@ -2153,6 +2153,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // This is for constructing D* meson
     std::vector<pat::PackedCandidate> pfcollection_pre;
     std::vector<reco::TransientTrack> mytracks_pre;
+    std::vector<std::pair<pat::PackedCandidate, reco::TransientTrack> > tracksprefiltered; 
 
     // This is for constructing tau
     std::vector<pat::PackedCandidate> pfcollection;
@@ -2203,6 +2204,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         pfcollection_pre.push_back(pf); // TODO: create a map of ref to PackedCandidate and the transient track 
         reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
         mytracks_pre.push_back(tt_track);
+        tracksprefiltered.push_back(std::make_pair(pf, tt_track)); 
 
         ptsum += pf.pt();
 
@@ -2217,7 +2219,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     
 
-    std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, pfcollection_pre, mytracks_pre, extrapolator); 
+    std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator); 
 
     
 
@@ -2349,6 +2351,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     }
 
+    std::cout << TString::Format("Number of preselected tracks: %d, from %d", static_cast<int>(pfcollection.size()), static_cast<int>(pfcollection_pre.size())) << std::endl; 
     nBranches_->track_pre_multiplicity = pfcollection_pre.size(); 
     nBranches_->track_multiplicity = pfcollection.size(); 
 
