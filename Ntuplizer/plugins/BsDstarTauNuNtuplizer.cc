@@ -716,7 +716,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
 }
 
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<pat::PackedCandidate, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate*, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     // Constructing the D0 candidate
 
@@ -758,12 +758,13 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
     for(int iii = 0; iii < numCand; iii ++)
     {
-        const pat::PackedCandidate& pf1 = tracksprefiltered.at(iii).first;
+        const pat::PackedCandidate pf1 = *tracksprefiltered.at(iii).first;
     //    const reco::Track pf1_track = pf1.pseudoTrack();
 
         for(int jjj = iii+1; jjj < numCand; jjj ++)
         {
-            const pat::PackedCandidate& pf2 = tracksprefiltered.at(jjj).first;
+            const pat::PackedCandidate pf2 = *tracksprefiltered.at(jjj).first;
+            std::cout << "pf pt: " << pf2.pt() << std::endl; 
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
             nBranches_->D0cutflow->Increment("Initial", 2); 
@@ -2153,7 +2154,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // This is for constructing D* meson
     std::vector<pat::PackedCandidate> pfcollection_pre;
     std::vector<reco::TransientTrack> mytracks_pre;
-    std::vector<std::pair<pat::PackedCandidate, reco::TransientTrack> > tracksprefiltered; 
+    std::vector<std::pair<const pat::PackedCandidate*, reco::TransientTrack> > tracksprefiltered; 
 
     // This is for constructing tau
     std::vector<pat::PackedCandidate> pfcollection;
@@ -2179,34 +2180,34 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
     {
 
-        pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
+        const pat::PackedCandidate* pf = &(*packedpfcandidates_)[ii];
 
         // Quality cuts 
-        if(pf.pt() < 0.5) continue; 
-        if(TMath::Abs(pf.eta()) > 2.5) continue; 
-        if(!pf.hasTrackDetails()) continue; 
+        if(pf->pt() < 0.5) continue; 
+        if(TMath::Abs(pf->eta()) > 2.5) continue; 
+        if(!pf->hasTrackDetails()) continue; 
 
         // PID cut 
-        if(TMath::Abs(pf.pdgId())!=211) continue; 
+        if(TMath::Abs(pf->pdgId())!=211) continue; 
 
         // Require tracks within a dz windows of the trigger muon vertex 
-        Float_t precut_dz = pf.vz() - muonVertex.position().z();
+        Float_t precut_dz = pf->vz() - muonVertex.position().z();
         if(TMath::Abs(precut_dz) > dzThres) continue; 
 
         // Track quality cuts 
-        Bool_t hpflag = pf.trackHighPurity();
+        Bool_t hpflag = pf->trackHighPurity();
         if(!hpflag) continue;
-        if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-        if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-        if(pf.pseudoTrack().normalizedChi2() > 100) continue;
+        if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+        if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+        if(pf->pseudoTrack().normalizedChi2() > 100) continue;
         
 
-        pfcollection_pre.push_back(pf); // TODO: create a map of ref to PackedCandidate and the transient track 
-        reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
+        pfcollection_pre.push_back(*pf); // TODO: create a map of ref to PackedCandidate and the transient track 
+        reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
         mytracks_pre.push_back(tt_track);
         tracksprefiltered.push_back(std::make_pair(pf, tt_track)); 
 
-        ptsum += pf.pt();
+        ptsum += pf->pt();
 
     }
 
