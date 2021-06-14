@@ -170,7 +170,7 @@ public:
 
     void doGenMatching(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection); 
 
-    std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate*, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<DstarCandidate> reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcollection_pre, const std::vector<reco::TransientTrack>& mytracks_pre, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<taucand> reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks, std::vector<bool>& trackmatched, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<pat::PackedCandidate>& pfcollection); 

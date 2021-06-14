@@ -716,7 +716,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event, const std::v
 }
 
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate*, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     // Constructing the D0 candidate
 
@@ -2154,7 +2154,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // This is for constructing D* meson
     std::vector<pat::PackedCandidate> pfcollection_pre;
     std::vector<reco::TransientTrack> mytracks_pre;
-    std::vector<std::pair<const pat::PackedCandidate*, reco::TransientTrack> > tracksprefiltered; 
+    std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> > tracksprefiltered; 
 
     // This is for constructing tau
     std::vector<pat::PackedCandidate> pfcollection;
@@ -2180,7 +2180,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
     {
 
-        const pat::PackedCandidate* pf = &(*packedpfcandidates_)[ii];
+        const pat::PackedCandidate* const pf = &(packedpfcandidates_)->at(ii);
 
         // Quality cuts 
         if(pf->pt() < 0.5) continue; 
