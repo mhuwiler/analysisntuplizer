@@ -914,13 +914,10 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 }
 
 
-std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<pat::PackedCandidate>& pfcandidates, const std::vector<reco::TransientTrack>& tracks, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     DstarCandidate myCand; 
     std::vector<DstarCandidate> cands; 
-
-
-    Int_t numCand = static_cast<size_t>(pfcandidates.size()); 
 
 
     // Unpacking the gen particles
@@ -947,7 +944,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
     for (auto D0cand : D0cands) 
     { 
-        for(int kkk = 0; kkk <numCand; kkk ++)
+        for(int kkk = 0; kkk < static_cast<int>(tracksprefiltered.size()); kkk ++)
         {
             nBranches_->Dstarcutflow->Increment("Initial"); 
 
@@ -955,11 +952,11 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
 
-            pat::PackedCandidate pf = pfcandidates[kkk];    
+            const pat::PackedCandidate* pf = tracksprefiltered.at(kkk).first;    
 
             nBranches_->Dstarcutflow->Increment("Dstar charge"); 
 
-            if(pf.charge()!=D0cand.qp) continue;    
+            if(pf->charge()!=D0cand.qp) continue;    
 
             DstarCandidate Dstarcand;  
 
@@ -969,7 +966,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
         //    DstarParticles.push_back(pFactory.particle(tracks[kidx], kaon_mass, chi, ndf, kaon_sigma));
         //    DstarParticles.push_back(pFactory.particle(tracks[pidx], pion_mass, chi, ndf, pion_sigma));
-            DstarParticles.push_back(pFactory.particle(tracks[kkk], pion_mass, chi, ndf, pion_sigma));
+            DstarParticles.push_back(pFactory.particle(tracksprefiltered.at(kkk).second, pion_mass, chi, ndf, pion_sigma));
             DstarParticles.push_back(D0cand.particle);  
     
 
@@ -981,7 +978,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
         //          Dstarcand.D0.particle->currentState().mass());    
     
 
-            tlv_spion.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), pion_mass);
+            tlv_spion.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass);
         //    TLorentzVector tlv_Ds = tlv_D0 + tlv_spion;
             Dstarcand.vector = D0cand.vector + tlv_spion;
             Float_t Ds_mass = Dstarcand.mass();     
@@ -1065,7 +1062,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             {   // Select the one with highest pT 
                 if (myCand.pt < Dstarcand.pt) 
                 {
-                    Dstarcand.qsp = pf.charge(); 
+                    Dstarcand.qsp = pf->charge(); 
                     Dstarcand.D0 = D0cand;  
                     Dstarcand.genmatched = (D0cand.genmatched && genmatched); 
 
@@ -2238,7 +2235,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     *
     ********************************************************************/
 
-    std::vector<DstarCandidate> Dstarcands = reconstructDstarCandidate(pfcollection_pre, mytracks_pre, D0cands, extrapolator); 
+    std::vector<DstarCandidate> Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator); 
     //RefCountedKinematicParticle Ds_part_rec = Dstarcand.particle;
     //RefCountedKinematicVertex Ds_vertex_rec = Dstarcand.vertex;
     //Candidate Dscand_rec = Dstarcand.candidate;
