@@ -2280,19 +2280,18 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 //    }
 
     // Compute IP and doca to Dstar vertex 
-    for( size_t i = 0; i < pfcollection_pre.size(); ++i) 
+    for( Int_t i = 0; i < static_cast<Int_t>(tracksprefiltered.size()); ++i) 
     {
-        Int_t idx = i; 
-        if (idx == Dstarcand.D0.kidx || idx == Dstarcand.D0.pidx || idx == Dstarcand.spidx) continue; // TODO: fix this by matching tracks with reference 
-        pat::PackedCandidate pf = pfcollection_pre.at(i); 
+        if (i == Dstarcand.D0.kidx || i == Dstarcand.D0.pidx || i == Dstarcand.spidx) continue; // TODO: fix this by matching tracks with reference 
+        const pat::PackedCandidate* pf = tracksprefiltered.at(i).first; 
 
         // Accessing the Dstar vertex 
-        RefCountedKinematicVertex DstarVertex = Dstarcand.vertex; 
+        RefCountedKinematicVertex& DstarVertex = Dstarcand.vertex; 
         helper::printout(DstarVertex); 
 
         // Computing the IP to the Dstar vertex 
-        reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
-        TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); 
+        reco::TransientTrack& track = tracksprefiltered.at(i).second; //  _track = (*builder).build(pf.pseudoTrack());
+        TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(track.impactPointState(), DstarVertex->position()); 
         std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
         //VertexDistance3D distanceComputer;
         std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);
@@ -2309,11 +2308,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
 
         // TODO: check deltaR Dstar pi track 
-        Float_t dRDstarPiTrack = reco::deltaR(Dstarcand.vector.Eta(), Dstarcand.vector.Phi(), pf.eta(), pf.phi());  
+        Float_t dRDstarPiTrack = reco::deltaR(Dstarcand.vector.Eta(), Dstarcand.vector.Phi(), pf->eta(), pf->phi());  
         if (dRDstarPiTrack > 1.) continue; 
 
-        Bool_t isAssociate = static_cast<bool>(pf.vertexRef()->z()==muonVertex.position().z());
-        Float_t deltaZtoPV = pf.vz() - muonVertex.position().z();
+        Bool_t isAssociate = static_cast<bool>(pf->vertexRef()->z()==muonVertex.position().z());
+        Float_t deltaZtoPV = pf->vz() - muonVertex.position().z();
 
         // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
 
@@ -2335,15 +2334,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_doca2D.push_back(ip2D.second.value()); 
         nBranches_->track_doca2Derror.push_back(ip2D.second.error()); 
         nBranches_->track_docasigma.push_back(ip2D.second.significance()); // TODO: fix this
-        nBranches_->track_eta.push_back(pf.eta()); 
-        nBranches_->track_pt.push_back(pf.pt()); 
-        nBranches_->track_phi.push_back(pf.phi()); 
-        nBranches_->track_charge.push_back(pf.charge()); 
+        nBranches_->track_eta.push_back(pf->eta()); 
+        nBranches_->track_pt.push_back(pf->pt()); 
+        nBranches_->track_phi.push_back(pf->phi()); 
+        nBranches_->track_charge.push_back(pf->charge()); 
         nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
 
-        pfcollection.push_back(pf); 
-        mytracks.push_back(_track); 
+        pfcollection.push_back(*pf); 
+        mytracks.push_back(track); 
 
         // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
 
