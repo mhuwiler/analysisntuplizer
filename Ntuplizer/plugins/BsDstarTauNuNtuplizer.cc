@@ -1502,14 +1502,13 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
             {
                 trackmatched[i] = true; 
                 RefCountedKinematicVertex DstarVertex = DstarCand.vertex; 
-                reco::TransientTrack  _track = (*builder).build(pf->pseudoTrack());
-                TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), DstarVertex->position()); // TODO: reuse the transient track provided 
-                std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
+                TrajectoryStateOnSurface tsos = extrapolator.extrapolate(trackscollection.at(i).second.impactPointState(), DstarVertex->position()); // TODO: reuse the transient track provided 
+                std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(tsos, DstarVertex, muonVertex);
                 //VertexDistance3D distanceComputer;
-                std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);                             
+                std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(tsos, DstarVertex, muonVertex);                             
                 Float_t dRDstarPiTrack = reco::deltaR(DstarCand.vector.Eta(), DstarCand.vector.Phi(), pf->eta(), pf->phi());                  
 
-                Bool_t isAssociate = static_cast<bool>(pf->vertexRef()->z()==muonVertex.position().z());
+                Bool_t isAssociate = static_cast<bool>(pf->vertexRef()->z() == muonVertex.position().z());
                 Float_t deltaZtoPV = pf->vz() - muonVertex.position().z();
 
                 nBranches_->track_genmatched_doca.push_back(_cur3DIP_pf.second.value()); 
@@ -1595,7 +1594,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 TLorentzVector tlv_tau_pre = tlv_pion1 + tlv_pion2 + tlv_pion3;
                 if(tlv_tau_pre.Pt() < 3) continue;
 
-                //if (tlv_tau_pre.M() < 1.7) continue; 
+                //if (tlv_tau_pre.M() > 1.7) continue; 
 
                 //  Float_t taumass = tlv_tau_pre.M();
                 //  if(!(taumass > 0.2 && taumass < 1.5)) continue;
