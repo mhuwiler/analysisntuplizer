@@ -644,7 +644,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 }
 
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     // Constructing the D0 candidate
 
@@ -686,12 +686,12 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
     for(int iii = 0; iii < numCand; iii ++)
     {
-        const pat::PackedCandidate pf1 = *tracksprefiltered.at(iii).first;
+        const pat::PackedCandidate pf1 = *(tracksprefiltered.at(iii).first);
     //    const reco::Track pf1_track = pf1.pseudoTrack();
 
         for(int jjj = iii+1; jjj < numCand; jjj ++)
         {
-            const pat::PackedCandidate pf2 = *tracksprefiltered.at(jjj).first;
+            const pat::PackedCandidate pf2 = *(tracksprefiltered.at(jjj).first);
             //std::cout << "pf pt: " << pf2.pt() << std::endl; 
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
@@ -801,6 +801,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 //{
                     D0cand.kidx = (kp==0 ? iii : jjj);
                     D0cand.pidx = (kp==0 ? jjj : iii);
+                    D0cand.Kaon = (kp==0 ? tracksprefiltered.at(iii).first : tracksprefiltered.at(jjj).first); 
+                    D0cand.Pion = (kp==0 ? tracksprefiltered.at(jjj).first : tracksprefiltered.at(iii).first); 
                     //      D0_vprob_highest = TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom());
                     D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
                     D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
@@ -842,11 +844,10 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 }
 
 
-std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     DstarCandidate myCand; 
-    std::vector<DstarCandidate> cands; 
-
+    std::vector<DstarCandidate> cands;
 
     // Unpacking the gen particles
     TLorentzVector genPisP4; 
@@ -880,7 +881,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
 
-            const pat::PackedCandidate* pf = tracksprefiltered.at(kkk).first;    
+            const pat::PackedCandidate* pf = &(*(tracksprefiltered.at(kkk).first));    
 
             nBranches_->Dstarcutflow->Increment("Dstar charge"); 
 
@@ -992,6 +993,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
                 {
                     Dstarcand.qsp = pf->charge(); 
                     Dstarcand.D0 = D0cand;  
+                    Dstarcand.spidx = kkk; 
+                    Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
                     Dstarcand.genmatched = (D0cand.genmatched && genmatched); 
 
                     myCand = Dstarcand; 
@@ -1260,7 +1263,7 @@ TLorentzVector BsDstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLoren
 }
 
 
-std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& trackscollection, std::vector<bool>& trackmatched, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, const PFtrackCollection& trackscollection, std::vector<bool>& trackmatched, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     gps.clear(); 
 
@@ -1390,7 +1393,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         {
             Int_t idx = i; 
             if (idx == kidx || idx == pidx || idx == sidx) continue; // TODO: fix this by matching tracks with reference 
-            const pat::PackedCandidate *pf = trackscollection.at(i).first; 
+            const pat::PackedCandidate *pf = trackscollection.at(i).first.get(); 
+            if (idx == kidx) assert(trackscollection.at(i).first == DstarCand.D0.Kaon); 
+            if (idx == pidx) assert(trackscollection.at(i).first == DstarCand.D0.Pion); 
+            if (idx == sidx) assert(trackscollection.at(i).first == DstarCand.sPion); 
 
             Float_t dR1 = reco::deltaR(pi1.Eta(), pi1.Phi(), pf->eta(), pf->phi());
             Float_t dR2 = reco::deltaR(pi1.Eta(), pi2.Phi(), pf->eta(), pf->phi());
@@ -2083,9 +2089,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     event.getByToken(losttrackToken_, losttrack_); // not used? // TODO: remove 
 
     // This is for constructing D* meson
-    std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> > tracksprefiltered; 
+    PFtrackCollection tracksprefiltered; 
     // This is for constructing tau
-    std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> > trackscollection; 
+    PFtrackCollection trackscollection; 
 
     // TODO: why different collections? 
 
@@ -2130,7 +2136,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         
 
         reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
-        tracksprefiltered.push_back(std::make_pair(pf, tt_track)); 
+        tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); 
 
         ptsum += pf->pt();
 
@@ -2210,9 +2216,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // Compute IP and doca to Dstar vertex 
     for( Int_t i = 0; i < static_cast<Int_t>(tracksprefiltered.size()); ++i) 
     {
+        const pat::PackedCandidate* pf = &(*tracksprefiltered.at(i).first); 
+        if (i == Dstarcand.D0.kidx) assert(tracksprefiltered.at(i).first == Dstarcand.D0.Kaon); 
+        if (i == Dstarcand.D0.pidx) assert(tracksprefiltered.at(i).first == Dstarcand.D0.Pion); 
+        if (i == Dstarcand.spidx) assert(tracksprefiltered.at(i).first == Dstarcand.sPion);
         if (i == Dstarcand.D0.kidx || i == Dstarcand.D0.pidx || i == Dstarcand.spidx) continue; // TODO: fix this by matching tracks with reference 
-        const pat::PackedCandidate* pf = tracksprefiltered.at(i).first; 
-
+        
         // Accessing the Dstar vertex 
         RefCountedKinematicVertex& DstarVertex = Dstarcand.vertex; 
         helper::printout(DstarVertex); 
@@ -2364,9 +2373,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_tau_mass.push_back(cands[ic].cand_tau_mass);
 
 		std::vector<Float_t> rhomass;
-		const pat::PackedCandidate *pf1 = trackscollection.at(_idx1).first;
-		const pat::PackedCandidate *pf2 = trackscollection.at(_idx2).first;
-		const pat::PackedCandidate *pf3 = trackscollection.at(_idx3).first;
+		const pat::PackedCandidate *pf1 = trackscollection.at(_idx1).first.get();
+		const pat::PackedCandidate *pf2 = trackscollection.at(_idx2).first.get();
+		const pat::PackedCandidate *pf3 = trackscollection.at(_idx3).first.get();
 
 		TLorentzVector tlv_pion1;
 		TLorentzVector tlv_pion2;

@@ -4,6 +4,7 @@
 #include "RecoVertex/KinematicFitPrimitives/interface/RefCountedKinematicTree.h"
 #include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
 #include "TrackingTools/GeomPropagators/interface/AnalyticalImpactPointExtrapolator.h"
+#include "DataFormats/PatCandidates/interface/PackedCandidate.h"
 #include "TLorentzVector.h"
 
 
@@ -81,6 +82,8 @@ public:
     Int_t pidx = -1;
     Int_t qk = -9999;
     Int_t qp = -9999;
+    edm::Ref<pat::PackedCandidateCollection> Kaon; 
+    edm::Ref<pat::PackedCandidateCollection> Pion; 
 }; 
 
 class DstarCandidate : public Candidate
@@ -94,6 +97,7 @@ public:
     D0Candidate D0; 
     Int_t spidx; 
     Int_t qsp; 
+    edm::Ref<pat::PackedCandidateCollection> sPion; 
 
 }; 
 

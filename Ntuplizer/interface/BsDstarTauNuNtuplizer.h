@@ -119,6 +119,8 @@
 //
 //};
 
+typedef std::vector<std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack> > PFtrackCollection; 
+
 
 
 class BsDstarTauNuNtuplizer : public CandidateNtuplizer {
@@ -170,9 +172,9 @@ public:
 
     void doGenMatching(edm::Event const & event); 
 
-    std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator); 
-    std::vector<DstarCandidate> reconstructDstarCandidate(const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
-    std::vector<taucand> reconstructTauCandidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, std::vector<bool>& trackmatched, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<DstarCandidate> reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<taucand> reconstructTauCandidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, std::vector<bool>& trackmatched, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<pat::PackedCandidate>& pfcollection); 
     //std::vector<pat::PackedCandidate> 
     void filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn); 
