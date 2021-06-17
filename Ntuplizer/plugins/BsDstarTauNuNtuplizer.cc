@@ -692,7 +692,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         for(int jjj = iii+1; jjj < numCand; jjj ++)
         {
             const pat::PackedCandidate pf2 = *tracksprefiltered.at(jjj).first;
-            std::cout << "pf pt: " << pf2.pt() << std::endl; 
+            //std::cout << "pf pt: " << pf2.pt() << std::endl; 
       //      const reco::Track pf2_track = pf2.pseudoTrack();
 
             nBranches_->D0cutflow->Increment("Initial", 2); 
@@ -2231,7 +2231,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         if (doca3d > 0.06) continue; 
         if (doca3d < -0.05) continue; 
 
-        std::cout << "Doca 3D: " << doca3d << std::endl; 
+        //std::cout << "Doca 3D: " << doca3d << std::endl; 
 
         //if (abs(doca3d) > 0.03) continue; // TODO: change to a plot -0.04 < 0.06 + => point of closest approach after SV, - before 
 
