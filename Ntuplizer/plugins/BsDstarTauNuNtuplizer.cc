@@ -1392,11 +1392,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         for (size_t i=0; i<trackscollection.size(); i++) 
         {
             Int_t idx = i; 
-            if (idx == kidx || idx == pidx || idx == sidx) continue; // TODO: fix this by matching tracks with reference 
+            if (trackscollection.at(i).first == DstarCand.D0.Kaon || trackscollection.at(i).first == DstarCand.D0.Pion || trackscollection.at(i).first == DstarCand.sPion) continue; 
             const pat::PackedCandidate *pf = trackscollection.at(i).first.get(); 
-            if (idx == kidx) assert(trackscollection.at(i).first == DstarCand.D0.Kaon); 
-            if (idx == pidx) assert(trackscollection.at(i).first == DstarCand.D0.Pion); 
-            if (idx == sidx) assert(trackscollection.at(i).first == DstarCand.sPion); 
 
             Float_t dR1 = reco::deltaR(pi1.Eta(), pi1.Phi(), pf->eta(), pf->phi());
             Float_t dR2 = reco::deltaR(pi1.Eta(), pi2.Phi(), pf->eta(), pf->phi());
@@ -2216,11 +2213,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // Compute IP and doca to Dstar vertex 
     for( Int_t i = 0; i < static_cast<Int_t>(tracksprefiltered.size()); ++i) 
     {
+        if (tracksprefiltered.at(i).first == Dstarcand.D0.Kaon || tracksprefiltered.at(i).first == Dstarcand.D0.Pion || tracksprefiltered.at(i).first == Dstarcand.sPion) continue; 
         const pat::PackedCandidate* pf = &(*tracksprefiltered.at(i).first); 
-        if (i == Dstarcand.D0.kidx) assert(tracksprefiltered.at(i).first == Dstarcand.D0.Kaon); 
-        if (i == Dstarcand.D0.pidx) assert(tracksprefiltered.at(i).first == Dstarcand.D0.Pion); 
-        if (i == Dstarcand.spidx) assert(tracksprefiltered.at(i).first == Dstarcand.sPion);
-        if (i == Dstarcand.D0.kidx || i == Dstarcand.D0.pidx || i == Dstarcand.spidx) continue; // TODO: fix this by matching tracks with reference 
         
         // Accessing the Dstar vertex 
         RefCountedKinematicVertex& DstarVertex = Dstarcand.vertex; 
