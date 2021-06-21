@@ -74,7 +74,8 @@ class IPvariables
 public:
   IPvariables(std::pair<bool, Measurement1D> measuredDoca, std::pair<bool, Measurement1D> measuredDoca2D, std::pair<bool, Measurement1D> measuredIP) 
     : _doca(measuredDoca), _doca2D(measuredDoca2D), _ip(measuredIP) {}; 
-  IPvariables() = default; 
+  IPvariables() 
+    : _doca(std::make_pair(false, Measurement1D())), _doca2D(std::make_pair(false, Measurement1D())), _ip(std::make_pair(false, Measurement1D())) {}; 
 
   inline Float_t doca() const {return _doca.second.value(); }; 
   inline Float_t docaError() const {return _doca.second.error(); }; 
