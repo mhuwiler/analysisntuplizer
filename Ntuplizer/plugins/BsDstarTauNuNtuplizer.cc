@@ -2215,6 +2215,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         if (tracksprefiltered.at(i).first == Dstarcand.D0.Kaon || tracksprefiltered.at(i).first == Dstarcand.D0.Pion || tracksprefiltered.at(i).first == Dstarcand.sPion) continue; 
         const pat::PackedCandidate* pf = &(*tracksprefiltered.at(i).first); 
+
+        TrackCand trackCandidate; 
         
         // Accessing the Dstar vertex 
         RefCountedKinematicVertex& DstarVertex = Dstarcand.vertex; 
@@ -2231,6 +2233,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         Float_t doca3de = _cur3DIP_pf.second.error();
         Float_t doca3ds = _cur3DIP_pf.second.significance(); 
 
+        trackCandidate.IPvars[&DstarVertex] = IPvariables(_cur3DIP_pf, ip2D, ip2D); 
+        auto IPvars = trackCandidate.IPvars[&DstarVertex]; 
+
+        //std::cout << "track doca error: " << trackCandidate.IPvars[&DstarVertex].docaError() << " " << doca3de << " " << _cur3DIP_pf.first << std::endl; 
+
+        assert(trackCandidate.IPvars[&DstarVertex].doca() == doca3d); 
+        //assert(trackCandidate.IPvars[&DstarVertex].docaError() == doca3de); // TODO: Critical fix this 
+        //assert(trackCandidate.IPvars[&DstarVertex].docaSigma() == doca3ds); 
+ 
         if (doca3d > 0.06) continue; 
         if (doca3d < -0.05) continue; 
 
@@ -2258,13 +2269,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         // Check if raw from B-parked (subset about 1%)  use real dataset 
 
-        nBranches_->track_doca.push_back(doca3d); 
-        nBranches_->track_docaerror.push_back(doca3de); 
-        nBranches_->track_docasigma.push_back(doca3ds); 
+        assert(IPvars.doca() == doca3d); 
+
+        nBranches_->track_doca.push_back(IPvars.doca()); 
+        nBranches_->track_docaerror.push_back(IPvars.docaError()); 
+        nBranches_->track_docasigma.push_back(IPvars.docaSigma()); 
         nBranches_->track_dR_Dstar.push_back(dRDstarPiTrack); 
-        nBranches_->track_doca2D.push_back(ip2D.second.value()); 
-        nBranches_->track_doca2Derror.push_back(ip2D.second.error()); 
-        nBranches_->track_docasigma.push_back(ip2D.second.significance()); // TODO: fix this
+        nBranches_->track_doca2D.push_back(IPvars.doca2D()); 
+        nBranches_->track_doca2Derror.push_back(IPvars.doca2DError()); 
+        nBranches_->track_docasigma.push_back(IPvars.doca2DSigma()); // TODO: fix this
         nBranches_->track_eta.push_back(pf->eta()); 
         nBranches_->track_pt.push_back(pf->pt()); 
         nBranches_->track_phi.push_back(pf->phi()); 

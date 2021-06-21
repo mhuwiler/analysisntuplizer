@@ -69,6 +69,73 @@ public:
   
 }; 
 
+class IPvariables
+{
+public:
+  IPvariables(std::pair<bool, Measurement1D> measuredDoca, std::pair<bool, Measurement1D> measuredDoca2D, std::pair<bool, Measurement1D> measuredIP) 
+    : _doca(measuredDoca), _doca2D(measuredDoca2D), _ip(measuredIP) {}; 
+  IPvariables() = default; 
+
+  inline Float_t doca() const {return _doca.second.value(); }; 
+  inline Float_t docaError() const {return _doca.second.error(); }; 
+  inline Float_t docaSigma() const {return _doca.second.significance(); }; 
+
+  inline Bool_t isValid() const { return (_doca.first && _doca2D.first && _ip.first); }; 
+
+  inline Float_t doca2D() const {return _doca2D.second.value(); }; 
+  inline Float_t doca2DError() const {return _doca2D.second.error(); }; 
+  inline Float_t doca2DSigma() const {return _doca2D.second.significance(); }; 
+
+  inline Float_t ip() const {return _ip.second.value(); }; 
+  inline Float_t ipError() const {return _ip.second.error(); }; 
+  inline Float_t ipSigma() const {return _ip.second.significance(); }; 
+
+  inline void setDoca(const std::pair<bool, Measurement1D>& other) {_doca = other; }; 
+  inline void setDoca2D(const std::pair<bool, Measurement1D>& other) {_doca2D = other; }; 
+  inline void setIp(const std::pair<bool, Measurement1D>& other) {_ip = other; }; 
+
+  std::pair<bool, Measurement1D> _doca; 
+  std::pair<bool, Measurement1D> _doca2D; 
+  std::pair<bool, Measurement1D> _ip; 
+
+}; 
+
+
+class TrackCand 
+{
+public: 
+  Float_t pt = -999.;
+  Float_t eta = -999.; 
+  Float_t phi = -999.; // TODO: remove? 
+
+  const pat::PackedCandidate *pf; 
+
+  // Storing the IP variables computed w.r.t. a given vertex 
+  std::unordered_map<const RefCountedKinematicVertex*, IPvariables> IPvars; 
+
+   // Longitudinal impact parameter and its significance
+  Float_t lip; // TODO: change those to Measurement1D returned from IPTools 
+  Float_t lips;
+  
+  // Impact parameter for the PV and its significance
+  Float_t pvip;
+  Float_t pvips;
+  
+  // Flight length and its significance
+  Float_t fl3d;
+  Float_t fls3d;
+  
+  // opening angle
+  Float_t alpha;
+
+  Bool_t isAssociateToPv; 
+
+  Float_t dzToPv; 
+
+  Float_t dRwrtD; 
+  
+}; 
+
 
 class D0Candidate : public Candidate
 {
