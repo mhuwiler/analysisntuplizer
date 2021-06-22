@@ -1900,6 +1900,17 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     return finalcands; 
 }
 
+IPvariables BsDstarTauNuNtuplizer::computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolator) 
+{
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(track.impactPointState(), vertex->position()); 
+    std::pair<bool, Measurement1D> doca = helper::signedImpactParameter3D(tsos, vertex, refVertex);
+    //VertexDistance3D distanceComputer;
+    std::pair<bool, Measurement1D> doca2D = helper::signedTransverseImpactParameter(tsos, vertex, refVertex);
+
+    IPvariables IPvars(doca, doca2D, doca2D); 
+    return IPvars; 
+}
+
 void BsDstarTauNuNtuplizer::resetVectors() 
 {
     vec_gentaudm.clear(); 
@@ -2233,7 +2244,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         Float_t doca3de = _cur3DIP_pf.second.error();
         Float_t doca3ds = _cur3DIP_pf.second.significance(); 
 
-        IPvariables IPvars(_cur3DIP_pf, ip2D, ip2D); 
+        IPvariables IPvars = computeDoca(track, DstarVertex, muonVertex, extrapolator); //(_cur3DIP_pf, ip2D, ip2D); // TODO: make extrapolator an attribute 
 
         //std::cout << "track doca error: " << trackCandidate.IPvars[&DstarVertex].docaError() << " " << doca3de << " " << _cur3DIP_pf.first << std::endl; 
 

@@ -121,6 +121,8 @@ public:
   inline const edm::Ref<pat::PackedCandidateCollection> pf() const {return element->first; }; 
   inline reco::TransientTrack& track() {return element->second; }; 
 
+  // TODO: check for validity of members 
+
   //inline void fill(const std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>& other) {element = other: }; 
 
   // Storing the IP variables computed w.r.t. a given vertex 
