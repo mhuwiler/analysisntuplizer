@@ -2090,6 +2090,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // This is for constructing tau
     PFtrackCollection trackscollection; 
 
+    std::vector<PiTrackCandidate> trackscandcollection; 
+
     // TODO: why different collections? 
 
     Float_t ptsum = 0.;
@@ -2215,8 +2217,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         if (tracksprefiltered.at(i).first == Dstarcand.D0.Kaon || tracksprefiltered.at(i).first == Dstarcand.D0.Pion || tracksprefiltered.at(i).first == Dstarcand.sPion) continue; 
         const pat::PackedCandidate* pf = &(*tracksprefiltered.at(i).first); 
-
-        TrackCand trackCandidate; 
         
         // Accessing the Dstar vertex 
         RefCountedKinematicVertex& DstarVertex = Dstarcand.vertex; 
@@ -2233,12 +2233,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         Float_t doca3de = _cur3DIP_pf.second.error();
         Float_t doca3ds = _cur3DIP_pf.second.significance(); 
 
-        trackCandidate.IPvars[&DstarVertex] = IPvariables(_cur3DIP_pf, ip2D, ip2D); 
-        auto IPvars = trackCandidate.IPvars[&DstarVertex]; 
+        IPvariables IPvars(_cur3DIP_pf, ip2D, ip2D); 
 
         //std::cout << "track doca error: " << trackCandidate.IPvars[&DstarVertex].docaError() << " " << doca3de << " " << _cur3DIP_pf.first << std::endl; 
 
-        assert(trackCandidate.IPvars[&DstarVertex].doca() == doca3d); 
         //assert(trackCandidate.IPvars[&DstarVertex].docaError() == doca3de); // TODO: Critical fix this 
         //assert(trackCandidate.IPvars[&DstarVertex].docaSigma() == doca3ds); 
  
@@ -2253,7 +2251,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         Float_t dRDstarPiTrack = reco::deltaR(Dstarcand.vector.Eta(), Dstarcand.vector.Phi(), pf->eta(), pf->phi());  
         if (dRDstarPiTrack > 1.) continue; 
 
-        Bool_t isAssociate = static_cast<bool>(pf->vertexRef()->z()==muonVertex.position().z());
+        Bool_t isAssociate = static_cast<bool>(pf->vertexRef()->z()==muonVertex.position().z()); // TODO: check if other method 
         Float_t deltaZtoPV = pf->vz() - muonVertex.position().z();
 
         // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
@@ -2269,7 +2267,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         // Check if raw from B-parked (subset about 1%)  use real dataset 
 
-        assert(IPvars.doca() == doca3d); 
+        assert(IPvars.doca() == doca3d); // TODO: remove 
+        //assert(IPvars.doca2D() == ip2D.second.value()); 
 
         nBranches_->track_doca.push_back(IPvars.doca()); 
         nBranches_->track_docaerror.push_back(IPvars.docaError()); 
@@ -2285,7 +2284,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
 
+        PiTrackCandidate trackCandidate(&(tracksprefiltered.at(i))); 
         trackscollection.push_back(tracksprefiltered.at(i)); 
+        trackCandidate.IPvars["Dstarvtx"] = IPvars; 
+        trackscandcollection.push_back(trackCandidate); 
+
+        assert(trackCandidate.IPvars["Dstarvtx"].doca() == doca3d); 
+
+        assert(trackCandidate.pf() == tracksprefiltered.at(i).first); 
+
 
         // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
 

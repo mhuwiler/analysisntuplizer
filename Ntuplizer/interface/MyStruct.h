@@ -102,17 +102,31 @@ public:
 }; 
 
 
-class TrackCand 
+class PiTrackCandidate
 {
 public: 
   Float_t pt = -999.;
   Float_t eta = -999.; 
   Float_t phi = -999.; // TODO: remove? 
 
-  const pat::PackedCandidate *pf; 
+  PiTrackCandidate(std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, bool isMatched = false) 
+    : element(otherElement), matched(isMatched) {}; 
+
+  PiTrackCandidate() = delete; 
+
+  //const edm::Ref<pat::PackedCandidateCollection>& pf; 
+
+  std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* element; 
+
+  inline const edm::Ref<pat::PackedCandidateCollection> pf() const {return element->first; }; 
+  inline reco::TransientTrack& track() {return element->second; }; 
+
+  //inline void fill(const std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>& other) {element = other: }; 
 
   // Storing the IP variables computed w.r.t. a given vertex 
-  std::unordered_map<const RefCountedKinematicVertex*, IPvariables> IPvars; 
+  std::unordered_map<std::string, IPvariables> IPvars; 
+
+  //const reco::TransientTrack *track; 
 
    // Longitudinal impact parameter and its significance
   Float_t lip; // TODO: change those to Measurement1D returned from IPTools 
@@ -134,6 +148,8 @@ public:
   Float_t dzToPv; 
 
   Float_t dRwrtD; 
+
+  bool matched = false; 
   
 }; 
 
