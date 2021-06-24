@@ -160,6 +160,8 @@ class helper{
   static void printout(const RefCountedKinematicVertex& myVertex);
   void printout(const RefCountedKinematicParticle& myParticle);
   void printout(const RefCountedKinematicTree& myTree);
+
+  static void printPoints(std::string, const TrajectoryStateOnSurface&, const RefCountedKinematicVertex&); 
   
 
   // calculate IP related variables

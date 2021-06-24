@@ -1,5 +1,7 @@
 #include "../interface/helper.h"
 
+bool DEBUG = true; 
+
 TVector3 helper::getVertex(const reco::GenParticle& part){
   return TVector3(part.vx(),part.vy(),part.vz());
 }
@@ -232,6 +234,23 @@ std::pair<float, float> helper::calculateIPvariables(
   return pair<float, float>(sign*fl3d, sign*fls3d);
 }
 
+void helper::printPoints(std::string item, const TrajectoryStateOnSurface& tsos, const RefCountedKinematicVertex& vertex) 
+{
+  GlobalError vertexPositionErr = RecoVertex::convertError(vertex->vertexState().error()); 
+  std::cout << item << " vertex: (" << vertex->vertexState().position().x() << ", " << vertex->vertexState().position().y() << ", " << vertex->vertexState().position().z()  << "), error: (" 
+  << vertex->vertexState().error().cxx() << ", " << vertex->vertexState().error().cyy() << ", " << vertex->vertexState().error().czz() << ", "
+  << vertex->vertexState().error().czy() << ", " << vertex->vertexState().error().czx() << ", " << vertex->vertexState().error().cyx() << ") " << std::endl 
+
+  << "\tconverted error: (" << vertexPositionErr.cxx() << ", " << vertexPositionErr.cyy() << ", " << vertexPositionErr.czz() << ", "
+  << vertexPositionErr.czy() << ", " << vertexPositionErr.czx() << ", " << vertexPositionErr.cyx() << ") " << std::endl 
+
+  << "\ttsos: ("<< tsos.globalPosition().x() << ", " << tsos.globalPosition().y() << ", " << tsos.globalPosition().z() << "), error: ("
+  << tsos.cartesianError().position().cxx() << ", " << tsos.cartesianError().position().cyy() << ", " << tsos.cartesianError().position().czz() << ", "
+  << tsos.cartesianError().position().czy() << ", " << tsos.cartesianError().position().czx() << ", " << tsos.cartesianError().position().cyx() << ") " << std::endl; 
+
+  std::cout << std::endl; 
+}
+
 
 std::pair<bool, Measurement1D> helper::absoluteImpactParameter(const TrajectoryStateOnSurface& tsos,
 							       RefCountedKinematicVertex vertex,
@@ -239,13 +258,16 @@ std::pair<bool, Measurement1D> helper::absoluteImpactParameter(const TrajectoryS
   if (!tsos.isValid()) {
     return std::pair<bool, Measurement1D>(false, Measurement1D(0., 0.));
   }
+  if (DEBUG) printPoints("helper::absoluteImpactParameter", tsos, vertex); 
   GlobalPoint refPoint = tsos.globalPosition();
   GlobalError refPointErr = tsos.cartesianError().position();
   GlobalPoint vertexPosition = vertex->vertexState().position();
   GlobalError vertexPositionErr = RecoVertex::convertError(vertex->vertexState().error());
+  auto distance = distanceComputer.distance(VertexState(vertexPosition, vertexPositionErr), VertexState(refPoint, refPointErr));
+  std::cout << "distance, error: " << distance.value() << ", " << distance.error() << std::endl; 
   return std::pair<bool, Measurement1D>(
 					true,
-					distanceComputer.distance(VertexState(vertexPosition, vertexPositionErr), VertexState(refPoint, refPointErr)));
+					distance );
 }
 
 
