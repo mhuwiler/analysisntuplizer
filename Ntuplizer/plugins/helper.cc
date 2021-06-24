@@ -260,11 +260,39 @@ std::pair<bool, Measurement1D> helper::absoluteImpactParameter(const TrajectoryS
   }
   if (DEBUG) printPoints("helper::absoluteImpactParameter", tsos, vertex); 
   GlobalPoint refPoint = tsos.globalPosition();
-  GlobalError refPointErr = tsos.cartesianError().position();
+  GlobalError refPointErr = RecoVertex::convertError(tsos.cartesianError().position());
   GlobalPoint vertexPosition = vertex->vertexState().position();
   GlobalError vertexPositionErr = RecoVertex::convertError(vertex->vertexState().error());
+  auto vtxState = VertexState(vertexPosition, vertexPositionErr); 
+  auto ptState = VertexState(refPoint, refPointErr); 
+
+  assert((GlobalPoint)vtxState.position() == vertexPosition); 
+  //assert(static_cast<GlobalError>(ptState.position()) == refPoint); 
+  //assert(static_cast<GlobalPoint>(vtxState.error()) == vertexPositionErr); 
+  //assert(static_cast<GlobalError>(ptState.error()) == refPointErr); 
+
   auto distance = distanceComputer.distance(VertexState(vertexPosition, vertexPositionErr), VertexState(refPoint, refPointErr));
-  std::cout << "distance, error: " << distance.value() << ", " << distance.error() << std::endl; 
+  //distance = distanceComputer.distance(vertexPosition, vertexPositionErr, refPoint, refPointErr);
+  //distance = distanceComputer.distance(vertex->vertexState(), VertexState(refPoint, refPointErr)); 
+  AlgebraicSymMatrix33 error = refPointErr.matrix() + vertexPositionErr.matrix();
+  GlobalVector diff = vertexPosition - refPoint;
+  AlgebraicVector3 vDiff;
+  vDiff[0] = diff.x();
+  vDiff[1] = diff.y();
+  vDiff[2] = diff.z();
+
+  double err2 = ROOT::Math::Similarity(error, vDiff);
+  std::cout << "error: " << err2 << std::endl; 
+
+  double dist = diff.mag();
+  double err = 0; 
+  if (dist != 0)
+    err = sqrt(err2) / dist;
+  Measurement1D measurement(dist, err); 
+  std::cout << "dist, error: " << dist << ", " << err << ", " << measurement.value() << ", " << measurement.error() << ", " << measurement.significance() << std::endl; 
+
+
+  std::cout << "distance, error: " << distance.value() << ", " << distance.error() << ", " << distance.significance() << std::endl; 
   return std::pair<bool, Measurement1D>(
 					true,
 					distance );
@@ -308,6 +336,7 @@ std::pair<bool, Measurement1D> helper::signedTransverseImpactParameter(const Tra
   
   VertexDistanceXY dist;
   
+  if (DEBUG) std::cout << "VertexDistance2D" << std::endl; 
   std::pair<bool,Measurement1D> result = absoluteImpactParameter(tsos, vertex, dist);
   if (!result.first)
     return result;
@@ -343,6 +372,7 @@ std::pair<bool, Measurement1D> helper::signedImpactParameter3D(const TrajectoryS
   
   VertexDistance3D dist;
   
+  if (DEBUG) std::cout << "VertexDistance3D " << std::endl; 
   std::pair<bool,Measurement1D> result = absoluteImpactParameter(tsos, vertex, dist);
   if (!result.first)
     return result;
