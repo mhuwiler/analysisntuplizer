@@ -119,6 +119,8 @@
 //
 //};
 
+typedef std::vector<std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack> > PFtrackCollection; 
+
 
 
 class BsDstarTauNuNtuplizer : public CandidateNtuplizer {
@@ -168,15 +170,17 @@ public:
 
     bool checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& finalTriggerName); 
 
-    void doGenMatching(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection); 
+    void doGenMatching(edm::Event const & event); 
 
-    std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator); 
-    std::vector<DstarCandidate> reconstructDstarCandidate(const std::vector<std::pair<const pat::PackedCandidate* const, reco::TransientTrack> >& tracksprefiltered, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
-    std::vector<taucand> reconstructTauCandidate(edm::Event const & event, const std::vector<pat::PackedCandidate>& pfcollection, const std::vector<reco::TransientTrack>& mytracks, std::vector<bool>& trackmatched, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<DstarCandidate> reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    std::vector<taucand> reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
+    IPvariables computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolato); 
     std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<pat::PackedCandidate>& pfcollection); 
     //std::vector<pat::PackedCandidate> 
     void filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn); 
     bool genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR = -999.); 
+    TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 
     void resetVariables(); 

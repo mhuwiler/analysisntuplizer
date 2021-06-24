@@ -4,6 +4,7 @@
 #include "RecoVertex/KinematicFitPrimitives/interface/RefCountedKinematicTree.h"
 #include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
 #include "TrackingTools/GeomPropagators/interface/AnalyticalImpactPointExtrapolator.h"
+#include "DataFormats/PatCandidates/interface/PackedCandidate.h"
 #include "TLorentzVector.h"
 
 
@@ -68,6 +69,92 @@ public:
   
 }; 
 
+class IPvariables
+{
+public:
+  IPvariables(std::pair<bool, Measurement1D> measuredDoca, std::pair<bool, Measurement1D> measuredDoca2D, std::pair<bool, Measurement1D> measuredIP) 
+    : _doca(measuredDoca), _doca2D(measuredDoca2D), _ip(measuredIP) {}; 
+  IPvariables() 
+    : _doca(std::make_pair(false, Measurement1D())), _doca2D(std::make_pair(false, Measurement1D())), _ip(std::make_pair(false, Measurement1D())) {}; 
+
+  inline Float_t doca() const {return _doca.second.value(); }; 
+  inline Float_t docaError() const {return _doca.second.error(); }; 
+  inline Float_t docaSigma() const {return _doca.second.significance(); }; 
+
+  inline Bool_t isValid() const { return (_doca.first && _doca2D.first && _ip.first); }; 
+
+  inline Float_t doca2D() const {return _doca2D.second.value(); }; 
+  inline Float_t doca2DError() const {return _doca2D.second.error(); }; 
+  inline Float_t doca2DSigma() const {return _doca2D.second.significance(); }; 
+
+  inline Float_t ip() const {return _ip.second.value(); }; 
+  inline Float_t ipError() const {return _ip.second.error(); }; 
+  inline Float_t ipSigma() const {return _ip.second.significance(); }; 
+
+  inline void setDoca(const std::pair<bool, Measurement1D>& other) {_doca = other; }; 
+  inline void setDoca2D(const std::pair<bool, Measurement1D>& other) {_doca2D = other; }; 
+  inline void setIp(const std::pair<bool, Measurement1D>& other) {_ip = other; }; 
+
+  std::pair<bool, Measurement1D> _doca; 
+  std::pair<bool, Measurement1D> _doca2D; 
+  std::pair<bool, Measurement1D> _ip; 
+
+}; 
+
+
+class PiTrackCandidate
+{
+public: 
+  Float_t pt = -999.;
+  Float_t eta = -999.; 
+  Float_t phi = -999.; // TODO: remove? 
+
+  PiTrackCandidate(std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, bool isMatched = false) 
+    : element(otherElement), matched(isMatched) {}; 
+
+  PiTrackCandidate() = delete; 
+
+  //const edm::Ref<pat::PackedCandidateCollection>& pf; 
+
+  std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* element; 
+
+  inline const edm::Ref<pat::PackedCandidateCollection> pf() const {return element->first; }; 
+  inline reco::TransientTrack& track() {return element->second; }; 
+
+  // TODO: check for validity of members 
+
+  //inline void fill(const std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>& other) {element = other: }; 
+
+  // Storing the IP variables computed w.r.t. a given vertex 
+  std::unordered_map<std::string, IPvariables> IPvars; 
+
+  //const reco::TransientTrack *track; 
+
+   // Longitudinal impact parameter and its significance
+  Float_t lip; // TODO: change those to Measurement1D returned from IPTools 
+  Float_t lips;
+  
+  // Impact parameter for the PV and its significance
+  Float_t pvip;
+  Float_t pvips;
+  
+  // Flight length and its significance
+  Float_t fl3d;
+  Float_t fls3d;
+  
+  // opening angle
+  Float_t alpha;
+
+  Bool_t isAssociateToPv; 
+
+  Float_t dzToPv; 
+
+  Float_t dRwrtD; 
+
+  bool matched = false; 
+  
+}; 
+
 
 class D0Candidate : public Candidate
 {
@@ -81,6 +168,8 @@ public:
     Int_t pidx = -1;
     Int_t qk = -9999;
     Int_t qp = -9999;
+    edm::Ref<pat::PackedCandidateCollection> Kaon; 
+    edm::Ref<pat::PackedCandidateCollection> Pion; 
 }; 
 
 class DstarCandidate : public Candidate
@@ -94,6 +183,7 @@ public:
     D0Candidate D0; 
     Int_t spidx; 
     Int_t qsp; 
+    edm::Ref<pat::PackedCandidateCollection> sPion; 
 
 }; 
 
