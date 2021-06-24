@@ -288,6 +288,15 @@ private:
     std::vector<std::vector<const reco::GenParticle*> > genTauPis; 
     std::vector<std::vector<const reco::GenParticle*> > genD0Pis;  
 
+    std::vector<TLorentzVector> genB0P4; 
+    std::vector<TLorentzVector> genDstarP4; 
+    std::vector<TLorentzVector> genD0P4; 
+    std::vector<TLorentzVector> genTauP4; 
+    std::vector<TLorentzVector> genKP4; 
+    std::vector<TLorentzVector> genPiP4; 
+    std::vector<TLorentzVector> genPisP4; 
+    std::vector<TLorentzVector> genTauPisP4; 
+
    
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 
