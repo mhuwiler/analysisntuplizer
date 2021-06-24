@@ -1046,7 +1046,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
 
     tree_->Branch("numGeneratedSignal", &numGeneratedSignal, "numGeneratedSignal/I"); 
-    tree_->Branch("DstraGenmatchedPtRank", &DstarGenmatchedPtRank, "DstarGenmatchedPtRank/I"); 
+    tree_->Branch("DstarGenmatchedPtRank", &DstarGenmatchedPtRank, "DstarGenmatchedPtRank/I"); 
     tree_->Branch("D0GenmatchedPtRank", &D0GenmatchedPtRank, "D0GenmatchedPtRank/I"); 
     tree_->Branch("TauGenmatchedPtRank", &TauGenmatchedPtRank, "TauGenmatchedPtRank/I"); 
 
