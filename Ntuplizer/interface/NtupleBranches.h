@@ -1119,6 +1119,8 @@ public:
 
   std::vector<float> gen_q2; 
   std::vector<float> gen_mm2; 
+  std::vector<float> gen_ptmiss; 
+  std::vector<float> gen_ptB; 
 
 
   std::vector<float>                BsDstarTauNu_Ds_pt      ;

@@ -1072,6 +1072,8 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
 
     tree_->Branch("BsDstarTauNu_gen_q2", &gen_q2); 
     tree_->Branch("BsDstarTauNu_gen_mm2", &gen_mm2); 
+    tree_->Branch("BsDstarTauNu_gen_ptmiss", &gen_ptmiss); 
+    tree_->Branch("BsDstarTauNu_gen_ptB", &gen_ptB); 
 
     tree_->Branch("BsDstarTauNu_Ds_pt", &BsDstarTauNu_Ds_pt );
     tree_->Branch("BsDstarTauNu_Ds_eta", &BsDstarTauNu_Ds_eta );
@@ -2191,6 +2193,8 @@ void NtupleBranches::reset( void ){
 
   gen_q2.clear(); 
   gen_mm2.clear(); 
+  gen_ptmiss.clear(); 
+  gen_ptB.clear(); 
 
   BsDstarTauNu_Ds_pt.clear();
   BsDstarTauNu_Ds_eta.clear();
