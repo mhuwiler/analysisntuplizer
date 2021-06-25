@@ -1,6 +1,6 @@
 #include "../interface/helper.h"
 
-bool DEBUG = false; 
+bool DEBUG = true; 
 
 TVector3 helper::getVertex(const reco::GenParticle& part){
   return TVector3(part.vx(),part.vy(),part.vz());

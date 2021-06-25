@@ -1,5 +1,6 @@
 #include "../interface/BsDstarTauNuNtuplizer.h"
 
+
 //===================================================================================================================
 BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollection> muonToken,
     edm::EDGetTokenT<reco::VertexCollection> verticeToken,
@@ -394,13 +395,10 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
     genTau.clear(); 
     genPis.clear(); 
     genTauPis.clear(); 
-    genD0Pis.clear(); // TODO: split into pion ans Kaon 
+    genD0Pis.clear(); 
 
 
     TLorentzVector genvis;
-
-    TLorentzVector localGenB0, localGenDstar, localGenD0, localGenTau, localGenNu, localGenPis, localGenK, localGenPi; 
-    std::vector<TLorentzVector> localGenTauPis; 
 
     for(unsigned p=0; p < genParticles_->size(); ++p)
     {
@@ -420,8 +418,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         if(TMath::Abs((*genParticles_)[p].status())!=2) continue; // TODO: Do we want it to have decayed? yes presumably 
 
         nB0++; 
-        localGenB0 = convertLorentzVector(particle.p4()); 
-
+        
         Int_t nBdaughters = particle.numberOfDaughters(); 
 
         if (displayMCstats) genoutput << "\tB0 found with " << nBdaughters << " daughters and with mother " << (*genParticles_)[p].mother(0)->pdgId() << " and daughters: "; 
@@ -437,7 +434,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
             const reco::GenParticle& daughter = *(static_cast<const reco::GenParticle*>(particle.daughter(j))); 
             Int_t nGrandDaughters = daughter.numberOfDaughters(); 
 
-            genvis += convertLorentzVector(daughter.p4()); // TODO: fix this it includes nu
+            genvis += convertLorentzVector(daughter.p4()); 
 
             if (TMath::Abs(daughter.pdgId()) == 413) 
             {
@@ -448,7 +445,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                 } 
                 genoutput << std::endl; 
                 localDstar = &daughter; 
-                localGenDstar = convertLorentzVector(daughter.p4()); 
                 nDstar++; 
 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
@@ -467,7 +463,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                         } 
                         genoutput << std::endl; 
                         localD0 = &gdaughter; 
-                        localGenD0 = convertLorentzVector(gdaughter.p4()); 
                         nD0++; 
 
                         if (gdaughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
@@ -481,7 +476,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 genoutput << "\t\t\t\tK found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                                 localD0Pis.push_back(&ggdaughter); // Treated the same way as pi in the reco
-                                localGenK = convertLorentzVector(ggdaughter.p4()); 
                                 nPi++; 
                             }
                             else if (TMath::Abs(ggdaughter.pdgId()) == 211) 
@@ -490,7 +484,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 genoutput << "\t\t\t\tpi found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                                 localD0Pis.push_back(&ggdaughter);
-                                localGenPi = convertLorentzVector(ggdaughter.p4()); 
                                 nPi++; 
                             }
                             else 
@@ -509,7 +502,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                         genoutput << "\t\t\tpi found as daughter of a Dstar, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                         if (gdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                         localPis = &gdaughter; 
-                        localGenPis = convertLorentzVector(gdaughter.p4()); 
                         nPis++; 
                     }
                     else 
@@ -530,7 +522,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                 } 
                 genoutput << std::endl; 
                 localTau = &daughter; 
-                localGenTau = convertLorentzVector(daughter.p4()); 
                 nTaus++; 
 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
@@ -555,7 +546,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                         if (gdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                         nTauPions++; 
                         localTauPis.push_back(&gdaughter); 
-                        localGenTauPis.push_back(convertLorentzVector(gdaughter.p4())); 
                         nBranches_->gen_pi_eta.push_back(gdaughter.eta()); 
                         nTauPis++; 
                     }
@@ -569,7 +559,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                     {
                         // The neutrino 
                         genoutput << "\t\t\tnu_tau found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
-                        localGenNu = convertLorentzVector(gdaughter.p4()); 
                         nNubar++; 
                     }
                     else 
@@ -626,18 +615,6 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
             genPis.push_back(localPis); 
             genTauPis.push_back(localTauPis); 
             genD0Pis.push_back(localD0Pis); 
-
-            genB0P4.push_back(localGenB0); 
-            genDstarP4.push_back(localGenDstar); 
-            genD0P4.push_back(localGenD0); 
-            genTauP4.push_back(localGenTau); 
-            genKP4.push_back(localGenK); 
-            genPiP4.push_back(localGenPi); 
-            genPisP4.push_back(localGenPis); 
-            for (auto genPi : localGenTauPis) 
-            {
-                genTauPisP4.push_back(genPi); 
-            }
 
             numGenSigPerEvent++; 
         }
@@ -2355,8 +2332,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::vector<taucand> cands = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator); 
     Int_t numOfch = static_cast<size_t>(trackscollection.size()); 
-
-    // TODO: pass reference counting objects by value 
 
     
 
