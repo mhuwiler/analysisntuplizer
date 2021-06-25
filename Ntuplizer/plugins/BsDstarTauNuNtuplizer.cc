@@ -396,11 +396,21 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
     genTauPis.clear(); 
     genD0Pis.clear(); // TODO: split into pion ans Kaon 
 
+    genB0P4.clear(); 
+    genDstarP4.clear(); 
+    genD0P4.clear(); 
+    genTauP4.clear(); 
+    genPiP4.clear(); 
+    genKP4.clear(); 
+    genPisP4.clear(); 
+    genTauPisP4.clear(); 
+
 
     TLorentzVector genvis;
 
     TLorentzVector localGenB0, localGenDstar, localGenD0, localGenTau, localGenNu, localGenPis, localGenK, localGenPi; 
     std::vector<TLorentzVector> localGenTauPis; 
+
 
     for(unsigned p=0; p < genParticles_->size(); ++p)
     {
