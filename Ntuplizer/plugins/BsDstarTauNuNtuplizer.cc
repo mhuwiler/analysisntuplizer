@@ -637,6 +637,11 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
             genTauPis.push_back(localTauPis); 
             genD0Pis.push_back(localD0Pis); 
 
+            assert(convertLorentzVector(particle.p4()).M2() == localGenB0.M2()); 
+            assert(convertLorentzVector(localDstar->p4()).M2() == localGenDstar.M2()); 
+            assert(convertLorentzVector(localD0->p4()).M2() == localGenD0.M2()); 
+
+
             genB0P4.push_back(localGenB0); 
             genDstarP4.push_back(localGenDstar); 
             genD0P4.push_back(localGenD0); 
@@ -2541,6 +2546,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_B_fls3d.push_back(cands[ic].cand_b_fls3d);
 		nBranches_->BsDstarTauNu_B_fl3d.push_back(cands[ic].cand_b_fl3d);
 		nBranches_->BsDstarTauNu_B_alpha.push_back(cands[ic].cand_b_alpha);
+
+        for (unsigned int i=0; i<genB0.size(); i++) 
+        {
+            TLorentzVector genq2 = convertLorentzVector(genB0.at(i)->p4()) - convertLorentzVector(genDstar.at(i)->p4()); 
+            //TLorentzVector crosscheck = genB0P4.at(i) - genDstarP4.at(i); 
+            //std::cout << "q2: " << genq2.M2() << ", " << crosscheck.M2() << std::endl; 
+            //assert(genq2.M2()==crosscheck.M2()); 
+            nBranches_->gen_q2.push_back(genq2.M2()); 
+        }
 
 		std::vector<RefCountedKinematicParticle> allParticles4doc;
 
