@@ -2310,6 +2310,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
 
         PiTrackCandidate trackCandidate(&(tracksprefiltered.at(i))); 
+        trackCandidate.isAssociatedToPV = isAssociate; 
+        trackCandidate.dzToPV = deltaZtoPV; 
+        //trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
         trackscollection.push_back(tracksprefiltered.at(i)); 
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 
         trackscandcollection.push_back(trackCandidate); 
