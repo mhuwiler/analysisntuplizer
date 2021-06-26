@@ -407,7 +407,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         bool discard = false; 
         Int_t n3prongTaus = 0; 
 
-        Int_t nB0=0, nDstar=0, nD0=0, nTaus=0, nPis=0, nPi=0, nTauPis=0, nNu=0, nNubar=0; 
+        Int_t nB0=0, nDstar=0, nD0=0, nTaus=0, nPis=0, nPi=0, nK=0, nTauPis=0, nNu=0, nNubar=0; 
 
         // For intermediate storage (while might still get discarded)
         const reco::GenParticle* localDstar, *localD0, *localTau, *localPis; 
@@ -476,7 +476,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 genoutput << "\t\t\t\tK found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                                 localD0Pis.push_back(&ggdaughter); // Treated the same way as pi in the reco
-                                nPi++; 
+                                nK++; 
                             }
                             else if (TMath::Abs(ggdaughter.pdgId()) == 211) 
                             {
@@ -589,7 +589,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 
         // If we don't have a single 3-prong tau we discard 
         if (n3prongTaus != 1) discard = true; // TODO: decide if we want one or more 
-        if (!((nB0==1) && (nDstar==1) && (nD0==1) && (nPi==2) && (nTaus==1) && (nPis==1) && (nTauPis==3) && (nNu==1) && (nNubar==1))) discard = true; 
+        if (!((nB0==1) && (nDstar==1) && (nD0==1) && (nK==1) && (nPi==1) && (nTaus==1) && (nPis==1) && (nTauPis==3) && (nNu==1) && (nNubar==1))) discard = true; 
 
         genoutput << "N 3 prong taus found: " << n3prongTaus << std::endl; 
 
@@ -693,7 +693,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 validGenP4 = -9999; 
             }
         }
-        assert(validGenP4 == 11); 
+        assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
     }
 
     std:vector<std::pair<double, bool> > matchtable; 
