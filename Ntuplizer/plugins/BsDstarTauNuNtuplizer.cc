@@ -2569,12 +2569,23 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 			cands[ic].cand_tau_mass);
 
 
+        // Correcting B0 mass 
+        Tlv_B *= (mass_B0/Tlv_B.M()); 
+
 		Float_t mm2 = (Tlv_B - Tlv_Ds - Tlv_tau).M2();
 		//    std::cout << "check:" << (Tlv_B - Tlv_Ds - Tlv_tau).M() << " " << mm2 << std::endl;
 
 		Float_t q2 = (Tlv_B - Tlv_Ds).M2();
 		nBranches_->BsDstarTauNu_B_mm2.push_back(mm2);
 		nBranches_->BsDstarTauNu_B_q2.push_back(q2);
+
+        for (unsigned int i=0; i<genB0.size(); i++) 
+        {
+            std::cout << "Dstar reco (pt. eta, phi, mass): (" << Tlv_Ds.Pt() << ", " << Tlv_Ds.Eta() << ", " << Tlv_Ds.Phi() << ", " << Tlv_Ds.M() << ")" << std::endl; 
+            std::cout << "Dstar gen (pt, eta, phi, mass): (" << genDstar.at(i)->pt() << ", " << genDstar.at(i)->eta() << ", " << genDstar.at(i)->phi() << ", " << genDstar.at(i)->mass() << ")" << std::endl; 
+            std::cout << "B reco (pt. eta, phi, mass): (" << Tlv_B.Pt() << ", " << Tlv_B.Eta() << ", " << Tlv_B.Phi() << ", " << Tlv_B.M() << ")" << std::endl; 
+            std::cout << "B gen (pt, eta, phi, mass): (" << genB0.at(i)->pt() << ", " << genB0.at(i)->eta() << ", " << genB0.at(i)->phi() << ", " << genB0.at(i)->mass() << ")" << std::endl; 
+        }
 
 		//    std::cout << "before:" << Tlv_tau.Px() << " " << Tlv_tau.Py() << " " << Tlv_tau.Pz() << " " << Tlv_tau.M() << " " << Tlv_tau.E() << std::endl;
 		Tlv_tau.Boost( -Tlv_B.BoostVector() );

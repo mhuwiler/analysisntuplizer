@@ -266,11 +266,11 @@ private:
     float chi = 0.; 
     float ndf = 0.; 
 
-    Float_t mass_kaon = 0.493677; 
+    Float_t mass_kaon = 0.493677; // TODO: rename to PDG_B0_mass etc. 
     Float_t mass_pion = 0.139571; 
     Float_t mass_D0 = 1.86483; 
     Float_t mass_Dstar = 2.01026; 
-    Float_t mass_B0 = 5.27963; // TODO: cleanup this, why is it duplicate w.r.t above? 
+    Float_t mass_B0 = 5.27965; // TODO: cleanup this, why is it duplicate w.r.t above? 
 
     // Data formats for Gen content
     Int_t numGenSigPerEvent = 0; 
