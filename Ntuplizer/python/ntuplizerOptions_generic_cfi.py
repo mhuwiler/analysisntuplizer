@@ -9,7 +9,7 @@ config["RUNONMC"] = False
 #-----------------------------------------#
 
 #--------- For taus ----------#
-config["USEDNN"] = False
+config["USEDNN"] = True
 config["DZCUT"] = 0.12 # this is fixed !!
 config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1

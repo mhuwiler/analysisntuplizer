@@ -1023,228 +1023,245 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
 
-void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn) 
+void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(const std::vector<PiTrackCandidate>& trackcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn) 
 {
     std::vector<pfcand> pfcands;
 
     //      std::vector<pat::PackedCandidate> pfmuon;
 
 
+   std::vector<Float_t> mydnn_1prong;
+   std::vector<Float_t> mydnn_otherB;
+   std::vector<Float_t> mydnn_pu;
+  //  std::vector<Float_t> mydnn_old;
+
+   int numberofDNN = 50; 
+    
+  //  Int_t npf_before_dnn = 0;
+  //  Int_t npf_qr = 0;
+
+
     Int_t count_dnn = 0;
+    //    Int_t count_dnn_v2 = 0;
     Int_t count_dnn_muon = 0;
+    
+    /*for(size_t imu = 0; imu < muoncollection_selected.size(); imu++){
+      
+      data_perPF.tensor<float, 3>()(0, count_dnn, 0) = muoncollection_selected[imu].eta();
+      data_perPF.tensor<float, 3>()(0, count_dnn, 1) = muoncollection_selected[imu].phi();
+      data_perPF.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(muoncollection_selected[imu].pt());
+      data_perPF.tensor<float, 3>()(0, count_dnn, 3) = muoncollection_selected[imu].charge();
+      data_perPF.tensor<float, 3>()(0, count_dnn, 4) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 5) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 6) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 7) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 8) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 9) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 10) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 11) = 0;
+      data_perPF.tensor<float, 3>()(0, count_dnn, 12) = 1;
+      
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 0) = muoncollection_selected[imu].eta();
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 1) = muoncollection_selected[imu].phi();
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 2) = TMath::Log(muoncollection_selected[imu].pt());
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 3) = muoncollection_selected[imu].charge();
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 4) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 5) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 6) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 7) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 8) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 9) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 10) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 11) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 12) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 13) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 14) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 15) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 16) = 1;
+      
 
-    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
-    {
-        pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
-
-  // first for the muon ...
-
-  //    if(TMath::Abs(pf.pdgId())==13){
-  //      std::cout << pf.pt() << " " << pf.eta() << " " << pf.phi() << " " <<  TMath::Abs(pf.charge()) << " " <<  TMath::Abs(pf.pdgId()) << " " <<  pf.pt() << " " <<  pf.isGlobalMuon() << " " <<  pf.hasTrackDetails() << std::endl;
-  //    }
-
-        if(TMath::Abs(pf.eta()) < 2.4 &&
-            TMath::Abs(pf.charge())==1 &&
-           //      TMath::Abs(pf.pdgId())==13 &&
-            pf.pt() > 7. &&
-            pf.isGlobalMuon() > 0.5 &&
-            pf.hasTrackDetails() > 0.5)
-        {
-            //    std::cout << "CHECK1: " <<count_dnn<< std::endl;
-
-            if(count_dnn < 50)
-            {
-                data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
-                data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
-                data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
-                data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
-                data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-                data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
-                data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
-                data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
-
-                label.matrix<int>()(0, count_dnn) = 0;
-                norm.matrix<float>()(0, count_dnn) = float(1);
-
-                count_dnn_muon++;
-                count_dnn++;
-            }
-        }
-
-
-        if(!pf.hasTrackDetails()) continue;
-        Float_t precut_dz = pf.vz() - muonVertex.position().z();
-        if(TMath::Abs(precut_dz) > dzThres) continue;
-
-        npf_qr++;
-
-
-        if(pf.pt() < 0.5) continue;
-
-           // use the PF candidates that come from muonVertex
-           //      if(pf.vertexRef()->z()!=muonVertex.position().z()) continue;
-
-           //      Float_t precut_dz = pf.vertexRef()->z() - muonVertex.position().z();
-
-        Bool_t hpflag = pf.trackHighPurity();
-        if(!hpflag) continue;
-        if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-        if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-        if(pf.pseudoTrack().normalizedChi2() > 100) continue;
-
-        if(TMath::Abs(pf.pdgId())!=211) continue;
-        if(TMath::Abs(pf.eta()) > 2.5) continue;
-
-  //    pfcollection.push_back(pf);
-  //    reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-  //    mytracks.push_back(tt_track);
-
-        npf_before_dnn++;
-
-        pfcand _cand_ = {(Int_t)ii, (Float_t) abs(precut_dz)};
-
-  //    std::cout << cands.size() << std::endl;
-        pfcands.push_back(_cand_);
-    }
-
-    //sorting by distance to the vertex
-    sort(pfcands.begin(), pfcands.end());
-
-    // filling information in for evaluation
-
-    //      for(int imu = 0; imu < (int)muoncollection.size() && imu<50; imu++){
-    //  const pat::Muon mu = muoncollection[imu];
-    //
-    //
-    //      }
-
-    for(size_t ic = 0; ic < pfcands.size(); ic++)
-    {
-        Int_t idx = pfcands[ic].cand_idx;
-
-        pat::PackedCandidate pf = (*packedpfcandidates_)[idx];
-
-  //    std::cout << "CHECK2: " <<count_dnn<< " " << pfcands[ic].cand_absdz <<std::endl;
-
-        if(count_dnn < 50)
-        {
-           data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
-           data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
-           data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
-           data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
-           data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-           data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
-           data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
-           data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
-
-           label.matrix<int>()(0, count_dnn) = 0;
-           norm.matrix<float>()(0, count_dnn) = float(1);
-           count_dnn++;
-
-           pfcollection.push_back(pf);
-           reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-           mytracks.push_back(tt_track);
-
-        }
-
-
-    }
-
-
-    for(int ic=count_dnn; ic<50; ic++)
-    {
-  //    std::cout << "CHECK3: " <<ic<< std::endl;
-        data.tensor<float, 3>()(0, ic, 0) = 0;
-        data.tensor<float, 3>()(0, ic, 1) = 0;
-        data.tensor<float, 3>()(0, ic, 2) = 0;
-        data.tensor<float, 3>()(0, ic, 3) = 0;
-        data.tensor<float, 3>()(0, ic, 4) = 0;
-        data.tensor<float, 3>()(0, ic, 5) = 0;
-        data.tensor<float, 3>()(0, ic, 6) = 0;
-        data.tensor<float, 3>()(0, ic, 7) = 0;
-
-        label.matrix<int>()(0, ic) = 0;
-        norm.matrix<float>()(0, ic) = float(1);
-
-    }
-
-
-    add_global.matrix<float>()(0, 0) = float(count_dnn_muon); // Number of muons around 0.5 cm from PV
-    add_global.matrix<float>()(0, 1) = float(count_dnn/100); //Number of charged pf candidates around 0.5 cm from PV
-    isTraining.scalar<bool>()() = false; //Number of charged pf candidates around 0.5 cm from PV
-
-
-    std::vector<tensorflow::Tensor> outputs;
-    tensorflow::run(session, {{ "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", add_global } , {"Placeholder_3:0", isTraining}, {"Placeholder_4:0", norm}}, { "Reshape_13:0" }, &outputs);
-
-    auto finalOutputTensor = outputs[0].tensor<float, 3>();
-
-//      std::cout << "bg:" << finalOutputTensor(0, 0, 0) << std::endl;
-//      std::cout << "count_muon, count_dnn = " << count_dnn_muon << " " << count_dnn << std::endl;
-
-    for(int ic=count_dnn_muon; ic<count_dnn; ic++)
-    {
-  //    std::cout << "pf dnn = " << ic << " " << finalOutputTensor(0, ic, 0) << " " << finalOutputTensor(0, ic, 1) << std::endl;
-        mydnn.push_back(finalOutputTensor(0, ic, 1));
-    }
+      //      label_perPF.matrix<int>()(0, count_dnn) = 0;
+      //      label_perEVT.matrix<int>()(0, count_dnn) = 0;
+      label_perPF.matrix<int>()(0, count_dnn) = 0;
+      //      label_v2.matrix<int>()(0, count_dnn) = 0;
+      
+      count_dnn_muon++;
+      count_dnn++;
+      //      count_dnn_v2++;
+      
+    }*/
 
 
 
 
+    //    std::cout << "step1 " << count_dnn_muon << " " << count_dnn << std::endl;
+/////    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii ){   
+/////   
+/////      pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
+/////   
+/////   
+/////      if(!pf.hasTrackDetails()) continue;
+/////      Float_t precut_dz = pf.vz() - closestVertex.position().z();
+/////      if(TMath::Abs(precut_dz) > c_dz) continue;
+/////      //      if(pf.vertexRef()->z()!=closestVertex.position().z()) continue;
+/////
+/////      npf_qr++;
+/////   
+/////      if(pf.pt() < 0.5) continue;
+/////   
+/////      Bool_t hpflag = pf.trackHighPurity();
+/////      if(!hpflag) continue;
+/////      if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+/////      if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+/////      if(pf.pseudoTrack().normalizedChi2() > 100) continue;
+/////   
+/////      if(TMath::Abs(pf.pdgId())!=211) continue; 
+/////      if(TMath::Abs(pf.eta()) > 2.5) continue; 
+/////
+/////
+/////
+/////
+/////      ////////// prefiltering by the distance between J/psi and the tau candidate
+/////
+/////
+////////      reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
+////////      TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), jpsi_vertex->position());
+////////    
+////////      //      VertexDistance3D _a3d_pf;  
+////////      
+////////      std::pair<bool,Measurement1D> _cur3DIP_pf = aux.absoluteImpactParameter3D(_tsos_pf, jpsi_vertex);
+////////      
+////////      Float_t _pvip_pf = _cur3DIP_pf.second.value();
+////////    
+////////      
+////////      if(_pvip_pf > 0.03) continue;
+/////
+/////
+/////      npf_efore_dnn++; 
+/////
+/////      ////////// prefiltering ////////////////////////////////////////////////////////
+/////
+/////
+/////      pfcand _cand_ = {
+/////   (Int_t)ii,
+/////   (Float_t) _pvip_pf,
+/////   (Float_t) abs(precut_dz)
+/////      };
+/////     
+/////      pfcands.push_back(_cand_);
+/////    }
+/////
+/////    //    if(pfcands.size()>30) return false;
+/////
+/////
+/////    //sorting by distance to the vertex
+/////    sort(pfcands.begin(), pfcands.end());
 
 
-    /////////////////////////////////
-    /////////////////////////////////
+    for(size_t ic = 0; ic < trackcollection.size() && ic < 12; ic++){
+      //      Int_t idx = pfcands[ic].cand_idx;
 
 
-    //      std::vector<Int_t> dnnidx;
-    //      std::vector<Float_t> dnnval;
-    //
-    //      if(pfcollection_pre.size()>=1){
-    //  dnnidx = DNNidx[std::make_tuple((Int_t)event.id().event(), (Float_t)pfcollection_pre[0].pt(), (Float_t)pfcollection_pre[0].eta(), (Float_t)pfcollection_pre[0].phi())];
-    //  dnnval = DNNval[std::make_tuple((Int_t)event.id().event(), (Float_t)pfcollection_pre[0].pt(), (Float_t)pfcollection_pre[0].eta(), (Float_t)pfcollection_pre[0].phi())];
-    //  std::cout << "check:" << (Int_t)event.id().event() << " " << (Float_t)pfcollection_pre[0].pt() << " " <<  (Float_t)pfcollection_pre[0].eta() << " " << (Float_t)pfcollection_pre[0].phi() << " " << dnnidx.size() << " " << dnnval.size() << std::endl;
-    //      }
-    //
-    //      for(unsigned int idx=0; idx < dnnidx.size(); idx++){
-    //  Int_t dnn_idx = dnnidx[idx];
-    //  Float_t dnn_val = dnnval[idx];
-    //  //  if(iii==-1) continue;
-    //
-    //  std::cout << dnn_idx << " " << dnn_val << std::endl;
-    //  //  std::cout << iii << " " << std::endl;
-    //
-    //  const pat::PackedCandidate prefilter_pf = (*packedpfcandidates_)[dnn_idx];
-    //  //  if(prefilter_pf.pt() < 0.5) continue;
-    //  //  if(!prefilter_pf.hasTrackDetails()) continue;
-    //
-    //  //  std::cout << "\t found list but removed due to no track details ..." << iii << " " << prefilter_pf.hasTrack Details()<< std::endl;
-    //
-    //
-    //  Float_t precut_dz = prefilter_pf.vz() - muonVertex.position().z();
-    //  if(TMath::Abs(precut_dz) > dzThres) continue;
-    //
-    //  Bool_t hpflag = prefilter_pf.trackHighPurity();
-    //  if(!hpflag) continue;
-    //
-    //  //  if(prefilter_pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-    //  //  if(prefilter_pf.pseudoTrack().normalizedChi2() > 100) continue;
-    //
-    //  //  if(TMath::Abs(pf.pdgId())!=211) continue;
-    //
-    //  if(TMath::Abs(prefilter_pf.eta()) > 2.3) continue;
-    //
-    //  //  pfcollection.push_back(prefilter_pf);
-    //  reco::TransientTrack  tt_track = (*builder).build(prefilter_pf.pseudoTrack());
+      const pat::PackedCandidate &pf = *trackcollection.at(ic).pf(); //(*packedpfcandidates_)[idx];
+      const PiTrackCandidate& cand = trackcollection.at(ic); 
+
+      //      std::cout << ic << " " << pf.pt() << std::endl;
+
+      //      if(pfcands[ii].pfaux.doca3d < -0.04 || pfcands[ii].pfaux.doca3d > 0.06) continue;
+      //      if(pfcands[ii].pfaux.dr_jpsi > 1.) continue;
+
+      //      if(attr.doca3d < -0.04 || attr.doca3d > 0.06) continue;
+      //if(attr.dr_jpsi > 1.) continue;
+
+      if(count_dnn < numberofDNN){
+    data_perPF.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
+    data_perPF.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
+    data_perPF.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
+    data_perPF.tensor<float, 3>()(0, count_dnn, 3) = pf.charge();
+    data_perPF.tensor<float, 3>()(0, count_dnn, 4) = pf.pvAssociationQuality(); 
+    data_perPF.tensor<float, 3>()(0, count_dnn, 5) = cand.IPvars.at("Dstarvtx").doca();
+    data_perPF.tensor<float, 3>()(0, count_dnn, 6) = cand.IPvars.at("Dstarvtx").doca2D();
+    data_perPF.tensor<float, 3>()(0, count_dnn, 7) = cand.IPvars.at("Dstarvtx").docaError();
+    data_perPF.tensor<float, 3>()(0, count_dnn, 8) = cand.IPvars.at("Dstarvtx").doca2DError();
+    data_perPF.tensor<float, 3>()(0, count_dnn, 9) = cand.dzToPv;
+    data_perPF.tensor<float, 3>()(0, count_dnn, 10) = cand.isAssociateToPv;
+    data_perPF.tensor<float, 3>()(0, count_dnn, 11) = cand.near_dz;
+    data_perPF.tensor<float, 3>()(0, count_dnn, 12) = 0;
+    
+    label_perPF.matrix<int>()(0, count_dnn) = 0;
+//  label_perPF.matrix<int>()(0, count_dnn) = 0;
+    //  label_perEVT.matrix<int>()(0, count_dnn) = 0;
+    //  norm.matrix<float>()(0, count_dnn) = float(1);
+    count_dnn++;
+
+    //  std::cout << "step2 " << count_dnn  << "/" << numberofDNN << std::endl;
+
+
+    
+    //  pfcollection.push_back(pf);
+    //  pfcollection_id.push_back(idx);
+    //  reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
     //  mytracks.push_back(tt_track);
-    //  mydnn.push_back(dnn_val);
-    //
-    //      }
+    //  mypvassociation.push_back(pf.pvAssociationQuality());
+    //  mydoca.push_back(pfcands[ic].doca);
+      }
+    }
+    
+    //    std::cout << "step3 " << count_dnn  << "/" << numberofDNN << std::endl;
+      
+    for(int ic=count_dnn; ic < numberofDNN; ic++){
+      
+      data_perPF.tensor<float, 3>()(0, ic, 0) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 1) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 2) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 3) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 4) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 5) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 6) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 7) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 8) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 9) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 10) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 11) = 0;
+      data_perPF.tensor<float, 3>()(0, ic, 12) = 0;
+    
 
-    /////////////////////////////////
-    /////////////////////////////////
+      label_perPF.matrix<int>()(0, ic) = 0;
+      //      label_perPF.matrix<int>()(0, ic) = 0;
+      //      label_perEVT.matrix<int>()(0, ic) = 0;
+      //      std::cout << "step4 " << ic  << "/" << numberofDNN << std::endl;
+    }
 
-    //return pfcollection; 
+
+    isTraining.scalar<bool>()() = false;
+
+    std::vector<tensorflow::Tensor> outputs_perPF;
+    std::vector<tensorflow::Tensor> outputs_perEVT_mc;
+    std::vector<tensorflow::Tensor> outputs_perEVT_data;
+
+    tensorflow::run(session_perPF, {  { "Placeholder:0", data_perPF },  { "Placeholder_1:0", label_perPF }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
+    //tensorflow::run(session_perEVT_mc, {  { "Placeholder:0", data_perPF },  { "Placeholder_1:0", label_perPF }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_mc);
+    //tensorflow::run(session_perEVT_data, {  { "Placeholder:0", data_perPF },  { "Placeholder_1:0", label_perPF }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_data);
+
+    //    std::cout << outputs_perPF[0].DebugString() << std::endl;
+    //    std::cout << outputs_perEVT_mc[0].DebugString() << std::endl;
+    //    std::cout << outputs_perEVT_data[0].DebugString() << std::endl;
+      
+    auto finalOutputTensor_perPF = outputs_perPF[0].tensor<float, 3>();
+    //auto finalOutputTensor_perEVT_mc = outputs_perEVT_mc[0].tensor<float, 2>();
+    //auto finalOutputTensor_perEVT_data = outputs_perEVT_data[0].tensor<float, 2>();
+
+
+    for(int ic=count_dnn_muon; ic<count_dnn; ic++){
+
+      //      std::cout << "check: " << ic << " " <<finalOutputTensor_perPF(0, ic, 1) << std::endl;
+      mydnn.push_back(finalOutputTensor_perPF(0, ic, 1));
+      mydnn_1prong.push_back(finalOutputTensor_perPF(0, ic, 2));
+      mydnn_otherB.push_back(finalOutputTensor_perPF(0, ic, 3));
+      mydnn_pu.push_back(finalOutputTensor_perPF(0, ic, 4));
+
+    }
+
     return; 
 
 }

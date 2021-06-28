@@ -176,9 +176,9 @@ public:
     std::vector<DstarCandidate> reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator); 
     std::vector<taucand> reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
     IPvariables computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolato); 
-    std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<pat::PackedCandidate>& pfcollection); 
+    std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<PiTrackCandidate>& trackcandidates); 
     //std::vector<pat::PackedCandidate> 
-    void filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn); 
+    void filterPFcandidatesDNN(const std::vector<PiTrackCandidate>& trackcandidates, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn); 
     bool genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR = -999.); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
@@ -296,6 +296,29 @@ private:
     tensorflow::Tensor add_global; //(tensorflow::DT_FLOAT, { 1, 2 }); 
     tensorflow::Tensor isTraining; //(tensorflow::DT_FLOAT, { 1, 2 }); 
     tensorflow::Tensor norm; //(tensorflow::DT_FLOAT, { 1, 2 }); 
+
+    //   tensorflow::MetaGraphDef* graphDef_old;
+   tensorflow::MetaGraphDef* graphDef_perPF;
+   //   tensorflow::MetaGraphDef* graphDef_perEVT_v2;
+
+   //   tensorflow::Session* session_old;
+   tensorflow::Session* session_perPF;
+   //   tensorflow::Session* session_perEVT_v2;
+
+   tensorflow::Tensor data_perPF; // (tensorflow::DT_FLOAT, { 1, 50, 8 }); // single batch of dimension 10
+   // (tensorflow::DT_FLOAT, { 1, 50, 8 }); // single batch of dimension 10
+
+   //   tensorflow::Tensor label_perPF; // (tensorflow::DT_FLOAT, { 1,50}); 
+   //   tensorflow::Tensor label_perEVT; // (tensorflow::DT_FLOAT, { 1,50}); 
+   //   tensorflow::Tensor label_perEVT_v2; // (tensorflow::DT_FLOAT, { 1,50}); 
+   tensorflow::Tensor label_perPF; // (tensorflow::DT_FLOAT, { 1,50}); 
+   // (tensorflow::DT_FLOAT, { 1,50}); 
+
+   //   tensorflow::Tensor data_old; // (tensorflow::DT_FLOAT, { 1, 50, 8 }); // single batch of dimension 10
+   //   tensorflow::Tensor label_old; // (tensorflow::DT_FLOAT, { 1,50}); 
+   //   tensorflow::Tensor add_global_old; //(tensorflow::DT_FLOAT, { 1, 2 }); 
+   //   tensorflow::Tensor isTraining_old; //(tensorflow::DT_FLOAT, { 1, 2 }); 
+   //   tensorflow::Tensor norm_old; //(tensorflow::DT_FLOAT, { 1, 2 }); 
 
     std::map<std::tuple<Int_t, Float_t, Float_t, Float_t>, std::vector<Int_t>> DNNidx; 
     std::map<std::tuple<Int_t, Float_t, Float_t, Float_t>, std::vector<Float_t>> DNNval; 
