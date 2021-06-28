@@ -178,7 +178,7 @@ public:
     IPvariables computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolato); 
     std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<PiTrackCandidate>& trackcandidates); 
     //std::vector<pat::PackedCandidate> 
-    void filterPFcandidatesDNN(const std::vector<PiTrackCandidate>& trackcandidates, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn); 
+    void filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcandidates, std::vector<Float_t> mydnn); 
     bool genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR = -999.); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
@@ -288,7 +288,8 @@ private:
     std::vector<std::vector<const reco::GenParticle*> > genTauPis; 
     std::vector<std::vector<const reco::GenParticle*> > genD0Pis;  
 
-   
+   	int numberofDNN = 50; 
+
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 
     tensorflow::Tensor data; // (tensorflow::DT_FLOAT, { 1, 50, 8 }); // single batch of dimension 10

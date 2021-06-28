@@ -154,6 +154,12 @@ public:
   Float_t dRwrtD; 
 
   bool matched = false; 
+
+  // Variables for DNN score 
+  Float_t dnn = -1.; 
+  Float_t dnn_1prong = -1.; 
+  Float_t dnn_otherB = -1.; 
+  Float_t dnn_pu = -1.; 
   
 }; 
 

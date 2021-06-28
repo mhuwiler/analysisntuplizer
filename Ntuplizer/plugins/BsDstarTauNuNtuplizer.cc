@@ -118,11 +118,11 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     //    graphDef = tensorflow::loadMetaGraph(edm::FileInPath(dnnfilepath).fullPath());
     //    session = tensorflow::createSession(graphDef, edm::FileInPath(dnnfilepath).fullPath());
 
-    data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 50, 8 }); // single batch of dimension 10
-    label = tensorflow::Tensor(tensorflow::DT_INT32, { 1,50});
-    add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
+    data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN, 13 }); // single batch of dimension 10
+    label = tensorflow::Tensor(tensorflow::DT_INT32, { 1, numberofDNN});
+    //add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
     isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
-    norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 50 });
+    norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN });
 
     //  for (size_t i = 0; i < 10; i++) input.matrix<float>()(0, i) = float(i);
 
@@ -134,6 +134,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
 //===================================================================================================================
 BsDstarTauNuNtuplizer::~BsDstarTauNuNtuplizer( void )
 {
+	tensorflow::closeSession(session); 
+	delete graphDef; 
 
 }
 
@@ -1037,9 +1039,10 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
 
-void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(const std::vector<PiTrackCandidate>& trackcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn) 
+void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection, std::vector<Float_t> mydnn) 
 {
     std::vector<pfcand> pfcands;
+    std::vector<PiTrackCandidate> mycands; 
 
     //      std::vector<pat::PackedCandidate> pfmuon;
 
@@ -1049,7 +1052,6 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(const std::vector<PiTrackCandi
    std::vector<Float_t> mydnn_pu;
   //  std::vector<Float_t> mydnn_old;
 
-   int numberofDNN = 50; 
     
   //  Int_t npf_before_dnn = 0;
   //  Int_t npf_qr = 0;
@@ -1197,15 +1199,16 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(const std::vector<PiTrackCandi
     data_perPF.tensor<float, 3>()(0, count_dnn, 6) = cand.IPvars.at("Dstarvtx").doca2D();
     data_perPF.tensor<float, 3>()(0, count_dnn, 7) = cand.IPvars.at("Dstarvtx").docaError();
     data_perPF.tensor<float, 3>()(0, count_dnn, 8) = cand.IPvars.at("Dstarvtx").doca2DError();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 9) = cand.dzToPv;
-    data_perPF.tensor<float, 3>()(0, count_dnn, 10) = cand.isAssociateToPv;
-    data_perPF.tensor<float, 3>()(0, count_dnn, 11) = cand.near_dz;
+    data_perPF.tensor<float, 3>()(0, count_dnn, 9) = cand.dzToPV;
+    data_perPF.tensor<float, 3>()(0, count_dnn, 10) = cand.isAssociatedToPV;
+    data_perPF.tensor<float, 3>()(0, count_dnn, 11) = cand.dzToPV; //cand.near_dz;
     data_perPF.tensor<float, 3>()(0, count_dnn, 12) = 0;
     
     label_perPF.matrix<int>()(0, count_dnn) = 0;
 //  label_perPF.matrix<int>()(0, count_dnn) = 0;
     //  label_perEVT.matrix<int>()(0, count_dnn) = 0;
     //  norm.matrix<float>()(0, count_dnn) = float(1);
+    //count_dnn_muon++;
     count_dnn++;
 
     //  std::cout << "step2 " << count_dnn  << "/" << numberofDNN << std::endl;
@@ -1215,7 +1218,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(const std::vector<PiTrackCandi
     //  pfcollection.push_back(pf);
     //  pfcollection_id.push_back(idx);
     //  reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-    //  mytracks.push_back(tt_track);
+    //  d.push_back(tt_track);
     //  mypvassociation.push_back(pf.pvAssociationQuality());
     //  mydoca.push_back(pfcands[ic].doca);
       }
@@ -1266,13 +1269,14 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(const std::vector<PiTrackCandi
     //auto finalOutputTensor_perEVT_data = outputs_perEVT_data[0].tensor<float, 2>();
 
 
-    for(int ic=count_dnn_muon; ic<count_dnn; ic++){
-
+    for(int ic=count_dnn_muon; ic<count_dnn; ic++)
+    {
+    	PiTrackCandidate& modifiablecand = trackcollection[ic]; 
       //      std::cout << "check: " << ic << " " <<finalOutputTensor_perPF(0, ic, 1) << std::endl;
-      mydnn.push_back(finalOutputTensor_perPF(0, ic, 1));
-      mydnn_1prong.push_back(finalOutputTensor_perPF(0, ic, 2));
-      mydnn_otherB.push_back(finalOutputTensor_perPF(0, ic, 3));
-      mydnn_pu.push_back(finalOutputTensor_perPF(0, ic, 4));
+      modifiablecand.dnn = finalOutputTensor_perPF(0, ic, 1);
+      modifiablecand.dnn_1prong = finalOutputTensor_perPF(0, ic, 2);
+      modifiablecand.dnn_otherB = finalOutputTensor_perPF(0, ic, 3);
+      modifiablecand.dnn_pu = finalOutputTensor_perPF(0, ic, 4);
 
     }
 
@@ -1297,6 +1301,12 @@ TLorentzVector BsDstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLoren
 std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     gps.clear(); 
+
+    if (trackcandidates.size() < 3) 
+    {
+    	std::cerr << "WARNING: less than 3 tracks provided to reconstrucTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
+    	return std::vector<taucand>(); 
+    }
 
     //Int_t npf_before_dnn = 0;
 
@@ -2615,6 +2625,25 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
 
+	}
+
+	for (unsigned int it=0; it<trackscandcollection.size(); it++) 
+	{
+		const PiTrackCandidate& cand = trackscandcollection.at(it); 
+		if ((static_cast<int>(it) < numberofDNN) && useDNN_) 
+		{
+			nBranches_->pfPi_dnn.push_back(cand.dnn); 
+			nBranches_->pfPi_dnn_1prong.push_back(cand.dnn_1prong); 
+			nBranches_->pfPi_dnn_otherB.push_back(cand.dnn_otherB); 
+			nBranches_->pfPi_dnn_pu.push_back(cand.dnn_pu); 
+		}
+		else 
+		{
+			nBranches_->pfPi_dnn.push_back(-1); 
+			nBranches_->pfPi_dnn_1prong.push_back(-1); 
+			nBranches_->pfPi_dnn_otherB.push_back(-1); 
+			nBranches_->pfPi_dnn_pu.push_back(-1); 
+		}
 	}
 
 
