@@ -1117,6 +1117,11 @@ public:
   std::vector<float>                BsDstarTauNu_bbPV_refit_vy       ;
   std::vector<float>                BsDstarTauNu_bbPV_refit_vz       ;
 
+  std::vector<float> gen_q2; 
+  std::vector<float> gen_mm2; 
+  std::vector<float> gen_ptmiss; 
+  std::vector<float> gen_ptB; 
+
 
   std::vector<float>                BsDstarTauNu_Ds_pt      ;
   std::vector<float>                BsDstarTauNu_Ds_eta     ;

@@ -1046,7 +1046,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
 
     tree_->Branch("numGeneratedSignal", &numGeneratedSignal, "numGeneratedSignal/I"); 
-    tree_->Branch("DstraGenmatchedPtRank", &DstarGenmatchedPtRank, "DstarGenmatchedPtRank/I"); 
+    tree_->Branch("DstarGenmatchedPtRank", &DstarGenmatchedPtRank, "DstarGenmatchedPtRank/I"); 
     tree_->Branch("D0GenmatchedPtRank", &D0GenmatchedPtRank, "D0GenmatchedPtRank/I"); 
     tree_->Branch("TauGenmatchedPtRank", &TauGenmatchedPtRank, "TauGenmatchedPtRank/I"); 
 
@@ -1069,6 +1069,11 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_genPV_vx", &BsDstarTauNu_genPV_vx );
     tree_->Branch("BsDstarTauNu_genPV_vy", &BsDstarTauNu_genPV_vy );
     tree_->Branch("BsDstarTauNu_genPV_vz", &BsDstarTauNu_genPV_vz );
+
+    tree_->Branch("BsDstarTauNu_gen_q2", &gen_q2); 
+    tree_->Branch("BsDstarTauNu_gen_mm2", &gen_mm2); 
+    tree_->Branch("BsDstarTauNu_gen_ptmiss", &gen_ptmiss); 
+    tree_->Branch("BsDstarTauNu_gen_ptB", &gen_ptB); 
 
     tree_->Branch("BsDstarTauNu_Ds_pt", &BsDstarTauNu_Ds_pt );
     tree_->Branch("BsDstarTauNu_Ds_eta", &BsDstarTauNu_Ds_eta );
@@ -2185,6 +2190,11 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_genPV_vx.clear();
   BsDstarTauNu_genPV_vy.clear();
   BsDstarTauNu_genPV_vz.clear();
+
+  gen_q2.clear(); 
+  gen_mm2.clear(); 
+  gen_ptmiss.clear(); 
+  gen_ptB.clear(); 
 
   BsDstarTauNu_Ds_pt.clear();
   BsDstarTauNu_Ds_eta.clear();

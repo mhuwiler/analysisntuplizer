@@ -407,6 +407,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         bool discard = false; 
         Int_t n3prongTaus = 0; 
 
+        Int_t nB0=0, nDstar=0, nD0=0, nTaus=0, nPis=0, nPi=0, nK=0, nTauPis=0, nNu=0, nNubar=0; 
+
         // For intermediate storage (while might still get discarded)
         const reco::GenParticle* localDstar, *localD0, *localTau, *localPis; 
         std::vector<const reco::GenParticle*> localTauPis, localD0Pis; 
@@ -415,6 +417,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         if(TMath::Abs((*genParticles_)[p].pdgId())!=511) continue; // Select the B0 
         if(TMath::Abs((*genParticles_)[p].status())!=2) continue; // TODO: Do we want it to have decayed? yes presumably 
 
+        nB0++; 
+        
         Int_t nBdaughters = particle.numberOfDaughters(); 
 
         if (displayMCstats) genoutput << "\tB0 found with " << nBdaughters << " daughters and with mother " << (*genParticles_)[p].mother(0)->pdgId() << " and daughters: "; 
@@ -441,6 +445,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                 } 
                 genoutput << std::endl; 
                 localDstar = &daughter; 
+                nDstar++; 
 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
 
@@ -458,6 +463,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                         } 
                         genoutput << std::endl; 
                         localD0 = &gdaughter; 
+                        nD0++; 
 
                         if (gdaughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
 
@@ -470,6 +476,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 genoutput << "\t\t\t\tK found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                                 localD0Pis.push_back(&ggdaughter); // Treated the same way as pi in the reco
+                                nK++; 
                             }
                             else if (TMath::Abs(ggdaughter.pdgId()) == 211) 
                             {
@@ -477,6 +484,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 genoutput << "\t\t\t\tpi found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                                 localD0Pis.push_back(&ggdaughter);
+                                nPi++; 
                             }
                             else 
                             {
@@ -494,6 +502,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                         genoutput << "\t\t\tpi found as daughter of a Dstar, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                         if (gdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
                         localPis = &gdaughter; 
+                        nPis++; 
                     }
                     else 
                     {
@@ -513,6 +522,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                 } 
                 genoutput << std::endl; 
                 localTau = &daughter; 
+                nTaus++; 
 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
 
@@ -537,6 +547,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                         nTauPions++; 
                         localTauPis.push_back(&gdaughter); 
                         nBranches_->gen_pi_eta.push_back(gdaughter.eta()); 
+                        nTauPis++; 
                     }
                     else if (TMath::Abs(gdaughter.pdgId()) == 111)  
                     {
@@ -548,6 +559,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                     {
                         // The neutrino 
                         genoutput << "\t\t\tnu_tau found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
+                        nNubar++; 
                     }
                     else 
                     {
@@ -565,6 +577,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                 // The neutrino
                 genoutput << "\t\tnu_tau found as daughter of a B0, with " << nGrandDaughters << " daughters. " << std::endl; 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
+                nNu++; 
             }
             else 
             {
@@ -576,6 +589,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 
         // If we don't have a single 3-prong tau we discard 
         if (n3prongTaus != 1) discard = true; // TODO: decide if we want one or more 
+        if (!((nB0==1) && (nDstar==1) && (nD0==1) && (nK==1) && (nPi==1) && (nTaus==1) && (nPis==1) && (nTauPis==3) && (nNu==1) && (nNubar==1))) discard = true; 
 
         genoutput << "N 3 prong taus found: " << n3prongTaus << std::endl; 
 
@@ -679,7 +693,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 validGenP4 = -9999; 
             }
         }
-        assert(validGenP4 == 11); 
+        assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
     }
 
     std:vector<std::pair<double, bool> > matchtable; 
@@ -2313,6 +2327,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
 
         PiTrackCandidate trackCandidate(&(tracksprefiltered.at(i))); 
+        trackCandidate.isAssociatedToPV = isAssociate; 
+        trackCandidate.dzToPV = deltaZtoPV; 
+        //trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
         trackscollection.push_back(tracksprefiltered.at(i)); 
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 
         trackscandcollection.push_back(trackCandidate); 
@@ -2510,6 +2527,20 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_B_fl3d.push_back(cands[ic].cand_b_fl3d);
 		nBranches_->BsDstarTauNu_B_alpha.push_back(cands[ic].cand_b_alpha);
 
+        for (unsigned int i=0; i<genB0.size(); i++) 
+        {
+            TLorentzVector genq2 = convertLorentzVector(genB0.at(i)->p4()) - convertLorentzVector(genDstar.at(i)->p4()); 
+            TLorentzVector missingM2 = convertLorentzVector(genB0.at(i)->p4()) - convertLorentzVector(genDstar.at(i)->p4()) - convertLorentzVector(genTau.at(i)->p4()); 
+            //TLorentzVector crosscheck = genB0P4.at(i) - genDstarP4.at(i); 
+            //std::cout << "q2: " << genq2.M2() << ", " << crosscheck.M2() << std::endl; 
+            //assert(genq2.M2()==crosscheck.M2()); 
+            nBranches_->gen_q2.push_back(genq2.M2()); 
+            nBranches_->gen_mm2.push_back(missingM2.M2()); 
+            nBranches_->gen_ptmiss.push_back(missingM2.Pt()); 
+            nBranches_->gen_ptB.push_back(genB0.at(i)->pt()); 
+
+        }
+
 		std::vector<RefCountedKinematicParticle> allParticles4doc;
 
 		allParticles4doc.push_back(pFactory.particle(muonTrack, muon_mass, chi, ndf, muon_sigma));
@@ -2555,12 +2586,23 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 			cands[ic].cand_tau_mass);
 
 
+        // Correcting B0 mass 
+        Tlv_B *= (mass_B0/Tlv_B.M()); 
+
 		Float_t mm2 = (Tlv_B - Tlv_Ds - Tlv_tau).M2();
 		//    std::cout << "check:" << (Tlv_B - Tlv_Ds - Tlv_tau).M() << " " << mm2 << std::endl;
 
 		Float_t q2 = (Tlv_B - Tlv_Ds).M2();
 		nBranches_->BsDstarTauNu_B_mm2.push_back(mm2);
 		nBranches_->BsDstarTauNu_B_q2.push_back(q2);
+
+        for (unsigned int i=0; i<genB0.size(); i++) 
+        {
+            std::cout << "Dstar reco (pt. eta, phi, mass): (" << Tlv_Ds.Pt() << ", " << Tlv_Ds.Eta() << ", " << Tlv_Ds.Phi() << ", " << Tlv_Ds.M() << ")" << std::endl; 
+            std::cout << "Dstar gen (pt, eta, phi, mass): (" << genDstar.at(i)->pt() << ", " << genDstar.at(i)->eta() << ", " << genDstar.at(i)->phi() << ", " << genDstar.at(i)->mass() << ")" << std::endl; 
+            std::cout << "B reco (pt. eta, phi, mass): (" << Tlv_B.Pt() << ", " << Tlv_B.Eta() << ", " << Tlv_B.Phi() << ", " << Tlv_B.M() << ")" << std::endl; 
+            std::cout << "B gen (pt, eta, phi, mass): (" << genB0.at(i)->pt() << ", " << genB0.at(i)->eta() << ", " << genB0.at(i)->phi() << ", " << genB0.at(i)->mass() << ")" << std::endl; 
+        }
 
 		//    std::cout << "before:" << Tlv_tau.Px() << " " << Tlv_tau.Py() << " " << Tlv_tau.Pz() << " " << Tlv_tau.M() << " " << Tlv_tau.E() << std::endl;
 		Tlv_tau.Boost( -Tlv_B.BoostVector() );

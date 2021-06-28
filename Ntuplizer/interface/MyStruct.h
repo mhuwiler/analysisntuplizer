@@ -145,9 +145,11 @@ public:
   // opening angle
   Float_t alpha;
 
-  Bool_t isAssociateToPv; 
+  //Float_t pvAssociationQuality;
 
-  Float_t dzToPv; 
+  Bool_t isAssociatedToPV; 
+
+  Float_t dzToPV; 
 
   Float_t dRwrtD; 
 
