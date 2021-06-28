@@ -1039,7 +1039,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
 
-void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection, std::vector<Float_t> mydnn) 
+void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection) 
 {
     std::vector<pfcand> pfcands;
     std::vector<PiTrackCandidate> mycands; 
@@ -2356,6 +2356,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::cout << TString::Format("Number of preselected tracks: %d, from %d", static_cast<int>(trackscollection.size()), static_cast<int>(tracksprefiltered.size())) << std::endl; 
     nBranches_->track_pre_multiplicity = tracksprefiltered.size(); 
     nBranches_->track_multiplicity = trackscollection.size(); 
+
+    if (useDNN_) filterPFcandidatesDNN(trackscandcollection); 
 
     std::vector<bool> matched(trackscollection.size(), false); 
 
