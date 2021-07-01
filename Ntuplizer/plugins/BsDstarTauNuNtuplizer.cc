@@ -2427,6 +2427,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		tlv_pion2.SetPtEtaPhiM(pf2->pt(), pf2->eta(), pf2->phi(), pf2->mass());
 		tlv_pion3.SetPtEtaPhiM(pf3->pt(), pf3->eta(), pf3->phi(), pf3->mass());
 
+		Int_t charge_pion1 = pf1->charge(); 
+		Int_t charge_pion2 = pf2->charge(); 
+		Int_t charge_pion3 = pf3->charge(); 
+
 
 		if(pf1->charge()*pf2->charge() == -1)
 		{
@@ -2485,16 +2489,19 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_tau_pi1_eta.push_back(tlv_pion1.Eta());
 		nBranches_->BsDstarTauNu_tau_pi1_phi.push_back(tlv_pion1.Phi());
 		nBranches_->BsDstarTauNu_tau_pi1_mass.push_back(tlv_pion1.M());
+		nBranches_->BsDstarTauNu_tau_pi1_charge.push_back(charge_pion1); 
 
 		nBranches_->BsDstarTauNu_tau_pi2_pt.push_back(tlv_pion2.Pt());
 		nBranches_->BsDstarTauNu_tau_pi2_eta.push_back(tlv_pion2.Eta());
 		nBranches_->BsDstarTauNu_tau_pi2_phi.push_back(tlv_pion2.Phi());
 		nBranches_->BsDstarTauNu_tau_pi2_mass.push_back(tlv_pion2.M());
+		nBranches_->BsDstarTauNu_tau_pi2_charge.push_back(charge_pion2); 
 
 		nBranches_->BsDstarTauNu_tau_pi3_pt.push_back(tlv_pion3.Pt());
 		nBranches_->BsDstarTauNu_tau_pi3_eta.push_back(tlv_pion3.Eta());
 		nBranches_->BsDstarTauNu_tau_pi3_phi.push_back(tlv_pion3.Phi());
 		nBranches_->BsDstarTauNu_tau_pi3_mass.push_back(tlv_pion3.M());
+		nBranches_->BsDstarTauNu_tau_pi3_charge.push_back(charge_pion3); 
 
 
 		nBranches_->BsDstarTauNu_B_pt.push_back(cands[ic].cand_b_pt);

@@ -1015,14 +1015,17 @@ public:
   std::vector<float>       BsDstarTauNu_tau_pi1_eta;
   std::vector<float>       BsDstarTauNu_tau_pi1_phi;
   std::vector<float>       BsDstarTauNu_tau_pi1_mass;
+  std::vector<float> 	   BsDstarTauNu_tau_pi1_charge; 
   std::vector<float>       BsDstarTauNu_tau_pi2_pt;
   std::vector<float>       BsDstarTauNu_tau_pi2_eta;
   std::vector<float>       BsDstarTauNu_tau_pi2_phi;
   std::vector<float>       BsDstarTauNu_tau_pi2_mass;
+  std::vector<float>	   BsDstarTauNu_tau_pi2_charge; 
   std::vector<float>       BsDstarTauNu_tau_pi3_pt;
   std::vector<float>       BsDstarTauNu_tau_pi3_eta;
   std::vector<float>       BsDstarTauNu_tau_pi3_phi;
   std::vector<float>       BsDstarTauNu_tau_pi3_mass;
+  std::vector<float> 	   BsDstarTauNu_tau_pi3_charge; 
 
   std::vector<float>       BsDstarTauNu_tau_max_dr_3prong;
   std::vector<float>       BsDstarTauNu_tau_lip;
