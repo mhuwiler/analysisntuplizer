@@ -1030,6 +1030,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_charge", &track_charge); 
     tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
     tree_->Branch("track_dzToPV", &track_dzToPV); 
+    tree_->Branch("track_dzToClosestVertex", &track_dzToClosestVertex); 
     // Same for the genmatched tracks 
     tree_->Branch("track_genmatched_doca", &track_genmatched_doca); 
     tree_->Branch("track_genmatched_docaerror", &track_genmatched_docaerror); 
@@ -2132,6 +2133,7 @@ void NtupleBranches::reset( void ){
   track_charge.clear(); 
   track_isAssociatedToPV.clear(); 
   track_dzToPV.clear(); 
+  track_dzToClosestVertex.clear(); 
   track_genmatched_doca.clear(); 
   track_genmatched_docaerror.clear(); 
   track_genmatched_docasigma.clear(); 

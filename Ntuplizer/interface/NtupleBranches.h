@@ -1054,6 +1054,7 @@ public:
   std::vector<float> track_pvAssociationQuality; 
   std::vector<float> track_pt, track_eta, track_phi; 
   std::vector<float> track_isAssociatedToPV, track_dzToPV; 
+  std::vector<float> track_dzToClosestVertex; 
   std::vector<float> track_genmatched_doca; 
   std::vector<float> track_genmatched_docaerror; 
   std::vector<float> track_genmatched_docasigma; 

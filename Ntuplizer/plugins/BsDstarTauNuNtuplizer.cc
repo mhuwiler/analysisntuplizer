@@ -2237,6 +2237,22 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 //        mytracks = mytracks_pre; 
 //    }
 
+    // Find closest vertex to Dstar extrapolated flight distance
+    Float_t dzToClosestVtxThres = 999.;
+    reco::Vertex closestVertex;                
+    for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
+    {
+        Float_t dzToMuVtx = vtx->position().z() - muonVertex.position().z(); 
+        Bool_t sameSign = ((Dstarcand.lip * dzToMuVtx) > 0.); 
+        // lip of the candidates if computed w.r.t. mu vertex (signed)
+        Float_t localdzToClosest = sameSign ? TMath::Abs(dzToMuVtx - Dstarcand.lip) : TMath::Abs(dzToMuVtx + Dstarcand.lip); 
+        if(localdzToClosest < dzToClosestVtxThres)
+        {
+            dzToClosestVtxThres = localdzToClosest;
+            closestVertex = *vtx;
+        }
+    }
+
     // Compute IP and doca to Dstar vertex 
     for( Int_t i = 0; i < static_cast<Int_t>(tracksprefiltered.size()); ++i) 
     {
@@ -2279,6 +2295,16 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         Bool_t isAssociate = static_cast<bool>(pf->vertexRef()->z()==muonVertex.position().z()); // TODO: check if other method 
         Float_t deltaZtoPV = pf->vz() - muonVertex.position().z();
 
+        Float_t dzToClosestVertex = pf->vertexRef()->z() - closestVertex.position().z(); 
+        //Float_t dzToClosestVertex = -999.;
+        //for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
+        //{
+        //    if(pf->vertexRef()->z()==vtx->position().z())
+        //    {
+        //        dzToClosestVertex = closestVertex.position().z() - vtx->position().z();
+        //    }
+        //}
+
         // Delta z between track and chosen PV  < 0.12 cm for J/Psi (already implemented above)
 
 
@@ -2308,7 +2334,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_charge.push_back(pf->charge()); 
         nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
-
+        nBranches_->track_dzToClosestVertex.push_back(dzToClosestVertex);
+ 
         PiTrackCandidate trackCandidate(&(tracksprefiltered.at(i))); 
         trackCandidate.isAssociatedToPV = isAssociate; 
         trackCandidate.dzToPV = deltaZtoPV; 
