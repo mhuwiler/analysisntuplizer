@@ -33,6 +33,12 @@ options.register( 'outfile',
                   VarParsing.VarParsing.varType.string,          # string, int, or float                                                                                                                        
                   "Output file name")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
 
+#options.register( 'maxEvents',
+#                  1000000,
+#                  VarParsing.VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
+#                  VarParsing.VarParsing.varType.string,          # string, int, or float                                                                                                                        
+#                  "Max number of events to process [default: 1'000'000]")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
+
 options.outfile = "flatTuple.root"
 
 ####
@@ -104,6 +110,8 @@ localfiles = [
 #  'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/UpsilonToTauTau_inclusive_5f_Pythia_LO/USER/v1/UpsilonToTauTau_3prong_miniaod_part8.root',
 #  'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/UpsilonToTauTau_inclusive_5f_Pythia_LO/USER/v1/UpsilonToTauTau_3prong_miniaod_part9.root',
 #]
+
+#options.inputFiles = localfiles
 
 
 #options.inputFiles = 'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/BcToJPsiTauNu_TuneCP5_13TeV-bcvegpy2-pythia8-evtgen/USER/v1/E342DC18-5142-1545-B077-D4405CE0BF05.root'
