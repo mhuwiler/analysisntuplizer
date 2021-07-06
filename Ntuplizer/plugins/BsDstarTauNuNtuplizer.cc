@@ -2332,6 +2332,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_pt.push_back(pf->pt()); 
         nBranches_->track_phi.push_back(pf->phi()); 
         nBranches_->track_charge.push_back(pf->charge()); 
+        nBranches_->track_mass.push_back(pf->mass()); 
         nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
         nBranches_->track_dzToClosestVertex.push_back(dzToClosestVertex);
@@ -2638,7 +2639,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
 
-	nBranches_->BsDstarTauNu_mu1_pt.push_back(muoncollection[0].pt());
+	nBranches_->BsDstarTauNu_mu1_pt.push_back(muoncollection[0].pt()); // TODO: fix this 
 	nBranches_->BsDstarTauNu_mu1_eta.push_back(muoncollection[0].eta());
 	nBranches_->BsDstarTauNu_mu1_phi.push_back(muoncollection[0].phi());
 	nBranches_->BsDstarTauNu_mu1_mass.push_back(muoncollection[0].mass());

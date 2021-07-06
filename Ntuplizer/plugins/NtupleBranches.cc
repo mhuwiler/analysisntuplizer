@@ -1028,6 +1028,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_eta", &track_eta); 
     tree_->Branch("track_phi", &track_phi); 
     tree_->Branch("track_charge", &track_charge); 
+    tree_->Branch("track_mass", &track_mass); 
     tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
     tree_->Branch("track_dzToPV", &track_dzToPV); 
     tree_->Branch("track_dzToClosestVertex", &track_dzToClosestVertex); 
@@ -2131,6 +2132,7 @@ void NtupleBranches::reset( void ){
   track_eta.clear(); 
   track_phi.clear(); 
   track_charge.clear(); 
+  track_mass.clear(); 
   track_isAssociatedToPV.clear(); 
   track_dzToPV.clear(); 
   track_dzToClosestVertex.clear(); 
