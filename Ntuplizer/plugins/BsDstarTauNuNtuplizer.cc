@@ -897,9 +897,9 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             const pat::PackedCandidate* pf = &(*(tracksprefiltered.at(kkk).first));    
 
-            nBranches_->Dstarcutflow->Increment("Dstar charge"); 
-
             if(pf->charge()!=D0cand.qp) continue;    
+
+            nBranches_->Dstarcutflow->Increment("Dstar charge"); 
 
             DstarCandidate Dstarcand;  
 
