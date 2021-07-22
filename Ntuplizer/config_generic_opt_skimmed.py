@@ -62,7 +62,7 @@ from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
 
 
-options.maxEvents = 20000000
+options.maxEvents = 100000 #20000000
 #options.maxEvents = -1
 
 #data file
@@ -148,7 +148,7 @@ process.options  = cms.untracked.PSet(
                      allowUnscheduled = cms.untracked.bool(True),
                      )
 
-process.options.numberOfThreads=cms.untracked.uint32(8)
+process.options.numberOfThreads=cms.untracked.uint32(4)
 
 process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(options.maxEvents) )
 
