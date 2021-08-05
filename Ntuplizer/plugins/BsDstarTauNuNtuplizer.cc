@@ -1816,6 +1816,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     iii,
                     jjj,
                     kkk,
+                    &(trackcandidates.at(iii)), 
+                    &(trackcandidates.at(jjj)), 
+                    &(trackcandidates.at(kkk)), 
                     (Float_t) tlv_tau_fit.Pt(),
                     (Float_t) tlv_tau_fit.Eta(),
                     (Float_t) tlv_tau_fit.Phi(),
@@ -2369,6 +2372,22 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     for (auto tau : trackscandcollection) //  TODO: fix this 
     {
         nBranches_->track_isgenmatched.push_back(static_cast<Int_t>(tau.matched)); 
+        if (tau.matched) 
+        {
+            nBranches_->track_genmatched_doca.push_back(tau.IPvars["Dstarvtx"].doca()); 
+            nBranches_->track_genmatched_docaerror.push_back(tau.IPvars["Dstarvtx"].docaError()); 
+            nBranches_->track_genmatched_docasigma.push_back(tau.IPvars["Dstarvtx"].docaSigma()); 
+            nBranches_->track_genmatched_dR_Dstar.push_back(tau.pf()->vz() - muonVertex.position().z()); 
+            nBranches_->track_genmatched_doca2D.push_back(tau.IPvars["Dstarvtx"].doca2D()); 
+            nBranches_->track_genmatched_doca2Derror.push_back(tau.IPvars["Dstarvtx"].doca2DError()); 
+            nBranches_->track_genmatched_docasigma.push_back(tau.IPvars["Dstarvtx"].doca2DSigma()); 
+            nBranches_->track_genmatched_eta.push_back(tau.pf()->eta()); 
+            nBranches_->track_genmatched_pt.push_back(tau.pf()->pt()); 
+            nBranches_->track_genmatched_phi.push_back(tau.pf()->phi()); 
+            nBranches_->track_genmatched_charge.push_back(tau.pf()->charge()); 
+            nBranches_->track_genmatched_isAssociatedToPV.push_back(static_cast<bool>(tau.pf()->vertexRef()->z()==muonVertex.position().z())); //TODO: Do not compute this several times
+            nBranches_->track_genmatched_dzToPV.push_back(tau.pf()->vertexRef()->z() - closestVertex.position().z()); 
+        }
     }
     assert(nBranches_->track_isgenmatched.size() == nBranches_->track_pt.size()); 
     //  std::vector<Int_t> dict_idx;
