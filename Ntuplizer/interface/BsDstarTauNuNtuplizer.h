@@ -230,6 +230,7 @@ private:
 
     bool isMC; 
     bool useDNN_; 
+    bool tauonly;  // Flag to specify if owe want to genmatch only the taun candidate (for efficiency in DNN training input)
 
     std::string dnnfile_; 
 
