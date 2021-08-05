@@ -103,7 +103,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
 
     std::string tbr = "DUMMY";  // to be replaced
 
-    tauonly = true; 
+    tauonly = false; 
 
     auto pos = dnnfilepath.find(tbr);
     auto len = tbr.length();
