@@ -35,6 +35,8 @@ options.register( 'runUpToEarlyF',
                   VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
                   VarParsing.varType.bool,          # string, int, or float                                                                                                                        
                   "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
+options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 
 
 options.parseArguments()
@@ -81,7 +83,20 @@ import BtoDstarTauNuMCfilesSecond
 import BtoDstarTauNuMCfilesSecondLarge
 import FirstProductionB0
 
-options.inputFiles = FirstProductionB0.FILES
+files = FirstProductionB0.FILES # Setting multiple times actually appends to options 
+
+if not ((options.min == -999) or (options.max == -999)): 
+  numfiles = len(files)
+  assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
+  maxidx = options.max if (options.max < numfiles) else numfiles
+  print "Runing on files {} to {}.".format(options.min, maxidx)
+  options.inputFiles = [files[i] for i in range(options.min, maxidx)]
+  options.N = -1
+  #print options.inputFiles
+
+else: 
+  options.inputFiles = files
+
 #[ "file:BPH-RunIIFall18GS-BtoDstarTauNuSig_step4_test.root",] #'/store/data/Run2018B/Charmonium/MINIAOD/17Sep2018-v1/10000/02CFE87F-7C17-1340-8300-FDA86C16D58C.root'
 #options.inputFiles = '/store/mc/RunIISummer16MiniAODv3/BcToJPsiMuNu_TuneCUEP8M1_13TeV-bcvegpy2-pythia8-evtgen/MINIAODSIM/PUMoriond17_94X_mcRun2_asymptotic_v3-v1/240000/E8EC0256-2F7F-EA11-8146-0CC47A6C06C6.root'
 #options.inputFiles = '/store/mc/RunIIAutumn18MiniAOD/OniaAndX_ToMuMu_MuFilter_SoftQCDnonD_TuneCP5_13TeV-pythia8-evtgen/MINIAODSIM/102X_upgrade2018_realistic_v15-v1/260000/1B2AF16F-83A2-5442-83EB-CB34B26D35CF.root'
