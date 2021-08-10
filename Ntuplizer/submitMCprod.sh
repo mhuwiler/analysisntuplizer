@@ -15,15 +15,13 @@ DESTINATION=/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunI
 
 echo Starting job
 
-mkdir -p $FOLDER
+mkdir -p ${FOLDER}
 
-mkdir -p $DESTINATION
-
-sleep 2
+mkdir -p ${DESTINATION}
 
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
-cmsRun config_MCfrag.py outfilename=${FOLDER}$FILENAME min=${1} max=${2} nThreads=4 &> $LOGFILE
+cmsRun config_MCfrag.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} nThreads=4 &> $LOGFILE
 
 ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
