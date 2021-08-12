@@ -82,8 +82,9 @@ config["RUNONMC"] = True
 import BtoDstarTauNuMCfilesSecond
 import BtoDstarTauNuMCfilesSecondLarge
 import FirstProductionB0
+import SecondProductionB0
 
-files = FirstProductionB0.FILES # Setting multiple times actually appends to options 
+files = SecondProductionB0.FILES # Setting multiple times actually appends to options 
 
 if not ((options.min == -999) or (options.max == -999)): 
   numfiles = len(files)
