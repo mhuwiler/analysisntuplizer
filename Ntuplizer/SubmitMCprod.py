@@ -10,6 +10,7 @@ import ROOT
 import numpy as np
 import FirstProductionB0
 import math
+import SecondProductionB0
 
 
 def stripLine(line, pattern): 
@@ -56,9 +57,9 @@ if __name__ == "__main__":
 
 	numjobs = 100
 
-	prodname = "FullProd"
+	prodname = "FullProdSecondNoDstar"
 
-	allfiles = FirstProductionB0.FILES
+	allfiles = SecondProductionB0.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
 
 	chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
