@@ -55,6 +55,7 @@ public:
   CutFlow *cutflow; 
   CutFlow *D0cutflow; 
   CutFlow *Dstarcutflow; 
+  CutFlow *GenMatchCutflow; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;
