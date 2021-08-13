@@ -704,11 +704,24 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         const pat::PackedCandidate pf1 = *(tracksprefiltered.at(iii).first);
     //    const reco::Track pf1_track = pf1.pseudoTrack();
 
+        TLorentzVector cand1; 
+        cand1.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
+        if (!(validGenP4 && (((cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin))
+           || ((cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin))))) continue; 
+
         for(int jjj = iii+1; jjj < numCand; jjj ++)
         {
             const pat::PackedCandidate pf2 = *(tracksprefiltered.at(jjj).first);
             //std::cout << "pf pt: " << pf2.pt() << std::endl; 
       //      const reco::Track pf2_track = pf2.pseudoTrack();
+            TLorentzVector cand2; 
+            cand2.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
+            if (!(validGenP4 && (((cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin))
+              || ((cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin))))) continue; 
+
+            std::cout << "Kinematics of pion (pt, eta, phi): (" << cand1.Pt() << ", " << cand1.Eta() << ", " << cand1.Phi() <<") " << std::endl; 
+            std::cout << "Kinematics of kaon (pt, eta, phi): (" << cand2.Pt() << ", " << cand2.Eta() << ", " << cand2.Phi() <<") " << std::endl; 
+
 
             nBranches_->D0cutflow->Increment("Initial", 2); 
 
@@ -896,13 +909,19 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     { 
         for(int kkk = 0; kkk < static_cast<int>(tracksprefiltered.size()); kkk ++)
         {
+            const pat::PackedCandidate* pf = &(*(tracksprefiltered.at(kkk).first));    
+
+            TLorentzVector cand; 
+            cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_pion);
+            if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue; 
+
+            std::cout << "Kinematics of slow pion (pt, eta, phi): (" << cand.Pt() << ", " << cand.Eta() << ", " << cand.Phi() <<") " << std::endl; 
+
             nBranches_->Dstarcutflow->Increment("Initial"); 
 
             if(kkk==D0cand.kidx || kkk == D0cand.pidx) continue;    
 
             nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
-
-            const pat::PackedCandidate* pf = &(*(tracksprefiltered.at(kkk).first));    
 
             if(pf->charge()!=D0cand.qp) continue;    
 
@@ -2121,6 +2140,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
 
+
+
   /********************************************************************
    *
    * Step6: Tau selection
@@ -2152,40 +2173,96 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     if (genB0.size() > 0) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
 
+    std::cout << "New event" << std::endl; 
+    // Unpacking the gen particles
+    TLorentzVector genKP4, genPiP4; 
+    int validGenP4 = 0; 
+    if (genD0Pis.size() > 0) 
+    {
+        assert(genD0Pis.at(0).size() == 2); 
+        for (size_t m=0; m<genD0Pis.at(0).size(); m++) 
+        {
+            const reco::GenParticle* genparticle = genD0Pis.at(0).at(m); 
+            if (TMath::Abs(genparticle->pdgId()) == 321) 
+            {
+                genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                validGenP4+=1; 
+            }
+            else if (TMath::Abs(genparticle->pdgId()) == 211) 
+            {
+                genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                validGenP4 +=10; 
+            }
+            else 
+            {
+                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999; 
+            }
+        }
+        assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
+    }
+    else return false; 
 
     // Filter pat::PackedCandidates 
+
+    bool KaonMatched = false, PionMatched = false; 
 
     for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
     {
 
         const pat::PackedCandidate* const pf = &(packedpfcandidates_)->at(ii);
 
-        // Quality cuts 
-        if(pf->pt() < 0.5) continue; 
-        if(TMath::Abs(pf->eta()) > 2.5) continue; 
-        if(!pf->hasTrackDetails()) continue; 
+        TLorentzVector cand; 
+        cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_kaon);
+        bool isMatchedK = false, isMatchedPi = false; 
+        if ((cand.DeltaR(genKP4) < fGenMatchDrThres) && (cand.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genKP4.Pt() > fGenMatchPtRmin)) isMatchedK = true; 
+        if ((cand.DeltaR(genPiP4) < fGenMatchDrThres) && (cand.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) isMatchedPi = true; 
+        bool isMatched = (isMatchedK || isMatchedPi); 
 
-        // PID cut 
-        if(TMath::Abs(pf->pdgId())!=211) continue; 
+        if (isMatchedK) KaonMatched = true; 
+        if (isMatchedPi) PionMatched = true; 
 
-        // Require tracks within a dz windows of the trigger muon vertex 
-        Float_t precut_dz = pf->vz() - muonVertex.position().z();
-        if(TMath::Abs(precut_dz) > dzThres) continue; 
+        if (pf->hasTrackDetails() && isMatched) 
+        {
+            std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid, highpurity, hasdetails, npixelhits, nvalidhits, chi2): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
+            << pf->pdgId() << ", " << pf->trackHighPurity() << ", " << pf->hasTrackDetails() << ", " << pf->pseudoTrack().hitPattern().numberOfValidPixelHits() << ", " << pf->pseudoTrack().hitPattern().numberOfValidHits() << ", " << pf->pseudoTrack().normalizedChi2() << ", " << (pf->pseudoTrack().normalizedChi2() < 100) << ") " 
+            << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
+        }
+        else if (isMatched) 
+        {
+            std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
+            << pf->pdgId() << ", " << (pf->pseudoTrack().normalizedChi2() < 100) << ") " 
+            << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
+        }
 
-        // Track quality cuts 
-        Bool_t hpflag = pf->trackHighPurity();
-        if(!hpflag) continue;
-        if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-        if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-        if(pf->pseudoTrack().normalizedChi2() > 100) continue;
+        // // Quality cuts 
+        // if(pf->pt() < 0.5) continue; 
+        // if(TMath::Abs(pf->eta()) > 2.5) continue; 
+        // if(!pf->hasTrackDetails()) continue; 
+
+        // // PID cut 
+        // if(TMath::Abs(pf->pdgId())!=211) continue; 
+
+        // // Require tracks within a dz windows of the trigger muon vertex 
+        // Float_t precut_dz = pf->vz() - muonVertex.position().z();
+        // if(TMath::Abs(precut_dz) > dzThres) continue; 
+
+        // // Track quality cuts 
+        // Bool_t hpflag = pf->trackHighPurity();
+        // if(!hpflag) continue;
+        // if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+        // if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+        // if(pf->pseudoTrack().normalizedChi2() > 100) continue;
         
 
-        reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
-        tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); 
+        //reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
+        //tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); 
 
         ptsum += pf->pt();
 
     }
+
+    std::cout << "Matching: (K, pi, both): (" << KaonMatched << ", " << PionMatched << ", " << (KaonMatched && PionMatched) << ")" << std::endl; 
 
     //    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii ){
     //
