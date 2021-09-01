@@ -719,8 +719,23 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             if (!(validGenP4 && (((cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin))
               || ((cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin))))) continue; 
 
-            std::cout << "Kinematics of pion (pt, eta, phi): (" << cand1.Pt() << ", " << cand1.Eta() << ", " << cand1.Phi() <<") " << std::endl; 
-            std::cout << "Kinematics of kaon (pt, eta, phi): (" << cand2.Pt() << ", " << cand2.Eta() << ", " << cand2.Phi() <<") " << std::endl; 
+            //std::cout << "Kinematics of pion (pt, eta, phi): (" << cand1.Pt() << ", " << cand1.Eta() << ", " << cand1.Phi() <<") " << std::endl; 
+            //std::cout << "Kinematics of kaon (pt, eta, phi): (" << cand2.Pt() << ", " << cand2.Eta() << ", " << cand2.Phi() <<") " << std::endl; 
+
+            bool oneIsK = false, twoIsK = false; 
+
+            if ((cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+            {
+                oneIsK = true; 
+                assert(((cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin))); 
+            }
+            if ((cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+            {
+                twoIsK = true; 
+                assert((cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin)); 
+            }
+
+
 
 
             nBranches_->D0cutflow->Increment("Initial", 2); 
@@ -764,6 +779,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 D0cand.vector = tlv_kaon + tlv_pion;
                 //  Float_t D0_mass = D0_part->currentState().mass();
                 Float_t D0_mass = D0cand.vector.M();
+
+                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) std::cout << "D0 mass: " << D0_mass << std::endl; 
                //   std::cout << "D0 mass = "<< D0_mass << std::endl;
                 if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
 
@@ -806,6 +823,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 D0cand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(D0cand, extrapolator, muonVertex); 
 
                 //    if(Taucand.fls3d < 3) continue;
+
+                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) std::cout << "D0 flsig: " << D0cand.fls3d << std::endl; 
 
                 // 6.1.2020 commented out
                 if(D0cand.fls3d < 2) continue;
@@ -2198,10 +2217,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
                 validGenP4 = -9999; 
             }
+            
         }
         assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
     }
     else return false; 
+
+    nBranches_->GenMatchCutflow->Increment("D0 gen daughters"); 
 
     // Filter pat::PackedCandidates 
 
@@ -2231,32 +2253,32 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         else if (isMatched) 
         {
             std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
-            << pf->pdgId() << ", " << (pf->pseudoTrack().normalizedChi2() < 100) << ") " 
+            << pf->pdgId() << ") " 
             << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
         }
 
-        // // Quality cuts 
-        // if(pf->pt() < 0.5) continue; 
-        // if(TMath::Abs(pf->eta()) > 2.5) continue; 
-        // if(!pf->hasTrackDetails()) continue; 
+        // Quality cuts 
+        if(pf->pt() < 0.5) continue; 
+        if(TMath::Abs(pf->eta()) > 2.5) continue; 
+        if(!pf->hasTrackDetails()) continue; 
 
-        // // PID cut 
-        // if(TMath::Abs(pf->pdgId())!=211) continue; 
+        // PID cut 
+        if(TMath::Abs(pf->pdgId())!=211) continue; 
 
-        // // Require tracks within a dz windows of the trigger muon vertex 
-        // Float_t precut_dz = pf->vz() - muonVertex.position().z();
-        // if(TMath::Abs(precut_dz) > dzThres) continue; 
+        // Require tracks within a dz windows of the trigger muon vertex 
+        Float_t precut_dz = pf->vz() - muonVertex.position().z();
+        if(TMath::Abs(precut_dz) > dzThres) continue; 
 
-        // // Track quality cuts 
-        // Bool_t hpflag = pf->trackHighPurity();
-        // if(!hpflag) continue;
-        // if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-        // if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-        // if(pf->pseudoTrack().normalizedChi2() > 100) continue;
+        // Track quality cuts 
+        Bool_t hpflag = pf->trackHighPurity();
+        if(!hpflag) continue;
+        if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+        if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+        if(pf->pseudoTrack().normalizedChi2() > 100) continue;
         
 
-        //reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
-        //tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); 
+        reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
+        tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); 
 
         ptsum += pf->pt();
 

@@ -11,6 +11,7 @@ import numpy as np
 import FirstProductionB0
 import math
 import SecondProductionB0
+import FirstProductionB0bar
 
 
 def stripLine(line, pattern): 
@@ -55,11 +56,11 @@ if __name__ == "__main__":
 
 	options = parser.parse_args()
 
-	numjobs = 100
+	numjobs = 50
 
-	prodname = "FullProdSecondNoDstar"
+	prodname = "FullProdNewfragment"
 
-	allfiles = SecondProductionB0.FILES #FirstProductionB0.FILES
+	allfiles = FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
 
 	chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
