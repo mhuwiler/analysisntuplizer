@@ -395,8 +395,9 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
     genD0.clear(); 
     genTau.clear(); 
     genPis.clear(); 
+    genK.clear(); 
+    genPi.clear(); 
     genTauPis.clear(); 
-    genD0Pis.clear(); 
 
 
     TLorentzVector genvis;
@@ -411,8 +412,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         Int_t nB0=0, nDstar=0, nD0=0, nTaus=0, nPis=0, nPi=0, nK=0, nTauPis=0, nNu=0, nNubar=0; 
 
         // For intermediate storage (while might still get discarded)
-        const reco::GenParticle* localDstar, *localD0, *localTau, *localPis; 
-        std::vector<const reco::GenParticle*> localTauPis, localD0Pis; 
+        const reco::GenParticle* localDstar, *localD0, *localTau, *localPis, *localPi, *localK; 
+        std::vector<const reco::GenParticle*> localTauPis; 
 
         const reco::GenParticle& particle = (*genParticles_)[p]; 
         if(TMath::Abs((*genParticles_)[p].pdgId())!=511) continue; // Select the B0 
@@ -476,7 +477,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 // The K , should not happen as K have pdgid of pi 
                                 genoutput << "\t\t\t\tK found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
-                                localD0Pis.push_back(&ggdaughter); // Treated the same way as pi in the reco
+                                localK = &ggdaughter; // Treated the same way as pi in the reco
                                 nK++; 
                             }
                             else if (TMath::Abs(ggdaughter.pdgId()) == 211) 
@@ -484,7 +485,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 // The pi 
                                 genoutput << "\t\t\t\tpi found as daughter of a D0, with " << ggdaughter.numberOfDaughters() << " daughters. " << std::endl; 
                                 if (ggdaughter.status() != 1) generror << "WARNING: not final state particle! " << std::endl; 
-                                localD0Pis.push_back(&ggdaughter);
+                                localPi = &ggdaughter;
                                 nPi++; 
                             }
                             else 
@@ -494,7 +495,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                                 discard = true; 
                             }
                         }
-                        if (localD0Pis.size() != 2) discard = true; 
+                        if ((nK != 1) || (nPi != 1)) discard = true; 
 
                     }
                     else if (TMath::Abs(gdaughter.pdgId()) == 211) 
@@ -615,7 +616,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
             genTau.push_back(localTau); 
             genPis.push_back(localPis); 
             genTauPis.push_back(localTauPis); 
-            genD0Pis.push_back(localD0Pis); 
+            genPi.push_back(localPi); 
+            genK.push_back(localK); 
 
             numGenSigPerEvent++; 
         }
@@ -672,12 +674,31 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
     // Unpacking the gen particles
     TLorentzVector genKP4, genPiP4; 
     int validGenP4 = 0; 
-    if (genD0Pis.size() > 0) 
+    if ((genPi.size() > 0) || (genK.size() > 0)) 
     {
-        assert(genD0Pis.at(0).size() == 2); 
-        for (size_t m=0; m<genD0Pis.at(0).size(); m++) 
+        assert((genPi.size() == 1) && (genK.size()==1)); 
+        for (size_t m=0; m<genPi.size(); m++) 
         {
-            const reco::GenParticle* genparticle = genD0Pis.at(0).at(m); 
+            const reco::GenParticle* genparticle = genPi.at(m); 
+            if (TMath::Abs(genparticle->pdgId()) == 321) 
+            {
+                std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999;
+            }
+            else if (TMath::Abs(genparticle->pdgId()) == 211) 
+            {
+                genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                validGenP4 +=10; 
+            }
+            else 
+            {
+                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999; 
+            }
+        }
+        for (size_t m=0; m<genK.size(); m++) 
+        {
+            const reco::GenParticle* genparticle = genK.at(m); 
             if (TMath::Abs(genparticle->pdgId()) == 321) 
             {
                 genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
@@ -685,8 +706,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             }
             else if (TMath::Abs(genparticle->pdgId()) == 211) 
             {
-                genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
-                validGenP4 +=10; 
+                std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999;
             }
             else 
             {
@@ -2196,16 +2217,16 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // Unpacking the gen particles
     TLorentzVector genKP4, genPiP4; 
     int validGenP4 = 0; 
-    if (genD0Pis.size() > 0) 
+    if ((genPi.size() > 0) && (genK.size() > 0)) 
     {
-        assert(genD0Pis.at(0).size() == 2); 
-        for (size_t m=0; m<genD0Pis.at(0).size(); m++) 
+        assert((genPi.size() == 1) && (genK.size()==1)); 
+        for (size_t m=0; m<genPi.size(); m++) 
         {
-            const reco::GenParticle* genparticle = genD0Pis.at(0).at(m); 
+            const reco::GenParticle* genparticle = genPi.at(m); 
             if (TMath::Abs(genparticle->pdgId()) == 321) 
             {
-                genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
-                validGenP4+=1; 
+                std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999;
             }
             else if (TMath::Abs(genparticle->pdgId()) == 211) 
             {
@@ -2217,7 +2238,25 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
                 validGenP4 = -9999; 
             }
-            
+        }
+        for (size_t m=0; m<genK.size(); m++) 
+        {
+            const reco::GenParticle* genparticle = genK.at(m); 
+            if (TMath::Abs(genparticle->pdgId()) == 321) 
+            {
+                genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                validGenP4+=1; 
+            }
+            else if (TMath::Abs(genparticle->pdgId()) == 211) 
+            {
+                std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999;
+            }
+            else 
+            {
+                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999; 
+            }
         }
         assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
     }

@@ -286,8 +286,9 @@ private:
     std::vector<const reco::GenParticle*> genD0; 
     std::vector<const reco::GenParticle*> genTau; 
     std::vector<const reco::GenParticle*> genPis; 
-    std::vector<std::vector<const reco::GenParticle*> > genTauPis; 
-    std::vector<std::vector<const reco::GenParticle*> > genD0Pis;  
+    std::vector<const reco::GenParticle*> genK; 
+    std::vector<const reco::GenParticle*> genPi; 
+    std::vector<std::vector<const reco::GenParticle*> > genTauPis;  
 
    
     tensorflow::MetaGraphDef* graphDef; 
