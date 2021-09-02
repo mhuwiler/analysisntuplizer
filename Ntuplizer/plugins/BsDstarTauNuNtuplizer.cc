@@ -412,8 +412,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         Int_t nB0=0, nDstar=0, nD0=0, nTaus=0, nPis=0, nPi=0, nK=0, nTauPis=0, nNu=0, nNubar=0; 
 
         // For intermediate storage (while might still get discarded)
-        const reco::GenParticle* localDstar, *localD0, *localTau, *localPis, *localPi, *localK; 
-        std::vector<const reco::GenParticle*> localTauPis; 
+        const reco::GenParticle* localDstar, *localD0, *localTau, *localPis, *localPi, *localK, *localNu, *localNuBar; 
+        std::vector<const reco::GenParticle*> localTauPis, localPi0; 
 
         const reco::GenParticle& particle = (*genParticles_)[p]; 
         if(TMath::Abs((*genParticles_)[p].pdgId())!=511) continue; // Select the B0 
@@ -555,12 +555,14 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                     {
                         // A pi0 
                         genoutput << "\t\t\tpi0 found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
+                        localPi0.push_back(&gdaughter); 
                         // Increment a pi0 counter 
                     }
                     else if (TMath::Abs(gdaughter.pdgId()) == 16) 
                     {
                         // The neutrino 
                         genoutput << "\t\t\tnu_tau found as daughter of a tau, with " << gdaughter.numberOfDaughters() << " daughters. " << std::endl; 
+                        localNuBar = &gdaughter; 
                         nNubar++; 
                     }
                     else 
@@ -579,6 +581,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
                 // The neutrino
                 genoutput << "\t\tnu_tau found as daughter of a B0, with " << nGrandDaughters << " daughters. " << std::endl; 
                 if (daughter.status() != 2) generror << "WARNING: not decayed (status=2) ! " << std::endl; 
+                localNu = &daughter; 
                 nNu++; 
             }
             else 
@@ -618,6 +621,9 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
             genTauPis.push_back(localTauPis); 
             genPi.push_back(localPi); 
             genK.push_back(localK); 
+            genNu.push_back(localNu); 
+            genNuBar.push_back(localNuBar); 
+            genTauPi0.push_back(localPi0); 
 
             numGenSigPerEvent++; 
         }
