@@ -398,6 +398,9 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
     genK.clear(); 
     genPi.clear(); 
     genTauPis.clear(); 
+    genTauPi0.clear(); 
+    genNu.clear(); 
+    genNuBar.clear(); 
 
 
     TLorentzVector genvis;
@@ -2214,6 +2217,17 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         std::cout << "Before GenMatching. " << std::endl; 
         doGenMatching(event); 
         std::cout << "After GenMatching. " << std::endl; 
+
+        if ((genB0.size()==1) // The B0
+            && (genDstar.size()==1) //The Dstar
+            && (genD0.size()==1) && (genPis.size()==1) // The daughters of the Dstar
+            && (genK.size()==1) && (genPi.size()==1) // The daughters of the D0 
+            && (genTau.size()==1) // The tau
+            && (genTauPis.size()==1) && (genTauPis.at(0).size()==3) // The tau daughters
+            && (genNu.size()==1) && (genNuBar.size()==1)) // The neutrinos
+        {
+            nBranches_->GenMatchCutflow->Increment("Gen signal");
+        }
     }
     
 
