@@ -680,6 +680,11 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
     std::vector<D0Candidate> myCands; 
 
+
+    bool countInitial = true, countGenmatched = false, countVertex = false, countFlightsig = false; 
+
+    nBranches_->D0cutflowGenmatch->Increment("Initial"); 
+
     // Unpacking the gen particles
     TLorentzVector genKP4, genPiP4; 
     int validGenP4 = 0; 
@@ -810,11 +815,17 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 //  Float_t D0_mass = D0_part->currentState().mass();
                 Float_t D0_mass = D0cand.vector.M();
 
-                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) std::cout << "D0 mass: " << D0_mass << std::endl; 
+                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) // The daughters were genmatched
+                {
+                    std::cout << "D0 mass: " << D0_mass << std::endl; 
+                    nBranches_->D0cutflowGenmatch->Increment("Genmatched"); 
+                }
                //   std::cout << "D0 mass = "<< D0_mass << std::endl;
                 if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
 
                 nBranches_->D0cutflow->Increment("D0 mass window"); 
+
+                nBranches_->D0cutflowGenmatch->Increment("Mass window"); 
 
 
                 //reconstructing a J/Psi decay
@@ -844,10 +855,14 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 nBranches_->D0cutflow->Increment("D0 valid vertex "); 
 
+                nBranches_->D0cutflowGenmatch->Increment("Vertex fit"); 
+
                 //if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
                 D0cand.vtxProb = TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()); 
 
                 nBranches_->D0cutflow->Increment("D0 verteex probability"); 
+
+                //nBranches_->D0cutflowGenmatch->Increment("Vertex prob"); 
 
                 
                 D0cand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(D0cand, extrapolator, muonVertex); 
@@ -860,6 +875,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 if(D0cand.fls3d < 2) continue;
 
                 nBranches_->D0cutflow->Increment("D0 flight significance"); 
+
+                nBranches_->D0cutflowGenmatch->Increment("Flight significance"); 
 
                 D0cand.pt = D0cand.particle->currentState().globalMomentum().perp();
 
@@ -2058,6 +2075,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->cutflow_perevt->Fill(1);
 
     nBranches_->cutflow->Increment("Triggered"); 
+
+    nBranches_->GenMatchCutflow->Increment("Triggered"); 
 
 
     /********************************************************************

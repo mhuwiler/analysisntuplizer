@@ -118,6 +118,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory()); 
 
+  nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
+
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
   
   /* Histogram for genParticles */ 
@@ -265,6 +267,7 @@ Ntuplizer::~Ntuplizer()
    nBranches_->D0cutflow->WriteHistogram(); 
    nBranches_->Dstarcutflow->WriteHistogram(); 
    nBranches_->GenMatchCutflow->WriteHistogram(); 
+   nBranches_->D0cutflowGenmatch->WriteHistogram(); 
    
    delete nBranches_;
    
