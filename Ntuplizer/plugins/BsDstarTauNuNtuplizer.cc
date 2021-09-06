@@ -737,34 +737,61 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         const pat::PackedCandidate pf1 = *(tracksprefiltered.at(iii).first);
     //    const reco::Track pf1_track = pf1.pseudoTrack();
 
+        bool oneIsK = false, oneIsPi = false; 
+
         TLorentzVector cand1; 
         cand1.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
-        if (!(validGenP4 && (((cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin))
-           || ((cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin))))) continue; 
+        if (validGenP4 && (cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+        {
+            oneIsK = true; 
+        }
+        if (validGenP4 && (cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
+        {
+            oneIsPi = true; 
+        }
+        if (!(oneIsK || oneIsPi)) continue; 
+
+        assert(!(oneIsK && oneIsPi));
+
 
         for(int jjj = iii+1; jjj < numCand; jjj ++)
         {
             const pat::PackedCandidate pf2 = *(tracksprefiltered.at(jjj).first);
             //std::cout << "pf pt: " << pf2.pt() << std::endl; 
       //      const reco::Track pf2_track = pf2.pseudoTrack();
+
+            bool twoIsK = false, twoIsPi = false; 
+
             TLorentzVector cand2; 
             cand2.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
-            if (!(validGenP4 && (((cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin))
-              || ((cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin))))) continue; 
+            if (validGenP4 && (cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+            {
+                twoIsK = true; 
+            }
+            if (validGenP4 && (cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
+            {
+                twoIsPi = true; 
+            }
+            if (!(twoIsK || twoIsPi)) continue; 
+
+            assert(!(twoIsK && twoIsPi)); 
+
+            std::cout << "cand1: " << cand1.DeltaR(genKP4) << ", " << (cand1.Pt()/genKP4.Pt()) << ", " << cand1.Pt()/genKP4.Pt() << ", " << cand1.DeltaR(genPiP4) << ", " << cand1.Pt()/genPiP4.Pt() << ", " << cand1.Pt()/genPiP4.Pt() << std::endl; 
+            std::cout << "cand2: " << cand2.DeltaR(genPiP4) << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.DeltaR(genKP4) << ", " << cand2.Pt()/genKP4.Pt() << ", " << cand2.Pt()/genKP4.Pt() << std::endl; 
+
+            assert(!(oneIsK && twoIsK)); 
+
+            assert(!(oneIsPi && twoIsPi)); 
 
             //std::cout << "Kinematics of pion (pt, eta, phi): (" << cand1.Pt() << ", " << cand1.Eta() << ", " << cand1.Phi() <<") " << std::endl; 
             //std::cout << "Kinematics of kaon (pt, eta, phi): (" << cand2.Pt() << ", " << cand2.Eta() << ", " << cand2.Phi() <<") " << std::endl; 
 
-            bool oneIsK = false, twoIsK = false; 
-
-            if ((cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
-            {
-                oneIsK = true; 
+            if (oneIsK) 
+            {      
                 assert(((cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin))); 
             }
-            if ((cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+            if (twoIsK) 
             {
-                twoIsK = true; 
                 assert((cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin)); 
             }
 
