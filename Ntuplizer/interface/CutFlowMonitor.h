@@ -78,7 +78,7 @@ public:
 
     TH1* GenerateHistogram() 
     {
-        TH1* histo = new TH1F(histName, histTitle, cutyields.size(), -0.5, cutyields.size()-1); // TODO: delete object
+        TH1* histo = new TH1F(histName, histTitle, cutyields.size(), -0.5, cutyields.size()-0.5); // TODO: delete object
         for (unsigned int i=0; i<cutyields.size(); i++) 
         {
             histo->SetBinContent(i+1, cutyields.at(i).second); 
@@ -90,7 +90,7 @@ public:
     TH1* MakeEffHistogram() 
     {
         // We make each step's relative efficiency
-        TH1* histo = new TH1F(histName+"_eff", histTitle+" relative efficiency", cutyields.size()-1, -0.5, cutyields.size()-2.); //TODO: delete 
+        TH1* histo = new TH1F(histName+"_eff", histTitle+" relative efficiency", cutyields.size()-1, -0.5, cutyields.size()-1.5); //TODO: delete 
         for (unsigned int i=1; i<cutyields.size(); i++) 
         {
             histo->SetBinContent(i, static_cast<Double_t>(cutyields.at(i).second)/static_cast<Double_t>(cutyields.at(i-1).second)); 
