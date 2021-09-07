@@ -116,7 +116,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->Dstarcutflow = new CutFlow("Dstarcutflow", "Cut flow for Dstar reconstruction", fs->getBareDirectory()); 
 
-  nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory()); 
+  nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory(), true); 
 
   nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
 
