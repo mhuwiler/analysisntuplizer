@@ -954,7 +954,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         }
     }
 
-    if (myCands.size()>0) nBranches_->GenMatchCutflow->Increment("D0 reco"); 
+    //if (myCands.size()>0) nBranches_->GenMatchCutflow->Increment("D0 reco"); 
 
     if (isMC) 
     {
@@ -965,17 +965,36 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 	        if (matchtable.at(i).second) 
             {
                 nBranches_->D0GenmatchedPtRank = i;
-                nBranches_->GenMatchCutflow->Increment("D0 gen matched"); 
+                //nBranches_->GenMatchCutflow->Increment("D0 gen matched"); 
             }
 	    }
 	}
 
     // Filling the cutflow
-    if (countInitial) nBranches_->D0cutflowGenmatch->Increment("Initial"); 
-    if (countGenmatched) nBranches_->D0cutflowGenmatch->Increment("Genmatched"); 
-    if (countMasswindow) nBranches_->D0cutflowGenmatch->Increment("Mass window"); 
-    if (countVertex) nBranches_->D0cutflowGenmatch->Increment("Vertex fit"); 
-    if (countFlightsig) nBranches_->D0cutflowGenmatch->Increment("Flight significance"); 
+    if (countInitial) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("Initial"); 
+    }
+    if (countGenmatched) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("Genmatched"); 
+        nBranches_->GenMatchCutflow->Increment("D0 genmatched"); 
+    }
+    if (countMasswindow) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("Mass window"); 
+        nBranches_->GenMatchCutflow->Increment("D0 mass window"); 
+    }
+    if (countVertex) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("Vertex fit"); 
+        nBranches_->GenMatchCutflow->Increment("D0 vertex fit"); 
+    }
+    if (countFlightsig) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("Flight significance"); 
+        nBranches_->GenMatchCutflow->Increment("D0 flight significance"); 
+    }
 
     
     return myCands; 
@@ -1009,6 +1028,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
     std:vector<std::pair<double, bool> > matchtable; 
 
+    bool countGenmatched = false, countMasswindow = false, countVertex = false, countFlightsig = false, countDstarcharge = false; 
+
     for (auto D0cand : D0cands) 
     { 
         for(int kkk = 0; kkk < static_cast<int>(tracksprefiltered.size()); kkk ++)
@@ -1018,6 +1039,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             TLorentzVector cand; 
             cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_pion);
             if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue; 
+
+            countGenmatched = true; 
 
             std::cout << "Kinematics of slow pion (pt, eta, phi): (" << cand.Pt() << ", " << cand.Eta() << ", " << cand.Phi() <<") " << std::endl; 
 
@@ -1030,6 +1053,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             if(pf->charge()!=D0cand.qp) continue;    
 
             nBranches_->Dstarcutflow->Increment("Dstar charge"); 
+
+            countDstarcharge = true; 
 
             DstarCandidate Dstarcand;  
 
@@ -1061,6 +1086,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             if(!(Ds_mass < (mass_Dstar + 0.03) && Ds_mass > (mass_Dstar - 0.03))) continue; 
 
             nBranches_->Dstarcutflow->Increment("Dstar mass window"); 
+
+            countMasswindow = true; 
 
             //reconstructing a J/Psi decay
             RefCountedKinematicTree DsTree = kpvFitter.fit(DstarParticles); 
@@ -1094,6 +1121,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
+            countVertex = true; 
+
             Dstarcand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);    
 
             //    if(Taucand.fls3d < 3) continue;   
@@ -1102,6 +1131,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             if(Dstarcand.fls3d < 2) continue;   
 
             nBranches_->Dstarcutflow->Increment("Dstar flight significance"); 
+
+            countFlightsig = true; 
 
             Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();  
     
@@ -1149,7 +1180,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
     }
 
-    if (myCand.pt != -1.) nBranches_->GenMatchCutflow->Increment("Dstar reco"); 
+    //if (myCand.pt != -1.) nBranches_->GenMatchCutflow->Increment("Dstar reco"); 
 
     if (isMC && (!tauonly)) 
     {
@@ -1160,7 +1191,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 	        if (matchtable.at(i).second) 
             {
                 nBranches_->DstarGenmatchedPtRank = i;
-                nBranches_->GenMatchCutflow->Increment("pis gen matched"); 
+                //nBranches_->GenMatchCutflow->Increment("pis gen matched"); 
             }
 	    }
         if ((myCand.pt != -1.) && myCand.genmatched) cands.push_back(myCand); 
@@ -1168,6 +1199,15 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     else 
     {
         if (myCand.pt != -1.) cands.push_back(myCand); 
+    }
+
+    if (countGenmatched) 
+    {
+        nBranches_->GenMatchCutflow->Increment("Dstar genmatched"); 
+        if (countDstarcharge) nBranches_->GenMatchCutflow->Increment("Dstar charge"); 
+        if (countMasswindow) nBranches_->GenMatchCutflow->Increment("Dstar mass window"); 
+        if (countVertex) nBranches_->GenMatchCutflow->Increment("Dstar vertex fit"); 
+        if (countFlightsig) nBranches_->GenMatchCutflow->Increment("Dstar flight significance"); 
     }
 
     return cands; // TODO: maybe also put out a vector here to avoid problems 
@@ -2348,7 +2388,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
     else return false; 
 
-    nBranches_->GenMatchCutflow->Increment("D0 gen daughters"); 
+    //nBranches_->GenMatchCutflow->Increment("D0 gen daughters"); 
 
     // Filter pat::PackedCandidates 
 
@@ -2428,6 +2468,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     
     nBranches_->cutflow_perevt->Fill(3); 
     nBranches_->cutflow->Increment("D0 reco"); 
+
+    nBranches_->GenMatchCutflow->Increment("D0 reco"); 
     
 
     //  std::cout << "D0 candidate found with mass = " << Dstarcand.D0.vector.M() << std::endl;
