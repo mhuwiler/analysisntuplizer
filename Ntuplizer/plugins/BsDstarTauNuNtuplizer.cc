@@ -597,9 +597,9 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 
         // If we don't have a single 3-prong tau we discard 
         //if (n3prongTaus != 1) discard = true; // TODO: decide if we want one or more 
-        if (!((nB0==1) && (nDstar==1) && (nD0==1) && (nK==1) && (nPi==1) && (nTaus==1) && (nPis==1) && (nTauPis==3) && (nNu==1) && (nNubar==1))) discard = true; 
+        if (!((nB0==1) && (nDstar==1) && (nD0==1) && (nK==1) && (nPi==1) && (nTaus==1) && (nPis==1))) discard = true; // && (nTauPis==3) && (nNu==1) && (nNubar==1)
 
-        nBranches_->mcContainsSignal->Fill(discard); 
+        nBranches_->mcContainsSignal->Fill(!discard); 
 
         genoutput << "N 3 prong taus found: " << n3prongTaus << std::endl; 
 
@@ -1611,7 +1611,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         int validGenP4 = 0; 
         if (genTauPis.size() > 0) 
         {
-            assert(genTauPis.at(0).size() == 3); 
+            //assert(genTauPis.at(0).size() == 3); 
             std::vector<TLorentzVector> gp; 
             for (size_t m=0; m<genTauPis.at(0).size(); m++) 
             {
@@ -1652,7 +1652,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     validGenP4 = -9999; 
                 }
             }
-            assert(validGenP4 == 111); 
+            //assert(validGenP4 == 111); 
             gps.push_back(gp); 
             isgen3 = true; 
 
