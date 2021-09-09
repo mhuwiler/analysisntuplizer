@@ -120,6 +120,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
 
+  nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
+
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
   
   /* Histogram for genParticles */ 
