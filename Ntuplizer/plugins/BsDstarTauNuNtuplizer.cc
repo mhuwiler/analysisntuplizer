@@ -596,8 +596,10 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         }
 
         // If we don't have a single 3-prong tau we discard 
-        if (n3prongTaus != 1) discard = true; // TODO: decide if we want one or more 
+        //if (n3prongTaus != 1) discard = true; // TODO: decide if we want one or more 
         if (!((nB0==1) && (nDstar==1) && (nD0==1) && (nK==1) && (nPi==1) && (nTaus==1) && (nPis==1) && (nTauPis==3) && (nNu==1) && (nNubar==1))) discard = true; 
+
+        nBranches_->mcContainsSignal->Fill(discard); 
 
         genoutput << "N 3 prong taus found: " << n3prongTaus << std::endl; 
 
@@ -2324,9 +2326,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
             && (genDstar.size()==1) //The Dstar
             && (genD0.size()==1) && (genPis.size()==1) // The daughters of the Dstar
             && (genK.size()==1) && (genPi.size()==1) // The daughters of the D0 
-            && (genTau.size()==1) // The tau
-            && (genTauPis.size()==1) && (genTauPis.at(0).size()==3) // The tau daughters
-            && (genNu.size()==1) && (genNuBar.size()==1)) // The neutrinos
+            //&& (genTau.size()==1) // The tau
+            //&& (genTauPis.size()==1) && (genTauPis.at(0).size()==3) // The tau daughters
+            //&& (genNu.size()==1) && (genNuBar.size()==1) // The neutrinos
+         )
         {
             nBranches_->GenMatchCutflow->Increment("Gen signal");
         }
