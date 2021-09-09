@@ -684,6 +684,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
 
     bool countInitial = true, countGenmatched = false, countMasswindow = false, countVertex = false, countFlightsig = false; 
+    bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
 
     // Unpacking the gen particles
     TLorentzVector genKP4, genPiP4; 
@@ -802,8 +803,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             */
 
 
-
-
             nBranches_->D0cutflow->Increment("Initial", 2); 
 
             Int_t charge = pf1.charge() + pf2.charge();
@@ -851,7 +850,49 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     std::cout << "D0 mass: " << D0_mass << std::endl; 
                 }
                 else continue; //TODO: remove 
+
                 countGenmatched = true; 
+
+                // Dedicated track prefiltering for D0
+                if(pf1.pt() < 0.5) continue; 
+                if(pf2.pt() < 0.5) continue; 
+                trackPt = true;     
+
+                if(TMath::Abs(pf1.eta()) > 2.5) continue; 
+                if(TMath::Abs(pf2.eta()) > 2.5) continue; 
+                trackEta = true;    
+
+                if(!pf1.hasTrackDetails()) continue; 
+                if(!pf2.hasTrackDetails()) continue;  
+                trackDetails = true;    
+
+                // PID cut 
+                if(TMath::Abs(pf1.pdgId())!=211) continue;  
+                if(TMath::Abs(pf2.pdgId())!=211) continue;  
+                trackPid = true;    
+
+                // Require tracks within a dz windows of the trigger muon vertex 
+                Float_t precut_dz = pf1.vz() - muonVertex.position().z();
+                if(TMath::Abs(precut_dz) > dzThres) continue;   
+                if(TMath::Abs(pf2.vz() - muonVertex.position().z()) > dzThres) continue; 
+                trackDeltaz = true;     
+
+                // Track quality cuts 
+                Bool_t hpflag = pf1.trackHighPurity();
+                if(!hpflag) continue;
+                if (!(pf2.trackHighPurity())) continue; 
+                trackPurity = true;     
+
+                if(pf1.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+                if(pf1.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+                if(pf2.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+                if(pf2.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+                trackNumhits = true;    
+
+                if(pf1.pseudoTrack().normalizedChi2() > 100) continue;
+                if(pf2.pseudoTrack().normalizedChi2() > 100) continue;
+                trackChi2 = true; 
+
                //   std::cout << "D0 mass = "<< D0_mass << std::endl;
                 if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
 
@@ -982,6 +1023,46 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         nBranches_->D0cutflowGenmatch->Increment("Genmatched"); 
         nBranches_->GenMatchCutflow->Increment("D0 genmatched"); 
     }
+    if (trackPt) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track pT"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track pT"); 
+    }
+    if (trackEta) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track eta"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track eta"); 
+    }
+    if (trackDetails) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track details"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track details"); 
+    }
+    if (trackPid) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track PID"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track PID"); 
+    }
+    if (trackDeltaz) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track dz"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track dz"); 
+    }
+    if (trackPurity) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track purity"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track purity"); 
+    }
+    if (trackNumhits) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track num hits"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track num hits"); 
+    }
+    if (trackChi2) 
+    {
+        nBranches_->D0cutflowGenmatch->Increment("track Chi2"); 
+        nBranches_->GenMatchCutflow->Increment("D0 track Chi2"); 
+    }
     if (countMasswindow) 
     {
         nBranches_->D0cutflowGenmatch->Increment("Mass window"); 
@@ -1031,6 +1112,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     std:vector<std::pair<double, bool> > matchtable; 
 
     bool countGenmatched = false, countMasswindow = false, countVertex = false, countFlightsig = false, countDstarcharge = false; 
+    bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
 
     for (auto D0cand : D0cands) 
     { 
@@ -1043,6 +1125,37 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue; 
 
             countGenmatched = true; 
+
+            // Dedicated track prefiltering for D0
+            if(pf->pt() < 0.5) continue;  
+            trackPt = true;     
+
+            if(TMath::Abs(pf->eta()) > 2.5) continue; 
+            trackEta = true;    
+
+            if(!pf->hasTrackDetails()) continue;   
+            trackDetails = true;    
+
+            // PID cut 
+            if(TMath::Abs(pf->pdgId())!=211) continue;    
+            trackPid = true;    
+
+            // Require tracks within a dz windows of the trigger muon vertex 
+            Float_t precut_dz = pf->vz() - muonVertex.position().z();
+            if(TMath::Abs(precut_dz) > dzThres) continue;   
+            trackDeltaz = true;     
+
+            // Track quality cuts 
+            Bool_t hpflag = pf->trackHighPurity();
+            if(!hpflag) continue;
+            trackPurity = true;     
+
+            if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+            if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+            trackNumhits = true;    
+
+            if(pf->pseudoTrack().normalizedChi2() > 100) continue;
+            trackChi2 = true; 
 
             std::cout << "Kinematics of slow pion (pt, eta, phi): (" << cand.Pt() << ", " << cand.Eta() << ", " << cand.Phi() <<") " << std::endl; 
 
@@ -1206,6 +1319,14 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     if (countGenmatched) 
     {
         nBranches_->GenMatchCutflow->Increment("Dstar genmatched"); 
+        if (trackPt) nBranches_->GenMatchCutflow->Increment("Dstar track pt"); 
+        if (trackEta) nBranches_->GenMatchCutflow->Increment("Dstar track eta"); 
+        if (trackDetails) nBranches_->GenMatchCutflow->Increment("Dstar track details"); 
+        if (trackPid) nBranches_->GenMatchCutflow->Increment("Dstar track PID"); 
+        if (trackDeltaz) nBranches_->GenMatchCutflow->Increment("Dstar track dz"); 
+        if (trackPurity) nBranches_->GenMatchCutflow->Increment("Dstar tracl purity"); 
+        if (trackNumhits) nBranches_->GenMatchCutflow->Increment("Dstar track num hits"); 
+        if (trackChi2) nBranches_->GenMatchCutflow->Increment("Dstar track #{Chi}2"); 
         if (countDstarcharge) nBranches_->GenMatchCutflow->Increment("Dstar charge"); 
         if (countMasswindow) nBranches_->GenMatchCutflow->Increment("Dstar mass window"); 
         if (countVertex) nBranches_->GenMatchCutflow->Increment("Dstar vertex fit"); 
@@ -2426,23 +2547,23 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
 
         // Quality cuts 
-        if(pf->pt() < 0.5) continue; 
-        if(TMath::Abs(pf->eta()) > 2.5) continue; 
+        // if(pf->pt() < 0.5) continue; 
+        // if(TMath::Abs(pf->eta()) > 2.5) continue; 
         if(!pf->hasTrackDetails()) continue; 
 
-        // PID cut 
-        if(TMath::Abs(pf->pdgId())!=211) continue; 
+        // // PID cut 
+        // if(TMath::Abs(pf->pdgId())!=211) continue; 
 
-        // Require tracks within a dz windows of the trigger muon vertex 
-        Float_t precut_dz = pf->vz() - muonVertex.position().z();
-        if(TMath::Abs(precut_dz) > dzThres) continue; 
+        // // Require tracks within a dz windows of the trigger muon vertex 
+        // Float_t precut_dz = pf->vz() - muonVertex.position().z();
+        // if(TMath::Abs(precut_dz) > dzThres) continue; 
 
-        // Track quality cuts 
-        Bool_t hpflag = pf->trackHighPurity();
-        if(!hpflag) continue;
-        if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-        if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-        if(pf->pseudoTrack().normalizedChi2() > 100) continue;
+        // // Track quality cuts 
+        // Bool_t hpflag = pf->trackHighPurity();
+        // if(!hpflag) continue;
+        // if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+        // if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+        // if(pf->pseudoTrack().normalizedChi2() > 100) continue;
         
 
         reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
