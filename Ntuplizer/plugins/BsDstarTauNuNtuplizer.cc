@@ -597,7 +597,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 
         // If we don't have a single 3-prong tau we discard 
         //if (n3prongTaus != 1) discard = true; // TODO: decide if we want one or more 
-        if (!((nB0==1) && (nDstar==1) && (nD0==1) && (nK==1) && (nPi==1) && (nTaus==1) && (nPis==1))) discard = true; // && (nTauPis==3) && (nNu==1) && (nNubar==1)
+        if (!((nB0>=1) && (nDstar==1) && (nD0==1) && (nK==1) && (nPi==1) && (nTaus==1) && (nPis==1))) discard = true; // && (nTauPis==3) && (nNu==1) && (nNubar==1)
 
         nBranches_->mcContainsSignal->Fill(!discard); 
 
