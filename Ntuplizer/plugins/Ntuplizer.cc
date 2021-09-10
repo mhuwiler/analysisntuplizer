@@ -120,7 +120,19 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
 
+  nBranches_->D0cutflowGenmatch = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
+
   nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
+
+  nBranches_->dzDistribution = fs->make<TH1F>("dzDistribution", "dz of track without preselection", 1000, -1., 1.); 
+
+  nBranches_->histoDstarVProb = fs->make<TH1F>("histoDstarVProb", "Dstar vtx prob", 100, -0.1, 1.1); 
+
+  nBranches_->histoDstarFlsig = fs->make<TH1F>("histoDstarFlsig", "Dstar flight significance", 100, -0.1, 1.1); 
+
+  nBranches_->dzDistributionSlowPi = fs->make<TH1F>("dzDistributionSlowPi", "dz of slow pion without preselection", 100, -1., 1.); 
+
+  nBranches_->histoD0Flsig = fs->make<TH1F>("histoD0Flsig", "dz of slow pion without preselection",  100, -0.1, 1.1); 
 
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
   
@@ -270,6 +282,7 @@ Ntuplizer::~Ntuplizer()
    nBranches_->Dstarcutflow->WriteHistogram(); 
    nBranches_->GenMatchCutflow->WriteHistogram(); 
    nBranches_->D0cutflowGenmatch->WriteHistogram(); 
+   nBranches_->vertexFitStats->WriteHistogram(); 
    
    delete nBranches_;
    
