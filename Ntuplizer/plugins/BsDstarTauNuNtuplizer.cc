@@ -856,7 +856,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 //  Float_t D0_mass = D0_part->currentState().mass();
                 Float_t D0_mass = D0cand.vector.M();
 
-                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) // The daughters were genmatched
+                if (((kp == 0) && oneIsK && twoIsPi) || ((kp == 1) && twoIsK && oneIsPi)) // The daughters were genmatched
                 {
                     std::cout << "D0 mass: " << D0_mass << std::endl; 
                 }
