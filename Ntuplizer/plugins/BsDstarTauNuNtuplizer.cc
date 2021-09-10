@@ -733,6 +733,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
     }
 
+    std::cout << "Genmatch gen D0 kaon (pt, eta, phi): " << genKP4.Pt() << ", " << genKP4.Eta() << ", " << genKP4.Phi() << std::endl; 
+    std::cout << "Genmatch gen D0 pion (pt, eta, phi): " << genPiP4.Pt() << ", " << genPiP4.Eta() << ", " << genPiP4.Phi() << std::endl; 
+
     std:vector<std::pair<double, bool> > matchtable; 
 
     for(int iii = 0; iii < numCand; iii ++)
@@ -746,15 +749,19 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         cand1.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
         if (validGenP4 && (cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
         {
+            std::cout << "Genmatch \tmatched track 1 to kaon (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
             oneIsK = true; 
         }
         if (validGenP4 && (cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
         {
+            std::cout << "Genmatch \tmatched track 1 to pion (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
             oneIsPi = true; 
         }
         if (!(oneIsK || oneIsPi)) continue; 
 
         assert(!(oneIsK && oneIsPi));
+
+        bool filldz = true; 
 
 
         for(int jjj = iii+1; jjj < numCand; jjj ++)
@@ -769,10 +776,12 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             cand2.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
             if (validGenP4 && (cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
             {
+                std::cout << "Genmatch \tmatched track 2 to kaon (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
                 twoIsK = true; 
             }
             if (validGenP4 && (cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
             {
+                std::cout << "Genmatch \tmatched track 2 to pion (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
                 twoIsPi = true; 
             }
             if (!(twoIsK || twoIsPi)) continue; 
@@ -781,6 +790,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
             std::cout << "cand1: " << cand1.DeltaR(genKP4) << ", " << (cand1.Pt()/genKP4.Pt()) << ", " << cand1.Pt()/genKP4.Pt() << ", " << cand1.DeltaR(genPiP4) << ", " << cand1.Pt()/genPiP4.Pt() << ", " << cand1.Pt()/genPiP4.Pt() << std::endl; 
             std::cout << "cand2: " << cand2.DeltaR(genPiP4) << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.DeltaR(genKP4) << ", " << cand2.Pt()/genKP4.Pt() << ", " << cand2.Pt()/genKP4.Pt() << std::endl; 
+
+            std::cout << "Genmatch \tcontrol flags (oneIsK, oneIsPi, twoIsK, twoIsPi): " << oneIsK << ", " << oneIsPi << ", " << twoIsK << ", " << twoIsPi << std::endl; 
 
             if ((oneIsK && twoIsK)) std::cout << "WARNING! Two reco particles matching the same gen kaon! " << std::endl; 
             //assert(!(oneIsK && twoIsK)); 
@@ -1114,6 +1125,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     bool countGenmatched = false, countMasswindow = false, countVertex = false, countFlightsig = false, countDstarcharge = false; 
     bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
 
+    std::cout << "Genmatch gen slowPion (pt, eta, phi): " << genPisP4.Pt() << ", " << genPisP4.Eta() << ", " << genPisP4.Phi() << std::endl; 
+
     for (auto D0cand : D0cands) 
     { 
         for(int kkk = 0; kkk < static_cast<int>(tracksprefiltered.size()); kkk ++)
@@ -1123,6 +1136,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             TLorentzVector cand; 
             cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_pion);
             if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue; 
+
+            std::cout << "Genmatch \tmatched track (pt, eta, phi): " << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << std::endl; 
 
             countGenmatched = true; 
 
