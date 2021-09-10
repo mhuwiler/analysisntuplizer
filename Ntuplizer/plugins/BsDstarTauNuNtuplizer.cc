@@ -884,6 +884,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 // Require tracks within a dz windows of the trigger muon vertex 
                 Float_t precut_dz = pf1.vz() - muonVertex.position().z();
+                if (filldz) nBranches_->dzDistribution->Fill(precut_dz); 
+                if (filldz) filldz = false; 
                 if(TMath::Abs(precut_dz) > dzThres) continue;   
                 if(TMath::Abs(pf2.vz() - muonVertex.position().z()) > dzThres) continue; 
                 trackDeltaz = true;     
@@ -1157,9 +1159,10 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             // Require tracks within a dz windows of the trigger muon vertex 
             Float_t precut_dz = pf->vz() - muonVertex.position().z();
-            if(TMath::Abs(precut_dz) > dzThres) continue;   
-            trackDeltaz = true;     
+            nBranches_->dzDistributionSlowPi->Fill(precut_dz);
+            if(TMath::Abs(precut_dz) > dzThres) continue;        
 
+            trackDeltaz = true;
             // Track quality cuts 
             Bool_t hpflag = pf->trackHighPurity();
             if(!hpflag) continue;
@@ -1249,11 +1252,15 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             //if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue; 
             Dstarcand.vtxProb = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
 
+            nBranches_->histoDstarVProb->Fill(Dstarcand.vtxProb); 
+
             nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
             countVertex = true; 
 
-            Dstarcand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);    
+            Dstarcand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);   
+
+            nBranches_->histoDstarFlsig->Fill(Dstarcand.fls3d);  
 
             //    if(Taucand.fls3d < 3) continue;   
 
