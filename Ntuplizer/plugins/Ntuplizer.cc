@@ -120,7 +120,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
 
-  nBranches_->D0cutflowGenmatch = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
+  nBranches_->vertexFitStats = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
 
   nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
 
@@ -132,7 +132,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->dzDistributionSlowPi = fs->make<TH1F>("dzDistributionSlowPi", "dz of slow pion without preselection", 100, -1., 1.); 
 
-  nBranches_->histoD0Flsig = fs->make<TH1F>("histoD0Flsig", "dz of slow pion without preselection",  100, -0.1, 1.1); 
+  nBranches_->histoD0Flsig = fs->make<TH1F>("histoD0Flsig", "D0 flight significance",  100, -0.1, 1.1); 
 
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
   
