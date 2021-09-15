@@ -7,14 +7,17 @@
 #SBATCH --partition=standard
 
 # now start our executable
+RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
 
 LOGFILE=./runMCproduction${3}${1}-${2}.log
-FOLDER=/scratch/mhuwiler/Analysis/production/$(echo $RANDOM | md5sum | head -c 20; echo;)/
+FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
 FILENAME=flatTuple${3}${1}-${2}.root
 DESTINATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production${3}/ #/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/submit/production${3}/
 
 LOGFILENAME=$LOGFILE
 LOGFILE=$FOLDER$LOGFILE
+
+RETRY=3
 
 echo Starting job
 
@@ -34,7 +37,26 @@ echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S
 root -l -q ${FOLDER}${FILENAME} &>> $LOGFILE
 #cp ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
 #cp ${LOGFILE} ${DESTINATION}/${LOGFILE}
-xrdcp -f ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
-xrdcp -f ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
+xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
+STATUS=$?
+COUNT=0
+while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
+do
+	xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
+	STATUS=$?
+	sleep 2s
+	((COUNT++))
+done
+xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
+STATUS=$?
+COUNT=0
+while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
+do
+	xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
+	STATUS=$?
+	sleep 2s
+	((COUNT++))
+done
+#sleep 180s
 rm -r ${FOLDER}
 
