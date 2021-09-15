@@ -957,6 +957,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) std::cout << "D0 flsig: " << D0cand.fls3d << std::endl; 
 
+                nBranches_->histoD0Flsig->Fill(D0cand.fls3d); 
+
                 // 6.1.2020 commented out
                 if(D0cand.fls3d < 2) continue;
 
@@ -1258,7 +1260,9 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             countVertex = true; 
 
-            Dstarcand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);   
+            Dstarcand.calculateIPvariables(extrapolator, muonVertex, nBranches_->vertexFitStats); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);   
+            std::cout << "Vertex stats Dstar was computed. " << std::endl; 
+            std::cout << "Vertex stats Dstar type: " << Dstarcand.candidateType << std::endl; 
 
             nBranches_->histoDstarFlsig->Fill(Dstarcand.fls3d);  
 
