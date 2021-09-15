@@ -44,7 +44,7 @@ while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
 do
 	xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
 	STATUS=$?
-	sleep 2s
+	sleep 30s
 	((COUNT++))
 done
 xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
@@ -54,7 +54,7 @@ while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
 do
 	xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
 	STATUS=$?
-	sleep 2s
+	sleep 30s
 	((COUNT++))
 done
 #sleep 180s
