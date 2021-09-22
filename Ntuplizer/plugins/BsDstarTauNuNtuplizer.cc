@@ -3001,6 +3001,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_B_fl3d.push_back(cands[ic].cand_b_fl3d);
 		nBranches_->BsDstarTauNu_B_alpha.push_back(cands[ic].cand_b_alpha);
 
+        assert(genB0.size() == 1); 
+
         for (unsigned int i=0; i<genB0.size(); i++) 
         {
             TLorentzVector genq2 = convertLorentzVector(genB0.at(i)->p4()) - convertLorentzVector(genDstar.at(i)->p4()); 
