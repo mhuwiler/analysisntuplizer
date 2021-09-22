@@ -856,7 +856,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 //  Float_t D0_mass = D0_part->currentState().mass();
                 Float_t D0_mass = D0cand.vector.M();
 
-                if (((kp == 0) && oneIsK && twoIsPi) || ((kp == 1) && twoIsK && oneIsPi)) // The daughters were genmatched
+                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) //if (((kp == 0) && oneIsK && twoIsPi) || ((kp == 1) && twoIsK && oneIsPi)) // The daughters were genmatched
                 {
                     std::cout << "D0 mass: " << D0_mass << std::endl; 
                 }
@@ -1130,6 +1130,9 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
 
     std::cout << "Genmatch gen slowPion (pt, eta, phi): " << genPisP4.Pt() << ", " << genPisP4.Eta() << ", " << genPisP4.Phi() << std::endl; 
+
+    std::cout << "Num D0 candidates: " << D0cands.size() << std::endl; 
+    //assert(D0cands.size() == 1); 
 
     for (auto D0cand : D0cands) 
     { 
