@@ -1263,9 +1263,25 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             countVertex = true; 
 
-            Dstarcand.calculateIPvariables(extrapolator, muonVertex, nBranches_->vertexFitStats); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);   
-            std::cout << "Vertex stats Dstar was computed. " << std::endl; 
-            std::cout << "Vertex stats Dstar type: " << Dstarcand.candidateType << std::endl; 
+            bool vertexFitError = Dstarcand.calculateIPvariables(extrapolator, muonVertex, nBranches_->vertexFitStats); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);   
+            if (vertexFitError) 
+            {
+                // Fill some histograms
+                nBranches_->histDstarVtxPisPt->Fill(pf->pt()); 
+                nBranches_->histDstarVtxPisEta->Fill(pf->eta()); 
+                nBranches_->histDstarVtxPisPhi->Fill(pf->phi()); 
+                nBranches_->histDstarVtxPisDz->Fill(precut_dz); 
+                nBranches_->histDstarVtxDstarFl->Fill(Dstarcand.fl3d); 
+                nBranches_->histDstarVtxKaonPt->Fill(D0cand.Kaon->pt()); 
+                nBranches_->histDstarVtxKaonEta->Fill(D0cand.Kaon->eta()); 
+                nBranches_->histDstarVtxKaonPhi->Fill(D0cand.Kaon->phi()); 
+                nBranches_->histDstarVtxKaonDz->Fill(D0cand.Kaon->vz() - muonVertex.position().z()); 
+                nBranches_->histDstarVtxD0Fl->Fill(D0cand.fl3d); 
+                nBranches_->histDstarVtxPionPt->Fill(D0cand.Pion->pt()); 
+                nBranches_->histDstarVtxPionEta->Fill(D0cand.Pion->eta()); 
+                nBranches_->histDstarVtxPionPhi->Fill(D0cand.Pion->phi()); 
+                nBranches_->histDstarVtxPionDz->Fill(D0cand.Pion->vz() - muonVertex.position().z()); 
+            }
 
             nBranches_->histoDstarFlsig->Fill(Dstarcand.fls3d);  
 
