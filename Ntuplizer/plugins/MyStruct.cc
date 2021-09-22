@@ -8,7 +8,7 @@
 
 
 
-void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator,
+bool Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator,
     const reco::Vertex& wrtVertex, CutFlow* cutflow) 
 {
 
@@ -24,16 +24,18 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
 
     std::cout << "Vertex stats candidate type: " << candidateType << std::endl; 
 
+    bool ifail = false, pointErrorOdd = false, vertexErrorOdd = false; 
+
     if (cutflow) 
     {
         AlgebraicSymMatrix33 refPointErr = tsos.cartesianError().position().matrix(); //RecoVertex::convertError(tsos.cartesianError().position()).matrix()
         AlgebraicSymMatrix33 vertexPositionErr = vertex->vertexState().error().matrix(); //RecoVertex::convertError(vertex->vertexState().error()).matrix()
 
-        bool pointErrorOdd = !refPointErr.InvertChol(); 
-        bool vertexErrorOdd = !vertexPositionErr.InvertChol(); 
+        pointErrorOdd = !refPointErr.InvertChol(); 
+        vertexErrorOdd = !vertexPositionErr.InvertChol(); 
 
         AlgebraicSymMatrix33 error = refPointErr + vertexPositionErr;
-        bool ifail = !error.InvertChol();
+        ifail = !error.InvertChol();
 
         cutflow->Increment("Total"); 
         std::cout << "Vertex stats: total" << std::endl; 
@@ -83,6 +85,8 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
     }
 
     //cand = {lip, lips, pvip, pvips, fl3d, fls3d, alpha};
+
+    return (ifail || pointErrorOdd || vertexErrorOdd); 
 
 }
 

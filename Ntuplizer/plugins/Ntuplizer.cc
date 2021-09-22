@@ -134,6 +134,34 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->histoD0Flsig = fs->make<TH1F>("histoD0Flsig", "D0 flight significance",  100, -0.1, 1.1); 
 
+  nBranches_->histDstarVtxPisPt = fs->make<TH1F>("histDstarVtxPisPt", "pis pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxPisEta = fs->make<TH1F>("histDstarVtxPisEta", "pis eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPisPhi = fs->make<TH1F>("histDstarVtxPisPhi", "pis phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPisDz = fs->make<TH1F>("histDstarVtxPisDz", "pis dz for Dstar vtx fit",  100, -0.4, 0.4); 
+
+  nBranches_->histDstarVtxDstarFl = fs->make<TH1F>("histDstarVtxDstarFl", "Dstar flight length for Dstar vtx fit",  100, -0.1, 5.); 
+
+  nBranches_->histDstarVtxKaonPt = fs->make<TH1F>("histDstarVtxKaonPt", "K pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxKaonEta = fs->make<TH1F>("histDstarVtxKaonEta", "K eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxKaonPhi = fs->make<TH1F>("histDstarVtxKaonPhi", "K phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxKaonDz = fs->make<TH1F>("histDstarVtxKaonDz", "K dz for Dstar vtx fit",  100, -0.4, 0.4); 
+
+  nBranches_->histDstarVtxD0Fl = fs->make<TH1F>("histDstarVtxD0Fl", "D0 flight length for Dstar vtx fit",  100, -0.1, 5.); 
+
+  nBranches_->histDstarVtxPionPt = fs->make<TH1F>("histDstarVtxPionPt", "pi pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxPionEta = fs->make<TH1F>("histDstarVtxPionEta", "pi eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPionPhi = fs->make<TH1F>("histDstarVtxPionPhi", "pi phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPionDz = fs->make<TH1F>("histDstarVtxPionDz", "pi dz for Dstar vtx fit",  100, -0.4, 0.4); 
+
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
   
   /* Histogram for genParticles */ 
