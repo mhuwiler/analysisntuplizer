@@ -63,7 +63,7 @@ build_code:
     - export CMSSW_MIRROR=https://:@git.cern.ch/kerberos/CMSSW.git
     # This is another trick to speed things up independent of your location:
     - export CMSSW_GIT_REFERENCE=/cvmfs/cms.cern.ch/cmssw.git.daily
-    # Initiating ticket for EOS access
+    # Initiating token for EOS access
     - printf $SERVICE_PWD | base64 -d | kinit $CERN_USER@CERN.CH
     # Getting proxy for grid and eos access
     - mkdir -p ${HOME}/.globus
@@ -81,4 +81,5 @@ build_code:
     # Testing access to EOS
     - xrdfs $EOS_MGM_URL ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
     - xrdfs $T2_CH_CSCS ls -l /pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210903_180301/210903_160313/0000
+    - cmsRun config_MCfrag.py 
     - voms-proxy-destroy
