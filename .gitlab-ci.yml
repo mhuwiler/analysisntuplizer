@@ -28,12 +28,12 @@ setup_CMSSW:
     - cvmfs
   script:
     # access CVMFS
-    - chsh -s $(which bash)
+    #- chsh -s $(which bash)
     - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
     - scramv1 project CMSSW CMSSW_10_6_8_patch1
     - cd CMSSW_10_6_8_patch1/src
-    - eval $(scram runtime -sh)
-    - eval $(scram b -j8)
+    - eval `scram runtime -sh)`
+    - eval `scram b -j8`
 
 build_code:
   tags: 
@@ -41,7 +41,6 @@ build_code:
   script:
     # access CVMFS
     - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
-    - chsh -s $(which bash)
     - scramv1 project CMSSW CMSSW_10_6_8_patch1
     - cd CMSSW_10_6_8_patch1/src
     - eval $(scram runtime -sh)
