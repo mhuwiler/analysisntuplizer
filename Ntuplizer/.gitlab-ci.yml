@@ -1,5 +1,9 @@
 image: clelange/cmssw:10_6_8_patch1
 
+only: 
+  - master
+  - producer
+
 before_script:
   - mkdir build
 
