@@ -50,7 +50,8 @@ build_code:
     - cmsrel CMSSW_10_6_8_patch1
     - cd CMSSW_10_6_8_patch1/src
     - cmsenv
+    - mkdir -p AnalysisCode
     - echo "${PWD}"
     - echo "${CI_PROJECT_DIR}"
-    - cp -r "${CI_PROJECT_DIR}" "${PWD}" 
+    - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./AnalysisCode
     - eval `scram b -j8`
