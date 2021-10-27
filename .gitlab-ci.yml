@@ -63,7 +63,7 @@ build_code:
     # This is another trick to speed things up independent of your location:
     - export CMSSW_GIT_REFERENCE=/cvmfs/cms.cern.ch/cmssw.git.daily
     # Initiating ticket for EOS access
-    - printf $SERVICE_PASS | base64 -d | kinit $CERN_USER@CERN.CH
+    - printf $SERVICE_PWD | base64 -d | kinit $CERN_USER@CERN.CH
     ## Getting proxy for grid and eos access
     #- mkdir -p ${HOME}/.globus
     #- printf "${GRID_USERCERT}" | base64 -d > ${HOME}/.globus/usercert.pem
