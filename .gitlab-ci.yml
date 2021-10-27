@@ -1,4 +1,6 @@
-image: gitlab-registry.cern.ch/cms-cloud/cmssw-docker/cc7-cms:latest
+image: 
+  name: gitlab-registry.cern.ch/cms-cloud/cmssw-docker/cc7-cms:latest
+  entrypoint: [""]
 
 before_script:
   - mkdir build
