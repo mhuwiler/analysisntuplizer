@@ -46,6 +46,7 @@ build_code:
     GIT_USER_EMAIL: marc.huwiler@cern.ch
     GIT_USER_GITHUB: mhuwiler
     EOS_MGM_URL: "root://eosuser.cern.ch"
+    T2_CH_CSCS: "root://storage01.lcg.cscs.ch/"
 
 
   script:
@@ -64,13 +65,13 @@ build_code:
     - export CMSSW_GIT_REFERENCE=/cvmfs/cms.cern.ch/cmssw.git.daily
     # Initiating ticket for EOS access
     - printf $SERVICE_PWD | base64 -d | kinit $CERN_USER@CERN.CH
-    ## Getting proxy for grid and eos access
-    #- mkdir -p ${HOME}/.globus
-    #- printf "${GRID_USERCERT}" | base64 -d > ${HOME}/.globus/usercert.pem
-    #- printf "${GRID_USERKEY}" | base64 -d > ${HOME}/.globus/userkey.pem
-    #- chmod 400 ${HOME}/.globus/userkey.pem
-    #- printf "${GRID_PASSWORD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
-    #- voms-proxy-info --all
+    # Getting proxy for grid and eos access
+    - mkdir -p ${HOME}/.globus
+    - printf "${GRID_USERCERT}" | base64 -d > ${HOME}/.globus/usercert.pem
+    - printf "${GRID_USERKEY}" | base64 -d > ${HOME}/.globus/userkey.pem
+    - chmod 400 ${HOME}/.globus/userkey.pem
+    - printf "${SERVICE_PWD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
+    - voms-proxy-info --all
     # Checking out the analysis code
     - mkdir -p AnalysisCode
     - echo "${PWD}"
@@ -79,4 +80,5 @@ build_code:
     - scram b -j8
     # Testing access to EOS
     - xrdfs $EOS_MGM_URL ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
-    #- voms-proxy-destroy
+    - xrdfs $T2_CH_CSCS ls -l /pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210903_180301/210903_160313/0000
+    - voms-proxy-destroy
