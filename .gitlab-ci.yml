@@ -53,5 +53,5 @@ build_code:
     - mkdir -p AnalysisCode
     - echo "${PWD}"
     - echo "${CI_PROJECT_DIR}"
-    - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./AnalysisCode
-    - eval `scram b -j8`
+    - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./AnalysisCode # Checking out code
+    - scram b -j8
