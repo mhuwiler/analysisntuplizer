@@ -32,17 +32,23 @@ setup_CMSSW:
     - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
     - scramv1 project CMSSW CMSSW_10_6_8_patch1
     - cd CMSSW_10_6_8_patch1/src
-    - eval `scram runtime -sh)`
+    - eval `scram runtime -sh`
     - eval `scram b -j8`
 
 build_code:
   tags: 
     - cvmfs
+  variables:
+    # This is also set on LXPLUS
+    CMS_PATH: /cvmfs/cms.cern.ch
   script:
+    # IMPORTANT: Expand aliases in noninteractive bash mode
+    # Otherwise cmsrel and cmsenv won't work
+    - shopt -s expand_aliases
     # access CVMFS
-    - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
-    - scramv1 project CMSSW CMSSW_10_6_8_patch1
+    - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
+    - cmsrel CMSSW_10_6_8_patch1
     - cd CMSSW_10_6_8_patch1/src
-    - eval $(scram runtime -sh)
+    - cmsenv
     - cp -r "${CI_PROJECT_DIR}" . 
-    - eval $(scram b -j8)
+    - eval `scram b -j8`
