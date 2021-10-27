@@ -1,0 +1,9 @@
+image: clelange/cmssw:10_6_8_patch1
+
+before_script:
+  - mkdir build
+
+build_code:
+  script:
+    - eval $(scram runtime -sh)
+    - eval $(scram b -j8)
