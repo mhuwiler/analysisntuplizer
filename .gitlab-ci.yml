@@ -1,9 +1,16 @@
-image: clelange/cmssw:10_6_8_patch1
+image: gitlab-registry.cern.ch/cms-cloud/cmssw-docker/cc7-cvmfs:latest
+
+tags: 
+  - cvmfs
 
 before_script:
   - mkdir build
 
 build_code:
   script:
+    # access CVMFS
+    - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
+    - scramv1 project CMSSW CMSSW_10_6_8_patch1
+    - cd CMSSW_10_6_8_patch1/src
     - eval $(scram runtime -sh)
     - eval $(scram b -j8)
