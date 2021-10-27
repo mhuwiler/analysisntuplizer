@@ -1,12 +1,11 @@
 image: gitlab-registry.cern.ch/cms-cloud/cmssw-docker/cc7-cvmfs:latest
 
-tags: 
-  - cvmfs
-
 before_script:
   - mkdir build
 
 build_code:
+  tags: 
+    - cvmfs
   script:
     # access CVMFS
     - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
