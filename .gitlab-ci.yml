@@ -54,6 +54,7 @@ build_code:
     - shopt -s expand_aliases
     # access CVMFS
     - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
+    # Setting up CMSSW release
     - cmsrel ${CMSSW_RELEASE}
     - cd ${CMSSW_RELEASE}/src
     - cmsenv
@@ -61,8 +62,21 @@ build_code:
     - export CMSSW_MIRROR=https://:@git.cern.ch/kerberos/CMSSW.git
     # This is another trick to speed things up independent of your location:
     - export CMSSW_GIT_REFERENCE=/cvmfs/cms.cern.ch/cmssw.git.daily
+    # Initiating ticket for EOS access
+    - printf $SERVICE_PASS | base64 -d | kinit $CERN_USER@CERN.CH
+    ## Getting proxy for grid and eos access
+    #- mkdir -p ${HOME}/.globus
+    #- printf "${GRID_USERCERT}" | base64 -d > ${HOME}/.globus/usercert.pem
+    #- printf "${GRID_USERKEY}" | base64 -d > ${HOME}/.globus/userkey.pem
+    #- chmod 400 ${HOME}/.globus/userkey.pem
+    #- printf "${GRID_PASSWORD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
+    #- voms-proxy-info --all
+    # Checking out the analysis code
     - mkdir -p AnalysisCode
     - echo "${PWD}"
     - echo "${CI_PROJECT_DIR}"
     - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./AnalysisCode # Checking out code
     - scram b -j8
+    # Testing access to EOS
+    - xrdfs $EOS_MGM_URL ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
+    #- voms-proxy-destroy
