@@ -32,8 +32,8 @@ setup_CMSSW:
     - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
     - scramv1 project CMSSW CMSSW_10_6_8_patch1
     - cd CMSSW_10_6_8_patch1/src
-    - eval `scram runtime -sh`
-    - eval `scram b -j8`
+    - eval $(scram runtime -sh)
+    - eval $(scram build -j8)
 
 build_code:
   tags: 
@@ -51,6 +51,6 @@ build_code:
     - cd CMSSW_10_6_8_patch1/src
     - cmsenv
     - echo "${PWD}"
-    - cp -r "${CI_PROJECT_DIR}" . 
     - echo "${CI_PROJECT_DIR}"
+    - cp -r "${CI_PROJECT_DIR}" "${PWD}" 
     - eval `scram b -j8`
