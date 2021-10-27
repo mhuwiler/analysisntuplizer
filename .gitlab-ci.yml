@@ -23,17 +23,17 @@ tutorial:
     - cmsenv
     - cmsRun --help
 
-setup_CMSSW:
-  tags: 
-    - cvmfs
-  script:
-    # access CVMFS
-    #- chsh -s $(which bash)
-    - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
-    - scramv1 project CMSSW CMSSW_10_6_8_patch1
-    - cd CMSSW_10_6_8_patch1/src
-    - eval $(scram runtime -sh)
-    - eval $(scram build -j8)
+#setup_CMSSW:
+#  tags: 
+#    - cvmfs
+#  script:
+#    # access CVMFS
+#    #- chsh -s $(which bash)
+#    - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
+#    - scramv1 project CMSSW CMSSW_10_6_8_patch1
+#    - cd CMSSW_10_6_8_patch1/src
+#    - eval $(scram runtime -sh)
+#    - eval $(scram build -j8)
 
 build_code:
   tags: 
@@ -41,15 +41,26 @@ build_code:
   variables:
     # This is also set on LXPLUS
     CMS_PATH: /cvmfs/cms.cern.ch
+    CMSSW_RELEASE: CMSSW_10_6_8_patch1
+    GIT_USER_NAME: 'Marc Huwiler'
+    GIT_USER_EMAIL: marc.huwiler@cern.ch
+    GIT_USER_GITHUB: mhuwiler
+    EOS_MGM_URL: "root://eosuser.cern.ch"
+
+
   script:
     # IMPORTANT: Expand aliases in noninteractive bash mode
     # Otherwise cmsrel and cmsenv won't work
     - shopt -s expand_aliases
     # access CVMFS
     - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
-    - cmsrel CMSSW_10_6_8_patch1
-    - cd CMSSW_10_6_8_patch1/src
+    - cmsrel ${CMSSW_RELEASE}
+    - cd ${CMSSW_RELEASE}/src
     - cmsenv
+    # If within CERN, we can speed up interaction with CMSSW:
+    - export CMSSW_MIRROR=https://:@git.cern.ch/kerberos/CMSSW.git
+    # This is another trick to speed things up independent of your location:
+    - export CMSSW_GIT_REFERENCE=/cvmfs/cms.cern.ch/cmssw.git.daily
     - mkdir -p AnalysisCode
     - echo "${PWD}"
     - echo "${CI_PROJECT_DIR}"
