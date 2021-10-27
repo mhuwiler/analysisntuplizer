@@ -50,5 +50,7 @@ build_code:
     - cmsrel CMSSW_10_6_8_patch1
     - cd CMSSW_10_6_8_patch1/src
     - cmsenv
+    - echo "${PWD}"
     - cp -r "${CI_PROJECT_DIR}" . 
+    - echo "${CI_PROJECT_DIR}"
     - eval `scram b -j8`
