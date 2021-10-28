@@ -73,14 +73,14 @@ build_code:
     - printf "${SERVICE_PWD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
     - voms-proxy-info --all
     # Checking out the analysis code
-    - mkdir -p AnalysisCode
+    - mkdir -p EXOVVNtuplizerRunII
     - echo "${PWD}"
     - echo "${CI_PROJECT_DIR}"
-    - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./AnalysisCode # Checking out code
+    - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
     - scram b -j8
     # Testing access to EOS
     - xrdfs $EOS_MGM_URL ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
     - xrdfs $T2_CH_CSCS ls -l /pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210903_180301/210903_160313/0000
-    - cd ./AnalysisCode/Ntuplizer/
+    - cd ./EXOVVNtuplizerRunII/Ntuplizer/
     - cmsRun config_MCfrag.py 
     - voms-proxy-destroy
