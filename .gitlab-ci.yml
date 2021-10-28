@@ -82,5 +82,5 @@ build_code:
     - xrdfs $EOS_MGM_URL ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
     - xrdfs $T2_CH_CSCS ls -l /pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210903_180301/210903_160313/0000
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/
-    - cmsRun config_MCfrag.py 
+    - cmsRun config_AutomaticTesting.py 
     - voms-proxy-destroy
