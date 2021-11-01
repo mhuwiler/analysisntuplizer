@@ -1039,7 +1039,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
 
-void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection) 
+void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection, const DstarCandidate& DstarCand) 
 {
     std::vector<pfcand> pfcands;
     std::vector<PiTrackCandidate> mycands; 
@@ -1061,21 +1061,36 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     //    Int_t count_dnn_v2 = 0;
     Int_t count_dnn_muon = 0;
     
-    /*for(size_t imu = 0; imu < muoncollection_selected.size(); imu++){
+    //for(size_t imu = 0; imu < muoncollection_selected.size(); imu++){
       
-      data_perPF.tensor<float, 3>()(0, count_dnn, 0) = muoncollection_selected[imu].eta();
-      data_perPF.tensor<float, 3>()(0, count_dnn, 1) = muoncollection_selected[imu].phi();
-      data_perPF.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(muoncollection_selected[imu].pt());
-      data_perPF.tensor<float, 3>()(0, count_dnn, 3) = muoncollection_selected[imu].charge();
-      data_perPF.tensor<float, 3>()(0, count_dnn, 4) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 5) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 6) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 7) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 8) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 9) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 10) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 11) = 0;
-      data_perPF.tensor<float, 3>()(0, count_dnn, 12) = 1;
+      // Hack: using the D0 daughters instead of the J/Psi muons 
+      data_perPF.tensor<float, 3>()(0, 0, 0) = DstarCand.D0.Kaon->eta();
+      data_perPF.tensor<float, 3>()(0, 0, 1) = DstarCand.D0.Kaon->phi();
+      data_perPF.tensor<float, 3>()(0, 0, 2) = TMath::Log(DstarCand.D0.Kaon->pt());
+      data_perPF.tensor<float, 3>()(0, 0, 3) = DstarCand.D0.Kaon->charge();
+      data_perPF.tensor<float, 3>()(0, 0, 4) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 5) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 6) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 7) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 8) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 9) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 10) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 11) = 0;
+      data_perPF.tensor<float, 3>()(0, 0, 12) = 1;
+
+      data_perPF.tensor<float, 3>()(0, 1, 0) = DstarCand.D0.Pion->eta();
+      data_perPF.tensor<float, 3>()(0, 1, 1) = DstarCand.D0.Pion->phi();
+      data_perPF.tensor<float, 3>()(0, 1, 2) = TMath::Log(DstarCand.D0.Pion->pt());
+      data_perPF.tensor<float, 3>()(0, 1, 3) = DstarCand.D0.Pion->charge();
+      data_perPF.tensor<float, 3>()(0, 1, 4) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 5) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 6) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 7) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 8) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 9) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 10) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 11) = 0;
+      data_perPF.tensor<float, 3>()(0, 1, 12) = 1;
       
 //      data_v2.tensor<float, 3>()(0, count_dnn_v2, 0) = muoncollection_selected[imu].eta();
 //      data_v2.tensor<float, 3>()(0, count_dnn_v2, 1) = muoncollection_selected[imu].phi();
@@ -1101,11 +1116,13 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       label_perPF.matrix<int>()(0, count_dnn) = 0;
       //      label_v2.matrix<int>()(0, count_dnn) = 0;
       
-      count_dnn_muon++;
-      count_dnn++;
+      //count_dnn_muon++;
+      //count_dnn++;
+      count_dnn+=2; 
+      count_dnn_muon+=2; 
       //      count_dnn_v2++;
       
-    }*/
+    //}
 
 
 
@@ -2357,7 +2374,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->track_pre_multiplicity = tracksprefiltered.size(); 
     nBranches_->track_multiplicity = trackscollection.size(); 
 
-    if (useDNN_) filterPFcandidatesDNN(trackscandcollection); 
+    if (useDNN_) filterPFcandidatesDNN(trackscandcollection, Dstarcand); 
 
     std::vector<bool> matched(trackscollection.size(), false); 
 

@@ -178,7 +178,7 @@ public:
     IPvariables computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolato); 
     std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<PiTrackCandidate>& trackcandidates); 
     //std::vector<pat::PackedCandidate> 
-    void filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcandidates); 
+    void filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& Dstarcand); 
     bool genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR = -999.); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
