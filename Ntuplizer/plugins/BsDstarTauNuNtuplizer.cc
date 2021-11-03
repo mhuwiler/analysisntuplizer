@@ -1064,33 +1064,33 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     //for(size_t imu = 0; imu < muoncollection_selected.size(); imu++){
       
       // Hack: using the D0 daughters instead of the J/Psi muons 
-      data_perPF.tensor<float, 3>()(0, 0, 0) = DstarCand.D0.Kaon->eta();
-      data_perPF.tensor<float, 3>()(0, 0, 1) = DstarCand.D0.Kaon->phi();
-      data_perPF.tensor<float, 3>()(0, 0, 2) = TMath::Log(DstarCand.D0.Kaon->pt());
-      data_perPF.tensor<float, 3>()(0, 0, 3) = DstarCand.D0.Kaon->charge();
-      data_perPF.tensor<float, 3>()(0, 0, 4) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 5) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 6) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 7) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 8) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 9) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 10) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 11) = 0;
-      data_perPF.tensor<float, 3>()(0, 0, 12) = 1;
+      data.tensor<float, 3>()(0, 0, 0) = DstarCand.D0.Kaon->eta();
+      data.tensor<float, 3>()(0, 0, 1) = DstarCand.D0.Kaon->phi();
+      data.tensor<float, 3>()(0, 0, 2) = TMath::Log(DstarCand.D0.Kaon->pt());
+      data.tensor<float, 3>()(0, 0, 3) = DstarCand.D0.Kaon->charge();
+      data.tensor<float, 3>()(0, 0, 4) = 0;
+      data.tensor<float, 3>()(0, 0, 5) = 0;
+      data.tensor<float, 3>()(0, 0, 6) = 0;
+      data.tensor<float, 3>()(0, 0, 7) = 0;
+      data.tensor<float, 3>()(0, 0, 8) = 0;
+      data.tensor<float, 3>()(0, 0, 9) = 0;
+      data.tensor<float, 3>()(0, 0, 10) = 0;
+      data.tensor<float, 3>()(0, 0, 11) = 0;
+      data.tensor<float, 3>()(0, 0, 12) = 1;
 
-      data_perPF.tensor<float, 3>()(0, 1, 0) = DstarCand.D0.Pion->eta();
-      data_perPF.tensor<float, 3>()(0, 1, 1) = DstarCand.D0.Pion->phi();
-      data_perPF.tensor<float, 3>()(0, 1, 2) = TMath::Log(DstarCand.D0.Pion->pt());
-      data_perPF.tensor<float, 3>()(0, 1, 3) = DstarCand.D0.Pion->charge();
-      data_perPF.tensor<float, 3>()(0, 1, 4) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 5) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 6) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 7) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 8) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 9) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 10) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 11) = 0;
-      data_perPF.tensor<float, 3>()(0, 1, 12) = 1;
+      data.tensor<float, 3>()(0, 1, 0) = DstarCand.D0.Pion->eta();
+      data.tensor<float, 3>()(0, 1, 1) = DstarCand.D0.Pion->phi();
+      data.tensor<float, 3>()(0, 1, 2) = TMath::Log(DstarCand.D0.Pion->pt());
+      data.tensor<float, 3>()(0, 1, 3) = DstarCand.D0.Pion->charge();
+      data.tensor<float, 3>()(0, 1, 4) = 0;
+      data.tensor<float, 3>()(0, 1, 5) = 0;
+      data.tensor<float, 3>()(0, 1, 6) = 0;
+      data.tensor<float, 3>()(0, 1, 7) = 0;
+      data.tensor<float, 3>()(0, 1, 8) = 0;
+      data.tensor<float, 3>()(0, 1, 9) = 0;
+      data.tensor<float, 3>()(0, 1, 10) = 0;
+      data.tensor<float, 3>()(0, 1, 11) = 0;
+      data.tensor<float, 3>()(0, 1, 12) = 1;
       
 //      data_v2.tensor<float, 3>()(0, count_dnn_v2, 0) = muoncollection_selected[imu].eta();
 //      data_v2.tensor<float, 3>()(0, count_dnn_v2, 1) = muoncollection_selected[imu].phi();
@@ -1111,9 +1111,9 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
 //      data_v2.tensor<float, 3>()(0, count_dnn_v2, 16) = 1;
       
 
-      //      label_perPF.matrix<int>()(0, count_dnn) = 0;
+      //      label.matrix<int>()(0, count_dnn) = 0;
       //      label_perEVT.matrix<int>()(0, count_dnn) = 0;
-      label_perPF.matrix<int>()(0, count_dnn) = 0;
+      label.matrix<int>()(0, count_dnn) = 0;
       //      label_v2.matrix<int>()(0, count_dnn) = 0;
       
       //count_dnn_muon++;
@@ -1207,22 +1207,22 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       //if(attr.dr_jpsi > 1.) continue;
 
       if(count_dnn < numberofDNN){
-    data_perPF.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
-    data_perPF.tensor<float, 3>()(0, count_dnn, 3) = pf.charge();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 4) = pf.pvAssociationQuality(); 
-    data_perPF.tensor<float, 3>()(0, count_dnn, 5) = cand.IPvars.at("Dstarvtx").doca();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 6) = cand.IPvars.at("Dstarvtx").doca2D();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 7) = cand.IPvars.at("Dstarvtx").docaError();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 8) = cand.IPvars.at("Dstarvtx").doca2DError();
-    data_perPF.tensor<float, 3>()(0, count_dnn, 9) = cand.dzToPV;
-    data_perPF.tensor<float, 3>()(0, count_dnn, 10) = cand.isAssociatedToPV;
-    data_perPF.tensor<float, 3>()(0, count_dnn, 11) = cand.dzToPV; //cand.near_dz;
-    data_perPF.tensor<float, 3>()(0, count_dnn, 12) = 0;
+    data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
+    data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
+    data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
+    data.tensor<float, 3>()(0, count_dnn, 3) = pf.charge();
+    data.tensor<float, 3>()(0, count_dnn, 4) = pf.pvAssociationQuality(); 
+    data.tensor<float, 3>()(0, count_dnn, 5) = cand.IPvars.at("Dstarvtx").doca();
+    data.tensor<float, 3>()(0, count_dnn, 6) = cand.IPvars.at("Dstarvtx").doca2D();
+    data.tensor<float, 3>()(0, count_dnn, 7) = cand.IPvars.at("Dstarvtx").docaError();
+    data.tensor<float, 3>()(0, count_dnn, 8) = cand.IPvars.at("Dstarvtx").doca2DError();
+    data.tensor<float, 3>()(0, count_dnn, 9) = cand.dzToPV;
+    data.tensor<float, 3>()(0, count_dnn, 10) = cand.isAssociatedToPV;
+    data.tensor<float, 3>()(0, count_dnn, 11) = cand.dzToPV; //cand.near_dz;
+    data.tensor<float, 3>()(0, count_dnn, 12) = 0;
     
-    label_perPF.matrix<int>()(0, count_dnn) = 0;
-//  label_perPF.matrix<int>()(0, count_dnn) = 0;
+    label.matrix<int>()(0, count_dnn) = 0;
+//  label.matrix<int>()(0, count_dnn) = 0;
     //  label_perEVT.matrix<int>()(0, count_dnn) = 0;
     //  norm.matrix<float>()(0, count_dnn) = float(1);
     //count_dnn_muon++;
@@ -1245,23 +1245,23 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       
     for(int ic=count_dnn; ic < numberofDNN; ic++){
       
-      data_perPF.tensor<float, 3>()(0, ic, 0) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 1) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 2) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 3) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 4) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 5) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 6) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 7) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 8) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 9) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 10) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 11) = 0;
-      data_perPF.tensor<float, 3>()(0, ic, 12) = 0;
+      data.tensor<float, 3>()(0, ic, 0) = 0;
+      data.tensor<float, 3>()(0, ic, 1) = 0;
+      data.tensor<float, 3>()(0, ic, 2) = 0;
+      data.tensor<float, 3>()(0, ic, 3) = 0;
+      data.tensor<float, 3>()(0, ic, 4) = 0;
+      data.tensor<float, 3>()(0, ic, 5) = 0;
+      data.tensor<float, 3>()(0, ic, 6) = 0;
+      data.tensor<float, 3>()(0, ic, 7) = 0;
+      data.tensor<float, 3>()(0, ic, 8) = 0;
+      data.tensor<float, 3>()(0, ic, 9) = 0;
+      data.tensor<float, 3>()(0, ic, 10) = 0;
+      data.tensor<float, 3>()(0, ic, 11) = 0;
+      data.tensor<float, 3>()(0, ic, 12) = 0;
     
 
-      label_perPF.matrix<int>()(0, ic) = 0;
-      //      label_perPF.matrix<int>()(0, ic) = 0;
+      label.matrix<int>()(0, ic) = 0;
+      //      label.matrix<int>()(0, ic) = 0;
       //      label_perEVT.matrix<int>()(0, ic) = 0;
       //      std::cout << "step4 " << ic  << "/" << numberofDNN << std::endl;
     }
@@ -1273,9 +1273,9 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     std::vector<tensorflow::Tensor> outputs_perEVT_mc;
     std::vector<tensorflow::Tensor> outputs_perEVT_data;
 
-    tensorflow::run(session_perPF, {  { "Placeholder:0", data_perPF },  { "Placeholder_1:0", label_perPF }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
-    //tensorflow::run(session_perEVT_mc, {  { "Placeholder:0", data_perPF },  { "Placeholder_1:0", label_perPF }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_mc);
-    //tensorflow::run(session_perEVT_data, {  { "Placeholder:0", data_perPF },  { "Placeholder_1:0", label_perPF }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_data);
+    tensorflow::run(session_perPF, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
+    //tensorflow::run(session_perEVT_mc, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_mc);
+    //tensorflow::run(session_perEVT_data, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_data);
 
     //    std::cout << outputs_perPF[0].DebugString() << std::endl;
     //    std::cout << outputs_perEVT_mc[0].DebugString() << std::endl;
