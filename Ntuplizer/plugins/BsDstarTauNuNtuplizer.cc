@@ -1273,7 +1273,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     std::vector<tensorflow::Tensor> outputs_perEVT_mc;
     std::vector<tensorflow::Tensor> outputs_perEVT_data;
 
-    tensorflow::run(session_perPF, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
+    tensorflow::run(session, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
     //tensorflow::run(session_perEVT_mc, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_mc);
     //tensorflow::run(session_perEVT_data, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_data);
 
