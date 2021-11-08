@@ -75,6 +75,8 @@ def main():
 
     config.JobType.allowUndistributedCMSSW = True
     config.JobType.sendExternalFolder = True
+    config.JobType.numCores = 4
+    mempecore = 2200
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
@@ -101,7 +103,7 @@ def main():
 
     config.Data.publication = False
     #config.Data.outLFNDirBase = '/store/user/cgalloni/Ntuple_2017_94v2_preliminary'
-    config.Data.outLFNDirBase = '/store/user/wvetens/Ntuple_BPH_v9'
+    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelecction/first'
     #config.Data.outLFNDirBase = '/pnfs/psi.ch/cms/trivcat/store/t3groups/uniz-higgs/Fall17'
 
     config.section_("Site")
