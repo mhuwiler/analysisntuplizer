@@ -1551,6 +1551,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     // Start the tau reconstruction so to say 
     std::vector<std::pair<taucand, bool>> cands; 
     std::vector<taucand> finalcands; 
+    Float_t dnn1 = -1, dnn2 = -1, dnn3 = -1; 
 
     std::cout << "DNN: Before tau loop" << std::endl; 
 
@@ -1561,6 +1562,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         const pat::PackedCandidate &pf1 = *(trackcandidates.at(iii).pf());
 
         if(useDNN_==true && trackcandidates.at(iii).dnn < c_dnn) continue;
+        if (useDNN_==true) dnn1 = trackcandidates.at(iii).dnn; 
         npf_after_dnn++;
 
         //      const reco::Track pf1_track = pf1.pseudoTrack();
@@ -1573,6 +1575,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             const pat::PackedCandidate &pf2 = *(trackcandidates.at(jjj).pf());
             if(useDNN_==true && trackcandidates.at(jjj).dnn < c_dnn) continue;
+            if (useDNN_==true) dnn2 = trackcandidates.at(jjj).dnn; 
             //  const reco::Track pf2_track = pf2.pseudoTrack();
 
             for(int kkk = jjj+1; kkk < numOfch; kkk ++)
@@ -1583,6 +1586,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 const pat::PackedCandidate &pf3 = *(trackcandidates.at(kkk).pf());
                 if(useDNN_==true && trackcandidates.at(kkk).dnn < c_dnn) continue;
+                if (useDNN_==true) dnn3 = trackcandidates.at(kkk).dnn; 
 
            //     const reco::Track pf3_track = pf3.pseudoTrack();
 
@@ -1865,7 +1869,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 {
                     sumofdnn = trackcandidates.at(iii).dnn + trackcandidates.at(jjj).dnn + trackcandidates.at(kkk).dnn;
                //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
-                    std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
+                    std::cout << "dnn output: "<< sumofdnn << " " << mydnn[kkk] << std::endl;
                 }
 
 
@@ -1904,9 +1908,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Int_t) pid,
                     (Float_t) matched_gentaupt,
                     (Float_t) sumofdnn,
-                    (Float_t) -1., //mydnn[iii],
-                    (Float_t) -1., //mydnn[jjj],
-                    (Float_t) -1., //mydnn[kkk],
+                    (Float_t) dnn1, //mydnn[iii],
+                    (Float_t) dnn2, //mydnn[jjj],
+                    (Float_t) dnn3, //mydnn[kkk],
                     (Float_t) TMath::Prob(bc_vertex->chiSquared(), bc_vertex->degreesOfFreedom()),
                     (Float_t) bc_vertex->vertexState().position().x(),
                     (Float_t) bc_vertex->vertexState().position().y(),
