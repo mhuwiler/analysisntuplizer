@@ -1273,17 +1273,24 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     std::vector<tensorflow::Tensor> outputs_perEVT_mc;
     std::vector<tensorflow::Tensor> outputs_perEVT_data;
 
+    std::cout << "Data shape: " << data.DebugString() << std::endl; 
+    std::cout << "Label shape: " << label.DebugString() << std::endl; 
+
     tensorflow::run(session, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
     //tensorflow::run(session_perEVT_mc, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_mc);
     //tensorflow::run(session_perEVT_data, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_data);
 
-    //    std::cout << outputs_perPF[0].DebugString() << std::endl;
+    std::cout << "DNN: After running" << std::endl; 
+
+        std::cout << outputs_perPF.at(0).DebugString() << std::endl;
     //    std::cout << outputs_perEVT_mc[0].DebugString() << std::endl;
     //    std::cout << outputs_perEVT_data[0].DebugString() << std::endl;
       
-    auto finalOutputTensor_perPF = outputs_perPF[0].tensor<float, 3>();
+    auto finalOutputTensor_perPF = outputs_perPF.at(0).tensor<float, 3>();
     //auto finalOutputTensor_perEVT_mc = outputs_perEVT_mc[0].tensor<float, 2>();
     //auto finalOutputTensor_perEVT_data = outputs_perEVT_data[0].tensor<float, 2>();
+
+    std::cout << "DNN: After result assignment" << std::endl; 
 
 
     for(int ic=count_dnn_muon; ic<count_dnn; ic++)
@@ -1545,31 +1552,37 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     std::vector<std::pair<taucand, bool>> cands; 
     std::vector<taucand> finalcands; 
 
+    std::cout << "DNN: Before tau loop" << std::endl; 
+
     for(int iii = 0; iii < numOfch; iii ++)
     {
         if(iii==kidx || iii==pidx || iii==sidx) continue;
 
         const pat::PackedCandidate &pf1 = *(trackcandidates.at(iii).pf());
 
-        if(useDNN_==true && mydnn[iii] < c_dnn) continue;
+        if(useDNN_==true && trackcandidates.at(iii).dnn < c_dnn) continue;
         npf_after_dnn++;
 
         //      const reco::Track pf1_track = pf1.pseudoTrack();
 
         for(int jjj = iii+1; jjj < numOfch; jjj ++)
         {
+        	std::cout << "DNN: Inside second tau loop" << std::endl; 
+
             if(jjj==kidx || jjj==pidx || jjj==sidx) continue;
 
             const pat::PackedCandidate &pf2 = *(trackcandidates.at(jjj).pf());
-            if(useDNN_==true && mydnn[jjj] < c_dnn) continue;
+            if(useDNN_==true && trackcandidates.at(jjj).dnn < c_dnn) continue;
             //  const reco::Track pf2_track = pf2.pseudoTrack();
 
             for(int kkk = jjj+1; kkk < numOfch; kkk ++)
             {
+            	std::cout << "DNN: Inside third tau loop" << std::endl; 
+
                 if(kkk==kidx || kkk==pidx || kkk==sidx) continue;
 
                 const pat::PackedCandidate &pf3 = *(trackcandidates.at(kkk).pf());
-                if(useDNN_==true && mydnn[kkk] < c_dnn) continue;
+                if(useDNN_==true && trackcandidates.at(kkk).dnn < c_dnn) continue;
 
            //     const reco::Track pf3_track = pf3.pseudoTrack();
 
@@ -1850,8 +1863,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Float_t sumofdnn = -1;
                 if(useDNN_)
                 {
-                    sumofdnn = mydnn[iii] + mydnn[jjj] + mydnn[kkk];
+                    sumofdnn = trackcandidates.at(iii).dnn + trackcandidates.at(jjj).dnn + trackcandidates.at(kkk).dnn;
                //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
+                    std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
                 }
 
 
