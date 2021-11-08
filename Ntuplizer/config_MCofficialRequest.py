@@ -21,6 +21,9 @@ from FWCore.ParameterSet.VarParsing import VarParsing
 
 options = VarParsing ('analysis')
 
+options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
+options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register( 'RunPeriod',
                   '',
                   VarParsing.multiplicity.singleton, # singleton or list
@@ -32,6 +35,8 @@ options.register( 'runUpToEarlyF',
                   VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
                   VarParsing.varType.bool,          # string, int, or float                                                                                                                        
                   "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
+options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 
 
 options.parseArguments()
@@ -42,7 +47,7 @@ print options
 
 
 process.TFileService = cms.Service("TFileService",
-                                    fileName = cms.string("testMC.root")
+                                    fileName = cms.string(options.outfilename)
                                    )
 
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
@@ -58,7 +63,7 @@ config["RUNONMC"] = True
 
 
 #options.maxEvents = -1 #100000
-options.maxEvents = -1
+#options.maxEvents = -1
 
 #data file
      
@@ -75,10 +80,23 @@ options.maxEvents = -1
 
 #import DASToole.Dataset as Dataset
 import BtoDstarTauNuMCfilesSecond
+import BtoDstarTauNuMCfilesSecondLarge
 import ProductionOfficialRequestSample
 #import BsTauTauMCfiles
 
-options.inputFiles = ProductionOfficialRequestSample.FILES
+files = ProductionOfficialRequestSample.FILES # Setting multiple times actually appends to options 
+
+if not ((options.min == -999) or (options.max == -999)): 
+  numfiles = len(files)
+  assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
+  maxidx = options.max if (options.max < numfiles) else numfiles
+  print "Runing on files {} to {}.".format(options.min, maxidx)
+  options.inputFiles = [files[i] for i in range(options.min, maxidx)]
+  options.N = -1
+  #print options.inputFiles
+
+else: 
+  options.inputFiles = files
 
 [
 "/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_197.root",
@@ -139,10 +157,10 @@ process.options  = cms.untracked.PSet(
                      allowUnscheduled = cms.untracked.bool(True),
                      )
 
-process.options.numberOfThreads=cms.untracked.uint32(2)
+process.options.numberOfThreads=cms.untracked.uint32(options.nThreads)
 
 process.maxEvents = cms.untracked.PSet( 
-  input = cms.untracked.int32(options.maxEvents) 
+  input = cms.untracked.int32(options.N) 
   #output = cms.untracked.int32(10000) 
   )
 
