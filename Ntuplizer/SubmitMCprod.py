@@ -11,8 +11,8 @@ import numpy as np
 import FirstProductionB0
 import math
 import SecondProductionB0
-import FirstProductionB0bar
-from config_MCfrag import files as filecollection
+#import FirstProductionB0bar
+from config_MCofficialRequest import files as filecollection
 
 
 def stripLine(line, pattern): 
@@ -57,9 +57,9 @@ if __name__ == "__main__":
 
 	options = parser.parse_args()
 
-	numjobs = 50
+	numjobs = 200
 
-	prodname = "FullProdNewfragmentTrig"
+	prodname = "ProductionFastApplyDnn"
 
 	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
