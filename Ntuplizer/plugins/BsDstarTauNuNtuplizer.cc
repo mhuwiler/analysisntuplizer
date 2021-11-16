@@ -2213,7 +2213,6 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 {
                     sumofdnn = trackcandidates.at(iii).dnn + trackcandidates.at(jjj).dnn + trackcandidates.at(kkk).dnn;
                //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
-                    std::cout << "dnn output: "<< sumofdnn << " " << mydnn[kkk] << std::endl;
                 }
 
 
