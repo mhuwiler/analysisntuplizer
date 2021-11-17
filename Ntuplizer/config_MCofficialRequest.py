@@ -81,10 +81,12 @@ config["RUNONMC"] = True
 #import DASToole.Dataset as Dataset
 import BtoDstarTauNuMCfilesSecond
 import BtoDstarTauNuMCfilesSecondLarge
+import FirstProductionB0bar
 import ProductionOfficialRequestSample
+import ProductionOfficialReleaseAndSample
 #import BsTauTauMCfiles
 
-files = ProductionOfficialRequestSample.FILES # Setting multiple times actually appends to options 
+files = ProductionOfficialReleaseAndSample.FILES # Setting multiple times actually appends to options 
 
 if not ((options.min == -999) or (options.max == -999)): 
   numfiles = len(files)
