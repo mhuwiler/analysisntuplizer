@@ -23,7 +23,7 @@ options = VarParsing ('analysis')
 
 options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
-options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('nThreads', default=1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register( 'RunPeriod',
                   '',
                   VarParsing.multiplicity.singleton, # singleton or list
@@ -104,7 +104,7 @@ else:
 
   else: 
     options.inputFiles = files
-    
+
 
 [
 "/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_197.root",
