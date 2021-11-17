@@ -37,6 +37,7 @@ options.register( 'runUpToEarlyF',
                   "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
 options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('sample', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
 
 
 options.parseArguments()
@@ -88,17 +89,22 @@ import ProductionOfficialReleaseAndSample
 
 files = ProductionOfficialReleaseAndSample.FILES # Setting multiple times actually appends to options 
 
-if not ((options.min == -999) or (options.max == -999)): 
-  numfiles = len(files)
-  assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
-  maxidx = options.max if (options.max < numfiles) else numfiles
-  print "Runing on files {} to {}.".format(options.min, maxidx)
-  options.inputFiles = [files[i] for i in range(options.min, maxidx)]
-  options.N = -1
-  #print options.inputFiles
+if (len(options.sample)!=0): 
+  options.inputFiles = options.sample
 
 else: 
-  options.inputFiles = files
+  if not ((options.min == -999) or (options.max == -999)): 
+    numfiles = len(files)
+    assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
+    maxidx = options.max if (options.max < numfiles) else numfiles
+    print "Runing on files {} to {}.".format(options.min, maxidx)
+    options.inputFiles = [files[i] for i in range(options.min, maxidx)]
+    options.N = -1
+    #print options.inputFiles 
+
+  else: 
+    options.inputFiles = files
+    
 
 [
 "/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_197.root",
