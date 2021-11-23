@@ -2280,7 +2280,7 @@ void NtupleBranches::reset( void ){
 
 
 void NtupleBranches::LabelHistograms( std::map< std::string, bool >& runFlags ){
-  if ( runFlags["doCutFlow"] ){
+  /*if ( runFlags["doCutFlow"] ){
     std::vector bins_string = {"Precut", "Trigger","muons", "D^{0}", "D^{*}","Tau  presence"};
     for(size_t i=0; i< bins_string.size(); i++){
       cutflow_perevt->GetXaxis()->SetBinLabel(i+1, bins_string[i]);
@@ -2301,5 +2301,5 @@ void NtupleBranches::LabelHistograms( std::map< std::string, bool >& runFlags ){
     for(size_t i=0; i< bins_string.size(); i++){
       genParticle_Bdau_X_id->GetXaxis()->SetBinLabel(i+1, bins_string[i]);
     }       
-  }
+  }*/
 }

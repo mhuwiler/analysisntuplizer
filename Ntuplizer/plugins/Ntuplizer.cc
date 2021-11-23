@@ -108,19 +108,19 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   /* Histogram buildinng, definition in NtupleBrances */
   /* Histogram for cutflow */
 
-  nBranches_->cutflow_perevt = fs->make<TH1F>("cutflow_perevt", "Per Event Ntuplizer Cutflow", 10, 0, 10);
+  //nBranches_->cutflow_perevt = fs->make<TH1F>("cutflow_perevt", "Per Event Ntuplizer Cutflow", 10, 0, 10);
 
-  nBranches_->cutflow = new CutFlow("cutflow", "Cut flow generated with CutFlowMonitor", fs->getBareDirectory()); 
+  //nBranches_->cutflow = new CutFlow("cutflow", "Cut flow generated with CutFlowMonitor", fs->getBareDirectory()); 
 
-  nBranches_->D0cutflow = new CutFlow("D0cutflow", "Cut flow for D0 reconstruction", fs->getBareDirectory()); 
+  //nBranches_->D0cutflow = new CutFlow("D0cutflow", "Cut flow for D0 reconstruction", fs->getBareDirectory()); 
 
-  nBranches_->Dstarcutflow = new CutFlow("Dstarcutflow", "Cut flow for Dstar reconstruction", fs->getBareDirectory()); 
+  //nBranches_->Dstarcutflow = new CutFlow("Dstarcutflow", "Cut flow for Dstar reconstruction", fs->getBareDirectory()); 
 
-  nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory(), true); 
+  //nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory(), true); 
 
-  nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
+  //nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
 
-  nBranches_->vertexFitStats = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
+  //nBranches_->vertexFitStats = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
 
   nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
 
@@ -305,14 +305,14 @@ Ntuplizer::~Ntuplizer()
   }
    nTuplizers_.clear();
 
-   nBranches_->cutflow->WriteHistogram(); 
-   nBranches_->D0cutflow->WriteHistogram(); 
-   nBranches_->Dstarcutflow->WriteHistogram(); 
-   nBranches_->GenMatchCutflow->WriteHistogram(); 
-   nBranches_->D0cutflowGenmatch->WriteHistogram(); 
-   nBranches_->vertexFitStats->WriteHistogram(); 
+   //nBranches_->cutflow->WriteHistogram(); 
+   //nBranches_->D0cutflow->WriteHistogram(); 
+   //nBranches_->Dstarcutflow->WriteHistogram(); 
+   //nBranches_->GenMatchCutflow->WriteHistogram(); 
+   //nBranches_->D0cutflowGenmatch->WriteHistogram(); 
+   //nBranches_->vertexFitStats->WriteHistogram(); 
    
-   delete nBranches_;
+   //delete nBranches_;
    
    std::cout << "Total number of filled events = " << nevents << "/" << nevents_all << ", eff = " << Float_t(nevents)/Float_t(nevents_all) << std::endl;
 
