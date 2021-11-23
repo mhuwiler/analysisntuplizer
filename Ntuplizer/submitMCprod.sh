@@ -1,6 +1,6 @@
 #! /bin/bash
 # This is my batch script
-#SBATCH --mem=24000
+#SBATCH --mem=2400
 #SBATCH --account=t3
 #SBATCH --cpus-per-task=4
 #SBATCH --time=12:00:00
@@ -29,7 +29,7 @@ xrdfs t3dcachedb03.psi.ch mkdir -p /${DESTINATION}logs/
 
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
-cmsRun config_MCofficialRequest.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} nThreads=4 &> $LOGFILE
+cmsRun config_MCofficialRequest.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} nThreads=1 &> $LOGFILE
 
 ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
