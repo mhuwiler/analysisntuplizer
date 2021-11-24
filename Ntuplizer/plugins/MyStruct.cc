@@ -22,7 +22,7 @@ bool Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
     std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
     std::pair<bool,Measurement1D> nominal3DIP = IPTools::absoluteImpactParameter3D(particle->refittedTransientTrack(), wrtVertex); // does the same 
 
-    std::cout << "Vertex stats candidate type: " << candidateType << std::endl; 
+    //std::cout << "Vertex stats candidate type: " << candidateType << std::endl; 
 
     bool ifail = false, pointErrorOdd = false, vertexErrorOdd = false; 
 
