@@ -52,7 +52,7 @@ private:
   Int_t nevents_all;
   NtupleBranches* nBranches_;
 
-  std::unordered_map<std::string,CandidateNtuplizer*>                 nTuplizers_         ;
+  std::unordered_map<std::string,std::unique_ptr<CandidateNtuplizer> >                 nTuplizers_         ;
   
   edm::EDGetTokenT<reco::BeamSpot>                          beamToken_          ;
   edm::EDGetTokenT<reco::VertexCollection>                  vtxToken_           ;

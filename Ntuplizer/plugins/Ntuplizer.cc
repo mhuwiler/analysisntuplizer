@@ -209,7 +209,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
        jecAK4Labels.push_back(edm::FileInPath(tmpString).fullPath());
     }
     
-    nTuplizers_["MET"] = new METsNtuplizer( metToken_          , 
+    nTuplizers_["MET"] = std::make_unique<METsNtuplizer>( metToken_          , 
 					    metpuppiToken_     , 
 					    metmvaToken_     , 
                         jetForMetCorrToken_, 
@@ -234,7 +234,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 						      
   if (runFlags["doVertices"]) {
-    nTuplizers_["vertices"] = new VerticesNtuplizer( vtxTokens   , 
+    nTuplizers_["vertices"] = std::make_unique<VerticesNtuplizer>( vtxTokens   , 
 						     beamToken_,
                                                      nBranches_  ,
 						     runFlags    );
@@ -244,7 +244,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   if (runFlags["doBsDstarTauNu"]) {
     std::cout<<"\n\n --->GETTING INSIDE doBsDstarTauNu<---\n\n"<<std::endl;
-    nTuplizers_["BsDstarTauNu"] = new BsDstarTauNuNtuplizer( muonToken_   , 
+    nTuplizers_["BsDstarTauNu"] = std::make_unique<BsDstarTauNuNtuplizer>( muonToken_   , 
 							 vtxToken_   , 
 							 beamToken_ ,
 							 packedpfcandidatesToken_,
@@ -269,13 +269,13 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
       std::vector<edm::EDGetTokenT<reco::GenParticleCollection>> genpTokens;
       genpTokens.push_back( genparticleToken_ );
 
-      nTuplizers_["genParticles"] = new GenParticlesNtuplizer( genpTokens, nBranches_, runFlags );
+      nTuplizers_["genParticles"] = std::make_unique<GenParticlesNtuplizer>( genpTokens, nBranches_, runFlags );
     }
 
     if (runFlags["doPileUp"]) {
       std::vector<edm::EDGetTokenT< std::vector<PileupSummaryInfo> > > puTokens;
       puTokens.push_back( puinfoToken_ );
-      nTuplizers_["PU"] = new PileUpNtuplizer( puTokens, nBranches_, runFlags );
+      nTuplizers_["PU"] = std::make_unique<PileUpNtuplizer>( puTokens, nBranches_, runFlags );
     }
 
     if (runFlags["doGenEvent"]) {
@@ -283,7 +283,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
       geneTokens.push_back( geneventToken_ );
       std::vector<edm::EDGetTokenT<  LHEEventProduct > > lheTokens;
       lheTokens.push_back( lheEventProductToken_);
-      nTuplizers_["genEvent"] = new GenEventNtuplizer( geneTokens, nBranches_ , lheTokens, runFlags);
+      nTuplizers_["genEvent"] = std::make_unique<GenEventNtuplizer>( geneTokens, nBranches_ , lheTokens, runFlags);
     }
   }
 
@@ -299,10 +299,10 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 Ntuplizer::~Ntuplizer()
 {
 	  
-  for( std::unordered_map<std::string,CandidateNtuplizer*>::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
+  //for( std::unordered_map<std::string, std::uCandidateNtuplizer*>::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
     //std::cout << "deconstructor: Branches: " << it->first << std::endl;
-    delete it->second;
-  }
+    //delete it->second;
+  //}
    nTuplizers_.clear();
 
    nBranches_->cutflow->WriteHistogram(); 
@@ -334,7 +334,7 @@ void Ntuplizer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup)
   //  std::cout<<" ----------------- before the branches loop"<<std::endl; 
 
   bool isSave = true;
-  for( std::unordered_map<std::string,CandidateNtuplizer*>::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
+  for( std::unordered_map<std::string,std::unique_ptr<CandidateNtuplizer> >::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
 
     isSave = (it->second)->fillBranches( iEvent, iSetup );
     //    std::cout << "Fill Branchines: " << it->first << ", result = " << isSave << std::endl;
