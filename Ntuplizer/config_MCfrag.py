@@ -84,8 +84,10 @@ import BtoDstarTauNuMCfilesSecondLarge
 import FirstProductionB0
 import SecondProductionB0
 import FirstProductionB0bar
+import ProductionOfficialRequestSample
+import ProductionOfficialReleaseAndSample
 
-files = FirstProductionB0bar.FILES # Setting multiple times actually appends to options 
+files = ProductionOfficialReleaseAndSample.FILES # Setting multiple times actually appends to options 
 
 if not ((options.min == -999) or (options.max == -999)): 
   numfiles = len(files)
