@@ -35,6 +35,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , displayMCstats(true)
     , isMC(runFlags["runOnMC"])
     , useDNN_(runFlags["useDNN"])
+    , tauonly(false)
     , dnnfile_(runStrings["dnnfile"])
 {
 
@@ -844,13 +845,19 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         }
     }
 
+    if (myCands.size()>0) nBranches_->GenMatchCutflow->Increment("D0 reco"); 
+
     if (isMC) 
     {
   	  // Sort the table according to pT 
 	    sort(matchtable.rbegin(), matchtable.rend()); // works 
 	    for (unsigned int i=0; i<matchtable.size(); i++) 
 	    {
-	        if (matchtable.at(i).second) nBranches_->D0GenmatchedPtRank = i;
+	        if (matchtable.at(i).second) 
+            {
+                nBranches_->D0GenmatchedPtRank = i;
+                nBranches_->GenMatchCutflow->Increment("D0 gen matched"); 
+            }
 	    }
 	}
     
@@ -1019,19 +1026,25 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
     }
 
-    if (isMC) 
+    if (myCand.pt != -1.) nBranches_->GenMatchCutflow->Increment("Dstar reco"); 
+
+    if (isMC && (!tauonly)) 
     {
     	// Sort the table according to pT 
 	    sort(matchtable.rbegin(), matchtable.rend()); // works 
 	    for (unsigned int i=0; i<matchtable.size(); i++) 
 	    {
-	        if (matchtable.at(i).second) nBranches_->DstarGenmatchedPtRank = i;
+	        if (matchtable.at(i).second) 
+            {
+                nBranches_->DstarGenmatchedPtRank = i;
+                nBranches_->GenMatchCutflow->Increment("pis gen matched"); 
+            }
 	    }
-        if ((myCand.pt != -1) && myCand.genmatched) cands.push_back(myCand); 
+        if ((myCand.pt != -1.) && myCand.genmatched) cands.push_back(myCand); 
 	}
     else 
     {
-        if (myCand.pt != -1) cands.push_back(myCand); 
+        if (myCand.pt != -1.) cands.push_back(myCand); 
     }
 
     return cands; // TODO: maybe also put out a vector here to avoid problems 
@@ -1890,6 +1903,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         }
     }
 
+    if (cands.size() > 0) nBranches_->GenMatchCutflow->Increment("tau reco"); 
+
     std::cout << "Before sorting. " << std::endl; 
     sort(cands.begin(), cands.end());
     std::cout << "After sorting. " << std::endl; 
@@ -1897,7 +1912,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     {
         for (unsigned int i=0; i<cands.size(); i++) 
         {
-            if (cands.at(i).second) nBranches_->TauGenmatchedPtRank = i;
+            if (cands.at(i).second) 
+            {
+                nBranches_->TauGenmatchedPtRank = i;
+                nBranches_->GenMatchCutflow->Increment("tau gen matched"); 
+            }
         }
         if (cands.size() > 0) 
         {
@@ -1950,6 +1969,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // std::cout << "---------------- event, run, lumi = " << event.id().event() << " " << event.id().run() << " " << event.id().luminosityBlock() << "----------------" << std::endl;
 
     nBranches_->cutflow->Increment("Initial"); 
+
+    nBranches_->GenMatchCutflow->Increment("Num events"); 
 
     resetVariables(); 
 
