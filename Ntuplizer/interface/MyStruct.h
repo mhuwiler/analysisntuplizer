@@ -6,6 +6,7 @@
 #include "TrackingTools/GeomPropagators/interface/AnalyticalImpactPointExtrapolator.h"
 #include "DataFormats/PatCandidates/interface/PackedCandidate.h"
 #include "TLorentzVector.h"
+#include "../interface/CutFlowMonitor.h"
 
 
 
@@ -40,7 +41,7 @@ public:
   //inline RefCountedKinematicParticle& particle() { return particle; }; 
   void setParticle(RefCountedKinematicParticle newParticle) { particle = newParticle; }; 
 
-  void calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex); 
+  bool calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex, CutFlow* cutflow = nullptr); 
 
 
   RefCountedKinematicParticle particle; // TODO: make them pointers to check existence 

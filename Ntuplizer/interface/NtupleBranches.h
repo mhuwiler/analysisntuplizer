@@ -56,6 +56,28 @@ public:
   CutFlow *D0cutflow; 
   CutFlow *Dstarcutflow; 
   CutFlow *GenMatchCutflow; 
+  CutFlow *D0cutflowGenmatch; 
+  TH1F *mcContainsSignal; 
+  TH1F *dzDistribution; 
+  TH1F *histoDstarVProb; 
+  TH1F *histoDstarFlsig; 
+  TH1F *dzDistributionSlowPi; 
+  CutFlow *vertexFitStats; 
+  TH1F *histoD0Flsig; 
+  TH1F *histDstarVtxPisPt; 
+  TH1F *histDstarVtxPisEta; 
+  TH1F *histDstarVtxPisPhi; 
+  TH1F *histDstarVtxPisDz; 
+  TH1F *histDstarVtxDstarFl; 
+  TH1F *histDstarVtxKaonPt; 
+  TH1F *histDstarVtxKaonEta; 
+  TH1F *histDstarVtxKaonPhi; 
+  TH1F *histDstarVtxKaonDz; 
+  TH1F *histDstarVtxD0Fl; 
+  TH1F *histDstarVtxPionPt; 
+  TH1F *histDstarVtxPionEta; 
+  TH1F *histDstarVtxPionPhi; 
+  TH1F *histDstarVtxPionDz; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;

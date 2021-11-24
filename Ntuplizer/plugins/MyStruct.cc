@@ -8,8 +8,8 @@
 
 
 
-void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator,
-    const reco::Vertex& wrtVertex) 
+bool Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator,
+    const reco::Vertex& wrtVertex, CutFlow* cutflow) 
 {
 
     TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(), RecoVertex::convertPos(wrtVertex.position()));
@@ -21,6 +21,31 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
     std::pair<bool,Measurement1D> ZIP = IPTools::signedDecayLength3D(particle->refittedTransientTrack(), GlobalVector(0,0,1), wrtVertex); // does the same
     std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
     std::pair<bool,Measurement1D> nominal3DIP = IPTools::absoluteImpactParameter3D(particle->refittedTransientTrack(), wrtVertex); // does the same 
+
+    std::cout << "Vertex stats candidate type: " << candidateType << std::endl; 
+
+    bool ifail = false, pointErrorOdd = false, vertexErrorOdd = false; 
+
+    if (cutflow) 
+    {
+        AlgebraicSymMatrix33 refPointErr = tsos.cartesianError().position().matrix(); //RecoVertex::convertError(tsos.cartesianError().position()).matrix()
+        AlgebraicSymMatrix33 vertexPositionErr = vertex->vertexState().error().matrix(); //RecoVertex::convertError(vertex->vertexState().error()).matrix()
+
+        pointErrorOdd = !refPointErr.InvertChol(); 
+        vertexErrorOdd = !vertexPositionErr.InvertChol(); 
+
+        AlgebraicSymMatrix33 error = refPointErr + vertexPositionErr;
+        ifail = !error.InvertChol();
+
+        cutflow->Increment("Total"); 
+        std::cout << "Vertex stats: total" << std::endl; 
+        if (ifail) {
+            cutflow->Increment("comb err not pos def"); 
+            std::cout << "Vertex stats: comb" << std::endl; 
+        }
+        if (vertexErrorOdd) cutflow->Increment("vertex err not pos def"); 
+        if (pointErrorOdd) cutflow->Increment("point err not pos def"); 
+    }
 
     // flight length
     fl3d = a3d.distance(wrtVertex, vertex->vertexState()).value(); // Why not static? 
@@ -60,6 +85,8 @@ void Candidate::calculateIPvariables(const AnalyticalImpactPointExtrapolator& ex
     }
 
     //cand = {lip, lips, pvip, pvips, fl3d, fls3d, alpha};
+
+    return (ifail || pointErrorOdd || vertexErrorOdd); 
 
 }
 
