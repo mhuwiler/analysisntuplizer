@@ -97,35 +97,40 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     //
     //    std::cout << tree->GetEntries() << " events read from DNN files" << std::endl;
     //  }
-    std::string dnnfilepath = edm::FileInPath("EXOVVNtuplizerRunII/Ntuplizer/" +  dnnfile_).fullPath();
 
-    std::cout << "dnn file path = " << dnnfilepath << std::endl;
-    //    std::replace(dnnfilepath.begin(), dnnfilepath.end(), "D", "");
-
-    std::string tbr = "DUMMY";  // to be replaced
-
-    auto pos = dnnfilepath.find(tbr);
-    auto len = tbr.length();
-
-    if (pos != std::string::npos)
+    if (useDNN_) 
     {
-      dnnfilepath.replace(pos, len, ""); // s == "a|b"
+        std::string dnnfilepath = edm::FileInPath("EXOVVNtuplizerRunII/Ntuplizer/" +  dnnfile_).fullPath(); 
+
+        std::cout << "dnn file path = " << dnnfilepath << std::endl;
+        //    std::replace(dnnfilepath.begin(), dnnfilepath.end(), "D", "");    
+
+        std::string tbr = "DUMMY";  // to be replaced   
+
+        auto pos = dnnfilepath.find(tbr);
+        auto len = tbr.length();    
+
+        if (pos != std::string::npos)
+        {
+          dnnfilepath.replace(pos, len, ""); // s == "a|b"
+        }
+        std::cout << "dnn file dir. = " << dnnfilepath << std::endl;    
+    
+
+        graphDef = tensorflow::loadMetaGraph(dnnfilepath);
+        session = tensorflow::createSession(graphDef, dnnfilepath);
+        //    graphDef = tensorflow::loadMetaGraph(edm::FileInPath(dnnfilepath).fullPath());
+        //    session = tensorflow::createSession(graphDef, edm::FileInPath(dnnfilepath).fullPath());   
+
+        data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN, 13 }); // single batch of dimension 10
+        label = tensorflow::Tensor(tensorflow::DT_INT32, { 1, numberofDNN});
+        //add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
+        isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
+        norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN });    
+
+        //  for (size_t i = 0; i < 10; i++) input.matrix<float>()(0, i) = float(i);
+
     }
-    std::cout << "dnn file dir. = " << dnnfilepath << std::endl;
-
-
-    graphDef = tensorflow::loadMetaGraph(dnnfilepath);
-    session = tensorflow::createSession(graphDef, dnnfilepath);
-    //    graphDef = tensorflow::loadMetaGraph(edm::FileInPath(dnnfilepath).fullPath());
-    //    session = tensorflow::createSession(graphDef, edm::FileInPath(dnnfilepath).fullPath());
-
-    data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN, 13 }); // single batch of dimension 10
-    label = tensorflow::Tensor(tensorflow::DT_INT32, { 1, numberofDNN});
-    //add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
-    isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
-    norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN });
-
-    //  for (size_t i = 0; i < 10; i++) input.matrix<float>()(0, i) = float(i);
 
 
   }
@@ -135,8 +140,11 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
 //===================================================================================================================
 BsDstarTauNuNtuplizer::~BsDstarTauNuNtuplizer( void )
 {
-	tensorflow::closeSession(session); 
-	delete graphDef; 
+	if (useDNN_) 
+    {
+        tensorflow::closeSession(session); 
+        delete graphDef; 
+    }
 
 }
 
