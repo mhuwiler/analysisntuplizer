@@ -1,4 +1,5 @@
 #include "../interface/BsDstarTauNuNtuplizer.h"
+#include <typeinfo>
 
 
 //===================================================================================================================
@@ -1622,8 +1623,8 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     isTraining.scalar<bool>()() = false;
 
     std::vector<tensorflow::Tensor> outputs_perPF;
-    std::vector<tensorflow::Tensor> outputs_perEVT_mc;
-    std::vector<tensorflow::Tensor> outputs_perEVT_data;
+    //std::vector<tensorflow::Tensor> outputs_perEVT_mc;
+    //std::vector<tensorflow::Tensor> outputs_perEVT_data;
 
     std::cout << "Data shape: " << data.DebugString() << std::endl; 
     std::cout << "Label shape: " << label.DebugString() << std::endl; 
@@ -1644,15 +1645,23 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
 
     std::cout << "DNN: After result assignment" << std::endl; 
 
+    std::cout << "TrackCollection sizes: " << trackcollection.size() << ", " << count_dnn << std::endl; 
+
 
     for(int ic=count_dnn_muon; ic<count_dnn; ic++)
     {
-    	PiTrackCandidate& modifiablecand = trackcollection[ic]; 
+      int i = count_dnn - count_dnn_muon; 
+      assert(i < max(static_cast<int>(trackcollection.size()), 12)); 
+
+      PiTrackCandidate& modifiablecand = trackcollection[i]; 
       //      std::cout << "check: " << ic << " " <<finalOutputTensor_perPF(0, ic, 1) << std::endl;
-      modifiablecand.dnn = finalOutputTensor_perPF(0, ic, 1);
-      modifiablecand.dnn_1prong = finalOutputTensor_perPF(0, ic, 2);
-      modifiablecand.dnn_otherB = finalOutputTensor_perPF(0, ic, 3);
-      modifiablecand.dnn_pu = finalOutputTensor_perPF(0, ic, 4);
+      std::cout << "Tensor components: " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 3) << ", " << finalOutputTensor_perPF(0, ic, 4) << " " << std::endl; 
+      std::cout << "TF data type: " << typeid(finalOutputTensor_perPF(0, ic, 1)).name() << std::endl; 
+
+      modifiablecand.dnn = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1));
+      modifiablecand.dnn_1prong = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 2));
+      modifiablecand.dnn_otherB = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 3));
+      modifiablecand.dnn_pu = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 4));
 
     }
 
@@ -2884,6 +2893,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->track_multiplicity = trackscollection.size(); 
 
     if (useDNN_) filterPFcandidatesDNN(trackscandcollection, Dstarcand); 
+
+    std::cout << "After DNN preselection. " << std::endl; 
 
     std::vector<bool> matched(trackscollection.size(), false); 
 
