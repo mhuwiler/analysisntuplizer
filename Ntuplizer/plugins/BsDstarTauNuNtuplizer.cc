@@ -1543,8 +1543,9 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
 /////    //sorting by distance to the vertex
 /////    sort(pfcands.begin(), pfcands.end());
 
+      const int numPFtoConsider = min(static_cast<int>(trackcollection.size()), 12); // TODO: adjust max here 
 
-    for(size_t ic = 0; ic < trackcollection.size() && ic < 12; ic++){
+    for(int ic = 0; ic < numPFtoConsider; ic++){
       //      Int_t idx = pfcands[ic].cand_idx;
 
 
@@ -1648,10 +1649,13 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     std::cout << "TrackCollection sizes: " << trackcollection.size() << ", " << count_dnn << std::endl; 
 
 
-    for(int ic=count_dnn_muon; ic<count_dnn; ic++)
+    for(int i=0; i < numPFtoConsider; i++)
     {
-      int i = count_dnn - count_dnn_muon; 
-      assert(i < max(static_cast<int>(trackcollection.size()), 12)); 
+      int ic = count_dnn + i; 
+      std::cout << "Index values: " << i << ", " << ic << std::endl; 
+      assert(i <= min(static_cast<int>(trackcollection.size()), 12)); 
+      assert(i >= 0); 
+      assert(ic = i+2); 
 
       PiTrackCandidate& modifiablecand = trackcollection[i]; 
       //      std::cout << "check: " << ic << " " <<finalOutputTensor_perPF(0, ic, 1) << std::endl;
