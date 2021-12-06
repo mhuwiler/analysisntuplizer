@@ -546,6 +546,9 @@ process.TransientTrackBuilderESProducer = cms.ESProducer("TransientTrackBuilderE
     ComponentName = cms.string('TransientTrackBuilder')
 )
 
+from Validation.Performance.IgProfInfo import customise
+customise(process)
+
 
 ####### Final path ##########
 process.p = cms.Path()
