@@ -55,6 +55,7 @@ process.TFileService = cms.Service("TFileService",
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
 config["RUNONMC"] = True 
+config["USEDNN"] = True
 
 # change from its original value
 #config["DZCUT"] = 0.25
