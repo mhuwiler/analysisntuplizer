@@ -8,10 +8,10 @@
 
 # now start our executable
 
-LOGFILE=runproddata100000k.log
+LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/runproddata100000k.log
 FOLDER=/scratch/mhuwiler/Analysis/production/
 FILENAME=flatTupleDataProd100M.root
-DESTINATION=/work/mhuwiler/software/Analysis/production/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/prodoutput/
+DESTINATION=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
 NEVENTS=100000000
 
 echo Starting job
