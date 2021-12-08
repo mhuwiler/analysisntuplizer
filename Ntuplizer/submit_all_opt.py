@@ -103,7 +103,7 @@ def main():
 
     config.Data.publication = False
     #config.Data.outLFNDirBase = '/store/user/cgalloni/Ntuple_2017_94v2_preliminary'
-    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelecction/first'
+    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground'
     #config.Data.outLFNDirBase = '/pnfs/psi.ch/cms/trivcat/store/t3groups/uniz-higgs/Fall17'
 
     config.section_("Site")
