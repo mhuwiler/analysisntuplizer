@@ -1,6 +1,6 @@
 #! /bin/bash
 # This is my batch script
-#SBATCH --mem=24000
+#SBATCH --mem=2400
 #SBATCH --account=t3
 #SBATCH --cpus-per-task=8
 #SBATCH --time=7-00:00:00
@@ -8,11 +8,12 @@
 
 # now start our executable
 
-LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/runproddata100000k.log
+PRODNAME=Prod100k
+LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/run$PRODNAME.log
 FOLDER=/scratch/mhuwiler/Analysis/production/
-FILENAME=flatTupleDataProd100M.root
+FILENAME=flatTuple${PRODNAME}.root
 DESTINATION=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
-NEVENTS=100000000
+NEVENTS=100000
 
 echo Starting job
 
@@ -26,5 +27,6 @@ ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
 
 cp ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
+cp ${LOGFILE} ${DESTINATION}
 rm -r ${FOLDER}
 
