@@ -882,7 +882,10 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 {
                     std::cout << "D0 mass: " << D0_mass << std::endl; 
                 }
-                else continue; //TODO: remove 
+                else 
+                {
+                    if(isMC) continue; //TODO: remove 
+                }
 
                 countGenmatched = true; 
 
@@ -2733,6 +2736,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator); 
 
+    std::cout << "Number of D0 candidates: " << D0cands.size() << std::endl; 
+
     
 
     if(D0cands.empty()) return false;
@@ -2768,6 +2773,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     //Int_t qk = Dstarcand.D0.qk;
     //Int_t qp = Dstarcand.D0.qp;
     //D0Candidate D0cand = Dstarcand.D0; 
+
+    std::cout << "Number of Dstar candidates: " << Dstarcands.size() << std::endl; 
 
     
 
@@ -3107,7 +3114,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_B_fl3d.push_back(cands[ic].cand_b_fl3d);
 		nBranches_->BsDstarTauNu_B_alpha.push_back(cands[ic].cand_b_alpha);
 
-        assert(genB0.size() == 1); 
+        if (isMC) assert(genB0.size() == 1); 
 
         for (unsigned int i=0; i<genB0.size(); i++) 
         {
