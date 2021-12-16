@@ -2955,6 +2955,18 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(cands.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
 
+    std::cout << "Dstar charge: " << Dstarcand.qsp << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
+
+    if (wrongSign && (Dstarcand.qsp*cands.at(0).cand_tau_charge < 0)) 
+    {
+        assert(!isMC); 
+        return false; 
+    }
+    else if (!wrongSign && (Dstarcand.qsp*cands.at(0).cand_tau_charge > 0)) 
+    {
+        return false; 
+    }
+
     nBranches_->cutflow->Increment("Tau reco"); 
 
   //    std::cout << "step1" << std::endl;
