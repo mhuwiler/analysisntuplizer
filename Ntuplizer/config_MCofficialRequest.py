@@ -56,6 +56,7 @@ from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
 config["RUNONMC"] = True 
 config["USEDNN"] = True
+config["wrongSign"] = False
 
 # change from its original value
 #config["DZCUT"] = 0.25
@@ -423,6 +424,7 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     vprobcut          = cms.double(config['VPROBCUT']),
     dnncut            = cms.double(config['DNNCUT']),
     tau_charge        = cms.uint32(config['TAU_CHARGE']),
+    wrongSign         = cms.bool(config["wrongSign"]), 
     dnnfile           = cms.string(config['DNNFILE_PERPF']),                        
     vertices = cms.InputTag("offlineSlimmedPrimaryVertices"),
     beamSpot = cms.InputTag("offlineBeamSpot"),

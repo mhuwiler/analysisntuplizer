@@ -37,6 +37,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , isMC(runFlags["runOnMC"])
     , useDNN_(runFlags["useDNN"])
     , tauonly(false)
+    , wrongSign(runFlags["wrongSign"])
     , dnnfile_(runStrings["dnnfile"])
 {
 
@@ -1977,7 +1978,15 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 Int_t tau_charge = pf1.charge() + pf2.charge() + pf3.charge();
 
-                if(TMath::Abs(tau_charge)!=1) continue;
+                if (wrongSign) 
+                {
+                    assert(isMC == false); 
+                    if (TMath::Abs(tau_charge)!=3) continue; 
+                }
+                else 
+                {
+                    if(TMath::Abs(tau_charge)!=1) continue;
+                }
 
 
                 TLorentzVector tlv_pion1;
