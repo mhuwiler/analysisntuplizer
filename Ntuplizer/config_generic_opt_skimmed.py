@@ -53,6 +53,8 @@ from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 #config["VPROBCUT"] = 0.1
 #config["DNNCUT"] = 0.2
 
+config["wrongSign"] = True
+
 				   
 ####### Config parser ##########
 
@@ -109,7 +111,7 @@ else:
     maxidx = options.max if (options.max < numfiles) else numfiles
     print "Runing on files {} to {}.".format(options.min, maxidx)
     options.inputFiles = [files[i] for i in range(options.min, maxidx)]
-    if (len(options.inputFiles)==0 and (options.min == options.max)): options.inputFiles = files[options.min] # fix bug if single file
+    if (len(options.inputFiles)==0 and (options.min == options.max)): options.inputFiles = files[options.min] # fix bug if single file 
     options.N = -1
     #print options.inputFiles 
 
@@ -430,6 +432,7 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     vprobcut          = cms.double(config['VPROBCUT']),
     dnncut            = cms.double(config['DNNCUT']),
     tau_charge        = cms.uint32(config['TAU_CHARGE']),
+    wrongSign         = cms.bool(config["wrongSign"]), 
     dnnfile           = cms.string(config['DNNFILE_PERPF']),                        
     vertices = cms.InputTag("offlineSlimmedPrimaryVertices"),
     beamSpot = cms.InputTag("offlineBeamSpot"),
