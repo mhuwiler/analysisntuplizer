@@ -222,6 +222,7 @@ private:
     float flightSigThres; 
     float c_vprob; 
     float c_dnn; 
+    int fTauCharge; 
 
     // Steering flags 
     bool debug; 
