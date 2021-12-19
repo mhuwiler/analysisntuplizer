@@ -54,9 +54,9 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
-config["RUNONMC"] = True 
+config["RUNONMC"] = False
 config["USEDNN"] = True
-config["wrongSign"] = False
+config["wrongSign"] = True
 
 # change from its original value
 #config["DZCUT"] = 0.25
@@ -187,6 +187,8 @@ if config["RUNONMC"]:
 else:                    
   process.source = cms.Source("PoolSource",
                               fileNames = cms.untracked.vstring(options.inputFiles),
+                              skipBadFiles = cms.untracked.bool(True), 
+                              duplicateCheckMode = cms.untracked.string("noDuplicateCheck"),
                               ) 
 
 print " process source filenames %s" %(process.source) 
@@ -226,7 +228,7 @@ else:
 
    
 ######### read JSON file for data ##########					                                                             
-if not(config["RUNONMC"]) and config["USEJSON"]:
+if (not(config["RUNONMC"]) and config["USEJSON"]):
 
   import FWCore.PythonUtilities.LumiList as LumiList
   import FWCore.ParameterSet.Types as CfgTypes
@@ -376,9 +378,14 @@ print "jec prefix ", JECprefix
 
 print "doing corrections  to met on the fly %s" ,config["CORRMETONTHEFLY"]
 
+
+
+
 print "*************************************** GLOBAL TAG *************************************************" 
 print GT
 print "****************************************************************************************************" 
+GT = '102X_upgrade2018_realistic_v18'
+
 process.GlobalTag = GlobalTag(process.GlobalTag, GT)
 
 
