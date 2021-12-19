@@ -12,7 +12,7 @@ RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
 LOGFILE=./runMCproduction${3}${1}-${2}.log
 FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
 FILENAME=flatTuple${3}${1}-${2}.root
-DESTINATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production${3}/ #/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/submit/production${3}/
+DESTINATION=/work/mhuwiler/data/Analysis/DataProd/ #root://t3dcachedb03.psi.ch//pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production${3}/ #/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/submit/production${3}/
 
 LOGFILENAME=$LOGFILE
 LOGFILE=$FOLDER$LOGFILE
@@ -37,22 +37,25 @@ echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S
 root -l -q ${FOLDER}${FILENAME} &>> $LOGFILE
 #cp ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
 #cp ${LOGFILE} ${DESTINATION}/${LOGFILE}
-xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
+if [[ ${DESTINATION} != "root://"* ]]; then
+	mkdir -p ${DESTTINATION}
+fi
+xrdcp -f -C adler32 ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
 STATUS=$?
 COUNT=0
 while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
 do
-	xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
+	xrdcp -f -C adler32 ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
 	STATUS=$?
 	sleep 30s
 	((COUNT++))
 done
-xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
+xrdcp -f -C adler32 ${LOGFILE} ${DESTINATION}logs/${LOGFILENAME}
 STATUS=$?
 COUNT=0
 while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
 do
-	xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
+	xrdcp -f -C adler32 ${LOGFILE} ${DESTINATION}logs/${LOGFILENAME}
 	STATUS=$?
 	sleep 30s
 	((COUNT++))
