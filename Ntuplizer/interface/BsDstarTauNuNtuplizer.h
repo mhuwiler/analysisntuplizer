@@ -230,6 +230,7 @@ private:
 
     bool isMC; 
     bool useDNN_; 
+    bool tauonly;  // Flag to specify if owe want to genmatch only the taun candidate (for efficiency in DNN training input)
 
     std::string dnnfile_; 
 
@@ -285,8 +286,12 @@ private:
     std::vector<const reco::GenParticle*> genD0; 
     std::vector<const reco::GenParticle*> genTau; 
     std::vector<const reco::GenParticle*> genPis; 
-    std::vector<std::vector<const reco::GenParticle*> > genTauPis; 
-    std::vector<std::vector<const reco::GenParticle*> > genD0Pis;  
+    std::vector<const reco::GenParticle*> genK; 
+    std::vector<const reco::GenParticle*> genPi; 
+    std::vector<const reco::GenParticle*> genNuBar; 
+    std::vector<const reco::GenParticle*> genNu;  
+    std::vector<std::vector<const reco::GenParticle*> > genTauPis;  
+    std::vector<std::vector<const reco::GenParticle*> > genTauPi0; 
 
    	const int numberofDNN = 14; //50
 

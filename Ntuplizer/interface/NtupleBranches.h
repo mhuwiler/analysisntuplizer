@@ -55,6 +55,29 @@ public:
   CutFlow *cutflow; 
   CutFlow *D0cutflow; 
   CutFlow *Dstarcutflow; 
+  CutFlow *GenMatchCutflow; 
+  CutFlow *D0cutflowGenmatch; 
+  TH1F *mcContainsSignal; 
+  TH1F *dzDistribution; 
+  TH1F *histoDstarVProb; 
+  TH1F *histoDstarFlsig; 
+  TH1F *dzDistributionSlowPi; 
+  CutFlow *vertexFitStats; 
+  TH1F *histoD0Flsig; 
+  TH1F *histDstarVtxPisPt; 
+  TH1F *histDstarVtxPisEta; 
+  TH1F *histDstarVtxPisPhi; 
+  TH1F *histDstarVtxPisDz; 
+  TH1F *histDstarVtxDstarFl; 
+  TH1F *histDstarVtxKaonPt; 
+  TH1F *histDstarVtxKaonEta; 
+  TH1F *histDstarVtxKaonPhi; 
+  TH1F *histDstarVtxKaonDz; 
+  TH1F *histDstarVtxD0Fl; 
+  TH1F *histDstarVtxPionPt; 
+  TH1F *histDstarVtxPionEta; 
+  TH1F *histDstarVtxPionPhi; 
+  TH1F *histDstarVtxPionDz; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;
@@ -1015,14 +1038,17 @@ public:
   std::vector<float>       BsDstarTauNu_tau_pi1_eta;
   std::vector<float>       BsDstarTauNu_tau_pi1_phi;
   std::vector<float>       BsDstarTauNu_tau_pi1_mass;
+  std::vector<float> 	   BsDstarTauNu_tau_pi1_charge; 
   std::vector<float>       BsDstarTauNu_tau_pi2_pt;
   std::vector<float>       BsDstarTauNu_tau_pi2_eta;
   std::vector<float>       BsDstarTauNu_tau_pi2_phi;
   std::vector<float>       BsDstarTauNu_tau_pi2_mass;
+  std::vector<float>	   BsDstarTauNu_tau_pi2_charge; 
   std::vector<float>       BsDstarTauNu_tau_pi3_pt;
   std::vector<float>       BsDstarTauNu_tau_pi3_eta;
   std::vector<float>       BsDstarTauNu_tau_pi3_phi;
   std::vector<float>       BsDstarTauNu_tau_pi3_mass;
+  std::vector<float> 	   BsDstarTauNu_tau_pi3_charge; 
 
   std::vector<float>       BsDstarTauNu_tau_max_dr_3prong;
   std::vector<float>       BsDstarTauNu_tau_lip;
@@ -1048,9 +1074,11 @@ public:
   std::vector<float> track_doca2Derror; 
   std::vector<float> track_doca2Dsigma; 
   std::vector<float> track_charge; 
+  std::vector<float> track_mass; 
   std::vector<float> track_pvAssociationQuality; 
   std::vector<float> track_pt, track_eta, track_phi; 
   std::vector<float> track_isAssociatedToPV, track_dzToPV; 
+  std::vector<float> track_dzToClosestVertex; 
   std::vector<float> track_genmatched_doca; 
   std::vector<float> track_genmatched_docaerror; 
   std::vector<float> track_genmatched_docasigma; 

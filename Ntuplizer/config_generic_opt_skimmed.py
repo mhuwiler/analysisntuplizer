@@ -9,30 +9,11 @@
 
 import FWCore.ParameterSet.Config as cms
 
-process = cms.Process("Ntuple")
-
-process.load("Configuration.StandardSequences.MagneticField_cff")
-process.load('Configuration.Geometry.GeometryRecoDB_cff')
-
-process.TFileService = cms.Service("TFileService",
-                                    fileName = cms.string('flatTuple.root')
-                                   )
-
-#from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
-from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
-
-# change from its original value
-#config["DZCUT"] = 0.25
-#config["FSIGCUT"] = 3
-#config["VPROBCUT"] = 0.1
-#config["DNNCUT"] = 0.2
-
-				   
-####### Config parser ##########
-
 import FWCore.ParameterSet.VarParsing as VarParsing
 
 options = VarParsing.VarParsing ('analysis')
+
+# Setting the defaults 
 
 options.register( 'RunPeriod',
                   '',
@@ -46,11 +27,42 @@ options.register( 'runUpToEarlyF',
                   VarParsing.VarParsing.varType.bool,          # string, int, or float                                                                                                                        
                   "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
 
+options.register( 'outfile',
+                  "flatTuple.root",
+                  VarParsing.VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
+                  VarParsing.VarParsing.varType.string,          # string, int, or float                                                                                                                        
+                  "Output file name")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
+
+#options.register( 'maxEvents',
+#                  1000000,
+#                  VarParsing.VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
+#                  VarParsing.VarParsing.varType.string,          # string, int, or float                                                                                                                        
+#                  "Max number of events to process [default: 1'000'000]")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
+
+options.outfile = "flatTuple.root"
+
 ####
 
+process = cms.Process("Ntuple")
+
+process.load("Configuration.StandardSequences.MagneticField_cff")
+process.load('Configuration.Geometry.GeometryRecoDB_cff')
+
+#from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
+from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
+
+# change from its original value
+#config["DZCUT"] = 0.25
+#config["FSIGCUT"] = 3
+#config["VPROBCUT"] = 0.1
+#config["DNNCUT"] = 0.2
+
+				   
+####### Config parser ##########
 
 
-options.maxEvents = 1000000
+
+options.maxEvents = 100000 #20000000
 #options.maxEvents = -1
 
 #data file
@@ -99,6 +111,8 @@ localfiles = [
 #  'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/UpsilonToTauTau_inclusive_5f_Pythia_LO/USER/v1/UpsilonToTauTau_3prong_miniaod_part9.root',
 #]
 
+#options.inputFiles = localfiles
+
 
 #options.inputFiles = 'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/BcToJPsiTauNu_TuneCP5_13TeV-bcvegpy2-pythia8-evtgen/USER/v1/E342DC18-5142-1545-B077-D4405CE0BF05.root'
 
@@ -123,13 +137,18 @@ localfiles = [
 
 options.parseArguments()
 
+process.TFileService = cms.Service("TFileService",
+                                    fileName = cms.string(options.outfile)
+                                   )
+
+
 process.options  = cms.untracked.PSet( 
                      wantSummary = cms.untracked.bool(True),
                      SkipEvent = cms.untracked.vstring('ProductNotFound'),
                      allowUnscheduled = cms.untracked.bool(True),
                      )
 
-#process.options.numberOfThreads=cms.untracked.uint32(2)
+process.options.numberOfThreads=cms.untracked.uint32(4)
 
 process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(options.maxEvents) )
 
