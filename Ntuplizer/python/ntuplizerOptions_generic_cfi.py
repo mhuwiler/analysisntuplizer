@@ -15,6 +15,7 @@ config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1
 config["DNNCUT"] = 0.1443
 config["TAU_CHARGE"] = 1
+config["wrongSign"] = False
 
 config["USEJSON"] = False #not (config["RUNONMC"])
 #config["USEJSON"] = False
@@ -43,9 +44,9 @@ config["ISTRUTH"] = False
 config["DOGENHIST"] = (True and config["RUNONMC"]);
 
 
-config["DNNFILE"] = "data/DNN/BtoDstarTauNu/perparticle/DUMMY" #"data/DNN/BcJPsi/DUMMY"
-config["DNNFILE_PERPF"] = "data/DNN/BtoDstarTauNu/perparticle/DUMMY" #"data/DNN/BcJPsi/TAU_UL18/DUMMY"
-config["DNNFILE_PEREVT"] = "data/DNN/BtoDstarTauNu/perevent/DUMMY" #"data/DNN/BcJPsi/TAU_class/DUMMY"
+config["DNNFILE"] = "data/DNN/BcJPsi/DUMMY" #"data/DNN/BcJPsi/DUMMY"
+config["DNNFILE_PERPF"] = "data/DNN/BcJPsi/TAU_UL18/DUMMY" #"data/DNN/BcJPsi/TAU_UL18/DUMMY"
+config["DNNFILE_PEREVT"] = "data/DNN/BcJPsi/TAU_class/DUMMY" #"data/DNN/BcJPsi/TAU_class/DUMMY"
 config["BWEIGHTFILE"] = "data/BWEIGHT/decay_weight.root"
 
 

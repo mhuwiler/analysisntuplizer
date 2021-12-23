@@ -17,6 +17,14 @@ public:
     {
         SetDirectory(aDirectory); 
     }; 
+    CutFlow(const TString& name, const TString& title, TDirectory *const aDirectory, bool wantRelEff) : CutFlow(name, title, aDirectory) 
+    {
+        doRelEff = wantRelEff; 
+    }
+    CutFlow(const TString& name, const TString& title, bool wantRelEff) : CutFlow(name, title) 
+    {
+        doRelEff = wantRelEff; 
+    }
     void Add(const TString& cutname, Int_t value) 
     {
         cutyields.push_back(std::pair<TString, Int_t>(cutname, value)); 
@@ -57,6 +65,12 @@ public:
         TH1 *hist = GenerateHistogram(); 
         hist->Write(); 
 
+        if (doRelEff) 
+        {
+            TH1 *effhist = MakeEffHistogram(); 
+            effhist->Write(); 
+        }
+
         cachedir->cd(); 
 
         return true; 
@@ -64,7 +78,7 @@ public:
 
     TH1* GenerateHistogram() 
     {
-        TH1* histo = new TH1F(histName, histTitle, cutyields.size(), -0.5, cutyields.size()-1); // TODO: delete object
+        TH1* histo = new TH1F(histName, histTitle, cutyields.size(), -0.5, cutyields.size()-0.5); // TODO: delete object
         for (unsigned int i=0; i<cutyields.size(); i++) 
         {
             histo->SetBinContent(i+1, cutyields.at(i).second); 
@@ -72,6 +86,18 @@ public:
         }
         return histo; 
     }; 
+
+    TH1* MakeEffHistogram() 
+    {
+        // We make each step's relative efficiency
+        TH1* histo = new TH1F(histName+"_eff", histTitle+" relative efficiency", cutyields.size()-1, -0.5, cutyields.size()-1.5); //TODO: delete 
+        for (unsigned int i=1; i<cutyields.size(); i++) 
+        {
+            histo->SetBinContent(i, static_cast<Double_t>(cutyields.at(i).second)/static_cast<Double_t>(cutyields.at(i-1).second)); 
+            histo->GetXaxis()->SetBinLabel(i, cutyields.at(i).first); 
+        }
+        return histo;
+    }
 
     void Print() 
     {
@@ -125,6 +151,7 @@ private:
 
     TString histName; 
     TString histTitle; 
+    bool doRelEff = false; 
 
 
 }; 

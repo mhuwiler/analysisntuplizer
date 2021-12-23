@@ -9,14 +9,40 @@
 
 import FWCore.ParameterSet.Config as cms
 
+from FWCore.ParameterSet.VarParsing import VarParsing
+
+options = VarParsing ('analysis')
+
+# Setting the defaults 
+
+options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
+options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('nThreads', default=1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register( 'RunPeriod',
+                  '',
+                  VarParsing.multiplicity.singleton, # singleton or list
+                  VarParsing.varType.string,          # string, int, or float
+                  "RunNumber (Default Run2017B)")
+
+options.register( 'runUpToEarlyF',
+                  'false',
+                  VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
+                  VarParsing.varType.bool,          # string, int, or float                                                                                                                        
+                  "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
+options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('sample', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
+
+options.parseArguments()
+
+#options.outfile = "flatTuple.root"
+
+####
+
 process = cms.Process("Ntuple")
 
 process.load("Configuration.StandardSequences.MagneticField_cff")
 process.load('Configuration.Geometry.GeometryRecoDB_cff')
-
-process.TFileService = cms.Service("TFileService",
-                                    fileName = cms.string('flatTuple.root')
-                                   )
 
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
@@ -27,30 +53,14 @@ from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 #config["VPROBCUT"] = 0.1
 #config["DNNCUT"] = 0.2
 
+config["wrongSign"] = True
+
 				   
 ####### Config parser ##########
 
-import FWCore.ParameterSet.VarParsing as VarParsing
-
-options = VarParsing.VarParsing ('analysis')
-
-options.register( 'RunPeriod',
-                  '',
-                  VarParsing.VarParsing.multiplicity.singleton, # singleton or list
-                  VarParsing.VarParsing.varType.string,          # string, int, or float
-                  "RunNumber (Default Run2017B)")
-
-options.register( 'runUpToEarlyF',
-                  'false',
-                  VarParsing.VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
-                  VarParsing.VarParsing.varType.bool,          # string, int, or float                                                                                                                        
-                  "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
-
-####
 
 
-
-options.maxEvents = 1000000
+options.maxEvents = 100000 #20000000
 #options.maxEvents = -1
 
 #data file
@@ -67,9 +77,14 @@ options.maxEvents = 1000000
 #options.inputFiles = 'file:/scratch/ytakahas/E342DC18-5142-1545-B077-D4405CE0BF05.root'
 
 #import DASToole.Dataset as Dataset
+import BtoDstarTauNuMCfilesSecond
+import BtoDstarTauNuMCfilesSecondLarge
+import FirstProductionB0bar
+import ProductionOfficialRequestSample
+import ProductionOfficialReleaseAndSample
+#import BsTauTauMCfiles
 import BParkingFiles
-
-options.inputFiles = BParkingFiles.FILES
+import BParkingTestFiles
 
 localfiles = [
  "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/4682963C-2EFF-FF4D-B234-8ED5973F70E4.root",
@@ -77,7 +92,37 @@ localfiles = [
 "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/6A143A1A-D7A6-0B4D-9A7C-C7A0F36384FB.root",
 "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/8D4EC1FC-2E3D-934D-85FC-DC4B94925765.root",
 "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/676DCCFA-4D23-364B-9AA5-1753F3BA1957.root",
-] #'/store/data/Run2018B/Charmonium/MINIAOD/17Sep2018-v1/10000/02CFE87F-7C17-1340-8300-FDA86C16D58C.root'
+]
+
+files = BParkingTestFiles.FILES # Setting multiple times actually appends to options 
+
+print "Files: {}".format(files)
+print "Min, max: {}, {}".format(options.min, options.max)
+
+if (len(options.sample)!=0): 
+  options.inputFiles = options.sample
+  print "Using sample"
+
+else: 
+  if not ((options.min == -999) or (options.max == -999)): 
+    numfiles = len(files)
+    print "Number of files: {}".format(numfiles)
+    assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
+    maxidx = options.max if (options.max < numfiles) else numfiles
+    print "Runing on files {} to {}.".format(options.min, maxidx)
+    options.inputFiles = [files[i] for i in range(options.min, maxidx)]
+    if (len(options.inputFiles)==0 and (options.min == options.max)): options.inputFiles = files[options.min] # fix bug if single file 
+    options.N = -1
+    #print options.inputFiles 
+
+  else: 
+    options.inputFiles = files
+    print "Default set of files"
+
+print "Input files: {}".format(options.inputFiles)
+
+
+ #'/store/data/Run2018B/Charmonium/MINIAOD/17Sep2018-v1/10000/02CFE87F-7C17-1340-8300-FDA86C16D58C.root'
 #options.inputFiles = '/store/mc/RunIISummer16MiniAODv3/BcToJPsiMuNu_TuneCUEP8M1_13TeV-bcvegpy2-pythia8-evtgen/MINIAODSIM/PUMoriond17_94X_mcRun2_asymptotic_v3-v1/240000/E8EC0256-2F7F-EA11-8146-0CC47A6C06C6.root'
 #options.inputFiles = '/store/mc/RunIIAutumn18MiniAOD/OniaAndX_ToMuMu_MuFilter_SoftQCDnonD_TuneCP5_13TeV-pythia8-evtgen/MINIAODSIM/102X_upgrade2018_realistic_v15-v1/260000/1B2AF16F-83A2-5442-83EB-CB34B26D35CF.root'
 
@@ -98,6 +143,8 @@ localfiles = [
 #  'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/UpsilonToTauTau_inclusive_5f_Pythia_LO/USER/v1/UpsilonToTauTau_3prong_miniaod_part8.root',
 #  'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/UpsilonToTauTau_inclusive_5f_Pythia_LO/USER/v1/UpsilonToTauTau_3prong_miniaod_part9.root',
 #]
+
+#options.inputFiles = localfiles
 
 
 #options.inputFiles = 'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/BcToJPsiTauNu_TuneCP5_13TeV-bcvegpy2-pythia8-evtgen/USER/v1/E342DC18-5142-1545-B077-D4405CE0BF05.root'
@@ -121,7 +168,10 @@ localfiles = [
 #  'dcap://t3se01.psi.ch:22125//pnfs/psi.ch/cms/trivcat/store/user/ytakahas/mc/ytakahas/BcToJPsiTauNu_TuneCP5_13TeV-bcvegpy2-pythia8-evtgen/USER/v1/2377586D-0618-DB49-87EC-79FFF1DA2AC3.root'
 #]
 
-options.parseArguments()
+process.TFileService = cms.Service("TFileService",
+                                    fileName = cms.string("file:"+options.outfilename)
+                                   )
+
 
 process.options  = cms.untracked.PSet( 
                      wantSummary = cms.untracked.bool(True),
@@ -129,9 +179,9 @@ process.options  = cms.untracked.PSet(
                      allowUnscheduled = cms.untracked.bool(True),
                      )
 
-#process.options.numberOfThreads=cms.untracked.uint32(2)
+process.options.numberOfThreads=cms.untracked.uint32(options.nThreads)
 
-process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(options.maxEvents) )
+process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(options.N) )
 
 # run, lumi, event ID
 #                              eventsToProcess = cms.untracked.VEventRange('1:94:182460'),
@@ -361,20 +411,20 @@ if config["CORRMETONTHEFLY"]:
                                                                        
 ################## Ntuplizer ###################
 process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
-    runOnMC	      = cms.bool(config["RUNONMC"]),
-    useDNN	      = cms.bool(config["USEDNN"]),
+    runOnMC       = cms.bool(config["RUNONMC"]),
+    useDNN        = cms.bool(config["USEDNN"]),
     doGenParticles    = cms.bool(config["DOGENPARTICLES"]),
-    doGenEvent	      = cms.bool(config["DOGENEVENT"]),
-    doPileUp	      = cms.bool(config["DOPILEUP"]),
-    doJpsiMu	      = cms.bool(config["DOJPSIMU"]),
-    doJpsiTau	      = cms.bool(config["DOJPSITAU"]),
-    doBsTauTau	      = cms.bool(config["DOBSTAUTAU"]),
+    doGenEvent        = cms.bool(config["DOGENEVENT"]),
+    doPileUp        = cms.bool(config["DOPILEUP"]),
+    doJpsiMu        = cms.bool(config["DOJPSIMU"]),
+    doJpsiTau       = cms.bool(config["DOJPSITAU"]),
+    doBsTauTau        = cms.bool(config["DOBSTAUTAU"]),
     doBsTauTauFH      = cms.bool(config["DOBSTAUTAUFH"]),
     doBsTauTauFH_mr   = cms.bool(config["DOBSTAUTAUFH_mr"]),
     doBsDstarTauNu    = cms.bool(config["DOBSDSTARTAUNU"]),
     doCutFlow         = cms.bool(config["DOCUTFLOW"]),
     isTruth           = cms.bool(config["ISTRUTH"]),
-    doVertices	      = cms.bool(config["DOVERTICES"]),
+    doVertices        = cms.bool(config["DOVERTICES"]),
     doMissingEt       = cms.bool(config["DOMISSINGET"]),
     doGenHist         = cms.bool(config["DOGENHIST"]),
     dzcut             = cms.double(config['DZCUT']),
@@ -382,7 +432,8 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     vprobcut          = cms.double(config['VPROBCUT']),
     dnncut            = cms.double(config['DNNCUT']),
     tau_charge        = cms.uint32(config['TAU_CHARGE']),
-    dnnfile           = cms.string(config['DNNFILE']),                        
+    wrongSign         = cms.bool(config["wrongSign"]), 
+    dnnfile           = cms.string(config['DNNFILE_PERPF']),                        
     vertices = cms.InputTag("offlineSlimmedPrimaryVertices"),
     beamSpot = cms.InputTag("offlineBeamSpot"),
     taus = cms.InputTag("slimmedTaus"),

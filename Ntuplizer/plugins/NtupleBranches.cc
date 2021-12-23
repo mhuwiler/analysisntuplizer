@@ -1003,16 +1003,19 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_tau_pi1_eta", &BsDstarTauNu_tau_pi1_eta );
     tree_->Branch("BsDstarTauNu_tau_pi1_phi", &BsDstarTauNu_tau_pi1_phi );
     tree_->Branch("BsDstarTauNu_tau_pi1_mass", &BsDstarTauNu_tau_pi1_mass );
+    tree_->Branch("BsDstarTauNu_tau_pi1_charge", &BsDstarTauNu_tau_pi1_charge); 
 
     tree_->Branch("BsDstarTauNu_tau_pi2_pt", &BsDstarTauNu_tau_pi2_pt );
     tree_->Branch("BsDstarTauNu_tau_pi2_eta", &BsDstarTauNu_tau_pi2_eta );
     tree_->Branch("BsDstarTauNu_tau_pi2_phi", &BsDstarTauNu_tau_pi2_phi );
     tree_->Branch("BsDstarTauNu_tau_pi2_mass", &BsDstarTauNu_tau_pi2_mass );
+    tree_->Branch("BsDstarTauNu_tau_pi2_charge", &BsDstarTauNu_tau_pi2_charge); 
 
     tree_->Branch("BsDstarTauNu_tau_pi3_pt", &BsDstarTauNu_tau_pi3_pt );
     tree_->Branch("BsDstarTauNu_tau_pi3_eta", &BsDstarTauNu_tau_pi3_eta );
     tree_->Branch("BsDstarTauNu_tau_pi3_phi", &BsDstarTauNu_tau_pi3_phi );
     tree_->Branch("BsDstarTauNu_tau_pi3_mass", &BsDstarTauNu_tau_pi3_mass );
+    tree_->Branch("BsDstarTauNu_tau_pi3_charge", &BsDstarTauNu_tau_pi3_charge); 
     tree_->Branch("track_doca", &track_doca); 
     tree_->Branch("track_docaerror", &track_docaerror); 
     tree_->Branch("track_docasigma", &track_docasigma); 
@@ -1025,8 +1028,10 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_eta", &track_eta); 
     tree_->Branch("track_phi", &track_phi); 
     tree_->Branch("track_charge", &track_charge); 
+    tree_->Branch("track_mass", &track_mass); 
     tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
     tree_->Branch("track_dzToPV", &track_dzToPV); 
+    tree_->Branch("track_dzToClosestVertex", &track_dzToClosestVertex); 
     // Same for the genmatched tracks 
     tree_->Branch("track_genmatched_doca", &track_genmatched_doca); 
     tree_->Branch("track_genmatched_docaerror", &track_genmatched_docaerror); 
@@ -2117,6 +2122,9 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_tau_pi3_eta.clear();
   BsDstarTauNu_tau_pi3_phi.clear();
   BsDstarTauNu_tau_pi3_mass.clear();
+  BsDstarTauNu_tau_pi1_charge.clear(); 
+  BsDstarTauNu_tau_pi2_charge.clear(); 
+  BsDstarTauNu_tau_pi3_charge.clear(); 
   track_doca.clear(); 
   track_docaerror.clear(); 
   track_docasigma.clear(); 
@@ -2129,8 +2137,10 @@ void NtupleBranches::reset( void ){
   track_eta.clear(); 
   track_phi.clear(); 
   track_charge.clear(); 
+  track_mass.clear(); 
   track_isAssociatedToPV.clear(); 
   track_dzToPV.clear(); 
+  track_dzToClosestVertex.clear(); 
   track_genmatched_doca.clear(); 
   track_genmatched_docaerror.clear(); 
   track_genmatched_docasigma.clear(); 
