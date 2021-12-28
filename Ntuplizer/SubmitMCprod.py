@@ -12,7 +12,7 @@ import FirstProductionB0
 import math
 import SecondProductionB0
 import FirstProductionB0bar
-from config_MCfrag import files as filecollection
+from config_MCofficialRequest import files as filecollection
 
 
 def stripLine(line, pattern): 
@@ -59,7 +59,7 @@ if __name__ == "__main__":
 
 	numjobs = 50
 
-	prodname = "ProductionFastApplyDnnNoDNNdebug"
+	prodname = "ProductionBkgDstarDsFirst"
 
 	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
