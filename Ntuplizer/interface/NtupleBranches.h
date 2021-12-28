@@ -1100,6 +1100,11 @@ public:
   Int_t track_pre_multiplicity; 
   Int_t track_multiplicity; 
 
+  std::vector<float> pfPi_dnn; 
+  std::vector<float> pfPi_dnn_1prong; 
+  std::vector<float> pfPi_dnn_otherB; 
+  std::vector<float> pfPi_dnn_pu; 
+
 
 
   std::vector<float>                BsDstarTauNu_B_pt      ;

@@ -43,9 +43,9 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 	metToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets"))),
 	metpuppiToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_puppi"))),
-	metmvaToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_mva"))),
+	//metmvaToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_mva"))),
 	metSigToken_	      	    (consumes<double>(edm::InputTag("METSignificance","METSignificance"))),
-	metCovToken_	      	    (consumes<math::Error<2>::type>(edm::InputTag("METSignificance","METCovariance"))),
+	//metCovToken_	      	    (consumes<math::Error<2>::type>(edm::InputTag("METSignificance","METCovariance"))),
 
 	jetForMetCorrToken_   	    (consumes<pat::JetCollection>(iConfig.getParameter<edm::InputTag>("jetsForMetCorr"))),
 
@@ -85,11 +85,12 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   runFlags["doCutFlow"] = iConfig.getParameter<bool>("doCutFlow");
   runFlags["doGenHist"] = iConfig.getParameter<bool>("doGenHist");
   runFlags["isTruth"] = iConfig.getParameter<bool>("isTruth");
+  runFlags["wrongSign"] = iConfig.getParameter<bool>("wrongSign"); 
   runValues["dzcut"] = iConfig.getParameter<double>("dzcut");
   runValues["fsigcut"] = iConfig.getParameter<double>("fsigcut");
   runValues["vprobcut"] = iConfig.getParameter<double>("vprobcut");
   runValues["dnncut"] = iConfig.getParameter<double>("dnncut");
-  runValues["tau_charge"] = iConfig.getParameter<unsigned int>("tau_charge");
+  runValues["tauCharge"] = iConfig.getParameter<unsigned int>("tau_charge");
 
   runStrings["dnnfile"] = iConfig.getParameter<std::string>("dnnfile");  
 

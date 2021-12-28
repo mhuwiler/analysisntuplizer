@@ -1,4 +1,5 @@
 #include "../interface/BsDstarTauNuNtuplizer.h"
+#include <typeinfo>
 
 
 //===================================================================================================================
@@ -32,10 +33,12 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , flightSigThres(runValues["fsigcut"])
     , c_vprob(runValues["vprobcut"])
     , c_dnn(runValues["dnncut"])
+    , fTauCharge(runValues["tauCharge"])
     , displayMCstats(true)
     , isMC(runFlags["runOnMC"])
     , useDNN_(runFlags["useDNN"])
     , tauonly(false)
+    , wrongSign(runFlags["wrongSign"])
     , dnnfile_(runStrings["dnnfile"])
 {
 
@@ -97,35 +100,40 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     //
     //    std::cout << tree->GetEntries() << " events read from DNN files" << std::endl;
     //  }
-    std::string dnnfilepath = edm::FileInPath("EXOVVNtuplizerRunII/Ntuplizer/" +  dnnfile_).fullPath();
 
-    std::cout << "dnn file path = " << dnnfilepath << std::endl;
-    //    std::replace(dnnfilepath.begin(), dnnfilepath.end(), "D", "");
-
-    std::string tbr = "DUMMY";  // to be replaced
-
-    auto pos = dnnfilepath.find(tbr);
-    auto len = tbr.length();
-
-    if (pos != std::string::npos)
+    if (useDNN_) 
     {
-      dnnfilepath.replace(pos, len, ""); // s == "a|b"
+        std::string dnnfilepath = edm::FileInPath("EXOVVNtuplizerRunII/Ntuplizer/" +  dnnfile_).fullPath(); 
+
+        std::cout << "dnn file path = " << dnnfilepath << std::endl;
+        //    std::replace(dnnfilepath.begin(), dnnfilepath.end(), "D", "");    
+
+        std::string tbr = "DUMMY";  // to be replaced   
+
+        auto pos = dnnfilepath.find(tbr);
+        auto len = tbr.length();    
+
+        if (pos != std::string::npos)
+        {
+          dnnfilepath.replace(pos, len, ""); // s == "a|b"
+        }
+        std::cout << "dnn file dir. = " << dnnfilepath << std::endl;    
+    
+
+        graphDef = tensorflow::loadMetaGraph(dnnfilepath);
+        session = tensorflow::createSession(graphDef, dnnfilepath);
+        //    graphDef = tensorflow::loadMetaGraph(edm::FileInPath(dnnfilepath).fullPath());
+        //    session = tensorflow::createSession(graphDef, edm::FileInPath(dnnfilepath).fullPath());   
+
+        data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN, 13 }); // single batch of dimension 10
+        label = tensorflow::Tensor(tensorflow::DT_INT32, { 1, numberofDNN});
+        //add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
+        isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
+        norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN });    
+
+        //  for (size_t i = 0; i < 10; i++) input.matrix<float>()(0, i) = float(i);
+
     }
-    std::cout << "dnn file dir. = " << dnnfilepath << std::endl;
-
-
-    graphDef = tensorflow::loadMetaGraph(dnnfilepath);
-    session = tensorflow::createSession(graphDef, dnnfilepath);
-    //    graphDef = tensorflow::loadMetaGraph(edm::FileInPath(dnnfilepath).fullPath());
-    //    session = tensorflow::createSession(graphDef, edm::FileInPath(dnnfilepath).fullPath());
-
-    data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 50, 8 }); // single batch of dimension 10
-    label = tensorflow::Tensor(tensorflow::DT_INT32, { 1,50});
-    add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
-    isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
-    norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 50 });
-
-    //  for (size_t i = 0; i < 10; i++) input.matrix<float>()(0, i) = float(i);
 
 
   }
@@ -135,6 +143,11 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
 //===================================================================================================================
 BsDstarTauNuNtuplizer::~BsDstarTauNuNtuplizer( void )
 {
+	if (useDNN_) 
+    {
+        tensorflow::closeSession(session); 
+        delete graphDef; 
+    }
 
 }
 
@@ -689,52 +702,56 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
     // Unpacking the gen particles
     TLorentzVector genKP4, genPiP4; 
     int validGenP4 = 0; 
-    if ((genPi.size() > 0) || (genK.size() > 0)) 
+    if (isMC) 
     {
-        assert((genPi.size() == 1) && (genK.size()==1)); 
-        for (size_t m=0; m<genPi.size(); m++) 
+        if ((genPi.size() > 0) || (genK.size() > 0)) 
         {
-            const reco::GenParticle* genparticle = genPi.at(m); 
-            if (TMath::Abs(genparticle->pdgId()) == 321) 
+            assert((genPi.size() == 1) && (genK.size()==1)); 
+            for (size_t m=0; m<genPi.size(); m++) 
             {
-                std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999;
+                const reco::GenParticle* genparticle = genPi.at(m); 
+                if (TMath::Abs(genparticle->pdgId()) == 321) 
+                {
+                    std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999;
+                }
+                else if (TMath::Abs(genparticle->pdgId()) == 211) 
+                {
+                    genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                    validGenP4 +=10; 
+                }
+                else 
+                {
+                    std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999; 
+                }
             }
-            else if (TMath::Abs(genparticle->pdgId()) == 211) 
+            for (size_t m=0; m<genK.size(); m++) 
             {
-                genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
-                validGenP4 +=10; 
+                const reco::GenParticle* genparticle = genK.at(m); 
+                if (TMath::Abs(genparticle->pdgId()) == 321) 
+                {
+                    genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                    validGenP4+=1; 
+                }
+                else if (TMath::Abs(genparticle->pdgId()) == 211) 
+                {
+                    std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999;
+                }
+                else 
+                {
+                    std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999; 
+                }
             }
-            else 
-            {
-                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999; 
-            }
-        }
-        for (size_t m=0; m<genK.size(); m++) 
-        {
-            const reco::GenParticle* genparticle = genK.at(m); 
-            if (TMath::Abs(genparticle->pdgId()) == 321) 
-            {
-                genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
-                validGenP4+=1; 
-            }
-            else if (TMath::Abs(genparticle->pdgId()) == 211) 
-            {
-                std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999;
-            }
-            else 
-            {
-                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999; 
-            }
-        }
-        assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
+            assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
+        }   
+
+        std::cout << "Genmatch gen D0 kaon (pt, eta, phi): " << genKP4.Pt() << ", " << genKP4.Eta() << ", " << genKP4.Phi() << std::endl; 
+        std::cout << "Genmatch gen D0 pion (pt, eta, phi): " << genPiP4.Pt() << ", " << genPiP4.Eta() << ", " << genPiP4.Phi() << std::endl; 
     }
 
-    std::cout << "Genmatch gen D0 kaon (pt, eta, phi): " << genKP4.Pt() << ", " << genKP4.Eta() << ", " << genKP4.Phi() << std::endl; 
-    std::cout << "Genmatch gen D0 pion (pt, eta, phi): " << genPiP4.Pt() << ", " << genPiP4.Eta() << ", " << genPiP4.Phi() << std::endl; 
 
     std:vector<std::pair<double, bool> > matchtable; 
 
@@ -747,19 +764,22 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
         TLorentzVector cand1; 
         cand1.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
-        if (validGenP4 && (cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+        if (isMC) 
         {
-            std::cout << "Genmatch \tmatched track 1 to kaon (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
-            oneIsK = true; 
-        }
-        if (validGenP4 && (cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
-        {
-            std::cout << "Genmatch \tmatched track 1 to pion (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
-            oneIsPi = true; 
-        }
-        if (!(oneIsK || oneIsPi)) continue; 
+            if (validGenP4 && (cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+            {
+                std::cout << "Genmatch \tmatched track 1 to kaon (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
+                oneIsK = true; 
+            }
+            if (validGenP4 && (cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
+            {
+                std::cout << "Genmatch \tmatched track 1 to pion (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
+                oneIsPi = true; 
+            }
+            if (!(oneIsK || oneIsPi)) continue;     
 
-        assert(!(oneIsK && oneIsPi));
+            assert(!(oneIsK && oneIsPi));
+        }
 
         bool filldz = true; 
 
@@ -774,30 +794,34 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
             TLorentzVector cand2; 
             cand2.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
-            if (validGenP4 && (cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+            if (isMC) 
             {
-                std::cout << "Genmatch \tmatched track 2 to kaon (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
-                twoIsK = true; 
+                if (validGenP4 && (cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
+                {
+                    std::cout << "Genmatch \tmatched track 2 to kaon (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
+                    twoIsK = true; 
+                }
+                if (validGenP4 && (cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
+                {
+                    std::cout << "Genmatch \tmatched track 2 to pion (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
+                    twoIsPi = true; 
+                }
+                if (!(twoIsK || twoIsPi)) continue;     
+
+                assert(!(twoIsK && twoIsPi)); 
+
+                std::cout << "cand1: " << cand1.DeltaR(genKP4) << ", " << (cand1.Pt()/genKP4.Pt()) << ", " << cand1.Pt()/genKP4.Pt() << ", " << cand1.DeltaR(genPiP4) << ", " << cand1.Pt()/genPiP4.Pt() << ", " << cand1.Pt()/genPiP4.Pt() << std::endl; 
+                std::cout << "cand2: " << cand2.DeltaR(genPiP4) << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.DeltaR(genKP4) << ", " << cand2.Pt()/genKP4.Pt() << ", " << cand2.Pt()/genKP4.Pt() << std::endl;     
+
+                std::cout << "Genmatch \tcontrol flags (oneIsK, oneIsPi, twoIsK, twoIsPi): " << oneIsK << ", " << oneIsPi << ", " << twoIsK << ", " << twoIsPi << std::endl;    
+
+                if ((oneIsK && twoIsK)) std::cout << "WARNING! Two reco particles matching the same gen kaon! " << std::endl; 
+                //assert(!(oneIsK && twoIsK));  
+
+                if ((oneIsPi && twoIsPi)) std::cout << "WARNING! Two reco particles matching the same gen pion! " << std::endl; 
+                //assert(!(oneIsPi && twoIsPi)); 
+
             }
-            if (validGenP4 && (cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
-            {
-                std::cout << "Genmatch \tmatched track 2 to pion (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
-                twoIsPi = true; 
-            }
-            if (!(twoIsK || twoIsPi)) continue; 
-
-            assert(!(twoIsK && twoIsPi)); 
-
-            std::cout << "cand1: " << cand1.DeltaR(genKP4) << ", " << (cand1.Pt()/genKP4.Pt()) << ", " << cand1.Pt()/genKP4.Pt() << ", " << cand1.DeltaR(genPiP4) << ", " << cand1.Pt()/genPiP4.Pt() << ", " << cand1.Pt()/genPiP4.Pt() << std::endl; 
-            std::cout << "cand2: " << cand2.DeltaR(genPiP4) << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.DeltaR(genKP4) << ", " << cand2.Pt()/genKP4.Pt() << ", " << cand2.Pt()/genKP4.Pt() << std::endl; 
-
-            std::cout << "Genmatch \tcontrol flags (oneIsK, oneIsPi, twoIsK, twoIsPi): " << oneIsK << ", " << oneIsPi << ", " << twoIsK << ", " << twoIsPi << std::endl; 
-
-            if ((oneIsK && twoIsK)) std::cout << "WARNING! Two reco particles matching the same gen kaon! " << std::endl; 
-            //assert(!(oneIsK && twoIsK)); 
-
-            if ((oneIsPi && twoIsPi)) std::cout << "WARNING! Two reco particles matching the same gen pion! " << std::endl; 
-            //assert(!(oneIsPi && twoIsPi)); 
 
             //std::cout << "Kinematics of pion (pt, eta, phi): (" << cand1.Pt() << ", " << cand1.Eta() << ", " << cand1.Phi() <<") " << std::endl; 
             //std::cout << "Kinematics of kaon (pt, eta, phi): (" << cand2.Pt() << ", " << cand2.Eta() << ", " << cand2.Phi() <<") " << std::endl; 
@@ -860,7 +884,10 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 {
                     std::cout << "D0 mass: " << D0_mass << std::endl; 
                 }
-                else continue; //TODO: remove 
+                else 
+                {
+                    if(isMC) continue; //TODO: remove 
+                }
 
                 countGenmatched = true; 
 
@@ -1107,21 +1134,23 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     // Unpacking the gen particles
     TLorentzVector genPisP4; 
     int validGenP4 = 0; 
-    if (genPis.size() > 0) 
-    {
-        const reco::GenParticle* genparticle = genPis.at(0); 
-        assert(genparticle != nullptr); 
-        if (TMath::Abs(genparticle->pdgId()) == 211) 
+    if (isMC) {
+        if (genPis.size() > 0) 
         {
-            genPisP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
-            validGenP4 +=10; 
+            const reco::GenParticle* genparticle = genPis.at(0); 
+            assert(genparticle != nullptr); 
+            if (TMath::Abs(genparticle->pdgId()) == 211) 
+            {
+                genPisP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                validGenP4 +=10; 
+            }
+            else 
+            {
+                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                validGenP4 = -9999; 
+            }
+            assert(validGenP4 == 10); 
         }
-        else 
-        {
-            std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-            validGenP4 = -9999; 
-        }
-        assert(validGenP4 == 10); 
     }
 
     std:vector<std::pair<double, bool> > matchtable; 
@@ -1142,11 +1171,14 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             TLorentzVector cand; 
             cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_pion);
-            if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue; 
+            if (isMC) 
+            {
+                if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue;    
 
-            std::cout << "Genmatch \tmatched track (pt, eta, phi): " << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << std::endl; 
+                std::cout << "Genmatch \tmatched track (pt, eta, phi): " << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << std::endl;    
 
-            countGenmatched = true; 
+                countGenmatched = true; 
+            }
 
             // Dedicated track prefiltering for D0
             if(pf->pt() < 0.5) continue;  
@@ -1381,228 +1413,283 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
 
-void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<pat::PackedCandidate>& pfcollection, std::vector<reco::TransientTrack>& mytracks, std::vector<Float_t> mydnn) 
+void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection, const DstarCandidate& DstarCand) 
 {
     std::vector<pfcand> pfcands;
+    std::vector<PiTrackCandidate> mycands; 
 
     //      std::vector<pat::PackedCandidate> pfmuon;
 
 
+   std::vector<Float_t> mydnn_1prong;
+   std::vector<Float_t> mydnn_otherB;
+   std::vector<Float_t> mydnn_pu;
+  //  std::vector<Float_t> mydnn_old;
+
+    
+  //  Int_t npf_before_dnn = 0;
+  //  Int_t npf_qr = 0;
+
+
     Int_t count_dnn = 0;
+    //    Int_t count_dnn_v2 = 0;
     Int_t count_dnn_muon = 0;
+    
+    //for(size_t imu = 0; imu < muoncollection_selected.size(); imu++){
+      
+      // Hack: using the D0 daughters instead of the J/Psi muons 
+      data.tensor<float, 3>()(0, 0, 0) = DstarCand.D0.Kaon->eta();
+      data.tensor<float, 3>()(0, 0, 1) = DstarCand.D0.Kaon->phi();
+      data.tensor<float, 3>()(0, 0, 2) = TMath::Log(DstarCand.D0.Kaon->pt());
+      data.tensor<float, 3>()(0, 0, 3) = DstarCand.D0.Kaon->charge();
+      data.tensor<float, 3>()(0, 0, 4) = 0;
+      data.tensor<float, 3>()(0, 0, 5) = 0;
+      data.tensor<float, 3>()(0, 0, 6) = 0;
+      data.tensor<float, 3>()(0, 0, 7) = 0;
+      data.tensor<float, 3>()(0, 0, 8) = 0;
+      data.tensor<float, 3>()(0, 0, 9) = 0;
+      data.tensor<float, 3>()(0, 0, 10) = 0;
+      data.tensor<float, 3>()(0, 0, 11) = 0;
+      data.tensor<float, 3>()(0, 0, 12) = 1;
 
-    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
-    {
-        pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
+      data.tensor<float, 3>()(0, 1, 0) = DstarCand.D0.Pion->eta();
+      data.tensor<float, 3>()(0, 1, 1) = DstarCand.D0.Pion->phi();
+      data.tensor<float, 3>()(0, 1, 2) = TMath::Log(DstarCand.D0.Pion->pt());
+      data.tensor<float, 3>()(0, 1, 3) = DstarCand.D0.Pion->charge();
+      data.tensor<float, 3>()(0, 1, 4) = 0;
+      data.tensor<float, 3>()(0, 1, 5) = 0;
+      data.tensor<float, 3>()(0, 1, 6) = 0;
+      data.tensor<float, 3>()(0, 1, 7) = 0;
+      data.tensor<float, 3>()(0, 1, 8) = 0;
+      data.tensor<float, 3>()(0, 1, 9) = 0;
+      data.tensor<float, 3>()(0, 1, 10) = 0;
+      data.tensor<float, 3>()(0, 1, 11) = 0;
+      data.tensor<float, 3>()(0, 1, 12) = 1;
+      
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 0) = muoncollection_selected[imu].eta();
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 1) = muoncollection_selected[imu].phi();
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 2) = TMath::Log(muoncollection_selected[imu].pt());
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 3) = muoncollection_selected[imu].charge();
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 4) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 5) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 6) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 7) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 8) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 9) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 10) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 11) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 12) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 13) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 14) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 15) = 0;
+//      data_v2.tensor<float, 3>()(0, count_dnn_v2, 16) = 1;
+      
 
-  // first for the muon ...
-
-  //    if(TMath::Abs(pf.pdgId())==13){
-  //      std::cout << pf.pt() << " " << pf.eta() << " " << pf.phi() << " " <<  TMath::Abs(pf.charge()) << " " <<  TMath::Abs(pf.pdgId()) << " " <<  pf.pt() << " " <<  pf.isGlobalMuon() << " " <<  pf.hasTrackDetails() << std::endl;
-  //    }
-
-        if(TMath::Abs(pf.eta()) < 2.4 &&
-            TMath::Abs(pf.charge())==1 &&
-           //      TMath::Abs(pf.pdgId())==13 &&
-            pf.pt() > 7. &&
-            pf.isGlobalMuon() > 0.5 &&
-            pf.hasTrackDetails() > 0.5)
-        {
-            //    std::cout << "CHECK1: " <<count_dnn<< std::endl;
-
-            if(count_dnn < 50)
-            {
-                data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
-                data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
-                data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
-                data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
-                data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-                data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
-                data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
-                data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
-
-                label.matrix<int>()(0, count_dnn) = 0;
-                norm.matrix<float>()(0, count_dnn) = float(1);
-
-                count_dnn_muon++;
-                count_dnn++;
-            }
-        }
+      //      label.matrix<int>()(0, count_dnn) = 0;
+      //      label_perEVT.matrix<int>()(0, count_dnn) = 0;
+      label.matrix<int>()(0, count_dnn) = 0;
+      //      label_v2.matrix<int>()(0, count_dnn) = 0;
+      
+      //count_dnn_muon++;
+      //count_dnn++;
+      count_dnn+=2; 
+      count_dnn_muon+=2; 
+      //      count_dnn_v2++;
+      
+    //}
 
 
-        if(!pf.hasTrackDetails()) continue;
-        Float_t precut_dz = pf.vz() - muonVertex.position().z();
-        if(TMath::Abs(precut_dz) > dzThres) continue;
-
-        npf_qr++;
 
 
-        if(pf.pt() < 0.5) continue;
+    //    std::cout << "step1 " << count_dnn_muon << " " << count_dnn << std::endl;
+/////    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii ){   
+/////   
+/////      pat::PackedCandidate pf = (*packedpfcandidates_)[ii];
+/////   
+/////   
+/////      if(!pf.hasTrackDetails()) continue;
+/////      Float_t precut_dz = pf.vz() - closestVertex.position().z();
+/////      if(TMath::Abs(precut_dz) > c_dz) continue;
+/////      //      if(pf.vertexRef()->z()!=closestVertex.position().z()) continue;
+/////
+/////      npf_qr++;
+/////   
+/////      if(pf.pt() < 0.5) continue;
+/////   
+/////      Bool_t hpflag = pf.trackHighPurity();
+/////      if(!hpflag) continue;
+/////      if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+/////      if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+/////      if(pf.pseudoTrack().normalizedChi2() > 100) continue;
+/////   
+/////      if(TMath::Abs(pf.pdgId())!=211) continue; 
+/////      if(TMath::Abs(pf.eta()) > 2.5) continue; 
+/////
+/////
+/////
+/////
+/////      ////////// prefiltering by the distance between J/psi and the tau candidate
+/////
+/////
+////////      reco::TransientTrack  _track = (*builder).build(pf.pseudoTrack());
+////////      TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(_track.impactPointState(), jpsi_vertex->position());
+////////    
+////////      //      VertexDistance3D _a3d_pf;  
+////////      
+////////      std::pair<bool,Measurement1D> _cur3DIP_pf = aux.absoluteImpactParameter3D(_tsos_pf, jpsi_vertex);
+////////      
+////////      Float_t _pvip_pf = _cur3DIP_pf.second.value();
+////////    
+////////      
+////////      if(_pvip_pf > 0.03) continue;
+/////
+/////
+/////      npf_efore_dnn++; 
+/////
+/////      ////////// prefiltering ////////////////////////////////////////////////////////
+/////
+/////
+/////      pfcand _cand_ = {
+/////   (Int_t)ii,
+/////   (Float_t) _pvip_pf,
+/////   (Float_t) abs(precut_dz)
+/////      };
+/////     
+/////      pfcands.push_back(_cand_);
+/////    }
+/////
+/////    //    if(pfcands.size()>30) return false;
+/////
+/////
+/////    //sorting by distance to the vertex
+/////    sort(pfcands.begin(), pfcands.end());
 
-           // use the PF candidates that come from muonVertex
-           //      if(pf.vertexRef()->z()!=muonVertex.position().z()) continue;
+      const int numPFtoConsider = min(static_cast<int>(trackcollection.size()), 12); // TODO: adjust max here 
 
-           //      Float_t precut_dz = pf.vertexRef()->z() - muonVertex.position().z();
+    for(int ic = 0; ic < numPFtoConsider; ic++){
+      //      Int_t idx = pfcands[ic].cand_idx;
 
-        Bool_t hpflag = pf.trackHighPurity();
-        if(!hpflag) continue;
-        if(pf.pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-        if(pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-        if(pf.pseudoTrack().normalizedChi2() > 100) continue;
 
-        if(TMath::Abs(pf.pdgId())!=211) continue;
-        if(TMath::Abs(pf.eta()) > 2.5) continue;
+      const pat::PackedCandidate &pf = *trackcollection.at(ic).pf(); //(*packedpfcandidates_)[idx];
+      const PiTrackCandidate& cand = trackcollection.at(ic); 
 
-  //    pfcollection.push_back(pf);
-  //    reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-  //    mytracks.push_back(tt_track);
+      //      std::cout << ic << " " << pf.pt() << std::endl;
 
-        npf_before_dnn++;
+      //      if(pfcands[ii].pfaux.doca3d < -0.04 || pfcands[ii].pfaux.doca3d > 0.06) continue;
+      //      if(pfcands[ii].pfaux.dr_jpsi > 1.) continue;
 
-        pfcand _cand_ = {(Int_t)ii, (Float_t) abs(precut_dz)};
+      //      if(attr.doca3d < -0.04 || attr.doca3d > 0.06) continue;
+      //if(attr.dr_jpsi > 1.) continue;
 
-  //    std::cout << cands.size() << std::endl;
-        pfcands.push_back(_cand_);
+      if(count_dnn < numberofDNN){
+    data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
+    data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
+    data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
+    data.tensor<float, 3>()(0, count_dnn, 3) = pf.charge();
+    data.tensor<float, 3>()(0, count_dnn, 4) = pf.pvAssociationQuality(); 
+    data.tensor<float, 3>()(0, count_dnn, 5) = cand.IPvars.at("Dstarvtx").doca();
+    data.tensor<float, 3>()(0, count_dnn, 6) = cand.IPvars.at("Dstarvtx").doca2D();
+    data.tensor<float, 3>()(0, count_dnn, 7) = cand.IPvars.at("Dstarvtx").docaError();
+    data.tensor<float, 3>()(0, count_dnn, 8) = cand.IPvars.at("Dstarvtx").doca2DError();
+    data.tensor<float, 3>()(0, count_dnn, 9) = cand.dzToPV;
+    data.tensor<float, 3>()(0, count_dnn, 10) = cand.isAssociatedToPV;
+    data.tensor<float, 3>()(0, count_dnn, 11) = cand.dzToPV; //cand.near_dz;
+    data.tensor<float, 3>()(0, count_dnn, 12) = 0;
+    
+    label.matrix<int>()(0, count_dnn) = 0;
+//  label.matrix<int>()(0, count_dnn) = 0;
+    //  label_perEVT.matrix<int>()(0, count_dnn) = 0;
+    //  norm.matrix<float>()(0, count_dnn) = float(1);
+    //count_dnn_muon++;
+    count_dnn++;
+
+    //  std::cout << "step2 " << count_dnn  << "/" << numberofDNN << std::endl;
+
+
+    
+    //  pfcollection.push_back(pf);
+    //  pfcollection_id.push_back(idx);
+    //  reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
+    //  d.push_back(tt_track);
+    //  mypvassociation.push_back(pf.pvAssociationQuality());
+    //  mydoca.push_back(pfcands[ic].doca);
+      }
+    }
+    
+    //    std::cout << "step3 " << count_dnn  << "/" << numberofDNN << std::endl;
+      
+    for(int ic=count_dnn; ic < numberofDNN; ic++){
+      
+      data.tensor<float, 3>()(0, ic, 0) = 0;
+      data.tensor<float, 3>()(0, ic, 1) = 0;
+      data.tensor<float, 3>()(0, ic, 2) = 0;
+      data.tensor<float, 3>()(0, ic, 3) = 0;
+      data.tensor<float, 3>()(0, ic, 4) = 0;
+      data.tensor<float, 3>()(0, ic, 5) = 0;
+      data.tensor<float, 3>()(0, ic, 6) = 0;
+      data.tensor<float, 3>()(0, ic, 7) = 0;
+      data.tensor<float, 3>()(0, ic, 8) = 0;
+      data.tensor<float, 3>()(0, ic, 9) = 0;
+      data.tensor<float, 3>()(0, ic, 10) = 0;
+      data.tensor<float, 3>()(0, ic, 11) = 0;
+      data.tensor<float, 3>()(0, ic, 12) = 0;
+    
+
+      label.matrix<int>()(0, ic) = 0;
+      //      label.matrix<int>()(0, ic) = 0;
+      //      label_perEVT.matrix<int>()(0, ic) = 0;
+      //      std::cout << "step4 " << ic  << "/" << numberofDNN << std::endl;
     }
 
-    //sorting by distance to the vertex
-    sort(pfcands.begin(), pfcands.end());
 
-    // filling information in for evaluation
+    isTraining.scalar<bool>()() = false;
 
-    //      for(int imu = 0; imu < (int)muoncollection.size() && imu<50; imu++){
-    //  const pat::Muon mu = muoncollection[imu];
-    //
-    //
-    //      }
+    std::vector<tensorflow::Tensor> outputs_perPF;
+    //std::vector<tensorflow::Tensor> outputs_perEVT_mc;
+    //std::vector<tensorflow::Tensor> outputs_perEVT_data;
 
-    for(size_t ic = 0; ic < pfcands.size(); ic++)
+    std::cout << "Data shape: " << data.DebugString() << std::endl; 
+    std::cout << "Label shape: " << label.DebugString() << std::endl; 
+
+    tensorflow::run(session, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
+    //tensorflow::run(session_perEVT_mc, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_mc);
+    //tensorflow::run(session_perEVT_data, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_data);
+
+    std::cout << "DNN: After running" << std::endl; 
+
+        std::cout << outputs_perPF.at(0).DebugString() << std::endl;
+    //    std::cout << outputs_perEVT_mc[0].DebugString() << std::endl;
+    //    std::cout << outputs_perEVT_data[0].DebugString() << std::endl;
+      
+    auto finalOutputTensor_perPF = outputs_perPF.at(0).tensor<float, 3>();
+    //auto finalOutputTensor_perEVT_mc = outputs_perEVT_mc[0].tensor<float, 2>();
+    //auto finalOutputTensor_perEVT_data = outputs_perEVT_data[0].tensor<float, 2>();
+
+    std::cout << "DNN: After result assignment" << std::endl; 
+
+    std::cout << "TrackCollection sizes: " << trackcollection.size() << ", " << count_dnn << std::endl; 
+
+
+    for(int i=0; i < numPFtoConsider; i++)
     {
-        Int_t idx = pfcands[ic].cand_idx;
+      int ic = count_dnn + i; 
+      std::cout << "Index values: " << i << ", " << ic << std::endl; 
+      assert(i <= min(static_cast<int>(trackcollection.size()), 12)); 
+      assert(i >= 0); 
+      assert(ic = i+2); 
 
-        pat::PackedCandidate pf = (*packedpfcandidates_)[idx];
+      PiTrackCandidate& modifiablecand = trackcollection[i]; 
+      //      std::cout << "check: " << ic << " " <<finalOutputTensor_perPF(0, ic, 1) << std::endl;
+      std::cout << "Tensor components: " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 3) << ", " << finalOutputTensor_perPF(0, ic, 4) << " " << std::endl; 
+      std::cout << "TF data type: " << typeid(finalOutputTensor_perPF(0, ic, 1)).name() << std::endl; 
 
-  //    std::cout << "CHECK2: " <<count_dnn<< " " << pfcands[ic].cand_absdz <<std::endl;
-
-        if(count_dnn < 50)
-        {
-           data.tensor<float, 3>()(0, count_dnn, 0) = pf.eta();
-           data.tensor<float, 3>()(0, count_dnn, 1) = pf.phi();
-           data.tensor<float, 3>()(0, count_dnn, 2) = TMath::Log(pf.pt());
-           data.tensor<float, 3>()(0, count_dnn, 3) = TMath::Log(pf.energy());
-           data.tensor<float, 3>()(0, count_dnn, 4) = pf.charge();
-           data.tensor<float, 3>()(0, count_dnn, 5) = TMath::Abs(muonVertex.position().z() - pf.pseudoTrack().vz());
-           data.tensor<float, 3>()(0, count_dnn, 6) = TMath::Sqrt( TMath::Power((muonVertex.position().x() - pf.pseudoTrack().vx()), 2) + TMath::Power((muonVertex.position().y() - pf.pseudoTrack().vy()), 2));
-           data.tensor<float, 3>()(0, count_dnn, 7) = pf.isGlobalMuon();
-
-           label.matrix<int>()(0, count_dnn) = 0;
-           norm.matrix<float>()(0, count_dnn) = float(1);
-           count_dnn++;
-
-           pfcollection.push_back(pf);
-           reco::TransientTrack  tt_track = (*builder).build(pf.pseudoTrack());
-           mytracks.push_back(tt_track);
-
-        }
-
+      modifiablecand.dnn = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1));
+      modifiablecand.dnn_1prong = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 2));
+      modifiablecand.dnn_otherB = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 3));
+      modifiablecand.dnn_pu = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 4));
 
     }
 
-
-    for(int ic=count_dnn; ic<50; ic++)
-    {
-  //    std::cout << "CHECK3: " <<ic<< std::endl;
-        data.tensor<float, 3>()(0, ic, 0) = 0;
-        data.tensor<float, 3>()(0, ic, 1) = 0;
-        data.tensor<float, 3>()(0, ic, 2) = 0;
-        data.tensor<float, 3>()(0, ic, 3) = 0;
-        data.tensor<float, 3>()(0, ic, 4) = 0;
-        data.tensor<float, 3>()(0, ic, 5) = 0;
-        data.tensor<float, 3>()(0, ic, 6) = 0;
-        data.tensor<float, 3>()(0, ic, 7) = 0;
-
-        label.matrix<int>()(0, ic) = 0;
-        norm.matrix<float>()(0, ic) = float(1);
-
-    }
-
-
-    add_global.matrix<float>()(0, 0) = float(count_dnn_muon); // Number of muons around 0.5 cm from PV
-    add_global.matrix<float>()(0, 1) = float(count_dnn/100); //Number of charged pf candidates around 0.5 cm from PV
-    isTraining.scalar<bool>()() = false; //Number of charged pf candidates around 0.5 cm from PV
-
-
-    std::vector<tensorflow::Tensor> outputs;
-    tensorflow::run(session, {{ "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", add_global } , {"Placeholder_3:0", isTraining}, {"Placeholder_4:0", norm}}, { "Reshape_13:0" }, &outputs);
-
-    auto finalOutputTensor = outputs[0].tensor<float, 3>();
-
-//      std::cout << "bg:" << finalOutputTensor(0, 0, 0) << std::endl;
-//      std::cout << "count_muon, count_dnn = " << count_dnn_muon << " " << count_dnn << std::endl;
-
-    for(int ic=count_dnn_muon; ic<count_dnn; ic++)
-    {
-  //    std::cout << "pf dnn = " << ic << " " << finalOutputTensor(0, ic, 0) << " " << finalOutputTensor(0, ic, 1) << std::endl;
-        mydnn.push_back(finalOutputTensor(0, ic, 1));
-    }
-
-
-
-
-
-
-    /////////////////////////////////
-    /////////////////////////////////
-
-
-    //      std::vector<Int_t> dnnidx;
-    //      std::vector<Float_t> dnnval;
-    //
-    //      if(pfcollection_pre.size()>=1){
-    //  dnnidx = DNNidx[std::make_tuple((Int_t)event.id().event(), (Float_t)pfcollection_pre[0].pt(), (Float_t)pfcollection_pre[0].eta(), (Float_t)pfcollection_pre[0].phi())];
-    //  dnnval = DNNval[std::make_tuple((Int_t)event.id().event(), (Float_t)pfcollection_pre[0].pt(), (Float_t)pfcollection_pre[0].eta(), (Float_t)pfcollection_pre[0].phi())];
-    //  std::cout << "check:" << (Int_t)event.id().event() << " " << (Float_t)pfcollection_pre[0].pt() << " " <<  (Float_t)pfcollection_pre[0].eta() << " " << (Float_t)pfcollection_pre[0].phi() << " " << dnnidx.size() << " " << dnnval.size() << std::endl;
-    //      }
-    //
-    //      for(unsigned int idx=0; idx < dnnidx.size(); idx++){
-    //  Int_t dnn_idx = dnnidx[idx];
-    //  Float_t dnn_val = dnnval[idx];
-    //  //  if(iii==-1) continue;
-    //
-    //  std::cout << dnn_idx << " " << dnn_val << std::endl;
-    //  //  std::cout << iii << " " << std::endl;
-    //
-    //  const pat::PackedCandidate prefilter_pf = (*packedpfcandidates_)[dnn_idx];
-    //  //  if(prefilter_pf.pt() < 0.5) continue;
-    //  //  if(!prefilter_pf.hasTrackDetails()) continue;
-    //
-    //  //  std::cout << "\t found list but removed due to no track details ..." << iii << " " << prefilter_pf.hasTrack Details()<< std::endl;
-    //
-    //
-    //  Float_t precut_dz = prefilter_pf.vz() - muonVertex.position().z();
-    //  if(TMath::Abs(precut_dz) > dzThres) continue;
-    //
-    //  Bool_t hpflag = prefilter_pf.trackHighPurity();
-    //  if(!hpflag) continue;
-    //
-    //  //  if(prefilter_pf.pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-    //  //  if(prefilter_pf.pseudoTrack().normalizedChi2() > 100) continue;
-    //
-    //  //  if(TMath::Abs(pf.pdgId())!=211) continue;
-    //
-    //  if(TMath::Abs(prefilter_pf.eta()) > 2.3) continue;
-    //
-    //  //  pfcollection.push_back(prefilter_pf);
-    //  reco::TransientTrack  tt_track = (*builder).build(prefilter_pf.pseudoTrack());
-    //  mytracks.push_back(tt_track);
-    //  mydnn.push_back(dnn_val);
-    //
-    //      }
-
-    /////////////////////////////////
-    /////////////////////////////////
-
-    //return pfcollection; 
     return; 
 
 }
@@ -1624,6 +1711,12 @@ TLorentzVector BsDstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLoren
 std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     gps.clear(); 
+
+    if (trackcandidates.size() < 3) 
+    {
+    	std::cerr << "WARNING: less than 3 tracks provided to reconstrucTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
+    	return std::vector<taucand>(); 
+    }
 
     //Int_t npf_before_dnn = 0;
 
@@ -1844,6 +1937,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     // Start the tau reconstruction so to say 
     std::vector<std::pair<taucand, bool>> cands; 
     std::vector<taucand> finalcands; 
+    Float_t dnn1 = -1, dnn2 = -1, dnn3 = -1; 
+
+    std::cout << "DNN: Before tau loop" << std::endl; 
 
     for(int iii = 0; iii < numOfch; iii ++)
     {
@@ -1851,32 +1947,39 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
         const pat::PackedCandidate &pf1 = *(trackcandidates.at(iii).pf());
 
-        if(useDNN_==true && mydnn[iii] < c_dnn) continue;
+        if(useDNN_==true && trackcandidates.at(iii).dnn < c_dnn) continue;
+        if (useDNN_==true) dnn1 = trackcandidates.at(iii).dnn; 
         npf_after_dnn++;
 
         //      const reco::Track pf1_track = pf1.pseudoTrack();
 
         for(int jjj = iii+1; jjj < numOfch; jjj ++)
         {
+        	std::cout << "DNN: Inside second tau loop" << std::endl; 
+
             if(jjj==kidx || jjj==pidx || jjj==sidx) continue;
 
             const pat::PackedCandidate &pf2 = *(trackcandidates.at(jjj).pf());
-            if(useDNN_==true && mydnn[jjj] < c_dnn) continue;
+            if(useDNN_==true && trackcandidates.at(jjj).dnn < c_dnn) continue;
+            if (useDNN_==true) dnn2 = trackcandidates.at(jjj).dnn; 
             //  const reco::Track pf2_track = pf2.pseudoTrack();
 
             for(int kkk = jjj+1; kkk < numOfch; kkk ++)
             {
+            	std::cout << "DNN: Inside third tau loop" << std::endl; 
+
                 if(kkk==kidx || kkk==pidx || kkk==sidx) continue;
 
                 const pat::PackedCandidate &pf3 = *(trackcandidates.at(kkk).pf());
-                if(useDNN_==true && mydnn[kkk] < c_dnn) continue;
+                if(useDNN_==true && trackcandidates.at(kkk).dnn < c_dnn) continue;
+                if (useDNN_==true) dnn3 = trackcandidates.at(kkk).dnn; 
 
            //     const reco::Track pf3_track = pf3.pseudoTrack();
 
 
                 Int_t tau_charge = pf1.charge() + pf2.charge() + pf3.charge();
 
-                if(TMath::Abs(tau_charge)!=1) continue;
+                if (TMath::Abs(tau_charge)!=fTauCharge) continue; 
 
 
                 TLorentzVector tlv_pion1;
@@ -2150,7 +2253,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Float_t sumofdnn = -1;
                 if(useDNN_)
                 {
-                    sumofdnn = mydnn[iii] + mydnn[jjj] + mydnn[kkk];
+                    sumofdnn = trackcandidates.at(iii).dnn + trackcandidates.at(jjj).dnn + trackcandidates.at(kkk).dnn;
                //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
                 }
 
@@ -2193,9 +2296,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Int_t) pid,
                     (Float_t) matched_gentaupt,
                     (Float_t) sumofdnn,
-                    (Float_t) -1., //mydnn[iii],
-                    (Float_t) -1., //mydnn[jjj],
-                    (Float_t) -1., //mydnn[kkk],
+                    (Float_t) dnn1, //mydnn[iii],
+                    (Float_t) dnn2, //mydnn[jjj],
+                    (Float_t) dnn3, //mydnn[kkk],
                     (Float_t) TMath::Prob(bc_vertex->chiSquared(), bc_vertex->degreesOfFreedom()),
                     (Float_t) bc_vertex->vertexState().position().x(),
                     (Float_t) bc_vertex->vertexState().position().y(),
@@ -2482,6 +2585,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     Float_t ptsum = 0.;
 
+    TLorentzVector genKP4, genPiP4; 
     if(isMC) 
     {
         std::cout << "Before GenMatching. " << std::endl; 
@@ -2506,14 +2610,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         {
             return false; 
         }
-    }
     
 
     if (genB0.size() > 0) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
 
     std::cout << "New event" << std::endl; 
     // Unpacking the gen particles
-    TLorentzVector genKP4, genPiP4; 
     int validGenP4 = 0; 
     if ((genPi.size() > 0) && (genK.size() > 0)) 
     {
@@ -2559,6 +2661,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
     }
     else return false; 
+    }
 
     //nBranches_->GenMatchCutflow->Increment("D0 gen daughters"); 
 
@@ -2573,25 +2676,29 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         TLorentzVector cand; 
         cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_kaon);
-        bool isMatchedK = false, isMatchedPi = false; 
-        if ((cand.DeltaR(genKP4) < fGenMatchDrThres) && (cand.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genKP4.Pt() > fGenMatchPtRmin)) isMatchedK = true; 
-        if ((cand.DeltaR(genPiP4) < fGenMatchDrThres) && (cand.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) isMatchedPi = true; 
-        bool isMatched = (isMatchedK || isMatchedPi); 
-
-        if (isMatchedK) KaonMatched = true; 
-        if (isMatchedPi) PionMatched = true; 
-
-        if (pf->hasTrackDetails() && isMatched) 
+        
+        if (isMC) 
         {
-            std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid, highpurity, hasdetails, npixelhits, nvalidhits, chi2): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
-            << pf->pdgId() << ", " << pf->trackHighPurity() << ", " << pf->hasTrackDetails() << ", " << pf->pseudoTrack().hitPattern().numberOfValidPixelHits() << ", " << pf->pseudoTrack().hitPattern().numberOfValidHits() << ", " << pf->pseudoTrack().normalizedChi2() << ", " << (pf->pseudoTrack().normalizedChi2() < 100) << ") " 
-            << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
-        }
-        else if (isMatched) 
-        {
-            std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
-            << pf->pdgId() << ") " 
-            << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
+            bool isMatchedK = false, isMatchedPi = false; 
+            if ((cand.DeltaR(genKP4) < fGenMatchDrThres) && (cand.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genKP4.Pt() > fGenMatchPtRmin)) isMatchedK = true; 
+            if ((cand.DeltaR(genPiP4) < fGenMatchDrThres) && (cand.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) isMatchedPi = true; 
+            bool isMatched = (isMatchedK || isMatchedPi); 
+
+            if (isMatchedK) KaonMatched = true; 
+            if (isMatchedPi) PionMatched = true; 
+
+            if (pf->hasTrackDetails() && isMatched) 
+            {
+                std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid, highpurity, hasdetails, npixelhits, nvalidhits, chi2): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
+                << pf->pdgId() << ", " << pf->trackHighPurity() << ", " << pf->hasTrackDetails() << ", " << pf->pseudoTrack().hitPattern().numberOfValidPixelHits() << ", " << pf->pseudoTrack().hitPattern().numberOfValidHits() << ", " << pf->pseudoTrack().normalizedChi2() << ", " << (pf->pseudoTrack().normalizedChi2() < 100) << ") " 
+                << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
+            }
+            else if (isMatched) 
+            {
+                std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
+                << pf->pdgId() << ") " 
+                << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
+            }
         }
 
         // Quality cuts 
@@ -2634,6 +2741,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator); 
 
+    std::cout << "Number of D0 candidates: " << D0cands.size() << std::endl; 
+
     
 
     if(D0cands.empty()) return false;
@@ -2669,6 +2778,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     //Int_t qk = Dstarcand.D0.qk;
     //Int_t qp = Dstarcand.D0.qp;
     //D0Candidate D0cand = Dstarcand.D0; 
+
+    std::cout << "Number of Dstar candidates: " << Dstarcands.size() << std::endl; 
 
     
 
@@ -2817,6 +2928,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->track_pre_multiplicity = tracksprefiltered.size(); 
     nBranches_->track_multiplicity = trackscollection.size(); 
 
+    if (useDNN_) filterPFcandidatesDNN(trackscandcollection, Dstarcand); 
+
+    std::cout << "After DNN preselection. " << std::endl; 
+
     std::vector<bool> matched(trackscollection.size(), false); 
 
 
@@ -2858,6 +2973,18 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     if(cands.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
+
+    std::cout << "Dstar charge: " << Dstarcand.qsp << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
+
+    if (wrongSign && (Dstarcand.qsp*cands.at(0).cand_tau_charge < 0)) 
+    {
+        assert(!isMC); 
+        return false; 
+    }
+    else if (!wrongSign && (Dstarcand.qsp*cands.at(0).cand_tau_charge > 0)) 
+    {
+        return false; 
+    }
 
     nBranches_->cutflow->Increment("Tau reco"); 
 
@@ -3020,7 +3147,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_B_fl3d.push_back(cands[ic].cand_b_fl3d);
 		nBranches_->BsDstarTauNu_B_alpha.push_back(cands[ic].cand_b_alpha);
 
-        assert(genB0.size() == 1); 
+        if (isMC) assert(genB0.size() == 1); 
 
         for (unsigned int i=0; i<genB0.size(); i++) 
         {
@@ -3110,6 +3237,25 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
 
+	}
+
+	for (unsigned int it=0; it<trackscandcollection.size(); it++) 
+	{
+		const PiTrackCandidate& cand = trackscandcollection.at(it); 
+		if ((static_cast<int>(it) < numberofDNN) && useDNN_) 
+		{
+			nBranches_->pfPi_dnn.push_back(cand.dnn); 
+			nBranches_->pfPi_dnn_1prong.push_back(cand.dnn_1prong); 
+			nBranches_->pfPi_dnn_otherB.push_back(cand.dnn_otherB); 
+			nBranches_->pfPi_dnn_pu.push_back(cand.dnn_pu); 
+		}
+		else 
+		{
+			nBranches_->pfPi_dnn.push_back(-1); 
+			nBranches_->pfPi_dnn_1prong.push_back(-1); 
+			nBranches_->pfPi_dnn_otherB.push_back(-1); 
+			nBranches_->pfPi_dnn_pu.push_back(-1); 
+		}
 	}
 
 
