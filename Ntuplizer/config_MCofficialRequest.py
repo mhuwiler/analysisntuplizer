@@ -88,9 +88,10 @@ import FirstProductionB0bar
 import ProductionOfficialRequestSample
 import ProductionOfficialReleaseAndSample
 import ProductionDstarDsFirstSample
+import Catalogue
 #import BsTauTauMCfiles
 
-files = ProductionDstarDsFirstSample.FILES # Setting multiple times actually appends to options 
+files = Catalogue.SignalSampleRelease # Setting multiple times actually appends to options 
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample
