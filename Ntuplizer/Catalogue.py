@@ -29,9 +29,9 @@ SignalB0bar = FirstProductionB0bar.FILES
 
 import ProductionOfficialRequestSample
 import ProductionOfficialReleaseAndSample
-SignalSampleRelease = Sample(ProductionOfficialReleaseAndSample.FILES)
+SignalSampleRelease = ProductionOfficialReleaseAndSample.FILES
 
-SignalInclusive = SignalSampleRelease+Sample(ProductionOfficialRequestSample.FILES)
+SignalInclusive = SignalSampleRelease+ProductionOfficialRequestSample.FILES
 
 # Backgroundproductions
 import ProductionDstarDsFirstSample
