@@ -56,7 +56,7 @@ from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
 config["RUNONMC"] = False
 config["USEDNN"] = True
-config["wrongSign"] = True
+config["wrongSign"] = False
 
 # change from its original value
 #config["DZCUT"] = 0.25
@@ -87,9 +87,10 @@ import BtoDstarTauNuMCfilesSecondLarge
 import FirstProductionB0bar
 import ProductionOfficialRequestSample
 import ProductionOfficialReleaseAndSample
+import ProductionDstarDsFirstSample
 #import BsTauTauMCfiles
 
-files = ProductionOfficialReleaseAndSample.FILES # Setting multiple times actually appends to options 
+files = ProductionDstarDsFirstSample.FILES # Setting multiple times actually appends to options 
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample
