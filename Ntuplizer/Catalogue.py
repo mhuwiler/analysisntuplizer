@@ -29,9 +29,12 @@ SignalB0bar = FirstProductionB0bar.FILES
 
 import ProductionOfficialRequestSample
 import ProductionOfficialReleaseAndSample
-SignalSampleRelease = ProductionOfficialReleaseAndSample.FILES
+import ProductionSignalStefanosNo1
+import ProductionOfficialReleaseAndSample_No2
+import ProductionOfficialReleaseAndSample_small_1
+SignalSampleRelease = ProductionOfficialReleaseAndSample.FILES + ProductionSignalStefanosNo1.FILES + ProductionOfficialReleaseAndSample_No2.FILES + ProductionOfficialReleaseAndSample_small_1.FILES
 
-SignalInclusive = SignalSampleRelease+ProductionOfficialRequestSample.FILES
+SignalInclusive = SignalSampleRelease + ProductionOfficialRequestSample.FILES
 
 # Backgroundproductions
 import ProductionDstarDsFirstSample
