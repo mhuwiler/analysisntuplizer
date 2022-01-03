@@ -1,10 +1,10 @@
 #! /bin/bash
 # This is my batch script
-#SBATCH --mem=2400
+#SBATCH --mem=1000
 #SBATCH --account=t3
-#SBATCH --cpus-per-task=4
-#SBATCH --time=12:00:00
-#SBATCH --partition=standard
+#SBATCH --cpus-per-task=1
+#SBATCH --time=1:00:00
+#SBATCH --partition=short
 
 # now start our executable
 RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)

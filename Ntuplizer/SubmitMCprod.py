@@ -57,9 +57,9 @@ if __name__ == "__main__":
 
 	options = parser.parse_args()
 
-	numjobs = 50
+	numjobs = 10000
 
-	prodname = "ProductionBkgDstarDsFirst"
+	prodname = "ProductionCheckEventsInFiles"
 
 	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
