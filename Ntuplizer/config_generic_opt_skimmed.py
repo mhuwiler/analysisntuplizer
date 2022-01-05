@@ -85,6 +85,7 @@ import ProductionOfficialReleaseAndSample
 #import BsTauTauMCfiles
 import BParkingFiles
 import BParkingTestFiles
+import BParkingFilesSmall
 
 localfiles = [
  "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/4682963C-2EFF-FF4D-B234-8ED5973F70E4.root",
@@ -94,7 +95,7 @@ localfiles = [
 "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/676DCCFA-4D23-364B-9AA5-1753F3BA1957.root",
 ]
 
-files = BParkingTestFiles.FILES # Setting multiple times actually appends to options 
+files = BParkingFilesSmall.FILES # Setting multiple times actually appends to options 
 
 print "Files: {}".format(files)
 print "Min, max: {}, {}".format(options.min, options.max)
