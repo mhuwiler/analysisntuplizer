@@ -54,7 +54,7 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
-config["RUNONMC"] = False
+config["RUNONMC"] = True
 config["USEDNN"] = True
 config["wrongSign"] = False
 
@@ -91,7 +91,7 @@ import ProductionDstarDsFirstSample
 import Catalogue
 #import BsTauTauMCfiles
 
-files = Catalogue.SignalSampleRelease # Setting multiple times actually appends to options 
+files = Catalogue.SignalOfficialProd # Setting multiple times actually appends to options 
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample

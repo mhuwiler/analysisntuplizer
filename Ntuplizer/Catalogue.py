@@ -32,9 +32,12 @@ import ProductionOfficialReleaseAndSample
 import ProductionSignalStefanosNo1
 import ProductionOfficialReleaseAndSample_No2
 import ProductionOfficialReleaseAndSample_small_1
+import OfficialRequest
 SignalSampleRelease = ProductionOfficialReleaseAndSample.FILES + ProductionSignalStefanosNo1.FILES + ProductionOfficialReleaseAndSample_No2.FILES + ProductionOfficialReleaseAndSample_small_1.FILES
 
-SignalInclusive = SignalSampleRelease + ProductionOfficialRequestSample.FILES
+SignalOfficialProd = OfficialRequest.FILES
+
+SignalInclusive = SignalOfficialProd + SignalSampleRelease + ProductionOfficialRequestSample.FILES
 
 # Backgroundproductions
 import ProductionDstarDsFirstSample
