@@ -25,7 +25,7 @@ def getOptions() :
     parser.add_option("-l", "--luminosity", dest="luminosity",
         help=("Splitting job by lumi sections or by files"),
         metavar="luminosity")
-    parser.add_option("-D", "--isData", dest="isData",
+    parser.add_option("--isData", dest="isData", action="store_true", default=False, 
         help=("If is data saving the run period in the name"),
         metavar="isData")
     parser.add_option('--runUpToEarlyF', dest='runUpToEarlyF',
@@ -42,9 +42,6 @@ def getOptions() :
         parser.error(usage)
     if options.luminosity == None:
         options.luminosity = False
-   
-    if options.isData == None:
-        options.isData = False
    
 
 
@@ -76,7 +73,8 @@ def main():
     config.JobType.allowUndistributedCMSSW = True
     config.JobType.sendExternalFolder = True
     config.JobType.numCores = 4
-    mempecore = 2200
+    mempercore = 2200
+    config.JobType.maxMemoryMB = config.JobType.numCores*mempercore
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
@@ -103,7 +101,7 @@ def main():
 
     config.Data.publication = False
     #config.Data.outLFNDirBase = '/store/user/cgalloni/Ntuple_2017_94v2_preliminary'
-    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground'
+    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission' #/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground
     #config.Data.outLFNDirBase = '/pnfs/psi.ch/cms/trivcat/store/t3groups/uniz-higgs/Fall17'
 
     config.section_("Site")
@@ -143,7 +141,7 @@ def main():
         outputDatasetTag=""
 
         #config.General.requestName=  ptbin + (("_"+cond)if options.isData else "")  + options.string_to_add
-        requestName_string =  ptbin + (("_"+cond)if options.isData else "")  + options.string_to_add
+        requestName_string =  ptbin + (("_"+cond) if options.isData else "")  + "_" + options.string_to_add
         if "RunIIFall17MiniAOD" in requestName_string : requestName_string=requestName_string.replace("RunIIFall17MiniAOD","")
         if "realistic" in requestName_string : requestName_string=requestName_string.replace("_realistic","")
        
