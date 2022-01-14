@@ -91,7 +91,7 @@ import ProductionDstarDsFirstSample
 import Catalogue
 #import BsTauTauMCfiles
 
-files = Catalogue.SignalOfficialProd # Setting multiple times actually appends to options 
+files = Catalogue.SignalOfficialProdSample # Setting multiple times actually appends to options 
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample
@@ -100,10 +100,10 @@ else:
   if not ((options.min == -999) or (options.max == -999)): 
     numfiles = len(files)
     assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
-    maxidx = options.max if (options.max < numfiles) else numfiles
+    maxidx = options.max+1 if (options.max+1 < numfiles) else numfiles # Last value in range not visited
     print "Runing on files {} to {}.".format(options.min, maxidx)
     #if (options.min == maxidx): maxidx+=1 # Dirty hack to fix single file case 
-    options.inputFiles = [files[i] for i in range(options.min, maxidx+1)]
+    options.inputFiles = [files[i] for i in range(options.min, maxidx)]
     options.N = -1
     #print options.inputFiles 
 
