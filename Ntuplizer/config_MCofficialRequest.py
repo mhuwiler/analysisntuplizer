@@ -102,8 +102,8 @@ else:
     assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
     maxidx = options.max if (options.max < numfiles) else numfiles
     print "Runing on files {} to {}.".format(options.min, maxidx)
-    if (options.min == maxidx): maxidx+=1 # Dirty hack to fix single file case 
-    options.inputFiles = [files[i] for i in range(options.min, maxidx)]
+    #if (options.min == maxidx): maxidx+=1 # Dirty hack to fix single file case 
+    options.inputFiles = [files[i] for i in range(options.min, maxidx+1)]
     options.N = -1
     #print options.inputFiles 
 
