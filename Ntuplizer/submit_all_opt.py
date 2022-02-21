@@ -73,8 +73,9 @@ def main():
     config.JobType.allowUndistributedCMSSW = True
     config.JobType.sendExternalFolder = True
     config.JobType.numCores = 4
-    mempercore = 2200
+    mempercore = 2500
     config.JobType.maxMemoryMB = config.JobType.numCores*mempercore
+    config.JobType.maxJobRuntimeMin = 2700
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
@@ -92,11 +93,14 @@ def main():
     print "1)options.luminosity ", options.luminosity
 
     if options.luminosity :
-        config.Data.splitting = 'Automatic' #'EventAwareLumiBased' #LumiBased'
+        config.Data.splitting = 'LumiBased' #Automatic' #'EventAwareLumiBased' #LumiBased'
         #config.Data.unitsPerJob = #10000#25
     else:
         config.Data.splitting = 'FileBased'
         config.Data.unitsPerJob = 10
+
+    config.Data.splitting = 'LumiBased'
+    config.Data.unitsPerJob = 3 #10 Lowest: 3 (otherwise too many jobs)
     
 
     config.Data.publication = False
