@@ -59,12 +59,14 @@ if __name__ == "__main__":
 
 	numjobs = 50
 
-	prodname = "ProductionBkgDstarDsFirst"
+	prodname = "MCPrivateProd"
 
 	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
 
 	chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
+
+	chunksize = 200
 
 	print chunksize
 
