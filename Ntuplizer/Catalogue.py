@@ -42,6 +42,16 @@ SignalInclusive = SignalOfficialProd + SignalSampleRelease + ProductionOfficialR
 
 SignalOfficialProdSample = OfficialRequestSmall.FILES
 
+# Feb 2022 private production campaign 
+import MCprod.PrivateProdMH1 as pp1
+import MCprod.PrivateProdMH2_newfilter as pp2
+import MCprod.PrivateProdSL1 as pp3
+import MCprod.PrivateProdSA1 as pp4
+import MCprod.PrivateProdSA2 as pp5
+import MCprod.PrivateProdLN1 as pp6
+
+PrivateProd = pp1.FILES + pp2.FILES + pp3.FILES + pp4.FILES + pp5.FILES + pp6.FILES
+
 # Backgroundproductions
 import ProductionDstarDsFirstSample
 BackgroundDsDstar = ProductionDstarDsFirstSample.FILES
