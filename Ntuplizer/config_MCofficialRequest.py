@@ -91,7 +91,7 @@ import ProductionDstarDsFirstSample
 import Catalogue
 #import BsTauTauMCfiles
 
-files = Catalogue.PrivateProd # Setting multiple times actually appends to options 
+files = Catalogue.SignalOldSample # Setting multiple times actually appends to options 
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample

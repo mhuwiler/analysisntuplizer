@@ -36,6 +36,8 @@ import OfficialRequest
 import OfficialRequestSmall # First 10 files from OfficialRequest.py
 SignalSampleRelease = ProductionOfficialReleaseAndSample.FILES + ProductionSignalStefanosNo1.FILES + ProductionOfficialReleaseAndSample_No2.FILES + ProductionOfficialReleaseAndSample_small_1.FILES
 
+SignalOldSample = ProductionOfficialReleaseAndSample.FILES
+
 SignalOfficialProd = OfficialRequest.FILES
 
 SignalInclusive = SignalOfficialProd + SignalSampleRelease + ProductionOfficialRequestSample.FILES
