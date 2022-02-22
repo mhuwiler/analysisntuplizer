@@ -1179,6 +1179,16 @@ public:
   std::vector<float>                BsDstarTauNu_pi_charge;
   std::vector<float>                BsDstarTauNu_spi_charge;
 
+  std::vector<float> BsDstarTauNu_gen_K_pt; 
+  std::vector<float> BsDstarTauNu_gen_K_eta; 
+  std::vector<float> BsDstarTauNu_gen_K_phi; 
+  std::vector<float> BsDstarTauNu_gen_pi_pt; 
+  std::vector<float> BsDstarTauNu_gen_pi_eta; 
+  std::vector<float> BsDstarTauNu_gen_pi_phi; 
+  std::vector<float> BsDstarTauNu_gen_pis_pt; 
+  std::vector<float> BsDstarTauNu_gen_pis_eta; 
+  std::vector<float> BsDstarTauNu_gen_pis_phi; 
+
   std::vector<float>                BsDstarTauNu_D0_pt      ;
   std::vector<float>                BsDstarTauNu_D0_eta     ;
   std::vector<float>                BsDstarTauNu_D0_phi     ;

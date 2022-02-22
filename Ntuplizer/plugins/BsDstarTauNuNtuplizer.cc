@@ -685,7 +685,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 }
 
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
 {
     // Constructing the D0 candidate
 
@@ -707,7 +707,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         if ((genPi.size() > 0) || (genK.size() > 0)) 
         {
             assert((genPi.size() == 1) && (genK.size()==1)); 
-            for (size_t m=0; m<genPi.size(); m++) 
+            for (size_t m=0; m<genPi.size(); m++) // TODO: fix this, we do not want to mix decays 
             {
                 const reco::GenParticle* genparticle = genPi.at(m); 
                 if (TMath::Abs(genparticle->pdgId()) == 321) 
@@ -1018,6 +1018,13 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                     if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
 
+                    if (genmatched) // Filling the vector of matched gen particles 
+                    {
+                        genVectorsMatched.insert(std::make_pair("K", genKP4)); 
+                        genVectorsMatched.insert(std::make_pair("pi", genPiP4)); 
+                    }
+
+
                     if (isMC) {
                         matchtable.push_back(std::pair<double, bool>(D0cand.pt, genmatched)); 
                         D0cand.genmatched = genmatched; 
@@ -1126,7 +1133,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 }
 
 
-std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
 {
     DstarCandidate myCand; 
     std::vector<DstarCandidate> cands;
@@ -1299,7 +1306,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             if (vertexFitError) 
             {
                 // Fill some histograms
-                nBranches_->histDstarVtxPisPt->Fill(pf->pt()); 
+                nBranches_->histDstarVtxPisPt->Fill(pf->pt()); // TODO: make these quantities a branch 
                 nBranches_->histDstarVtxPisEta->Fill(pf->eta()); 
                 nBranches_->histDstarVtxPisPhi->Fill(pf->phi()); 
                 nBranches_->histDstarVtxPisDz->Fill(precut_dz); 
@@ -1386,7 +1393,11 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
                 //nBranches_->GenMatchCutflow->Increment("pis gen matched"); 
             }
 	    }
-        if ((myCand.pt != -1.) && myCand.genmatched) cands.push_back(myCand); 
+        if ((myCand.pt != -1.) && myCand.genmatched) 
+        {
+            cands.push_back(myCand); 
+            genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
+        }
 	}
     else 
     {
@@ -2736,7 +2747,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     
 
-    std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator); 
+    std::unordered_map<std::string, TLorentzVector> genVectorsMatched; 
+
+    std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched); 
 
     std::cout << "Number of D0 candidates: " << D0cands.size() << std::endl; 
 
@@ -2758,7 +2771,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     *
     ********************************************************************/
 
-    std::vector<DstarCandidate> Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator); 
+    std::vector<DstarCandidate> Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator, genVectorsMatched); 
     //RefCountedKinematicParticle Ds_part_rec = Dstarcand.particle;
     //RefCountedKinematicVertex Ds_vertex_rec = Dstarcand.vertex;
     //Candidate Dscand_rec = Dstarcand.candidate;
@@ -3220,6 +3233,19 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 	}
 
+    for (unsigned int i=0; i<1; i++) // TODO: hack, as of now genmatched get overwritten by last if more than one 
+    {
+        nBranches_->BsDstarTauNu_gen_K_pt.push_back(genVectorsMatched.at("K").Pt()); 
+        nBranches_->BsDstarTauNu_gen_K_eta.push_back(genVectorsMatched.at("K").Pt()); 
+        nBranches_->BsDstarTauNu_gen_K_phi.push_back(genVectorsMatched.at("K").Pt()); 
+        nBranches_->BsDstarTauNu_gen_pi_pt.push_back(genVectorsMatched.at("pi").Pt()); 
+        nBranches_->BsDstarTauNu_gen_pi_eta.push_back(genVectorsMatched.at("pi").Pt()); 
+        nBranches_->BsDstarTauNu_gen_pi_phi.push_back(genVectorsMatched.at("pi").Pt()); 
+        nBranches_->BsDstarTauNu_gen_pis_pt.push_back(genVectorsMatched.at("pis").Pt()); 
+        nBranches_->BsDstarTauNu_gen_pis_eta.push_back(genVectorsMatched.at("pis").Pt()); 
+        nBranches_->BsDstarTauNu_gen_pis_phi.push_back(genVectorsMatched.at("pis").Pt()); 
+    }
+
 	for (unsigned int it=0; it<trackscandcollection.size(); it++) 
 	{
 		const PiTrackCandidate& cand = trackscandcollection.at(it); 
@@ -3322,6 +3348,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_k_charge.push_back(Dstarcand.D0.qk);
 	nBranches_->BsDstarTauNu_pi_charge.push_back(Dstarcand.D0.qp);
 	nBranches_->BsDstarTauNu_spi_charge.push_back(Dstarcand.qsp);
+
+
 
 	/********************************************************************
 	 *
