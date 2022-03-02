@@ -180,6 +180,7 @@ public:
     //std::vector<pat::PackedCandidate> 
     void filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& Dstarcand); 
     bool genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR = -999.); 
+    std::vector<D0Candidate> reconstructGenD0Candidate(const edm::Handle<std::vector<pat::PackedCandidate> >&, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 
