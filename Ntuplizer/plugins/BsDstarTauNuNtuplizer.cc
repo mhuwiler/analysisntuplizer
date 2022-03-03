@@ -2484,6 +2484,99 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
     return candidates; 
 }
 
+std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
+{
+    std::vector<DstarCandidate> candidates; 
+    candidates.reserve(1); 
+
+    // Some checks for sizes etc. 
+    size_t genSize = genB0.size(); 
+    assert(genSize >= 1); 
+    assert(genPis.size() == genSize); 
+    assert(D0cands.size() == genSize); 
+
+    // Try and match the gen particles to tracks
+    //auto D0Cand = D0cands.at(0); 
+    TLorentzVector genPiP4, cand; 
+    edm::Ref<pat::PackedCandidateCollection> pi; 
+    genPiP4.SetPtEtaPhiM(genPi.at(0)->pt(), genPi.at(0)->eta(), genPi.at(0)->phi(), genPi.at(0)->mass()); 
+    int pidx = -1; 
+    for (unsigned int idx = 0; idx<trackcandidates->size(); idx++) 
+    {
+        auto item = trackcandidates->at(idx); 
+        //bool isPi = false; 
+        //idx++; // Before continue 
+        if(!item.hasTrackDetails()) continue; 
+        cand.SetPtEtaPhiM(item.pt(), item.eta(), item.phi(), mass_pion); 
+        if ((cand.DeltaR(genPiP4) < fGenMatchDrThres) && (cand.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
+        {
+            //isPi = true; 
+            pi = edm::Ref(trackcandidates, idx); 
+            pidx = idx; 
+        }
+    }
+
+    if ((!pi.isNull())) 
+    {
+        DstarCandidate Dstarcand;  
+        std::vector<RefCountedKinematicParticle> DstarParticles;    
+
+        reco::TransientTrack  tt_track = (*builder).build(pi->pseudoTrack());
+        DstarParticles.push_back(pFactory.particle(tt_track, pion_mass, chi, ndf, pion_sigma));
+        DstarParticles.push_back(D0cands.at(0).particle);  
+    
+        //TLorentzVector tlv_spion;
+        //tlv_spion.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass);
+       
+        //Dstarcand.vector = D0cand.vector + tlv_spion;
+        //Float_t Ds_mass = Dstarcand.mass();     
+
+        //if(!(Ds_mass < (mass_Dstar + 0.03) && Ds_mass > (mass_Dstar - 0.03))) continue; 
+
+        RefCountedKinematicTree DsTree = kpvFitter.fit(DstarParticles); 
+
+        if(DsTree->isEmpty() || !DsTree->isValid() || !DsTree->isConsistent()) return candidates;    
+
+        //creating the particle fitter
+        KinematicParticleFitter csFitter;   
+
+        // creating the constraint
+        KinematicConstraint* Ds_constraint = new MassKinematicConstraint(ds_mass, ds_sigma);
+        //the constrained fit
+        DsTree = csFitter.fit(Ds_constraint, DsTree);   
+
+        //getting the J/Psi KinematicParticle
+        DsTree->movePointerToTheTop();
+        Dstarcand.particle = DsTree->currentParticle();
+        //if(!Dstarcand.particle->currentState().isValid()) return candidates; 
+
+        Dstarcand.vertex = DsTree->currentDecayVertex();
+        //if(!Dstarcand.vertex->vertexIsValid()) return candidates;    
+
+        //if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue; 
+        Dstarcand.vtxProb = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
+
+        bool vertexFitError = Dstarcand.calculateIPvariables(extrapolator, muonVertex, nBranches_->vertexFitStats); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);   
+
+        //if(Dstarcand.fls3d < 2) return candidates;   
+
+        Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();  
+
+        //if (myCand.pt < Dstarcand.pt) 
+        {
+            Dstarcand.qsp = pi->charge(); 
+            Dstarcand.D0 = D0cands.at(0);  
+            Dstarcand.spidx = pidx; 
+            Dstarcand.sPion = pi; 
+            Dstarcand.genmatched = true; 
+
+            candidates.push_back(Dstarcand); 
+        }
+
+    }
+    return candidates; 
+}
+
 IPvariables BsDstarTauNuNtuplizer::computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     TrajectoryStateOnSurface tsos = extrapolator.extrapolate(track.impactPointState(), vertex->position()); 
@@ -2902,6 +2995,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     //D0Candidate D0cand = Dstarcand.D0; 
 
     std::cout << "Number of Dstar candidates: " << Dstarcands.size() << std::endl; 
+
+    std::vector<DstarCandidate> DstarGenCands = reconstructGenDstarCandidate(packedpfcandidates_, D0gencands, extrapolator, genVectorsMatched); 
+
+    std::cout << "Number of Dstar candidates reconstruceted and genmatched, gen and reco matched: " << Dstarcands.size() << ", " << DstarGenCands.size() << std::endl; 
 
     
 
