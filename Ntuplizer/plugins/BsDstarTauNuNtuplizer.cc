@@ -37,7 +37,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , displayMCstats(true)
     , isMC(runFlags["runOnMC"])
     , useDNN_(runFlags["useDNN"])
-    , tauonly(false)
+    , tauonly(true)
     , wrongSign(runFlags["wrongSign"])
     , dnnfile_(runStrings["dnnfile"])
 {
@@ -2390,7 +2390,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
     assert(genPi.size() == genSize); 
     assert(genPis.size() == genSize); 
     TLorentzVector genKP4, genPiP4, cand; 
-    edm::Ref<pat::PackedCandidateCollection> K, pi; 
+    edm::Ref<pat::PackedCandidateCollection> K, pi, pis; 
     genKP4.SetPtEtaPhiM(genK.at(0)->pt(), genK.at(0)->eta(), genK.at(0)->phi(), genK.at(0)->mass()); 
     genPiP4.SetPtEtaPhiM(genPi.at(0)->pt(), genPi.at(0)->eta(), genPi.at(0)->phi(), genPi.at(0)->mass()); 
     int kidx = -1, pidx = -1, idx =-1; 
@@ -2447,12 +2447,12 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         D0Candidate D0cand;
         D0Tree->movePointerToTheTop();
         D0cand.particle = D0Tree->currentParticle();
-        //if(!D0cand.particle->currentState().isValid()) return candidates;
+        if(!D0cand.particle->currentState().isValid()) return candidates;
 
         std::cout << "Passing state validity " << std::endl; 
 
         D0cand.vertex = D0Tree->currentDecayVertex();
-        //if(!D0cand.vertex->vertexIsValid()) return candidates;
+        if(!D0cand.vertex->vertexIsValid()) return candidates;
 
         std::cout << "Passing vertex validity " << std::endl; 
 
@@ -2499,7 +2499,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
     //auto D0Cand = D0cands.at(0); 
     TLorentzVector genPiP4, cand; 
     edm::Ref<pat::PackedCandidateCollection> pi; 
-    genPiP4.SetPtEtaPhiM(genPi.at(0)->pt(), genPi.at(0)->eta(), genPi.at(0)->phi(), genPi.at(0)->mass()); 
+    genPiP4.SetPtEtaPhiM(genPis.at(0)->pt(), genPis.at(0)->eta(), genPis.at(0)->phi(), genPis.at(0)->mass()); 
     int pidx = -1; 
     for (unsigned int idx = 0; idx<trackcandidates->size(); idx++) 
     {
@@ -2533,7 +2533,11 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
 
         //if(!(Ds_mass < (mass_Dstar + 0.03) && Ds_mass > (mass_Dstar - 0.03))) continue; 
 
+        std::cout << "Before fit " << std::endl; 
+
         RefCountedKinematicTree DsTree = kpvFitter.fit(DstarParticles); 
+
+        std::cout << "After fit " << std::endl; 
 
         if(DsTree->isEmpty() || !DsTree->isValid() || !DsTree->isConsistent()) return candidates;    
 
@@ -2548,7 +2552,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
         //getting the J/Psi KinematicParticle
         DsTree->movePointerToTheTop();
         Dstarcand.particle = DsTree->currentParticle();
-        //if(!Dstarcand.particle->currentState().isValid()) return candidates; 
+        if(!Dstarcand.particle->currentState().isValid()) return candidates; 
 
         Dstarcand.vertex = DsTree->currentDecayVertex();
         //if(!Dstarcand.vertex->vertexIsValid()) return candidates;    
@@ -2950,11 +2954,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched); 
 
-    std::vector<D0Candidate> D0gencands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
+    //std::vector<D0Candidate> D0gencands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
 
     if (tauonly) D0cands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
 
-    std::cout << "Number of D0 candidates reconstructed and genmatched, gen and reco matched: " << D0cands.size() << ", " << D0gencands.size() << std::endl; 
+    //std::cout << "Number of D0 candidates reconstructed and genmatched, gen and reco matched: " << D0cands.size() << ", " << D0gencands.size() << std::endl; 
 
     std::cout << "Number of D0 candidates: " << D0cands.size() << std::endl; 
 
@@ -2996,9 +3000,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::cout << "Number of Dstar candidates: " << Dstarcands.size() << std::endl; 
 
-    std::vector<DstarCandidate> DstarGenCands = reconstructGenDstarCandidate(packedpfcandidates_, D0gencands, extrapolator, genVectorsMatched); 
+    if (tauonly) Dstarcands = reconstructGenDstarCandidate(packedpfcandidates_, D0cands, extrapolator, genVectorsMatched); 
 
-    std::cout << "Number of Dstar candidates reconstruceted and genmatched, gen and reco matched: " << Dstarcands.size() << ", " << DstarGenCands.size() << std::endl; 
+    //std::cout << "Number of Dstar candidates reconstruceted and genmatched, gen and reco matched: " << Dstarcands.size() << ", " << DstarGenCands.size() << std::endl; 
 
     
 
