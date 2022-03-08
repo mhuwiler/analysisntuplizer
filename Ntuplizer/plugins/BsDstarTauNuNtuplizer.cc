@@ -2418,22 +2418,22 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
             pi = edm::Ref(trackcandidates, idx); 
             pidx = idx; 
         }
-        if ((cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) 
-        {
-            isPis = true; 
-            pis = edm::Ref(trackcandidates, idx); 
-            pisidx = idx; 
-        }
+        //if ((cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) 
+        //{
+        //    isPis = true; 
+        //    pis = edm::Ref(trackcandidates, idx); 
+        //    pisidx = idx; 
+        //}
         assert(!(isK && isPi)); 
-        assert(!(isK && isPis)); 
-        assert(!(isPi && isPis)); 
+        //assert(!(isK && isPis)); 
+        //assert(!(isPi && isPis)); 
     }
 
     std::cout << "Pi s idx: " << pisidx << std::endl; 
 
     if (!K.isNull()) std::cout << "K pt set: " << K->pt() << std::endl; 
 
-    if ((!pi.isNull()) && (!K.isNull()) && (!pis.isNull())) 
+    if ((!pi.isNull()) && (!K.isNull())) // && (!pis.isNull())
     {
         nBranches_->D0cutflow->Increment("Gen matching", 1); 
         // Try reconstructing the kinematic tree 
@@ -2442,8 +2442,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         D0Particles.push_back(pFactory.particle(tt_track, kaon_mass, chi, ndf, kaon_sigma)); 
         reco::TransientTrack  other_track = (*builder).build(K->pseudoTrack());
         D0Particles.push_back(pFactory.particle(other_track, pion_mass, chi, ndf, pion_sigma)); 
-        reco::TransientTrack  pis_track = (*builder).build(pis->pseudoTrack());
-        D0Particles.push_back(pFactory.particle(pis_track, pion_mass, chi, ndf, pion_sigma));
+        //reco::TransientTrack  pis_track = (*builder).build(pis->pseudoTrack());
+        //D0Particles.push_back(pFactory.particle(pis_track, pion_mass, chi, ndf, pion_sigma));
 
         RefCountedKinematicTree D0Tree = kpvFitter.fit(D0Particles);
 
