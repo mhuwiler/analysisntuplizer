@@ -2389,15 +2389,18 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
     assert(genK.size() == genSize); 
     assert(genPi.size() == genSize); 
     assert(genPis.size() == genSize); 
-    TLorentzVector genKP4, genPiP4, cand; 
+    TLorentzVector genKP4, genPiP4, genPisP4, cand; 
     edm::Ref<pat::PackedCandidateCollection> K, pi, pis; 
     genKP4.SetPtEtaPhiM(genK.at(0)->pt(), genK.at(0)->eta(), genK.at(0)->phi(), genK.at(0)->mass()); 
     genPiP4.SetPtEtaPhiM(genPi.at(0)->pt(), genPi.at(0)->eta(), genPi.at(0)->phi(), genPi.at(0)->mass()); 
-    int kidx = -1, pidx = -1, idx =-1; 
+    genPisP4.SetPtEtaPhiM(genPis.at(0)->pt(), genPis.at(0)->eta(), genPis.at(0)->phi(), genPis.at(0)->mass()); 
+    nBranches_->D0cutflow->Increment("Initial", 1);
+
+    int kidx = -1, pidx = -1, pisidx = -1, idx =-1; 
     for (unsigned int idx = 0; idx<trackcandidates->size(); idx++) 
     {
         auto item = trackcandidates->at(idx); 
-        bool isK = false, isPi = false; 
+        bool isK = false, isPi = false, isPis = false; 
         //idx++; // Before continue 
         if(!item.hasTrackDetails()) continue; 
         cand.SetPtEtaPhiM(item.pt(), item.eta(), item.phi(), mass_kaon); 
@@ -2415,25 +2418,40 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
             pi = edm::Ref(trackcandidates, idx); 
             pidx = idx; 
         }
+        if ((cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) 
+        {
+            isPis = true; 
+            pis = edm::Ref(trackcandidates, idx); 
+            pisidx = idx; 
+        }
         assert(!(isK && isPi)); 
+        assert(!(isK && isPis)); 
+        assert(!(isPi && isPis)); 
     }
+
+    std::cout << "Pi s idx: " << pisidx << std::endl; 
 
     if (!K.isNull()) std::cout << "K pt set: " << K->pt() << std::endl; 
 
-    if ((!pi.isNull()) && (!K.isNull())) 
+    if ((!pi.isNull()) && (!K.isNull()) && (!pis.isNull())) 
     {
+        nBranches_->D0cutflow->Increment("Gen matching", 1); 
         // Try reconstructing the kinematic tree 
         std::vector<RefCountedKinematicParticle> D0Particles;
         reco::TransientTrack  tt_track = (*builder).build(K->pseudoTrack());
         D0Particles.push_back(pFactory.particle(tt_track, kaon_mass, chi, ndf, kaon_sigma)); 
         reco::TransientTrack  other_track = (*builder).build(K->pseudoTrack());
         D0Particles.push_back(pFactory.particle(other_track, pion_mass, chi, ndf, pion_sigma)); 
+        reco::TransientTrack  pis_track = (*builder).build(pis->pseudoTrack());
+        D0Particles.push_back(pFactory.particle(pis_track, pion_mass, chi, ndf, pion_sigma));
 
         RefCountedKinematicTree D0Tree = kpvFitter.fit(D0Particles);
 
         if(D0Tree->isEmpty() || !D0Tree->isValid() || !D0Tree->isConsistent()) return candidates;
 
         std::cout << "Passing fit " << std::endl; 
+
+        nBranches_->D0cutflow->Increment("D0 kinematic fit"); 
 
         //creating the particle fitter
         KinematicParticleFitter csFitter;
@@ -2449,10 +2467,14 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         D0cand.particle = D0Tree->currentParticle();
         if(!D0cand.particle->currentState().isValid()) return candidates;
 
+        nBranches_->D0cutflow->Increment("D0 kinematic fit w. mass constraint"); 
+
         std::cout << "Passing state validity " << std::endl; 
 
         D0cand.vertex = D0Tree->currentDecayVertex();
         if(!D0cand.vertex->vertexIsValid()) return candidates;
+
+        nBranches_->D0cutflow->Increment("D0 valid vertex "); 
 
         std::cout << "Passing vertex validity " << std::endl; 
 
@@ -2501,6 +2523,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
     edm::Ref<pat::PackedCandidateCollection> pi; 
     genPiP4.SetPtEtaPhiM(genPis.at(0)->pt(), genPis.at(0)->eta(), genPis.at(0)->phi(), genPis.at(0)->mass()); 
     int pidx = -1; 
+    nBranches_->Dstarcutflow->Increment("Initial"); 
     for (unsigned int idx = 0; idx<trackcandidates->size(); idx++) 
     {
         auto item = trackcandidates->at(idx); 
@@ -2518,6 +2541,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
 
     if ((!pi.isNull())) 
     {
+        nBranches_->Dstarcutflow->Increment("Gen matching"); 
         DstarCandidate Dstarcand;  
         std::vector<RefCountedKinematicParticle> DstarParticles;    
 
@@ -2541,6 +2565,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
 
         if(DsTree->isEmpty() || !DsTree->isValid() || !DsTree->isConsistent()) return candidates;    
 
+        nBranches_->Dstarcutflow->Increment("Dstar kinematic fit"); 
+
         //creating the particle fitter
         KinematicParticleFitter csFitter;   
 
@@ -2553,6 +2579,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
         DsTree->movePointerToTheTop();
         Dstarcand.particle = DsTree->currentParticle();
         if(!Dstarcand.particle->currentState().isValid()) return candidates; 
+
+        nBranches_->Dstarcutflow->Increment("Dstar kinematic fit w. mass constraint"); 
 
         Dstarcand.vertex = DsTree->currentDecayVertex();
         //if(!Dstarcand.vertex->vertexIsValid()) return candidates;    
@@ -2952,11 +2980,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::unordered_map<std::string, TLorentzVector> genVectorsMatched; 
 
-    std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched); 
+    std::vector<D0Candidate> D0cands; 
+    if (!tauonly) D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched); 
+    else D0cands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
 
     //std::vector<D0Candidate> D0gencands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
-
-    if (tauonly) D0cands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
 
     //std::cout << "Number of D0 candidates reconstructed and genmatched, gen and reco matched: " << D0cands.size() << ", " << D0gencands.size() << std::endl; 
 
@@ -2980,7 +3008,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     *
     ********************************************************************/
 
-    std::vector<DstarCandidate> Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator, genVectorsMatched); 
+    std::vector<DstarCandidate> Dstarcands; 
+    if (!tauonly) 
+    {
+        Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator, genVectorsMatched); 
+    }
+    else 
+    {
+        Dstarcands = reconstructGenDstarCandidate(packedpfcandidates_, D0cands, extrapolator, genVectorsMatched); 
+    }
     //RefCountedKinematicParticle Ds_part_rec = Dstarcand.particle;
     //RefCountedKinematicVertex Ds_vertex_rec = Dstarcand.vertex;
     //Candidate Dscand_rec = Dstarcand.candidate;
@@ -2999,8 +3035,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     //D0Candidate D0cand = Dstarcand.D0; 
 
     std::cout << "Number of Dstar candidates: " << Dstarcands.size() << std::endl; 
-
-    if (tauonly) Dstarcands = reconstructGenDstarCandidate(packedpfcandidates_, D0cands, extrapolator, genVectorsMatched); 
 
     //std::cout << "Number of Dstar candidates reconstruceted and genmatched, gen and reco matched: " << Dstarcands.size() << ", " << DstarGenCands.size() << std::endl; 
 
