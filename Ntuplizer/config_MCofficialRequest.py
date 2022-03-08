@@ -559,6 +559,16 @@ process.TransientTrackBuilderESProducer = cms.ESProducer("TransientTrackBuilderE
     ComponentName = cms.string('TransientTrackBuilder')
 )
 
+process.load("SimGeneral.MixingModule.mixNoPU_cfi")
+process.load("SimGeneral.MixingModule.trackingTruthProducerSelection_cfi")
+process.trackingParticles.simHitCollections = cms.PSet( )
+process.mix.playback = cms.untracked.bool(True)
+process.mix.digitizers = cms.PSet(
+     mergedtruth = cms.PSet(process.trackingParticles)
+)
+for a in process.aliases: delattr(process, a)
+
+
 from Validation.Performance.IgProfInfo import customise
 customise(process)
 
@@ -575,6 +585,7 @@ if config["RUNONMC"]:
 
 
 process.p += process.ntuplizer
+process.p += process.mix
 process.p.associate(pattask)
 
 print pattask

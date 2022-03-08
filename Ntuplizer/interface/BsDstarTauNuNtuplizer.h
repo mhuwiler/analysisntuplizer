@@ -76,6 +76,7 @@
 #include "RecoVertex/KinematicFitPrimitives/interface/ParticleMass.h"
 #include "RecoVertex/KinematicFitPrimitives/interface/MultiTrackKinematicConstraint.h"
 #include "RecoVertex/KinematicFit/interface/TwoTrackMassKinematicConstraint.h"
+#include "SimDataFormats/TrackingAnalysis/interface/TrackingParticle.h"
 
 
 #include "CommonTools/Statistics/interface/ChiSquaredProbability.h"
@@ -120,6 +121,7 @@
 //};
 
 typedef std::vector<std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack> > PFtrackCollection; 
+typedef std::vector<TrackingParticle> TrackingParticleCollection;
 
 
 
@@ -136,6 +138,7 @@ public:
 		edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject, 
 		edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
 		edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
+        edm::EDGetTokenT<TrackingParticleCollection> trackingParticleToken, 
 		std::map< std::string, bool >& runFlags, 
 		std::map< std::string, double >& runValues, 
 		std::map< std::string, std::string >& runStrings, 
@@ -176,6 +179,7 @@ public:
     std::vector<DstarCandidate> reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     std::vector<taucand> reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator); 
     IPvariables computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolato); 
+    std::vector<D0Candidate> reconstructD0Candidate(const edm::Handle<reco::GenParticleCollection>& genEventContent, std::unordered_map<std::string, TLorentzVector>& genParticles); 
     //std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<PiTrackCandidate>& trackcandidates); 
     //std::vector<pat::PackedCandidate> 
     void filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& Dstarcand); 
@@ -214,6 +218,8 @@ private:
 
     KinematicParticleFactoryFromTransientTrack pFactory;
     KinematicParticleVertexFitter kpvFitter;
+
+    edm::EDGetTokenT<TrackingParticleCollection> vecTrackingParticleToken_;
 
     //AnalyticalImpactPointExtrapolator extrapolator;
 

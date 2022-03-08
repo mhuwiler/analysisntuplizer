@@ -12,6 +12,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject,
     edm::EDGetTokenT<reco::GenParticleCollection> genptoken,
     edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken,
+    edm::EDGetTokenT<TrackingParticleCollection> trackingParticleToken, 
     std::map<std::string,
     bool>& runFlags,
     std::map<std::string,
@@ -29,6 +30,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , triggerObjects_(triggerobject)
     , genParticlesToken_(genptoken)
     , genTauToken_(genttoken)
+    , vecTrackingParticleToken_(trackingParticleToken)
     , dzThres(runValues["dzcut"])
     , flightSigThres(runValues["fsigcut"])
     , c_vprob(runValues["vprobcut"])
@@ -2389,6 +2391,29 @@ IPvariables BsDstarTauNuNtuplizer::computeDoca(reco::TransientTrack& track, cons
     return IPvars; 
 }
 
+std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(const edm::Handle<reco::GenParticleCollection>& genEventContent, std::unordered_map<std::string, TLorentzVector>& genParticles) 
+{
+    std::vector<D0Candidate> collection; 
+    collection.reserve(1); 
+
+    size_t genSize = genB0.size(); 
+    assert(genSize >= 1); 
+    assert(genDstar.size() == genSize); 
+    assert(genD0.size() == genSize); 
+    assert(genK.size() == genSize); 
+    assert(genPi.size() == genSize); 
+    assert(genPis.size() == genSize); 
+    auto K = genK.at(0); 
+    auto pi = genPi.at(0); 
+
+    auto track = K->bestTrack(); 
+
+    if (!track) std::cout << "Invalid track! " << std::endl; 
+    else std::cout << "Valid track! " << std::endl; 
+
+    return collection; 
+}
+
 void BsDstarTauNuNtuplizer::resetVectors() 
 {
     vec_gentaudm.clear(); 
@@ -2749,7 +2774,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::unordered_map<std::string, TLorentzVector> genVectorsMatched; 
 
-    std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched); 
+    std::vector<D0Candidate> D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched);
+
+    std::vector<D0Candidate> otherD0cands = reconstructD0Candidate(genParticles_, genVectorsMatched); 
 
     std::cout << "Number of D0 candidates: " << D0cands.size() << std::endl; 
 

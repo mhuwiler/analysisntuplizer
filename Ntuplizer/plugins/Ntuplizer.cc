@@ -49,6 +49,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 	jetForMetCorrToken_   	    (consumes<pat::JetCollection>(iConfig.getParameter<edm::InputTag>("jetsForMetCorr"))),
 
+  vecTrackingParticleToken_(consumes<TrackingParticleCollection>(iConfig.getParameter<edm::InputTag>("trackingParticles"))), 
+
 	triggerToken_	      	    (consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("HLT"))),
 	triggerObjects_	      	    (consumes<pat::TriggerObjectStandAloneCollection>(iConfig.getParameter<edm::InputTag>("triggerobjects"))),
 	triggerPrescales_     	    (consumes<pat::PackedTriggerPrescales>(iConfig.getParameter<edm::InputTag>("triggerprescales"))),
@@ -254,6 +256,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 							 triggerObjects_,
 							 genparticleToken_,
 							 gentauToken_,
+               vecTrackingParticleToken_, 
 							 runFlags,
 							 runValues,
 							 runStrings,

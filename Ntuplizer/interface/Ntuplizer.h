@@ -22,6 +22,7 @@
 #include "SimDataFormats/GeneratorProducts/interface/LHEEventProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHERunInfoProduct.h"
 #include "GeneratorInterface/LHEInterface/interface/LHEEvent.h"
+#include "SimDataFormats/TrackingAnalysis/interface/TrackingParticle.h"
 class NtupleBranches;
 class CandidateNtuplizer;
 
@@ -92,6 +93,8 @@ private:
   edm::EDGetTokenT<double> 	    		            metSigToken_		;
   edm::EDGetTokenT<math::Error<2>::type> 	     	    metCovToken_		;
   edm::EDGetTokenT<pat::JetCollection>                      jetForMetCorrToken_ ;
+
+  edm::EDGetTokenT<TrackingParticleCollection> vecTrackingParticleToken_;
   
   edm::EDGetTokenT<edm::TriggerResults>                     triggerToken_       ;
   edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection>  triggerObjects_     ;
