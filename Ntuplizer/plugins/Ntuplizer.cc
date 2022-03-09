@@ -119,9 +119,11 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory(), true); 
 
-  nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow fr D0 genmatching", fs->getBareDirectory(), true); 
+  nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow for D0 genmatching", fs->getBareDirectory(), true); 
 
   nBranches_->vertexFitStats = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
+
+  nBranches_->Taucutflow = new CutFlow("Taucutflow", "Cut flow for tau reconstruction", fs->getBareDirectory(), true); 
 
   nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
 
@@ -312,6 +314,7 @@ Ntuplizer::~Ntuplizer()
    nBranches_->GenMatchCutflow->WriteHistogram(); 
    nBranches_->D0cutflowGenmatch->WriteHistogram(); 
    nBranches_->vertexFitStats->WriteHistogram(); 
+   nBranches_->Taucutflow->WriteHistogram(); 
    
    delete nBranches_;
    

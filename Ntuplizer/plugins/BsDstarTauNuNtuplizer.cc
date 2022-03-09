@@ -1723,11 +1723,17 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 {
     gps.clear(); 
 
+    const int mult = trackcandidates.size(); 
+    const int mult3 = mult*mult*mult; 
+    nBranches_->Taucutflow->Increment("Initial", mult3); 
+
     if (trackcandidates.size() < 3) 
     {
     	std::cerr << "WARNING: less than 3 tracks provided to reconstrucTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
     	return std::vector<taucand>(); 
     }
+
+    nBranches_->Taucutflow->Increment("Number of tracks", mult3); 
 
     //Int_t npf_before_dnn = 0;
 
@@ -1956,11 +1962,15 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     {
         if(iii==kidx || iii==pidx || iii==sidx) continue;
 
+        nBranches_->Taucutflow->Increment("No overlap with Dstar tk 1", mult*mult); 
+
         const pat::PackedCandidate &pf1 = *(trackcandidates.at(iii).pf());
 
         if(useDNN_==true && trackcandidates.at(iii).dnn < c_dnn) continue;
         if (useDNN_==true) dnn1 = trackcandidates.at(iii).dnn; 
         npf_after_dnn++;
+
+        nBranches_->Taucutflow->Increment("Pass DNN cut tk 1", mult*mult); 
 
         //      const reco::Track pf1_track = pf1.pseudoTrack();
 
@@ -1970,10 +1980,14 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             if(jjj==kidx || jjj==pidx || jjj==sidx) continue;
 
+            nBranches_->Taucutflow->Increment("No overlap with Dstar tk 2", mult); 
+
             const pat::PackedCandidate &pf2 = *(trackcandidates.at(jjj).pf());
             if(useDNN_==true && trackcandidates.at(jjj).dnn < c_dnn) continue;
             if (useDNN_==true) dnn2 = trackcandidates.at(jjj).dnn; 
             //  const reco::Track pf2_track = pf2.pseudoTrack();
+
+            nBranches_->Taucutflow->Increment("Pass DNN cut tk 2", mult); 
 
             for(int kkk = jjj+1; kkk < numOfch; kkk ++)
             {
@@ -1981,9 +1995,13 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 if(kkk==kidx || kkk==pidx || kkk==sidx) continue;
 
+                nBranches_->Taucutflow->Increment("No overlap with Dstar tk 3"); 
+
                 const pat::PackedCandidate &pf3 = *(trackcandidates.at(kkk).pf());
                 if(useDNN_==true && trackcandidates.at(kkk).dnn < c_dnn) continue;
                 if (useDNN_==true) dnn3 = trackcandidates.at(kkk).dnn; 
+
+                nBranches_->Taucutflow->Increment("Pass DNN cut tk 3"); 
 
            //     const reco::Track pf3_track = pf3.pseudoTrack();
 
@@ -1991,6 +2009,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Int_t tau_charge = pf1.charge() + pf2.charge() + pf3.charge();
 
                 if (TMath::Abs(tau_charge)!=fTauCharge) continue; 
+
+                nBranches_->Taucutflow->Increment("Tau charge"); 
 
 
                 TLorentzVector tlv_pion1;
@@ -2003,6 +2023,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 TLorentzVector tlv_tau_pre = tlv_pion1 + tlv_pion2 + tlv_pion3;
                 if(tlv_tau_pre.Pt() < 3) continue;
+
+                nBranches_->Taucutflow->Increment("Tau pt"); 
 
                 //if (tlv_tau_pre.M() > 1.7) continue; 
 
@@ -2025,6 +2047,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 if(tauTree->isEmpty() || !tauTree->isValid() || !tauTree->isConsistent()) continue;
 
+                nBranches_->Taucutflow->Increment("Kinematic fit"); 
+
                 //creating the particle fitter
                 //    KinematicParticleFitter csFitter;
 
@@ -2043,10 +2067,16 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 RefCountedKinematicVertex tau_vertex = tauTree->currentDecayVertex();
                 if(!tau_vertex->vertexIsValid()) continue;
 
+                nBranches_->Taucutflow->Increment("Vertex"); 
+
                 if (tau_part->currentState().mass() > 1.7) continue; 
+
+                nBranches_->Taucutflow->Increment("Mass cut"); 
 
                // 6.1.2020 commented out
                 if(TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()) <= c_vprob) continue;
+
+                nBranches_->Taucutflow->Increment("Vertex prob"); 
 
 
                 std::vector< RefCountedKinematicParticle > tau_children = tauTree->finalStateParticles();
@@ -2064,6 +2094,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                // 6.1.2020 commented out
                 if(Taucand.fls3d < flightSigThres) continue;
+
+                nBranches_->Taucutflow->Increment("Flight significance"); 
 
 
 
@@ -2096,12 +2128,16 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 if(bcTree->isEmpty() || !bcTree->isValid() || !bcTree->isConsistent()) continue;
 
+                nBranches_->Taucutflow->Increment("B kinematic fit"); 
+
                 RefCountedKinematicParticle bc_part = bcTree->currentParticle();
                 if(!bc_part->currentState().isValid()) continue;
 
 
                 RefCountedKinematicVertex bc_vertex = bcTree->currentDecayVertex();
                 if(!bc_vertex->vertexIsValid()) continue;
+
+                nBranches_->Taucutflow->Increment("B state valid"); 
 
                //     if(TMath::Prob(bc_vertex->chiSquared(), bc_vertex->degreesOfFreedom()) <=0.1) continue;
 
@@ -2126,6 +2162,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                // calculation of the isolation
 
                 if(tlv_tau_fit.Pt() < 3.) continue;
+
+                nBranches_->Taucutflow->Increment("B pt"); 
 
 
                 Float_t iso = 0;
