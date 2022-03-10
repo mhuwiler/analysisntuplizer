@@ -2427,14 +2427,13 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
     assert(genK.size() == genSize); 
     assert(genPi.size() == genSize); 
     assert(genPis.size() == genSize); 
-    TLorentzVector genKP4, genPiP4, genPisP4, cand; 
-    edm::Ref<pat::PackedCandidateCollection> K, pi, pis; 
+    TLorentzVector genKP4, genPiP4, cand; 
+    edm::Ref<pat::PackedCandidateCollection> K, pi; 
     genKP4.SetPtEtaPhiM(genK.at(0)->pt(), genK.at(0)->eta(), genK.at(0)->phi(), genK.at(0)->mass()); 
     genPiP4.SetPtEtaPhiM(genPi.at(0)->pt(), genPi.at(0)->eta(), genPi.at(0)->phi(), genPi.at(0)->mass()); 
-    genPisP4.SetPtEtaPhiM(genPis.at(0)->pt(), genPis.at(0)->eta(), genPis.at(0)->phi(), genPis.at(0)->mass()); 
     nBranches_->D0cutflow->Increment("Initial", 1);
 
-    int kidx = -1, pidx = -1, pisidx = -1, idx =-1; 
+    int kidx = -1, pidx = -1, idx =-1; 
     for (unsigned int idx = 0; idx<trackcandidates->size(); idx++) 
     {
         auto item = trackcandidates->at(idx); 
@@ -2466,8 +2465,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         //assert(!(isK && isPis)); 
         //assert(!(isPi && isPis)); 
     }
-
-    std::cout << "Pi s idx: " << pisidx << std::endl; 
 
     if (!K.isNull()) std::cout << "K pt set: " << K->pt() << std::endl; 
 
@@ -2533,9 +2530,15 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         assert(pidx>=0);
         D0cand.Kaon = edm::Ref(packedpfcandidates_, kidx); 
         D0cand.Pion = edm::Ref(packedpfcandidates_, pidx); 
+        D0cand.kidx = kidx;
+        D0cand.pidx = pidx;
+
+        D0cand.vector = genKP4 + genPiP4;
                     
         D0cand.qk = K->charge();
         D0cand.qp = pi->charge(); 
+
+        D0cand.genmatched = true; 
 
         candidates.push_back(D0cand); 
 
@@ -2583,9 +2586,11 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
         DstarCandidate Dstarcand;  
         std::vector<RefCountedKinematicParticle> DstarParticles;    
 
+        auto D0cand = D0cands.at(0); 
+
         reco::TransientTrack  tt_track = (*builder).build(pi->pseudoTrack());
         DstarParticles.push_back(pFactory.particle(tt_track, pion_mass, chi, ndf, pion_sigma));
-        DstarParticles.push_back(D0cands.at(0).particle);  
+        DstarParticles.push_back(D0cand.particle);  
     
         //TLorentzVector tlv_spion;
         //tlv_spion.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass);
@@ -2632,12 +2637,14 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
 
         Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();  
 
+        Dstarcand.vector = D0cand.vector + genPiP4;
+
         //if (myCand.pt < Dstarcand.pt) 
         {
             Dstarcand.qsp = pi->charge(); 
             Dstarcand.D0 = D0cands.at(0);  
             Dstarcand.spidx = pidx; 
-            Dstarcand.sPion = pi; 
+            Dstarcand.sPion = edm::Ref(packedpfcandidates_, pidx); 
             Dstarcand.genmatched = true; 
 
             candidates.push_back(Dstarcand); 
