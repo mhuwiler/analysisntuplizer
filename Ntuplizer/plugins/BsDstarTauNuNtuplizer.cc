@@ -2626,7 +2626,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
         nBranches_->Dstarcutflow->Increment("Dstar kinematic fit w. mass constraint"); 
 
         Dstarcand.vertex = DsTree->currentDecayVertex();
-        //if(!Dstarcand.vertex->vertexIsValid()) return candidates;    
+        if(!Dstarcand.vertex->vertexIsValid()) return candidates;
 
         //if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue; 
         Dstarcand.vtxProb = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
