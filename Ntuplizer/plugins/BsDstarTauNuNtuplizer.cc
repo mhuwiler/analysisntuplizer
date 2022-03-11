@@ -37,7 +37,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , displayMCstats(true)
     , isMC(runFlags["runOnMC"])
     , useDNN_(runFlags["useDNN"])
-    , tauonly(true)
+    , tauonly(runFlags["useGenDstar"])
     , wrongSign(runFlags["wrongSign"])
     , dnnfile_(runStrings["dnnfile"])
 {
