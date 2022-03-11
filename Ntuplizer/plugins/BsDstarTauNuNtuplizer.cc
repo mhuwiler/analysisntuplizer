@@ -2542,6 +2542,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
 
         candidates.push_back(D0cand); 
 
+        genVectorsMatched.insert(std::make_pair("K", genKP4)); 
+        genVectorsMatched.insert(std::make_pair("pi", genPiP4)); 
+
     }
 
     return candidates; 
@@ -2648,6 +2651,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
             Dstarcand.genmatched = true; 
 
             candidates.push_back(Dstarcand); 
+            genVectorsMatched.insert(std::make_pair("pis", genPiP4)); 
         }
 
     }
