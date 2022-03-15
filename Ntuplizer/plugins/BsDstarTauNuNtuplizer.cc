@@ -3276,6 +3276,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         return false; 
     }
 
+    std::cout << "Number of tau candidates: " << cands.size() << std::endl; 
+
     nBranches_->cutflow->Increment("Tau reco"); 
 
   //    std::cout << "step1" << std::endl;
