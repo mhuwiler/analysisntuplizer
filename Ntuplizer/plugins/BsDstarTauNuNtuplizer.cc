@@ -2475,7 +2475,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         std::vector<RefCountedKinematicParticle> D0Particles;
         reco::TransientTrack  tt_track = (*builder).build(K->pseudoTrack());
         D0Particles.push_back(pFactory.particle(tt_track, kaon_mass, chi, ndf, kaon_sigma)); 
-        reco::TransientTrack  other_track = (*builder).build(K->pseudoTrack());
+        reco::TransientTrack  other_track = (*builder).build(pi->pseudoTrack());
         D0Particles.push_back(pFactory.particle(other_track, pion_mass, chi, ndf, pion_sigma)); 
         //reco::TransientTrack  pis_track = (*builder).build(pis->pseudoTrack());
         //D0Particles.push_back(pFactory.particle(pis_track, pion_mass, chi, ndf, pion_sigma));
