@@ -51,8 +51,10 @@ import MCprod.PrivateProdSL1 as pp3
 import MCprod.PrivateProdSA1 as pp4
 import MCprod.PrivateProdSA2 as pp5
 import MCprod.PrivateProdLN1 as pp6
+import MCprod.PrivateProdMH3 as pp7
+import MCprod.PrivateProdMH4 as pp8
 
-PrivateProd = pp1.FILES + pp2.FILES + pp3.FILES + pp4.FILES + pp5.FILES + pp6.FILES
+PrivateProd = pp1.FILES + pp2.FILES + pp3.FILES + pp4.FILES + pp5.FILES + pp6.FILES + pp7.FILES + pp8.FILES
 
 # Backgroundproductions
 import ProductionDstarDsFirstSample
