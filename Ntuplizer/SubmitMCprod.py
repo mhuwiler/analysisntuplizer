@@ -52,6 +52,7 @@ if __name__ == "__main__":
 	parser = ArgumentParser(description="CheckFiles")
 	#parser.add_argument('filename', action="store", type=str, help="Which time list you want to analyse")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
+	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
 
@@ -59,7 +60,7 @@ if __name__ == "__main__":
 
 	numjobs = 50
 
-	prodname = "MCGenDistributionsMatchedCutflow"
+	prodname = options.name #"TauCutflowNoCuts"
 
 	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)

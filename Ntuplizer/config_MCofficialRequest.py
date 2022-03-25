@@ -40,7 +40,8 @@ options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, my
 options.register('sample', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
 
 
-options.parseArguments()
+if __name__ == "__main__": # Do this only if it is the main file (to prevent interference with options of caller)
+  options.parseArguments()
 ####
 
 print "Using options: "
