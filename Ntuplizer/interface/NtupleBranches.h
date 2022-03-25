@@ -57,6 +57,7 @@ public:
   CutFlow *Dstarcutflow; 
   CutFlow *GenMatchCutflow; 
   CutFlow *D0cutflowGenmatch; 
+  CutFlow *Taucutflow; 
   TH1F *mcContainsSignal; 
   TH1F *dzDistribution; 
   TH1F *histoDstarVProb; 

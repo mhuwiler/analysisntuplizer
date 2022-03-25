@@ -59,7 +59,7 @@ if __name__ == "__main__":
 
 	numjobs = 50
 
-	prodname = "MCPrivateProd"
+	prodname = "MCGenDistributionsMatchedCutflow"
 
 	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
