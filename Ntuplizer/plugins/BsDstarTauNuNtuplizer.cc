@@ -3531,17 +3531,20 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 	}
 
-    for (unsigned int i=0; i<1; i++) // TODO: hack, as of now genmatched get overwritten by last if more than one 
+    if (isMC) 
     {
-        nBranches_->BsDstarTauNu_gen_K_pt.push_back(genVectorsMatched.at("K").Pt()); 
-        nBranches_->BsDstarTauNu_gen_K_eta.push_back(genVectorsMatched.at("K").Pt()); 
-        nBranches_->BsDstarTauNu_gen_K_phi.push_back(genVectorsMatched.at("K").Pt()); 
-        nBranches_->BsDstarTauNu_gen_pi_pt.push_back(genVectorsMatched.at("pi").Pt()); 
-        nBranches_->BsDstarTauNu_gen_pi_eta.push_back(genVectorsMatched.at("pi").Pt()); 
-        nBranches_->BsDstarTauNu_gen_pi_phi.push_back(genVectorsMatched.at("pi").Pt()); 
-        nBranches_->BsDstarTauNu_gen_pis_pt.push_back(genVectorsMatched.at("pis").Pt()); 
-        nBranches_->BsDstarTauNu_gen_pis_eta.push_back(genVectorsMatched.at("pis").Pt()); 
-        nBranches_->BsDstarTauNu_gen_pis_phi.push_back(genVectorsMatched.at("pis").Pt()); 
+        for (unsigned int i=0; i<1; i++) // TODO: hack, as of now genmatched get overwritten by last if more than one 
+        {
+            nBranches_->BsDstarTauNu_gen_K_pt.push_back(genVectorsMatched.at("K").Pt()); 
+            nBranches_->BsDstarTauNu_gen_K_eta.push_back(genVectorsMatched.at("K").Pt()); 
+            nBranches_->BsDstarTauNu_gen_K_phi.push_back(genVectorsMatched.at("K").Pt()); 
+            nBranches_->BsDstarTauNu_gen_pi_pt.push_back(genVectorsMatched.at("pi").Pt()); 
+            nBranches_->BsDstarTauNu_gen_pi_eta.push_back(genVectorsMatched.at("pi").Pt()); 
+            nBranches_->BsDstarTauNu_gen_pi_phi.push_back(genVectorsMatched.at("pi").Pt()); 
+            nBranches_->BsDstarTauNu_gen_pis_pt.push_back(genVectorsMatched.at("pis").Pt()); 
+            nBranches_->BsDstarTauNu_gen_pis_eta.push_back(genVectorsMatched.at("pis").Pt()); 
+            nBranches_->BsDstarTauNu_gen_pis_phi.push_back(genVectorsMatched.at("pis").Pt()); 
+        }
     }
 
 	for (unsigned int it=0; it<trackscandcollection.size(); it++) 
