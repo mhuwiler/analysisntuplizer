@@ -170,7 +170,7 @@ print "Input files: {}".format(options.inputFiles)
 #]
 
 process.TFileService = cms.Service("TFileService",
-                                    fileName = cms.string("file:"+options.outfilename)
+                                    fileName = cms.string(options.outfilename) #"file:"+options.outfilename
                                    )
 
 
