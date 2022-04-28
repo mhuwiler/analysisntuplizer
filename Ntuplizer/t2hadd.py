@@ -58,7 +58,7 @@ if __name__ == "__main__":
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
 
-	filename = "addedfile.root"
+	filename = "addedfileother.root"
 
 	options = parser.parse_args()
 
@@ -95,7 +95,7 @@ if __name__ == "__main__":
 
 	print "Starting to add files ... "
 
-	HoldUntilKeyPress()
+	#HoldUntilKeyPress()
 
 	filestohadd.insert(0, filename)
 	if options.force: filestohadd.insert(0, "-f")
@@ -104,7 +104,38 @@ if __name__ == "__main__":
 	filestohadd.insert(0, "-n")
 	filestohadd.insert(0, haddcommand)
 
-	feedback = subprocess.check_output(filestohadd)
+	from threading  import Thread	
+
+	try:
+	    from queue import Queue, Empty
+	except ImportError:
+	    from Queue import Queue, Empty  # python 2.x	
+
+	ON_POSIX = 'posix' in sys.builtin_module_names	
+
+	def enqueue_output(out, queue):
+	    for line in iter(out.readline, b''):
+	        queue.put(line)
+	    out.close()	
+
+	p = subprocess.Popen(filestohadd, stdout=subprocess.PIPE, bufsize=1, close_fds=ON_POSIX)
+	q = Queue()
+	t = Thread(target=enqueue_output, args=(p.stdout, q))
+	t.daemon = True # thread dies with the program
+	t.start()	
+
+	# ... do other things here	
+
+	feedback = "" 
+
+	while(t.is_alive()): 
+		# read line without blocking
+		try:  line = q.get_nowait() # or q.get(timeout=.1)
+		except Empty:
+		    pass
+		else: # got line
+		    print line 
+		    feedback += line
 
 	print feedback
 
