@@ -1,0 +1,94 @@
+#!/usr/bin/env python
+
+import os
+import sys
+import time
+from datetime import datetime
+import parse
+from argparse import ArgumentParser
+import ROOT
+import numpy as np
+import subprocess
+import FirstProductionB0
+import math
+import SecondProductionB0
+#import FirstProductionB0bar
+#from config_generic_opt_skimmed import files as filecollection
+
+
+def stripLine(line, pattern): 
+	line = line.replace(pattern, "")
+	t = time.strptime(line, "%H:%M:%S")
+	dt = datetime.fromtimestamp(time.mktime(t))
+	timevalue = dt.hour + dt.minute/60.
+	return timevalue
+
+
+
+def PromptYesNo(answerasbool=False): 
+	# Inspired from Fabrice Couderc 
+	rep = ''
+	while not rep in [ 'yes', 'no' ]:
+		rep = raw_input( "(type 'yes' or 'no'): " ).lower()
+	if (answerasbool): 
+		if (rep == 'yes'): 
+			return True
+		else: 
+			return False
+	return rep
+
+def HoldUntilKeyPress(otherThanEnter=False): 
+	# Inspired from Fabrice Couderc 
+	rep = ''
+	if otherThanEnter: 
+		while rep in [ "" ]:
+			rep = raw_input( "Press a key to continue... " ).lower()
+	else:
+		rep = raw_input( "Press a key to continue... " ).lower()
+	
+	return
+
+if __name__ == "__main__":
+
+	parser = ArgumentParser(description="CheckFiles")
+	#parser.add_argument('filename', action="store", type=str, help="Which time list you want to analyse")
+	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
+	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
+	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
+
+	filename = "addedfile.root"
+
+	options = parser.parse_args()
+
+	remotefolder="root://storage01.lcg.cscs.ch//pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/ParkingBPH1_Run2018B-05May2019-v2DataOrthogonalFull/220425_113336/0000/"
+
+	# Hardcoded commands
+	lscommand = "gfal-ls"
+
+	modifiedenv = os.environ.copy()
+	modifiedenv["LD_LIBRARY_PATH"]=''
+	modifiedenv["PYTHONPATH"]=''
+	filelist = subprocess.check_output([lscommand, remotefolder], env=modifiedenv) #os.popen(lscommand+" "+remotefolder).read()
+
+	filelist = filelist.split("\n")
+
+	if options.debug: print filelist
+
+	filestohadd = []
+
+	for file in filelist: 
+		if ".root" in file: 
+			filestohadd.append(remotefolder+file)
+
+	if options.debug: print filestohadd
+
+	haddcommand = "hadd "+filename+" "
+
+	allfiles = " ".join(filestohadd)
+
+	command = haddcommand+allfiles
+
+	print command
+
+	os.system(command)
+
