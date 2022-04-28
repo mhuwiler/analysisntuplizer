@@ -53,6 +53,8 @@ if __name__ == "__main__":
 	parser = ArgumentParser(description="CheckFiles")
 	#parser.add_argument('filename', action="store", type=str, help="Which time list you want to analyse")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
+	parser.add_argument("--force", dest="force", action="store_true", default=False, help="Turn on debug output")
+	parser.add_argument("--skiperror", dest="noerror", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
 
@@ -64,6 +66,7 @@ if __name__ == "__main__":
 
 	# Hardcoded commands
 	lscommand = "gfal-ls"
+	haddcommand = "hadd" #+filename+" "
 
 	modifiedenv = os.environ.copy()
 	modifiedenv["LD_LIBRARY_PATH"]=''
@@ -80,15 +83,28 @@ if __name__ == "__main__":
 		if ".root" in file: 
 			filestohadd.append(remotefolder+file)
 
-	if options.debug: print filestohadd
+	#if options.debug: print filestohadd
 
-	haddcommand = "hadd "+filename+" "
+	#allfiles = " ".join(filestohadd)
 
-	allfiles = " ".join(filestohadd)
+	#command = haddcommand+allfiles
 
-	command = haddcommand+allfiles
+	#print command
 
-	print command
+	#os.system(command)
 
-	os.system(command)
+	print "Starting to add files ... "
+
+	HoldUntilKeyPress()
+
+	filestohadd.insert(0, filename)
+	if options.force: filestohadd.insert(0, "-f")
+	if options.noerror: filestohadd.insert(0, "-k")
+	filestohadd.insert(0, "100")
+	filestohadd.insert(0, "-n")
+	filestohadd.insert(0, haddcommand)
+
+	feedback = subprocess.check_output(filestohadd)
+
+	print feedback
 
