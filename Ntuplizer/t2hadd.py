@@ -48,6 +48,9 @@ def HoldUntilKeyPress(otherThanEnter=False):
 	
 	return
 
+def ListRemoteDir(dir): 
+	filelist = subprocess.check_output([lscommand, remotefolder], env=modifiedenv)
+
 if __name__ == "__main__":
 
 	parser = ArgumentParser(description="CheckFiles")
@@ -62,7 +65,7 @@ if __name__ == "__main__":
 
 	options = parser.parse_args()
 
-	remotefolder="root://storage01.lcg.cscs.ch//pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/ParkingBPH1_Run2018B-05May2019-v2DataOrthogonalFull/220425_113336/0000/"
+	remotefolder="root://storage01.lcg.cscs.ch//pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/ParkingBPH1_Run2018B-05May2019-v2DataOrthogonalFull/220425_113336/" #0000/
 
 	# Hardcoded commands
 	lscommand = "gfal-ls"
@@ -71,17 +74,51 @@ if __name__ == "__main__":
 	modifiedenv = os.environ.copy()
 	modifiedenv["LD_LIBRARY_PATH"]=''
 	modifiedenv["PYTHONPATH"]=''
-	filelist = subprocess.check_output([lscommand, remotefolder], env=modifiedenv) #os.popen(lscommand+" "+remotefolder).read()
-
-	filelist = filelist.split("\n")
-
-	if options.debug: print filelist
 
 	filestohadd = []
+	filelist = subprocess.check_output([lscommand, remotefolder], env=modifiedenv) #os.popen(lscommand+" "+remotefolder).read()	
 
-	for file in filelist: 
-		if ".root" in file: 
-			filestohadd.append(remotefolder+file)
+	filelist = filelist.rstrip("\n")
+	filelist = filelist.split("\n")	
+
+	if options.debug: print filelist	
+	
+
+	def GetListOfFiles(folder, level=0): 
+		filestohadd = []
+		filelist = subprocess.check_output([lscommand, folder], env=modifiedenv) #os.popen(lscommand+" "+remotefolder).read()	
+
+		filelist = filelist.rstrip("\n")
+		filelist = filelist.split("\n")	
+
+		if options.debug: print filelist	
+
+		#directorytree = {}	
+
+		for item in filelist: 
+			file = folder+"/"+item
+			print "Level: {}".format(level)
+			#print file
+			content = subprocess.check_output([lscommand, file], env=modifiedenv)
+			content = content.rstrip("\n")
+			content = content.split("\n")
+			#print "Content: {}".format(content)
+			if (len(content)==1 and content[0] == file): #isinstance(content, str)
+			 	print "Is file "
+			 	filestohadd.append(file)
+			else: 
+				filestohadd.append(GetListOfFiles(file, level+1))
+				pass
+
+		return filestohadd
+
+	filestohadd = GetListOfFiles(remotefolder)
+
+	print filestohadd
+
+#	for file in filelist: 
+#		if ".root" in file: 
+#			filestohadd.append(remotefolder+file)
 
 	#if options.debug: print filestohadd
 
@@ -95,7 +132,7 @@ if __name__ == "__main__":
 
 	print "Starting to add files ... "
 
-	#HoldUntilKeyPress()
+	HoldUntilKeyPress()
 
 	filestohadd.insert(0, filename)
 	if options.force: filestohadd.insert(0, "-f")
