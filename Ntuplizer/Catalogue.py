@@ -56,6 +56,10 @@ import MCprod.PrivateProdMH4 as pp8
 
 PrivateProd = pp1.FILES + pp2.FILES + pp3.FILES + pp4.FILES + pp5.FILES + pp6.FILES + pp7.FILES + pp8.FILES
 
+import MCprod.ProdOfficialMC50M as official50M
+
+SignalOfficialProd50M = official50M.FILES
+
 # Backgroundproductions
 import ProductionDstarDsFirstSample
 BackgroundDsDstar = ProductionDstarDsFirstSample.FILES

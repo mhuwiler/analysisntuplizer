@@ -67,7 +67,7 @@ if __name__ == "__main__":
 
 	chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
 
-	chunksize = 200
+	chunksize = 15
 
 	print chunksize
 
