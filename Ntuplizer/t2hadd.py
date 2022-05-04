@@ -9,6 +9,7 @@ from argparse import ArgumentParser
 import ROOT
 import numpy as np
 import subprocess
+import XRootD
 import FirstProductionB0
 import math
 import SecondProductionB0
@@ -65,7 +66,8 @@ if __name__ == "__main__":
 
 	options = parser.parse_args()
 
-	remotefolder="root://storage01.lcg.cscs.ch//pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/ParkingBPH1_Run2018B-05May2019-v2DataOrthogonalFull/220425_113336/" #0000/
+	xrdprefix = "root://storage01.lcg.cscs.ch/"
+	remotefolder="/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/ParkingBPH1_Run2018B-05May2019-v2DataOrthogonalFull/220425_113336/" #0000/
 
 	# Hardcoded commands
 	lscommand = "gfal-ls"
@@ -76,45 +78,60 @@ if __name__ == "__main__":
 	modifiedenv["PYTHONPATH"]=''
 
 	filestohadd = []
-	filelist = subprocess.check_output([lscommand, remotefolder], env=modifiedenv) #os.popen(lscommand+" "+remotefolder).read()	
+	#filelist = subprocess.check_output([lscommand, remotefolder], env=modifiedenv) #os.popen(lscommand+" "+remotefolder).read()	
 
-	filelist = filelist.rstrip("\n")
-	filelist = filelist.split("\n")	
+	#filelist = filelist.rstrip("\n")
+	#filelist = filelist.split("\n")	
 
-	if options.debug: print filelist	
+	#if options.debug: print filelist
+
+	from XRootD.client.flags import DirListFlags, OpenFlags, MkDirFlags, QueryCode	
+
+	xrdclient = XRootD.client.FileSystem("root://storage01.lcg.cscs.ch/")
+
 	
+	def check_nth_bit(num, n):
+		return (num>>n)&1
+
 
 	def GetListOfFiles(folder, level=0): 
 		filestohadd = []
-		filelist = subprocess.check_output([lscommand, folder], env=modifiedenv) #os.popen(lscommand+" "+remotefolder).read()	
+		statuses, filelist = xrdclient.dirlist(folder, DirListFlags.STAT) # Works 
 
-		filelist = filelist.rstrip("\n")
-		filelist = filelist.split("\n")	
+		#TODO: check status
+
+		print "Status: {} {} {} {}".format(statuses.message, statuses.ok, statuses.error, statuses.fatal)
 
 		if options.debug: print filelist	
 
 		#directorytree = {}	
 
 		for item in filelist: 
-			file = folder+"/"+item
+			file = folder+"/"+item.name
+			print file
 			print "Level: {}".format(level)
+			flags = item.statinfo.flags
+			isdir = check_nth_bit(flags, 1)
+			isother = check_nth_bit(flags, 2)
+			print "Info: name {}, type {}".format(item.name, isdir)
 			#print file
-			content = subprocess.check_output([lscommand, file], env=modifiedenv)
-			content = content.rstrip("\n")
-			content = content.split("\n")
+			#content = subprocess.check_output([lscommand, file], env=modifiedenv)
+			#content = content.rstrip("\n")
+			#content = content.split("\n")
 			#print "Content: {}".format(content)
-			if (len(content)==1 and content[0] == file): #isinstance(content, str)
+			if ((not isdir) and (not isother)): #isinstance(content, str)
 			 	print "Is file "
 			 	filestohadd.append(file)
-			else: 
-				filestohadd.append(GetListOfFiles(file, level+1))
+			elif isdir: 
+				if (level<10): # Safeguard against infinite loops 
+					filestohadd.append(GetListOfFiles(file, level+1))
 				pass
 
 		return filestohadd
 
 	filestohadd = GetListOfFiles(remotefolder)
 
-	print filestohadd
+	#print filestohadd
 
 #	for file in filelist: 
 #		if ".root" in file: 
