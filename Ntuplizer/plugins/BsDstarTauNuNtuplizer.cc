@@ -1219,7 +1219,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             if(pf->pseudoTrack().normalizedChi2() > 100) continue;
             trackChi2 = true; 
 
-            std::cout << "Kinematics of slow pion (pt, eta, phi): (" << cand.Pt() << ", " << cand.Eta() << ", " << cand.Phi() <<") " << std::endl; 
+            //std::cout << "Kinematics of slow pion (pt, eta, phi): (" << cand.Pt() << ", " << cand.Eta() << ", " << cand.Phi() <<") " << std::endl; 
 
             nBranches_->Dstarcutflow->Increment("Initial"); 
 
