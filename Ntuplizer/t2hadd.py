@@ -61,6 +61,7 @@ if __name__ == "__main__":
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--force", dest="force", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--skiperror", dest="noerror", action="store_true", default=False, help="Turn on debug output")
+	parser.add_argument('-b', "--batch", dest="batch", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
 
@@ -154,7 +155,7 @@ if __name__ == "__main__":
 
 	print "Starting to add files ... "
 
-	HoldUntilKeyPress()
+	if (not options.batch): HoldUntilKeyPress()
 
 	filestohadd.insert(0, filename)
 	if options.force: filestohadd.insert(0, "-f")
