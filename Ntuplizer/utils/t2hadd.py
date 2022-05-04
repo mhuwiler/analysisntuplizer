@@ -10,9 +10,7 @@ import ROOT
 import numpy as np
 import subprocess
 import XRootD
-import FirstProductionB0
 import math
-import SecondProductionB0
 #import FirstProductionB0bar
 #from config_generic_opt_skimmed import files as filecollection
 
@@ -57,7 +55,8 @@ def ListRemoteDir(dir):
 if __name__ == "__main__":
 
 	parser = ArgumentParser(description="CheckFiles")
-	#parser.add_argument('filename', action="store", type=str, help="Which time list you want to analyse")
+	parser.add_argument('path', action="store", type=str, help="Which time list you want to analyse")
+	parser.add_argument("--server", dest="server", action="store", type=str, default="root://storage01.lcg.cscs.ch/", help="Turn on debug output")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--force", dest="force", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--skiperror", dest="noerror", action="store_true", default=False, help="Turn on debug output")
@@ -69,8 +68,8 @@ if __name__ == "__main__":
 
 	options = parser.parse_args()
 
-	xrdprefix = "root://storage01.lcg.cscs.ch/"
-	remotefolder="/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/" #0000/
+	#xrdprefix = 
+	#remotefolder="/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/" #0000/
 
 	# Hardcoded commands
 	lscommand = "gfal-ls"
@@ -90,7 +89,7 @@ if __name__ == "__main__":
 
 	from XRootD.client.flags import DirListFlags, OpenFlags, MkDirFlags, QueryCode	
 
-	xrdclient = XRootD.client.FileSystem("root://storage01.lcg.cscs.ch/")
+	xrdclient = XRootD.client.FileSystem(options.server)
 
 	
 	def check_nth_bit(num, n):
@@ -125,7 +124,7 @@ if __name__ == "__main__":
 			if ((not isdir) and (not isother)): #isinstance(content, str)
 			 	if (".root" in item.name): 
 			 		print "Is file "
-			 		filestohadd.append(xrdprefix+file)
+			 		filestohadd.append(options.server+file)
 			elif isdir: 
 				if (level<MAXDEPTH): # Safeguard against infinite loops 
 					filestohadd+=GetListOfFiles(file, level+1)
@@ -135,7 +134,7 @@ if __name__ == "__main__":
 
 		return filestohadd
 
-	filestohadd = GetListOfFiles(remotefolder)
+	filestohadd = GetListOfFiles(options.path)
 
 	print filestohadd
 

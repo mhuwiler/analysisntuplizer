@@ -22,7 +22,7 @@ mkdir -p $FOLDER
 
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
-python t2hadd.py -b --debug --force 2>&1 | tee $LOGFILE
+python t2hadd.py /pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/ -b --debug --force 2>&1 | tee $LOGFILE
 
 ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
