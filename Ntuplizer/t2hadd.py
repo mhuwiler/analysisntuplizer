@@ -16,6 +16,8 @@ import SecondProductionB0
 #import FirstProductionB0bar
 #from config_generic_opt_skimmed import files as filecollection
 
+MAXDEPTH=10
+
 
 def stripLine(line, pattern): 
 	line = line.replace(pattern, "")
@@ -62,12 +64,12 @@ if __name__ == "__main__":
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
 
-	filename = "addedfileother.root"
+	filename = "ParkingBPH1Run2018B.root"
 
 	options = parser.parse_args()
 
 	xrdprefix = "root://storage01.lcg.cscs.ch/"
-	remotefolder="/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/ParkingBPH1_Run2018B-05May2019-v2DataOrthogonalFull/220425_113336/" #0000/
+	remotefolder="/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission/ParkingBPH1/" #0000/
 
 	# Hardcoded commands
 	lscommand = "gfal-ls"
@@ -120,18 +122,21 @@ if __name__ == "__main__":
 			#content = content.split("\n")
 			#print "Content: {}".format(content)
 			if ((not isdir) and (not isother)): #isinstance(content, str)
-			 	print "Is file "
-			 	filestohadd.append(file)
+			 	if (".root" in item.name): 
+			 		print "Is file "
+			 		filestohadd.append(xrdprefix+file)
 			elif isdir: 
-				if (level<10): # Safeguard against infinite loops 
-					filestohadd.append(GetListOfFiles(file, level+1))
+				if (level<MAXDEPTH): # Safeguard against infinite loops 
+					filestohadd+=GetListOfFiles(file, level+1)
+				else: 
+					print "WARNING: Stopping going down the directory tree! More than {} levels... ".format(MAXDEPTH)
 				pass
 
 		return filestohadd
 
 	filestohadd = GetListOfFiles(remotefolder)
 
-	#print filestohadd
+	print filestohadd
 
 #	for file in filelist: 
 #		if ".root" in file: 
@@ -171,6 +176,8 @@ if __name__ == "__main__":
 	    for line in iter(out.readline, b''):
 	        queue.put(line)
 	    out.close()	
+
+	print filestohadd
 
 	p = subprocess.Popen(filestohadd, stdout=subprocess.PIPE, bufsize=1, close_fds=ON_POSIX)
 	q = Queue()
