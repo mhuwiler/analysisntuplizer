@@ -56,8 +56,8 @@ process.TFileService = cms.Service("TFileService",
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
 config["RUNONMC"] = True
-config["USEDNN"] = False
-config["useGenDstar"] = True
+config["USEDNN"] = True
+config["useGenDstar"] = False
 config["wrongSign"] = False
 
 # change from its original value
