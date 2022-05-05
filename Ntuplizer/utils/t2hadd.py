@@ -57,6 +57,7 @@ if __name__ == "__main__":
 	parser = ArgumentParser(description="CheckFiles")
 	parser.add_argument('path', action="store", type=str, help="Which time list you want to analyse")
 	parser.add_argument("--server", dest="server", action="store", type=str, default="root://storage01.lcg.cscs.ch/", help="Turn on debug output")
+	parser.add_argument("--name", dest="basename", action="store", type=str, default="", help="Turn on debug output")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--force", dest="force", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--skiperror", dest="noerror", action="store_true", default=False, help="Turn on debug output")
@@ -156,7 +157,7 @@ if __name__ == "__main__":
 
 	if (not options.batch): HoldUntilKeyPress()
 
-	filestohadd.insert(0, filename)
+	filestohadd.insert(0, options.basename)
 	if options.force: filestohadd.insert(0, "-f")
 	if options.noerror: filestohadd.insert(0, "-k")
 	filestohadd.insert(0, "100")
