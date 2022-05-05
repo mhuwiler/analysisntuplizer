@@ -15,6 +15,7 @@ import math
 #from config_generic_opt_skimmed import files as filecollection
 
 MAXDEPTH=10
+MAXARGSLIMIT=5000
 
 
 def stripLine(line, pattern): 
@@ -49,6 +50,61 @@ def HoldUntilKeyPress(otherThanEnter=False):
 	
 	return
 
+def SplitFileList(filelist): 
+	resultlist = []
+	for i in xrange(0, len(filelist), MAXARGSLIMIT):
+		#yield filelist[i:i + MAXARGSLIMIT]
+		resultlist.append(filelist[i:i + MAXARGSLIMIT])
+	return resultlist
+
+def HaddFilesInteractive(filestohadd, name): 
+	filestohadd.insert(0, name)
+	if options.force: filestohadd.insert(0, "-f")
+	if options.noerror: filestohadd.insert(0, "-k")
+	filestohadd.insert(0, "100")
+	filestohadd.insert(0, "-n")
+	filestohadd.insert(0, haddcommand)
+
+	print "Number of arguments: {}".format(len(filestohadd))
+
+	from threading  import Thread	
+
+	try:
+	    from queue import Queue, Empty
+	except ImportError:
+	    from Queue import Queue, Empty  # python 2.x	
+
+	ON_POSIX = 'posix' in sys.builtin_module_names	
+
+	def enqueue_output(out, queue):
+	    for line in iter(out.readline, b''):
+	        queue.put(line)
+	    out.close()	
+
+	print filestohadd
+
+	p = subprocess.Popen(filestohadd, stdout=subprocess.PIPE, bufsize=1, close_fds=ON_POSIX)
+	q = Queue()
+	t = Thread(target=enqueue_output, args=(p.stdout, q))
+	t.daemon = True # thread dies with the program
+	t.start()	
+
+	# ... do other things here	
+
+	feedback = "" 
+
+	while(t.is_alive()): 
+		# read line without blocking
+		try:  line = q.get_nowait() # or q.get(timeout=.1)
+		except Empty:
+		    pass
+		else: # got line
+		    print line 
+		    feedback += line
+
+	print feedback
+	return
+
 def ListRemoteDir(dir): 
 	filelist = subprocess.check_output([lscommand, remotefolder], env=modifiedenv)
 
@@ -57,7 +113,7 @@ if __name__ == "__main__":
 	parser = ArgumentParser(description="CheckFiles")
 	parser.add_argument('path', action="store", type=str, help="Which time list you want to analyse")
 	parser.add_argument("--server", dest="server", action="store", type=str, default="root://storage01.lcg.cscs.ch/", help="Turn on debug output")
-	parser.add_argument("--name", dest="basename", action="store", type=str, default="", help="Turn on debug output")
+	parser.add_argument("--name", dest="basename", action="store", type=str, default="test", help="Turn on debug output")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--force", dest="force", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--skiperror", dest="noerror", action="store_true", default=False, help="Turn on debug output")
@@ -157,47 +213,30 @@ if __name__ == "__main__":
 
 	if (not options.batch): HoldUntilKeyPress()
 
-	filestohadd.insert(0, options.basename)
-	if options.force: filestohadd.insert(0, "-f")
-	if options.noerror: filestohadd.insert(0, "-k")
-	filestohadd.insert(0, "100")
-	filestohadd.insert(0, "-n")
-	filestohadd.insert(0, haddcommand)
+	if (len(filestohadd) > MAXARGSLIMIT): 
+		# need to split into smaller chunks to not hit the max arguments limit
+		filestohadd_split = SplitFileList(filestohadd)
+		print filestohadd_split
+		print "Number of chunks: {}".format(len(filestohadd_split))
 
-	from threading  import Thread	
+		intermediatefiles = []
+		for i, item in enumerate(filestohadd_split): 
+			name = options.basename.replace(".root", "")+"_chunk{}.root".format(i)
+			intermediatefiles.append(name)
+			print "Length of list: {}".format(len(item))
+			print "Name: {}".format(name)
+			if (not options.batch): HoldUntilKeyPress()
+			HaddFilesInteractive(item, name)
 
-	try:
-	    from queue import Queue, Empty
-	except ImportError:
-	    from Queue import Queue, Empty  # python 2.x	
+		HaddFilesInteractive(intermediatefiles, options.basename)
+			
+	else: 
+		if (not options.batch): HoldUntilKeyPress()
+		HaddFilesInteractive(filestohadd, options.basename)
 
-	ON_POSIX = 'posix' in sys.builtin_module_names	
 
-	def enqueue_output(out, queue):
-	    for line in iter(out.readline, b''):
-	        queue.put(line)
-	    out.close()	
+	
 
-	print filestohadd
 
-	p = subprocess.Popen(filestohadd, stdout=subprocess.PIPE, bufsize=1, close_fds=ON_POSIX)
-	q = Queue()
-	t = Thread(target=enqueue_output, args=(p.stdout, q))
-	t.daemon = True # thread dies with the program
-	t.start()	
-
-	# ... do other things here	
-
-	feedback = "" 
-
-	while(t.is_alive()): 
-		# read line without blocking
-		try:  line = q.get_nowait() # or q.get(timeout=.1)
-		except Empty:
-		    pass
-		else: # got line
-		    print line 
-		    feedback += line
-
-	print feedback
+	
 
