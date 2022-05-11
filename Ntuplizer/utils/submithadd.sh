@@ -12,7 +12,7 @@ RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
 PRODNAME=${1}
 LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/runhadd$PRODNAME.log
 FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
-FILENAME=${FOLDER}${PRODNAME}.root
+FILENAME=${PRODNAME}.root
 DESTINATION=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
 NEVENTS=100000
 
@@ -22,14 +22,13 @@ mkdir -p $FOLDER
 
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
-python t2hadd.py ${2} --name $FILENAME -b --debug --force 2>&1 | tee $LOGFILE
+python t2hadd.py ${2} --name ${FOLDER}$FILENAME -b --debug --force 2>&1 | tee $LOGFILE
 
 echo "Working node: "$(hostname) >> $LOGFILE
 ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
 
 cp ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
-cp ${FILENAME} ${DESTINATION}${FILENAME}
 cp ${LOGFILE} ${DESTINATION}
 rm -r ${FOLDER}
 
