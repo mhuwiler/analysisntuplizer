@@ -76,3 +76,10 @@ import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
 BackgroundDstarDsIncl = DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
 
 
+# DstarDsstarIncl
+import MCprod.PrivateProdDstarDsstarInclMH1 as DstarDsstar1
+import MCprod.PrivateProdDstarDsstarInclBJK1 as DstarDsstar2
+
+BackgroundDstarDsstarIncl = DstarDsstar1.FILES + DstarDsstar2.FILES
+
+
