@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python
 
 
@@ -63,4 +64,15 @@ SignalOfficialProd50M = official50M.FILES
 # Backgroundproductions
 import ProductionDstarDsFirstSample
 BackgroundDsDstar = ProductionDstarDsFirstSample.FILES
+
+## Background samples 
+
+# DstarDsIncl
+import MCprod.PrivateProdDstarDsInclMH1 as DstarDs1
+import MCprod.PrivateProdDstarDsInclSL1 as DstarDs2
+import MCprod.PrivateProdDstarDsInclMH2 as DstarDs3
+import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
+
+BackgroundDstarDsIncl = DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
+
 
