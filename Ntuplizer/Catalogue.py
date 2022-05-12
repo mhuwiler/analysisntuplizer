@@ -83,3 +83,9 @@ import MCprod.PrivateProdDstarDsstarInclBJK1 as DstarDsstar2
 BackgroundDstarDsstarIncl = DstarDsstar1.FILES + DstarDsstar2.FILES
 
 
+# Dstar3piNonres
+import MCprod.PrivateProdDstar3piNonresMH1 as Dstar3pi1
+
+BackgroundDstar3piNonres = Dstar3pi1.FILES
+
+
