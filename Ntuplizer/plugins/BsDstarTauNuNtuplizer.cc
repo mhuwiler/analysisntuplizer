@@ -3646,6 +3646,21 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_Ds_unfit_mass.push_back(Dstarcand.vector.M());
 	nBranches_->BsDstarTauNu_Ds_ptfrac.push_back(Dstarcand.particle->currentState().globalMomentum().perp()/ptsum);
 
+    nBranches_->BsDstarTauNu_K_pt.push_back(Dstarcand.D0.Kaon->pt()); 
+    nBranches_->BsDstarTauNu_K_eta.push_back(Dstarcand.D0.Kaon->eta()); 
+    nBranches_->BsDstarTauNu_K_phi.push_back(Dstarcand.D0.Kaon->phi()); 
+    nBranches_->BsDstarTauNu_K_mass.push_back(Dstarcand.D0.Kaon->mass()); 
+
+    nBranches_->BsDstarTauNu_pi_pt.push_back(Dstarcand.D0.Pion->pt()); 
+    nBranches_->BsDstarTauNu_pi_eta.push_back(Dstarcand.D0.Pion->eta()); 
+    nBranches_->BsDstarTauNu_pi_phi.push_back(Dstarcand.D0.Pion->phi()); 
+    nBranches_->BsDstarTauNu_pi_mass.push_back(Dstarcand.D0.Pion->mass());     
+
+    nBranches_->BsDstarTauNu_pis_pt.push_back(Dstarcand.sPion->pt()); 
+    nBranches_->BsDstarTauNu_pis_eta.push_back(Dstarcand.sPion->eta()); 
+    nBranches_->BsDstarTauNu_pis_phi.push_back(Dstarcand.sPion->phi()); 
+    nBranches_->BsDstarTauNu_pis_mass.push_back(Dstarcand.sPion->mass()); 
+
 	nBranches_->BsDstarTauNu_k_charge.push_back(Dstarcand.D0.qk);
 	nBranches_->BsDstarTauNu_pi_charge.push_back(Dstarcand.D0.qp);
 	nBranches_->BsDstarTauNu_spi_charge.push_back(Dstarcand.qsp);
