@@ -79,10 +79,8 @@ def main():
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
-        './JSON/Cert_294927-306462_13TeV_PromptReco_Collisions17_JSON.txt',
-        './JSON/Cert_271036-284044_13TeV_PromptReco_Collisions16_JSON_FromEarlyF.txt',
-        './JSON/Cert_271036-284044_13TeV_PromptReco_Collisions16_JSON_UpToEarlyF.txt',
-        './JSON/Cert_314472-325175_13TeV_17SeptEarlyReReco2018ABC_PromptEraD_Collisions18_JSON.txt',
+        "./JSON/Cert_314472-325175_13TeV_17SeptEarlyReReco2018ABC_PromptEraD_Collisions18_JSON.txt", # old json, kept for legacy purposes
+        "./JSON/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt",
         ]
 
     config.section_("Data")
