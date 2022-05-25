@@ -42,7 +42,7 @@ def HoldUntilKeyPress(otherThanEnter=False):
 	
 	return
 
-def CheckHisto(quantity, check): 
+def CheckHisto(frame, quantity, check): 
 	print quantity
 	print check
 	histo = frame.Histo1D(quantity)
@@ -103,7 +103,7 @@ if __name__ == "__main__":
 	frame = ROOT.RDataFrame(tree)
 
 	for item, check in monitoring.items(): 
-		CheckHisto(item, check)
+		CheckHisto(frame, item, check)
 
 
 	#HoldUntilKeyPress()
