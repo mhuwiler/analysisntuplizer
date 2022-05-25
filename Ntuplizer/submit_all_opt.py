@@ -22,16 +22,13 @@ def getOptions() :
     parser.add_option("-f", "--datasets", dest="datasets",
         help=("txt file listing datasets to run over"),
         metavar="FILE")
-    parser.add_option("-l", "--luminosity", dest="luminosity",
-        help=("Splitting job by lumi sections or by files"),
-        metavar="luminosity")
     parser.add_option("--isData", dest="isData", action="store_true", default=False, 
         help=("If is data saving the run period in the name"),
         metavar="isData")
     parser.add_option('--runUpToEarlyF', dest='runUpToEarlyF',
         help=("If 2016 data, run F is split in 2 for JEC corrections"), default = False)
     parser.add_option("-s", "--string", dest="string_to_add",
-        help=("Splitting job by lumi sections or by files"),
+        help=("Additional string to add to the production name"),
         metavar="STRING")
 
 
@@ -40,8 +37,6 @@ def getOptions() :
 
     if options.config == None or options.dir == None:
         parser.error(usage)
-    if options.luminosity == None:
-        options.luminosity = False
    
 
 
@@ -89,15 +84,6 @@ def main():
     #config.Data.inputDBS = 'phys03' #to be commented in case of global#
 
     config.Data.lumiMask = "https://cms-service-dqmdc.web.cern.ch/CAF/certification/Collisions18/13TeV/Legacy_2018/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt"
-
-    print "1)options.luminosity ", options.luminosity
-
-    if options.luminosity :
-        config.Data.splitting = 'LumiBased' #Automatic' #'EventAwareLumiBased' #LumiBased'
-        #config.Data.unitsPerJob = #10000#25
-    else:
-        config.Data.splitting = 'FileBased'
-        config.Data.unitsPerJob = 10
 
     config.Data.splitting = 'LumiBased'
     config.Data.unitsPerJob = 15 #10 Lowest: 3 (otherwise too many jobs)
