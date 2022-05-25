@@ -42,6 +42,44 @@ def HoldUntilKeyPress(otherThanEnter=False):
 	
 	return
 
+def CheckHisto(quantity, check): 
+	print quantity
+	print check
+	histo = frame.Histo1D(quantity)
+
+	mean = histo.GetMean()
+
+	sigma = histo.GetStdDev()
+
+	count = histo.GetEntries()
+
+	integral = histo.Integral()
+
+	print "Tau pt (mean), (sigma), (nentries): {}, {}, {}".format(mean, sigma, count)
+
+	# Do the checks 
+	if "mean" in check: 
+		assert(abs(mean - check["mean"]) < tolerance)
+	if "stddev" in check: 
+		assert(abs(sigma - check["stddev"]) < tolerance)
+	if "count" in check: 
+		assert(count == check["count"])
+	# TODO: maybe make this a function 
+
+	return
+
+
+
+tolerance = 0.05
+
+monitoring = {
+	"BsDstarTauNu_tau_pt": { 
+		"mean" : 10.55, 
+		"stddev" : 7.62, 
+		"count" : 16, 
+	}
+}
+
 if __name__ == "__main__":
 
 	parser = ArgumentParser(description="CheckFiles")
@@ -64,19 +102,9 @@ if __name__ == "__main__":
 
 	frame = ROOT.RDataFrame(tree)
 
-	histo = frame.Histo1D("BsDstarTauNu_tau_pt")
+	for item, check in monitoring.items(): 
+		CheckHisto(item, check)
 
-	mean = histo.GetMean()
 
-	sigma = histo.GetStdDev()
-
-	count = histo.GetEntries()
-
-	integral = histo.Integral()
-
-	print "Tau pt (mean), (sigma), (nentries): {}, {}, {}".format(mean, sigma, count)
-
-	histo.Draw()
-
-	HoldUntilKeyPress()
+	#HoldUntilKeyPress()
 
