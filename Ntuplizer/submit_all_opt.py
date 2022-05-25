@@ -88,6 +88,8 @@ def main():
     config.Data.allowNonValidInputDataset = True if ( not options.isData) else False #To allow to run on non valid dataset
     #config.Data.inputDBS = 'phys03' #to be commented in case of global#
 
+    config.Data.lumiMask = "https://cms-service-dqmdc.web.cern.ch/CAF/certification/Collisions18/13TeV/Legacy_2018/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt"
+
     print "1)options.luminosity ", options.luminosity
 
     if options.luminosity :
