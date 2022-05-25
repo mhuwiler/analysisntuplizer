@@ -194,6 +194,13 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   nBranches_-> LabelHistograms( runFlags );
       //  }
 
+  TTree *lumiTree = fs->make<TTree>("lumiInfo", "lumiInfo"); 
+  integratedLumi = lumiTree->Branch("intLumi", &intLumi); 
+
+  intLumi = iConfig.getParameter<std::string>("lumiString"); 
+
+  integratedLumi->Fill(); 
+
   /*=======================================================================================*/
 
 

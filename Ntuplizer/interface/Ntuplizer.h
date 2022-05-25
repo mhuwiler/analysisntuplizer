@@ -103,4 +103,7 @@ private:
   edm::EDGetTokenT<bool>                                    HBHENoiseIsoFilterResultToken_;  
   edm::EDGetTokenT<bool>                                    ecalBadCalibFilterUpdateToken_;
 
+  TBranch *integratedLumi = nullptr; 
+  std::string intLumi = ""; 
+
 };
