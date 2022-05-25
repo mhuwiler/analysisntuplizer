@@ -98,12 +98,12 @@ def main():
         config.Data.unitsPerJob = 10
 
     config.Data.splitting = 'LumiBased'
-    config.Data.unitsPerJob = 3 #10 Lowest: 3 (otherwise too many jobs)
+    config.Data.unitsPerJob = 15 #10 Lowest: 3 (otherwise too many jobs)
     
 
     config.Data.publication = False
     #config.Data.outLFNDirBase = '/store/user/cgalloni/Ntuple_2017_94v2_preliminary'
-    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/TestMCOfficialSubmission' #/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground
+    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/FirstRun' #/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground
     #config.Data.outLFNDirBase = '/pnfs/psi.ch/cms/trivcat/store/t3groups/uniz-higgs/Fall17'
 
     config.section_("Site")
