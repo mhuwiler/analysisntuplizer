@@ -62,5 +62,21 @@ if __name__ == "__main__":
 
 	tree = file.Get(options.tree)
 
-	tree.Print()
+	frame = ROOT.RDataFrame(tree)
+
+	histo = frame.Histo1D("BsDstarTauNu_tau_pt")
+
+	mean = histo.GetMean()
+
+	sigma = histo.GetStdDev()
+
+	count = histo.GetEntries()
+
+	integral = histo.Integral()
+
+	print "Tau pt (mean), (sigma), (nentries): {}, {}, {}".format(mean, sigma, count)
+
+	histo.Draw()
+
+	HoldUntilKeyPress()
 
