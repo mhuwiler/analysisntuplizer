@@ -70,7 +70,7 @@ def main():
     config.JobType.numCores = 4
     mempercore = 2500
     config.JobType.maxMemoryMB = config.JobType.numCores*mempercore
-    config.JobType.maxJobRuntimeMin = 2700
+    #config.JobType.maxJobRuntimeMin = 2700
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
@@ -85,8 +85,8 @@ def main():
 
     config.Data.lumiMask = "https://cms-service-dqmdc.web.cern.ch/CAF/certification/Collisions18/13TeV/Legacy_2018/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt"
 
-    config.Data.splitting = 'LumiBased'
-    config.Data.unitsPerJob = 15 #10 Lowest: 3 (otherwise too many jobs)
+    config.Data.splitting = 'Automatic'
+    #config.Data.unitsPerJob = 15 #10 Lowest: 3 (otherwise too many jobs)
     
 
     config.Data.publication = False
