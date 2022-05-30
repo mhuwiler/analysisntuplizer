@@ -6,5 +6,6 @@
 *.png
 *.jpeg
 *.pdf
-? 
+?
+slurm* 
 

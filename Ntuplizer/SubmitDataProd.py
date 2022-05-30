@@ -59,12 +59,12 @@ if __name__ == "__main__":
 
 	numjobs = 100
 
-	prodname = "ProductionFastApplyDnnDataTest"
+	prodname = "ProductionDataLarge"
 
 	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
 
-	chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
+	chunksize = 2 #int(math.ceil(float(numfiles)/float(numjobs)))
 
 	print chunksize
 

@@ -40,7 +40,8 @@ options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, my
 options.register('sample', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
 
 
-options.parseArguments()
+if __name__ == "__main__": # Do this only if it is the main file (to prevent interference with options of caller)
+  options.parseArguments()
 ####
 
 print "Using options: "
@@ -54,8 +55,9 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
-config["RUNONMC"] = False
+config["RUNONMC"] = True
 config["USEDNN"] = True
+config["useGenDstar"] = False
 config["wrongSign"] = False
 
 # change from its original value
@@ -88,9 +90,10 @@ import FirstProductionB0bar
 import ProductionOfficialRequestSample
 import ProductionOfficialReleaseAndSample
 import ProductionDstarDsFirstSample
+import Catalogue
 #import BsTauTauMCfiles
 
-files = ProductionDstarDsFirstSample.FILES # Setting multiple times actually appends to options 
+files = Catalogue.SignalOfficialProd50M #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample
@@ -99,8 +102,9 @@ else:
   if not ((options.min == -999) or (options.max == -999)): 
     numfiles = len(files)
     assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
-    maxidx = options.max if (options.max < numfiles) else numfiles
+    maxidx = options.max+1 if (options.max+1 < numfiles) else numfiles # Last value in range not visited
     print "Runing on files {} to {}.".format(options.min, maxidx)
+    #if (options.min == maxidx): maxidx+=1 # Dirty hack to fix single file case 
     options.inputFiles = [files[i] for i in range(options.min, maxidx)]
     options.N = -1
     #print options.inputFiles 
@@ -433,6 +437,7 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     dnncut            = cms.double(config['DNNCUT']),
     tau_charge        = cms.uint32(config['TAU_CHARGE']),
     wrongSign         = cms.bool(config["wrongSign"]), 
+    useGenDstar       = cms.bool(config["useGenDstar"]), 
     dnnfile           = cms.string(config['DNNFILE_PERPF']),                        
     vertices = cms.InputTag("offlineSlimmedPrimaryVertices"),
     beamSpot = cms.InputTag("offlineBeamSpot"),

@@ -3,8 +3,8 @@
 #SBATCH --mem=2400
 #SBATCH --account=t3
 #SBATCH --cpus-per-task=8
-#SBATCH --time=7-00:00:00
-#SBATCH --partition=long
+#SBATCH --time=12:00:00
+#SBATCH --partition=standard
 
 # now start our executable
 RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
@@ -12,7 +12,7 @@ RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
 LOGFILE=./runMCproduction${3}${1}-${2}.log
 FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
 FILENAME=flatTuple${3}${1}-${2}.root
-DESTINATION=/work/mhuwiler/data/Analysis/DataProd/ #root://t3dcachedb03.psi.ch//pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production${3}/ #/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/submit/production${3}/
+DESTINATION=root://t3dcachedb03.psi.ch//pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production${3}/ #/work/mhuwiler/data/Analysis/DataProd/ #root://t3dcachedb03.psi.ch//pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production${3}/ #/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/submit/production${3}/
 
 LOGFILENAME=$LOGFILE
 LOGFILE=$FOLDER$LOGFILE

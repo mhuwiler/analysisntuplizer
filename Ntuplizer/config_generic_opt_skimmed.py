@@ -17,7 +17,7 @@ options = VarParsing ('analysis')
 
 options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
-options.register('nThreads', default=1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register( 'RunPeriod',
                   '',
                   VarParsing.multiplicity.singleton, # singleton or list
@@ -53,7 +53,7 @@ from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 #config["VPROBCUT"] = 0.1
 #config["DNNCUT"] = 0.2
 
-config["wrongSign"] = True
+config["wrongSign"] = False
 
 				   
 ####### Config parser ##########
@@ -85,6 +85,8 @@ import ProductionOfficialReleaseAndSample
 #import BsTauTauMCfiles
 import BParkingFiles
 import BParkingTestFiles
+import BParkingFilesSmall
+import BParkingBPH1Run2018C
 
 localfiles = [
  "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/4682963C-2EFF-FF4D-B234-8ED5973F70E4.root",
@@ -94,7 +96,7 @@ localfiles = [
 "/store/data/Run2018D/ParkingBPH1/MINIAOD/05May2019promptD-v1/270000/676DCCFA-4D23-364B-9AA5-1753F3BA1957.root",
 ]
 
-files = BParkingTestFiles.FILES # Setting multiple times actually appends to options 
+files = BParkingFilesSmall.FILES # Setting multiple times actually appends to options 
 
 print "Files: {}".format(files)
 print "Min, max: {}, {}".format(options.min, options.max)
@@ -169,7 +171,7 @@ print "Input files: {}".format(options.inputFiles)
 #]
 
 process.TFileService = cms.Service("TFileService",
-                                    fileName = cms.string("file:"+options.outfilename)
+                                    fileName = cms.string(options.outfilename) #"file:"+options.outfilename
                                    )
 
 
@@ -433,6 +435,7 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     dnncut            = cms.double(config['DNNCUT']),
     tau_charge        = cms.uint32(config['TAU_CHARGE']),
     wrongSign         = cms.bool(config["wrongSign"]), 
+    useGenDstar       = cms.bool(False), 
     dnnfile           = cms.string(config['DNNFILE_PERPF']),                        
     vertices = cms.InputTag("offlineSlimmedPrimaryVertices"),
     beamSpot = cms.InputTag("offlineBeamSpot"),
