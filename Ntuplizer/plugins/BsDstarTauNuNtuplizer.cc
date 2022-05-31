@@ -2668,7 +2668,9 @@ IPvariables BsDstarTauNuNtuplizer::computeDoca(reco::TransientTrack& track, cons
     //VertexDistance3D distanceComputer;
     std::pair<bool, Measurement1D> doca2D = helper::signedTransverseImpactParameter(tsos, vertex, refVertex);
 
-    IPvariables IPvars(doca, doca2D, doca2D); 
+    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), refVertex); // TODO: check if this really makes sense
+
+    IPvariables IPvars(doca, doca2D, currentIp); 
     return IPvars; 
 }
 
