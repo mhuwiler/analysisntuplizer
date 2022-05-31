@@ -1050,6 +1050,11 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_isgenmatched", &track_isgenmatched); 
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
 
+    tree_->Branch("BsDstarTauNu_dnn", &pfPi_dnn); 
+    tree_->Branch("BsDstarTauNu_dnn_1prong", &pfPi_dnn_1prong); 
+    tree_->Branch("BsDstarTauNu_dnn_otherB", &pfPi_dnn_otherB); 
+    tree_->Branch("BsDstarTauNu_dnn_pu", &pfPi_dnn_pu); 
+
     tree_->Branch("numGeneratedSignal", &numGeneratedSignal, "numGeneratedSignal/I"); 
     tree_->Branch("DstarGenmatchedPtRank", &DstarGenmatchedPtRank, "DstarGenmatchedPtRank/I"); 
     tree_->Branch("D0GenmatchedPtRank", &D0GenmatchedPtRank, "D0GenmatchedPtRank/I"); 
@@ -1118,9 +1123,34 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_D0_unfit_mass", &BsDstarTauNu_D0_unfit_mass );
     tree_->Branch("BsDstarTauNu_D0_ptfrac", &BsDstarTauNu_D0_ptfrac );
 
+    tree_->Branch("BsDstarTauNu_K_pt", &BsDstarTauNu_K_pt); 
+    tree_->Branch("BsDstarTauNu_K_eta", &BsDstarTauNu_K_eta); 
+    tree_->Branch("BsDstarTauNu_K_phi", &BsDstarTauNu_K_phi); 
+    tree_->Branch("BsDstarTauNu_K_mass", &BsDstarTauNu_K_mass); 
+
+    tree_->Branch("BsDstarTauNu_pi_pt", &BsDstarTauNu_pi_pt); 
+    tree_->Branch("BsDstarTauNu_pi_eta", &BsDstarTauNu_pi_eta); 
+    tree_->Branch("BsDstarTauNu_pi_phi", &BsDstarTauNu_pi_phi); 
+    tree_->Branch("BsDstarTauNu_pi_mass", &BsDstarTauNu_pi_mass); 
+
+    tree_->Branch("BsDstarTauNu_pis_pt", &BsDstarTauNu_pis_pt); 
+    tree_->Branch("BsDstarTauNu_pis_eta", &BsDstarTauNu_pis_eta); 
+    tree_->Branch("BsDstarTauNu_pis_phi", &BsDstarTauNu_pis_phi); 
+    tree_->Branch("BsDstarTauNu_pis_mass", &BsDstarTauNu_pis_mass); 
+
     tree_->Branch("BsDstarTauNu_k_charge", &BsDstarTauNu_k_charge );
     tree_->Branch("BsDstarTauNu_pi_charge", &BsDstarTauNu_pi_charge );
     tree_->Branch("BsDstarTauNu_spi_charge", &BsDstarTauNu_spi_charge );
+
+    tree_->Branch("BsDstarTauNu_gen_K_pt", &BsDstarTauNu_gen_K_pt); 
+    tree_->Branch("BsDstarTauNu_gen_K_eta", &BsDstarTauNu_gen_K_eta); 
+    tree_->Branch("BsDstarTauNu_gen_K_phi", &BsDstarTauNu_gen_K_phi); 
+    tree_->Branch("BsDstarTauNu_gen_pi_pt", &BsDstarTauNu_gen_pi_pt); 
+    tree_->Branch("BsDstarTauNu_gen_pi_eta", &BsDstarTauNu_gen_pi_eta); 
+    tree_->Branch("BsDstarTauNu_gen_pi_phi", &BsDstarTauNu_gen_pi_phi); 
+    tree_->Branch("BsDstarTauNu_gen_pis_pt", &BsDstarTauNu_gen_pis_pt); 
+    tree_->Branch("BsDstarTauNu_gen_pis_eta", &BsDstarTauNu_gen_pis_eta); 
+    tree_->Branch("BsDstarTauNu_gen_pis_phi", &BsDstarTauNu_gen_pis_phi); 
 
     tree_->Branch("BsDstarTauNu_B_pt", &BsDstarTauNu_B_pt );
     tree_->Branch("BsDstarTauNu_B_eta", &BsDstarTauNu_B_eta );
@@ -2159,6 +2189,11 @@ void NtupleBranches::reset( void ){
   track_pre_multiplicity = 0; 
   track_multiplicity = 0; 
 
+  pfPi_dnn.clear(); 
+  pfPi_dnn_1prong.clear(); 
+  pfPi_dnn_otherB.clear(); 
+  pfPi_dnn_pu.clear(); 
+
   BsDstarTauNu_B_pt.clear();
   BsDstarTauNu_B_eta.clear();
   BsDstarTauNu_B_phi.clear();
@@ -2225,9 +2260,34 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_Ds_unfit_mass.clear();
   BsDstarTauNu_Ds_ptfrac.clear();
 
+  BsDstarTauNu_K_pt.clear(); 
+  BsDstarTauNu_K_eta.clear(); 
+  BsDstarTauNu_K_phi.clear(); 
+  BsDstarTauNu_K_mass.clear(); 
+
+  BsDstarTauNu_pi_pt.clear(); 
+  BsDstarTauNu_pi_eta.clear(); 
+  BsDstarTauNu_pi_phi.clear(); 
+  BsDstarTauNu_pi_mass.clear(); 
+
+  BsDstarTauNu_pis_pt.clear(); 
+  BsDstarTauNu_pis_eta.clear(); 
+  BsDstarTauNu_pis_phi.clear(); 
+  BsDstarTauNu_pis_mass.clear(); 
+
   BsDstarTauNu_k_charge.clear();
   BsDstarTauNu_pi_charge.clear();
   BsDstarTauNu_spi_charge.clear();
+
+  BsDstarTauNu_gen_K_pt.clear(); 
+  BsDstarTauNu_gen_K_eta.clear(); 
+  BsDstarTauNu_gen_K_phi.clear(); 
+  BsDstarTauNu_gen_pi_pt.clear(); 
+  BsDstarTauNu_gen_pi_eta.clear(); 
+  BsDstarTauNu_gen_pi_phi.clear(); 
+  BsDstarTauNu_gen_pis_pt.clear(); 
+  BsDstarTauNu_gen_pis_eta.clear(); 
+  BsDstarTauNu_gen_pis_phi.clear(); 
 
   BsDstarTauNu_D0_pt.clear();
   BsDstarTauNu_D0_eta.clear();

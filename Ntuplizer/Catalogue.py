@@ -1,0 +1,91 @@
+
+#!/usr/bin/env python
+
+
+class Sample: 
+	def __init__(self, fileCollection): 
+		if (isinstance(fileCollection, list)): 
+			self.FILES = fileCollection
+		elif (isinstance(fileCollection, Sample)): 
+			self.FILES = fileCollection.FILES
+		else: 
+			print "ERROR: Constructor requires either another Sample or a list of files."
+		
+	def __add__(self, other): 
+		if (isinstance(other, Sample)): 
+			self.FILES += other.FILES
+		elif (isinstance(other, list)): 
+			self.FILES += other
+		else: 
+			print "ERROR: Operator + requires either another Sample or a list of files."
+		return self
+
+# Signal MC productions
+import FirstProductionB0
+SignalB0First = FirstProductionB0.FILES
+import SecondProductionB0
+SignalB0Second = SecondProductionB0.FILES
+import FirstProductionB0bar
+SignalB0bar = FirstProductionB0bar.FILES
+
+import ProductionOfficialRequestSample
+import ProductionOfficialReleaseAndSample
+import ProductionSignalStefanosNo1
+import ProductionOfficialReleaseAndSample_No2
+import ProductionOfficialReleaseAndSample_small_1
+import OfficialRequest
+import OfficialRequestSmall # First 10 files from OfficialRequest.py
+SignalSampleRelease = ProductionOfficialReleaseAndSample.FILES + ProductionSignalStefanosNo1.FILES + ProductionOfficialReleaseAndSample_No2.FILES + ProductionOfficialReleaseAndSample_small_1.FILES
+
+SignalOldSample = ProductionOfficialReleaseAndSample.FILES
+
+SignalOfficialProd = OfficialRequest.FILES
+
+SignalInclusive = SignalOfficialProd + SignalSampleRelease + ProductionOfficialRequestSample.FILES
+
+SignalOfficialProdSample = OfficialRequestSmall.FILES
+
+# Feb 2022 private production campaign 
+import MCprod.PrivateProdMH1 as pp1
+import MCprod.PrivateProdMH2_newfilter as pp2
+import MCprod.PrivateProdSL1 as pp3
+import MCprod.PrivateProdSA1 as pp4
+import MCprod.PrivateProdSA2 as pp5
+import MCprod.PrivateProdLN1 as pp6
+import MCprod.PrivateProdMH3 as pp7
+import MCprod.PrivateProdMH4 as pp8
+
+PrivateProd = pp1.FILES + pp2.FILES + pp3.FILES + pp4.FILES + pp5.FILES + pp6.FILES + pp7.FILES + pp8.FILES
+
+import MCprod.ProdOfficialMC50M as official50M
+
+SignalOfficialProd50M = official50M.FILES
+
+# Backgroundproductions
+import ProductionDstarDsFirstSample
+BackgroundDsDstar = ProductionDstarDsFirstSample.FILES
+
+## Background samples 
+
+# DstarDsIncl
+import MCprod.PrivateProdDstarDsInclMH1 as DstarDs1
+import MCprod.PrivateProdDstarDsInclSL1 as DstarDs2
+import MCprod.PrivateProdDstarDsInclMH2 as DstarDs3
+import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
+
+BackgroundDstarDsIncl = DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
+
+
+# DstarDsstarIncl
+import MCprod.PrivateProdDstarDsstarInclMH1 as DstarDsstar1
+import MCprod.PrivateProdDstarDsstarInclBJK1 as DstarDsstar2
+
+BackgroundDstarDsstarIncl = DstarDsstar1.FILES + DstarDsstar2.FILES
+
+
+# Dstar3piNonres
+import MCprod.PrivateProdDstar3piNonresMH1 as Dstar3pi1
+
+BackgroundDstar3piNonres = Dstar3pi1.FILES
+
+

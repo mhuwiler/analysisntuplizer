@@ -43,9 +43,9 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 	metToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets"))),
 	metpuppiToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_puppi"))),
-	metmvaToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_mva"))),
+	//metmvaToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_mva"))),
 	metSigToken_	      	    (consumes<double>(edm::InputTag("METSignificance","METSignificance"))),
-	metCovToken_	      	    (consumes<math::Error<2>::type>(edm::InputTag("METSignificance","METCovariance"))),
+	//metCovToken_	      	    (consumes<math::Error<2>::type>(edm::InputTag("METSignificance","METCovariance"))),
 
 	jetForMetCorrToken_   	    (consumes<pat::JetCollection>(iConfig.getParameter<edm::InputTag>("jetsForMetCorr"))),
 
@@ -85,11 +85,13 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   runFlags["doCutFlow"] = iConfig.getParameter<bool>("doCutFlow");
   runFlags["doGenHist"] = iConfig.getParameter<bool>("doGenHist");
   runFlags["isTruth"] = iConfig.getParameter<bool>("isTruth");
+  runFlags["wrongSign"] = iConfig.getParameter<bool>("wrongSign"); 
+  runFlags["useGenDstar"] = iConfig.getParameter<bool>("useGenDstar"); 
   runValues["dzcut"] = iConfig.getParameter<double>("dzcut");
   runValues["fsigcut"] = iConfig.getParameter<double>("fsigcut");
   runValues["vprobcut"] = iConfig.getParameter<double>("vprobcut");
   runValues["dnncut"] = iConfig.getParameter<double>("dnncut");
-  runValues["tau_charge"] = iConfig.getParameter<unsigned int>("tau_charge");
+  runValues["tauCharge"] = iConfig.getParameter<unsigned int>("tau_charge");
 
   runStrings["dnnfile"] = iConfig.getParameter<std::string>("dnnfile");  
 
@@ -116,7 +118,53 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->Dstarcutflow = new CutFlow("Dstarcutflow", "Cut flow for Dstar reconstruction", fs->getBareDirectory()); 
 
-  nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory()); 
+  nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory(), true); 
+
+  nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow for D0 genmatching", fs->getBareDirectory(), true); 
+
+  nBranches_->vertexFitStats = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
+
+  nBranches_->Taucutflow = new CutFlow("Taucutflow", "Cut flow for tau reconstruction", fs->getBareDirectory(), true); 
+
+  nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
+
+  nBranches_->dzDistribution = fs->make<TH1F>("dzDistribution", "dz of track without preselection", 1000, -1., 1.); 
+
+  nBranches_->histoDstarVProb = fs->make<TH1F>("histoDstarVProb", "Dstar vtx prob", 100, -0.1, 1.1); 
+
+  nBranches_->histoDstarFlsig = fs->make<TH1F>("histoDstarFlsig", "Dstar flight significance", 100, -0.1, 1.1); 
+
+  nBranches_->dzDistributionSlowPi = fs->make<TH1F>("dzDistributionSlowPi", "dz of slow pion without preselection", 100, -1., 1.); 
+
+  nBranches_->histoD0Flsig = fs->make<TH1F>("histoD0Flsig", "D0 flight significance",  100, -0.1, 1.1); 
+
+  nBranches_->histDstarVtxPisPt = fs->make<TH1F>("histDstarVtxPisPt", "pis pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxPisEta = fs->make<TH1F>("histDstarVtxPisEta", "pis eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPisPhi = fs->make<TH1F>("histDstarVtxPisPhi", "pis phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPisDz = fs->make<TH1F>("histDstarVtxPisDz", "pis dz for Dstar vtx fit",  100, -0.4, 0.4); 
+
+  nBranches_->histDstarVtxDstarFl = fs->make<TH1F>("histDstarVtxDstarFl", "Dstar flight length for Dstar vtx fit",  100, -0.1, 5.); 
+
+  nBranches_->histDstarVtxKaonPt = fs->make<TH1F>("histDstarVtxKaonPt", "K pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxKaonEta = fs->make<TH1F>("histDstarVtxKaonEta", "K eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxKaonPhi = fs->make<TH1F>("histDstarVtxKaonPhi", "K phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxKaonDz = fs->make<TH1F>("histDstarVtxKaonDz", "K dz for Dstar vtx fit",  100, -0.4, 0.4); 
+
+  nBranches_->histDstarVtxD0Fl = fs->make<TH1F>("histDstarVtxD0Fl", "D0 flight length for Dstar vtx fit",  100, -0.1, 5.); 
+
+  nBranches_->histDstarVtxPionPt = fs->make<TH1F>("histDstarVtxPionPt", "pi pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxPionEta = fs->make<TH1F>("histDstarVtxPionEta", "pi eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPionPhi = fs->make<TH1F>("histDstarVtxPionPhi", "pi phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPionDz = fs->make<TH1F>("histDstarVtxPionDz", "pi dz for Dstar vtx fit",  100, -0.4, 0.4); 
 
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
   
@@ -265,6 +313,9 @@ Ntuplizer::~Ntuplizer()
    nBranches_->D0cutflow->WriteHistogram(); 
    nBranches_->Dstarcutflow->WriteHistogram(); 
    nBranches_->GenMatchCutflow->WriteHistogram(); 
+   nBranches_->D0cutflowGenmatch->WriteHistogram(); 
+   nBranches_->vertexFitStats->WriteHistogram(); 
+   nBranches_->Taucutflow->WriteHistogram(); 
    
    delete nBranches_;
    

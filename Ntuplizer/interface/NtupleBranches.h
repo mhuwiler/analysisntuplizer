@@ -56,6 +56,29 @@ public:
   CutFlow *D0cutflow; 
   CutFlow *Dstarcutflow; 
   CutFlow *GenMatchCutflow; 
+  CutFlow *D0cutflowGenmatch; 
+  CutFlow *Taucutflow; 
+  TH1F *mcContainsSignal; 
+  TH1F *dzDistribution; 
+  TH1F *histoDstarVProb; 
+  TH1F *histoDstarFlsig; 
+  TH1F *dzDistributionSlowPi; 
+  CutFlow *vertexFitStats; 
+  TH1F *histoD0Flsig; 
+  TH1F *histDstarVtxPisPt; 
+  TH1F *histDstarVtxPisEta; 
+  TH1F *histDstarVtxPisPhi; 
+  TH1F *histDstarVtxPisDz; 
+  TH1F *histDstarVtxDstarFl; 
+  TH1F *histDstarVtxKaonPt; 
+  TH1F *histDstarVtxKaonEta; 
+  TH1F *histDstarVtxKaonPhi; 
+  TH1F *histDstarVtxKaonDz; 
+  TH1F *histDstarVtxD0Fl; 
+  TH1F *histDstarVtxPionPt; 
+  TH1F *histDstarVtxPionEta; 
+  TH1F *histDstarVtxPionPhi; 
+  TH1F *histDstarVtxPionDz; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;
@@ -1078,6 +1101,11 @@ public:
   Int_t track_pre_multiplicity; 
   Int_t track_multiplicity; 
 
+  std::vector<float> pfPi_dnn; 
+  std::vector<float> pfPi_dnn_1prong; 
+  std::vector<float> pfPi_dnn_otherB; 
+  std::vector<float> pfPi_dnn_pu; 
+
 
 
   std::vector<float>                BsDstarTauNu_B_pt      ;
@@ -1151,6 +1179,31 @@ public:
   std::vector<float>                BsDstarTauNu_k_charge;
   std::vector<float>                BsDstarTauNu_pi_charge;
   std::vector<float>                BsDstarTauNu_spi_charge;
+
+  std::vector<float> BsDstarTauNu_K_pt; 
+  std::vector<float> BsDstarTauNu_K_eta; 
+  std::vector<float> BsDstarTauNu_K_phi; 
+  std::vector<float> BsDstarTauNu_K_mass; 
+
+  std::vector<float> BsDstarTauNu_pi_pt; 
+  std::vector<float> BsDstarTauNu_pi_eta; 
+  std::vector<float> BsDstarTauNu_pi_phi; 
+  std::vector<float> BsDstarTauNu_pi_mass; 
+
+  std::vector<float> BsDstarTauNu_pis_pt; 
+  std::vector<float> BsDstarTauNu_pis_eta; 
+  std::vector<float> BsDstarTauNu_pis_phi; 
+  std::vector<float> BsDstarTauNu_pis_mass; 
+
+  std::vector<float> BsDstarTauNu_gen_K_pt; 
+  std::vector<float> BsDstarTauNu_gen_K_eta; 
+  std::vector<float> BsDstarTauNu_gen_K_phi; 
+  std::vector<float> BsDstarTauNu_gen_pi_pt; 
+  std::vector<float> BsDstarTauNu_gen_pi_eta; 
+  std::vector<float> BsDstarTauNu_gen_pi_phi; 
+  std::vector<float> BsDstarTauNu_gen_pis_pt; 
+  std::vector<float> BsDstarTauNu_gen_pis_eta; 
+  std::vector<float> BsDstarTauNu_gen_pis_phi; 
 
   std::vector<float>                BsDstarTauNu_D0_pt      ;
   std::vector<float>                BsDstarTauNu_D0_eta     ;

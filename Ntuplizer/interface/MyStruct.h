@@ -6,6 +6,7 @@
 #include "TrackingTools/GeomPropagators/interface/AnalyticalImpactPointExtrapolator.h"
 #include "DataFormats/PatCandidates/interface/PackedCandidate.h"
 #include "TLorentzVector.h"
+#include "../interface/CutFlowMonitor.h"
 
 
 
@@ -40,7 +41,7 @@ public:
   //inline RefCountedKinematicParticle& particle() { return particle; }; 
   void setParticle(RefCountedKinematicParticle newParticle) { particle = newParticle; }; 
 
-  void calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex); 
+  bool calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex, CutFlow* cutflow = nullptr); 
 
 
   RefCountedKinematicParticle particle; // TODO: make them pointers to check existence 
@@ -131,29 +132,35 @@ public:
   //const reco::TransientTrack *track; 
 
    // Longitudinal impact parameter and its significance
-  Float_t lip; // TODO: change those to Measurement1D returned from IPTools 
-  Float_t lips;
+  Float_t lip = -999.; // TODO: change those to Measurement1D returned from IPTools 
+  Float_t lips = -999.;
   
   // Impact parameter for the PV and its significance
-  Float_t pvip;
-  Float_t pvips;
+  Float_t pvip = -999.;
+  Float_t pvips = -999.;
   
   // Flight length and its significance
-  Float_t fl3d;
-  Float_t fls3d;
+  Float_t fl3d = -999.;
+  Float_t fls3d = -999.;
   
   // opening angle
-  Float_t alpha;
+  Float_t alpha = -999.;
 
   //Float_t pvAssociationQuality;
 
-  Bool_t isAssociatedToPV; 
+  Bool_t isAssociatedToPV = -1; 
 
-  Float_t dzToPV; 
+  Float_t dzToPV = -999.; 
 
-  Float_t dRwrtD; 
+  Float_t dRwrtD = -999.; 
 
-  bool matched = false; 
+  bool matched; 
+
+  // Variables for DNN score 
+  Float_t dnn = -1.; // TODO: change to double 
+  Float_t dnn_1prong = -1.; 
+  Float_t dnn_otherB = -1.; 
+  Float_t dnn_pu = -1.; 
   
 }; 
 
