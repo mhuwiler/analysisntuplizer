@@ -3222,7 +3222,16 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
         trackscollection.push_back(tracksprefiltered.at(i)); 
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 
+        IPvariables IPvarsPV = computeDoca(track, DstarVertex, muonVertex, extrapolator);
+        trackCandidate.IPvars["PV"] = IPvarsPV; 
         trackscandcollection.push_back(trackCandidate); 
+
+        nBranches_->track_PV_doca.push_back(IPvarsPV.doca()); 
+        nBranches_->track_PV_docaerror.push_back(IPvarsPV.docaError()); 
+        nBranches_->track_PV_docasigma.push_back(IPvarsPV.docaSigma()); 
+        nBranches_->track_PV_doca2D.push_back(IPvarsPV.doca2D()); 
+        nBranches_->track_PV_doca2Derror.push_back(IPvarsPV.doca2DError()); 
+        nBranches_->track_PV_doca2Dsigma.push_back(IPvarsPV.doca2DSigma()); 
 
         assert(trackCandidate.IPvars["Dstarvtx"].doca() == doca3d); 
 

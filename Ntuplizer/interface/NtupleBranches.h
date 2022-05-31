@@ -1074,6 +1074,12 @@ public:
   std::vector<float> track_doca2D; 
   std::vector<float> track_doca2Derror; 
   std::vector<float> track_doca2Dsigma; 
+  std::vector<float> track_PV_doca; 
+  std::vector<float> track_PV_docaerror; 
+  std::vector<float> track_PV_docasigma; 
+  std::vector<float> track_PV_doca2D; 
+  std::vector<float> track_PV_doca2Derror; 
+  std::vector<float> track_PV_doca2Dsigma; 
   std::vector<float> track_charge; 
   std::vector<float> track_mass; 
   std::vector<float> track_pvAssociationQuality; 

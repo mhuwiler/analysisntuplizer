@@ -1023,6 +1023,12 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_doca2D", &track_doca2D); 
     tree_->Branch("track_doca2Derror", &track_doca2Derror); 
     tree_->Branch("track_doca2Dsigma", &track_doca2Dsigma); 
+    tree_->Branch("track_PV_doca", &track_PV_doca); 
+    tree_->Branch("track_PV_docaerror", &track_PV_docaerror); 
+    tree_->Branch("track_PV_docasigma", &track_PV_docasigma); 
+    tree_->Branch("track_PV_doca2D", &track_PV_doca2D); 
+    tree_->Branch("track_PV_doca2Derror", &track_PV_doca2Derror); 
+    tree_->Branch("track_PV_doca2Dsigma", &track_PV_doca2Dsigma); 
     tree_->Branch("track_pvAssociationQuality", &track_pvAssociationQuality); 
     tree_->Branch("track_pt", &track_pt); 
     tree_->Branch("track_eta", &track_eta); 
@@ -2157,6 +2163,12 @@ void NtupleBranches::reset( void ){
   track_doca2D.clear(); 
   track_doca2Derror.clear(); 
   track_doca2Dsigma.clear(); 
+  track_PV_doca.clear(); 
+  track_PV_docaerror.clear(); 
+  track_PV_docasigma.clear(); 
+  track_PV_doca2D.clear(); 
+  track_PV_doca2Derror.clear(); 
+  track_PV_doca2Dsigma.clear(); 
   track_pvAssociationQuality.clear(); 
   track_pt.clear(); 
   track_eta.clear(); 
