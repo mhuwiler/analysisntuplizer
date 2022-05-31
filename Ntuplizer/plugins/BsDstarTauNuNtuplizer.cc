@@ -3206,7 +3206,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_dR_Dstar.push_back(dRDstarPiTrack); 
         nBranches_->track_doca2D.push_back(IPvars.doca2D()); 
         nBranches_->track_doca2Derror.push_back(IPvars.doca2DError()); 
-        nBranches_->track_docasigma.push_back(IPvars.doca2DSigma()); // TODO: fix this
+        nBranches_->track_doca2Dsigma.push_back(IPvars.doca2DSigma()); // TODO: fix this
         nBranches_->track_eta.push_back(pf->eta()); 
         nBranches_->track_pt.push_back(pf->pt()); 
         nBranches_->track_phi.push_back(pf->phi()); 
