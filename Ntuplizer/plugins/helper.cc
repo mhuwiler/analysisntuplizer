@@ -1,6 +1,6 @@
 #include "../interface/helper.h"
 
-bool DEBUG = true; 
+bool DEBUG = false; 
 
 TVector3 helper::getVertex(const reco::GenParticle& part){
   return TVector3(part.vx(),part.vy(),part.vz());
@@ -237,7 +237,7 @@ std::pair<float, float> helper::calculateIPvariables(
 void helper::printPoints(std::string item, const TrajectoryStateOnSurface& tsos, const RefCountedKinematicVertex& vertex) 
 {
   GlobalError vertexPositionErr = RecoVertex::convertError(vertex->vertexState().error()); 
-  std::cout << item << " vertex: (" << vertex->vertexState().position().x() << ", " << vertex->vertexState().position().y() << ", " << vertex->vertexState().position().z()  << "), error: (" 
+  if (DEBUG) std::cout << item << " vertex: (" << vertex->vertexState().position().x() << ", " << vertex->vertexState().position().y() << ", " << vertex->vertexState().position().z()  << "), error: (" 
   << vertex->vertexState().error().cxx() << ", " << vertex->vertexState().error().cyy() << ", " << vertex->vertexState().error().czz() << ", "
   << vertex->vertexState().error().czy() << ", " << vertex->vertexState().error().czx() << ", " << vertex->vertexState().error().cyx() << ") " << std::endl 
 
@@ -248,7 +248,7 @@ void helper::printPoints(std::string item, const TrajectoryStateOnSurface& tsos,
   << tsos.cartesianError().position().cxx() << ", " << tsos.cartesianError().position().cyy() << ", " << tsos.cartesianError().position().czz() << ", "
   << tsos.cartesianError().position().czy() << ", " << tsos.cartesianError().position().czx() << ", " << tsos.cartesianError().position().cyx() << ") " << std::endl; 
 
-  std::cout << std::endl; 
+  if (DEBUG) std::cout << std::endl; 
 }
 
 
@@ -282,17 +282,17 @@ std::pair<bool, Measurement1D> helper::absoluteImpactParameter(const TrajectoryS
   vDiff[2] = diff.z();
 
   double err2 = ROOT::Math::Similarity(error, vDiff);
-  std::cout << "error: " << err2 << std::endl; 
+  if (DEBUG) std::cout << "error: " << err2 << std::endl; 
 
   double dist = diff.mag();
   double err = 0; 
   if (dist != 0)
     err = sqrt(err2) / dist;
   Measurement1D measurement(dist, err); 
-  std::cout << "dist, error: " << dist << ", " << err << ", " << measurement.value() << ", " << measurement.error() << ", " << measurement.significance() << std::endl; 
+  if (DEBUG) std::cout << "dist, error: " << dist << ", " << err << ", " << measurement.value() << ", " << measurement.error() << ", " << measurement.significance() << std::endl; 
 
 
-  std::cout << "distance, error: " << distance.value() << ", " << distance.error() << ", " << distance.significance() << std::endl; 
+  if (DEBUG) std::cout << "distance, error: " << distance.value() << ", " << distance.error() << ", " << distance.significance() << std::endl; 
   return std::pair<bool, Measurement1D>(
 					true,
 					distance );
