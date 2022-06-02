@@ -37,9 +37,11 @@ options.register( 'runUpToEarlyF',
                   "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
 options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('sample', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
 
 
-options.parseArguments()
+if __name__ == "__main__": # Do this only if it is the main file (to prevent interference with options of caller)
+  options.parseArguments()
 ####
 
 print "Using options: "
@@ -53,7 +55,10 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
-config["RUNONMC"] = True 
+config["RUNONMC"] = True
+config["USEDNN"] = True
+config["useGenDstar"] = False
+config["wrongSign"] = False
 
 # change from its original value
 #config["DZCUT"] = 0.25
@@ -84,6 +89,11 @@ import BtoDstarTauNuMCfilesSecondLarge
 import FirstProductionB0
 import SecondProductionB0
 import FirstProductionB0bar
+import ProductionOfficialRequestSample
+import ProductionOfficialReleaseAndSample
+import ProductionDstarDsFirstSample #TODO: cleanup
+import Catalogue
+#import BsTauTauMCfiles
 
 files = ["root://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210813_012110/210812_232126/0000/MINIAOD_1.root", 
 "root://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210813_012110/210812_232126/0000/MINIAOD_2.root", 
@@ -92,17 +102,32 @@ files = ["root://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/store/user/m
 "root://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210813_012110/210812_232126/0000/MINIAOD_5.root"
 ]
 
-if not ((options.min == -999) or (options.max == -999)): 
-  numfiles = len(files)
-  assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
-  maxidx = options.max if (options.max < numfiles) else numfiles
-  print "Runing on files {} to {}.".format(options.min, maxidx)
-  options.inputFiles = [files[i] for i in range(options.min, maxidx)]
-  options.N = -1
-  #print options.inputFiles
+if (len(options.sample)!=0): 
+  options.inputFiles = options.sample
 
 else: 
-  options.inputFiles = files
+  if not ((options.min == -999) or (options.max == -999)): 
+    numfiles = len(files)
+    assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
+    maxidx = options.max+1 if (options.max+1 < numfiles) else numfiles # Last value in range not visited
+    print "Runing on files {} to {}.".format(options.min, maxidx)
+    #if (options.min == maxidx): maxidx+=1 # Dirty hack to fix single file case 
+    options.inputFiles = [files[i] for i in range(options.min, maxidx)]
+    options.N = -1
+    #print options.inputFiles 
+
+  else: 
+    options.inputFiles = files
+    
+
+[
+"/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_197.root",
+"/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_169.root",
+"/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_190.root",
+"/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_117.root",
+"/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_58.root",
+"/store/user/adiflori/BsToTauTau_PUFlat55To75/crab_BsToTauTau_PUFlat55To75_20201221_102040/201221_092051/0000/step2_208.root",
+]
 
 #[ "file:BPH-RunIIFall18GS-BtoDstarTauNuSig_step4_test.root",] #'/store/data/Run2018B/Charmonium/MINIAOD/17Sep2018-v1/10000/02CFE87F-7C17-1340-8300-FDA86C16D58C.root'
 #options.inputFiles = '/store/mc/RunIISummer16MiniAODv3/BcToJPsiMuNu_TuneCUEP8M1_13TeV-bcvegpy2-pythia8-evtgen/MINIAODSIM/PUMoriond17_94X_mcRun2_asymptotic_v3-v1/240000/E8EC0256-2F7F-EA11-8146-0CC47A6C06C6.root'
@@ -174,6 +199,8 @@ if config["RUNONMC"]:
 else:                    
   process.source = cms.Source("PoolSource",
                               fileNames = cms.untracked.vstring(options.inputFiles),
+                              skipBadFiles = cms.untracked.bool(True), 
+                              duplicateCheckMode = cms.untracked.string("noDuplicateCheck"),
                               ) 
 
 print " process source filenames %s" %(process.source) 
@@ -213,7 +240,7 @@ else:
 
    
 ######### read JSON file for data ##########					                                                             
-if not(config["RUNONMC"]) and config["USEJSON"]:
+if (not(config["RUNONMC"]) and config["USEJSON"]):
 
   import FWCore.PythonUtilities.LumiList as LumiList
   import FWCore.ParameterSet.Types as CfgTypes
@@ -366,6 +393,8 @@ print "doing corrections  to met on the fly %s" ,config["CORRMETONTHEFLY"]
 print "*************************************** GLOBAL TAG *************************************************" 
 print GT
 print "****************************************************************************************************" 
+GT = '102X_upgrade2018_realistic_v18'
+
 process.GlobalTag = GlobalTag(process.GlobalTag, GT)
 
 
@@ -411,7 +440,9 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     vprobcut          = cms.double(config['VPROBCUT']),
     dnncut            = cms.double(config['DNNCUT']),
     tau_charge        = cms.uint32(config['TAU_CHARGE']),
-    dnnfile           = cms.string(config['DNNFILE']),                        
+    wrongSign         = cms.bool(config["wrongSign"]), 
+    useGenDstar       = cms.bool(config["useGenDstar"]), 
+    dnnfile           = cms.string(config['DNNFILE_PERPF']),                        
     vertices = cms.InputTag("offlineSlimmedPrimaryVertices"),
     beamSpot = cms.InputTag("offlineBeamSpot"),
     taus = cms.InputTag("slimmedTaus"),
