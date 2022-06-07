@@ -238,6 +238,8 @@ private:
 
     std::string dnnfile_; 
 
+    unsigned int verbosity; 
+
     // Internal arguments 
 
     reco::Vertex muonVertex;
@@ -276,8 +278,8 @@ private:
     Float_t mass_D0 = 1.86483; 
     Float_t mass_Dstar = 2.01026; 
     Float_t mass_B0 = 5.27965; // TODO: cleanup this, why is it duplicate w.r.t above? 
-
-    // Data formats for Gen content
+ 
+   // Data formats for Gen content
     Int_t numGenSigPerEvent = 0; 
     TString genmatchoutputname = "BtoDstarTauNuNtuplizerGenContent.txt"; 
 
@@ -334,6 +336,8 @@ private:
     std::map<std::tuple<Int_t, Float_t, Float_t, Float_t>, std::vector<Float_t>> DNNval; 
 
 };
+
+enum verbosityLevel { critical = 1, error = 2, assertion = 2, exception = 3, warning = 3, milestone = 4, debug = 3, info = 5, eventinfo = 1}; 
 
 
 

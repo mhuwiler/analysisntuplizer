@@ -16,6 +16,7 @@ config["VPROBCUT"] = 0.1
 config["DNNCUT"] = 0.1443
 config["TAU_CHARGE"] = 1
 config["wrongSign"] = False
+config["verbosity"] = 1
 
 config["USEJSON"] = False #not (config["RUNONMC"])
 #config["USEJSON"] = False

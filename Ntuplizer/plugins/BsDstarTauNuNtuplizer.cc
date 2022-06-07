@@ -40,13 +40,14 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , tauonly(runFlags["useGenDstar"])
     , wrongSign(runFlags["wrongSign"])
     , dnnfile_(runStrings["dnnfile"])
+    , verbosity(runValues["verbosity"])
 {
 
     std::cout << "UseDNN = " << useDNN_ << std::endl;
     std::cout << "DNN file =" << dnnfile_ << std::endl;
     std::cout << "Confirm (dzcut, fsigcut, vprobcut) = " << dzThres << " " << flightSigThres << " " << c_vprob << " " << c_dnn<< std::endl;
 
-    debug = true; 
+    debug = false; 
 
     // Empty file 
     std::ofstream outputfile; 
@@ -245,7 +246,7 @@ std::tuple<Float_t, TransientVertex> BsDstarTauNuNtuplizer::vertexProb( const st
     }
     catch(std::exception e)
     {
-        std::cout << "No vertex found ... return" << std::endl;
+        if (verbosity >= verbosityLevel::exception) std::cout << "No vertex found ... return" << std::endl;
         return std::forward_as_tuple(-9, vertex);
     }
 
@@ -619,8 +620,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         // If the event is valid, print out
         if (not discard) 
         {
-            std::cout << genoutput.str(); 
-            std::cerr << generror.str(); 
+            if (displayMCstats) std::cout << genoutput.str(); 
+            if (displayMCstats) std::cerr << generror.str(); 
             // Output the content to a file
             if (debug) 
             {
@@ -647,7 +648,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         }
         genoutput.str(std::string()); 
 
-        std::cout << "Number of generated signal in event: " << numGenSigPerEvent << std::endl; //TODO: remove 
+        if (verbosity >= verbosityLevel::info) std::cout << "Number of generated signal in event: " << numGenSigPerEvent << std::endl; //TODO: remove 
         nBranches_->numGeneratedSignal = numGenSigPerEvent; 
 
 
@@ -748,8 +749,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
         }   
 
-        std::cout << "Genmatch gen D0 kaon (pt, eta, phi): " << genKP4.Pt() << ", " << genKP4.Eta() << ", " << genKP4.Phi() << std::endl; 
-        std::cout << "Genmatch gen D0 pion (pt, eta, phi): " << genPiP4.Pt() << ", " << genPiP4.Eta() << ", " << genPiP4.Phi() << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch gen D0 kaon (pt, eta, phi): " << genKP4.Pt() << ", " << genKP4.Eta() << ", " << genKP4.Phi() << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch gen D0 pion (pt, eta, phi): " << genPiP4.Pt() << ", " << genPiP4.Eta() << ", " << genPiP4.Phi() << std::endl; 
     }
 
 
@@ -768,12 +769,12 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
         {
             if (validGenP4 && (cand1.DeltaR(genKP4) < fGenMatchDrThres) && (cand1.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
             {
-                std::cout << "Genmatch \tmatched track 1 to kaon (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
+                if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track 1 to kaon (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
                 oneIsK = true; 
             }
             if (validGenP4 && (cand1.DeltaR(genPiP4) < fGenMatchDrThres) && (cand1.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand1.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
             {
-                std::cout << "Genmatch \tmatched track 1 to pion (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
+                if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track 1 to pion (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
                 oneIsPi = true; 
             }
             if (!(oneIsK || oneIsPi)) continue;     
@@ -798,27 +799,27 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             {
                 if (validGenP4 && (cand2.DeltaR(genKP4) < fGenMatchDrThres) && (cand2.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genKP4.Pt() > fGenMatchPtRmin)) 
                 {
-                    std::cout << "Genmatch \tmatched track 2 to kaon (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
+                  	if (verbosity >= verbosityLevel::debug)  std::cout << "Genmatch \tmatched track 2 to kaon (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
                     twoIsK = true; 
                 }
                 if (validGenP4 && (cand2.DeltaR(genPiP4) < fGenMatchDrThres) && (cand2.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (cand2.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) 
                 {
-                    std::cout << "Genmatch \tmatched track 2 to pion (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
+                    if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track 2 to pion (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
                     twoIsPi = true; 
                 }
                 if (!(twoIsK || twoIsPi)) continue;     
 
                 assert(!(twoIsK && twoIsPi)); 
 
-                std::cout << "cand1: " << cand1.DeltaR(genKP4) << ", " << (cand1.Pt()/genKP4.Pt()) << ", " << cand1.Pt()/genKP4.Pt() << ", " << cand1.DeltaR(genPiP4) << ", " << cand1.Pt()/genPiP4.Pt() << ", " << cand1.Pt()/genPiP4.Pt() << std::endl; 
-                std::cout << "cand2: " << cand2.DeltaR(genPiP4) << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.DeltaR(genKP4) << ", " << cand2.Pt()/genKP4.Pt() << ", " << cand2.Pt()/genKP4.Pt() << std::endl;     
+                if (verbosity >= verbosityLevel::debug) std::cout << "cand1: " << cand1.DeltaR(genKP4) << ", " << (cand1.Pt()/genKP4.Pt()) << ", " << cand1.Pt()/genKP4.Pt() << ", " << cand1.DeltaR(genPiP4) << ", " << cand1.Pt()/genPiP4.Pt() << ", " << cand1.Pt()/genPiP4.Pt() << std::endl; 
+                if (verbosity >= verbosityLevel::debug) std::cout << "cand2: " << cand2.DeltaR(genPiP4) << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.DeltaR(genKP4) << ", " << cand2.Pt()/genKP4.Pt() << ", " << cand2.Pt()/genKP4.Pt() << std::endl;     
 
-                std::cout << "Genmatch \tcontrol flags (oneIsK, oneIsPi, twoIsK, twoIsPi): " << oneIsK << ", " << oneIsPi << ", " << twoIsK << ", " << twoIsPi << std::endl;    
+                if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tcontrol flags (oneIsK, oneIsPi, twoIsK, twoIsPi): " << oneIsK << ", " << oneIsPi << ", " << twoIsK << ", " << twoIsPi << std::endl;    
 
-                if ((oneIsK && twoIsK)) std::cout << "WARNING! Two reco particles matching the same gen kaon! " << std::endl; 
+                if ((oneIsK && twoIsK) && (verbosity >= verbosityLevel::warning)) std::cout << "WARNING! Two reco particles matching the same gen kaon! " << std::endl; 
                 //assert(!(oneIsK && twoIsK));  
 
-                if ((oneIsPi && twoIsPi)) std::cout << "WARNING! Two reco particles matching the same gen pion! " << std::endl; 
+                if ((oneIsPi && twoIsPi) && (verbosity >= verbosityLevel::warning)) std::cout << "WARNING! Two reco particles matching the same gen pion! " << std::endl; 
                 //assert(!(oneIsPi && twoIsPi)); 
 
             }
@@ -882,7 +883,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) //if (((kp == 0) && oneIsK && twoIsPi) || ((kp == 1) && twoIsK && oneIsPi)) // The daughters were genmatched
                 {
-                    std::cout << "D0 mass: " << D0_mass << std::endl; 
+                    if (verbosity >= verbosityLevel::debug) std::cout << "D0 mass: " << D0_mass << std::endl; 
                 }
                 else 
                 {
@@ -982,7 +983,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 //    if(Taucand.fls3d < 3) continue;
 
-                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) std::cout << "D0 flsig: " << D0cand.fls3d << std::endl; 
+                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK) && (verbosity >= verbosityLevel::debug)) std::cout << "D0 flsig: " << D0cand.fls3d << std::endl; 
 
                 nBranches_->histoD0Flsig->Fill(D0cand.fls3d); 
 
@@ -1165,9 +1166,9 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     bool countGenmatched = false, countMasswindow = false, countVertex = false, countFlightsig = false, countDstarcharge = false; 
     bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
 
-    std::cout << "Genmatch gen slowPion (pt, eta, phi): " << genPisP4.Pt() << ", " << genPisP4.Eta() << ", " << genPisP4.Phi() << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch gen slowPion (pt, eta, phi): " << genPisP4.Pt() << ", " << genPisP4.Eta() << ", " << genPisP4.Phi() << std::endl; 
 
-    std::cout << "Num D0 candidates: " << D0cands.size() << std::endl; 
+    if (verbosity >= verbosityLevel::info) std::cout << "Num D0 candidates: " << D0cands.size() << std::endl; 
     //assert(D0cands.size() == 1); 
 
     for (auto D0cand : D0cands) 
@@ -1182,7 +1183,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             {
                 if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue;    
 
-                std::cout << "Genmatch \tmatched track (pt, eta, phi): " << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << std::endl;    
+                if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track (pt, eta, phi): " << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << std::endl;    
 
                 countGenmatched = true; 
             }
@@ -1659,16 +1660,16 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     //std::vector<tensorflow::Tensor> outputs_perEVT_mc;
     //std::vector<tensorflow::Tensor> outputs_perEVT_data;
 
-    std::cout << "Data shape: " << data.DebugString() << std::endl; 
-    std::cout << "Label shape: " << label.DebugString() << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "Data shape: " << data.DebugString() << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "Label shape: " << label.DebugString() << std::endl; 
 
     tensorflow::run(session, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perPF);
     //tensorflow::run(session_perEVT_mc, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_mc);
     //tensorflow::run(session_perEVT_data, {  { "Placeholder:0", data },  { "Placeholder_1:0", label }, { "Placeholder_2:0", isTraining}} , { "Softmax_2:0" }, &outputs_perEVT_data);
 
-    std::cout << "DNN: After running" << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "DNN: After running" << std::endl; 
 
-        std::cout << outputs_perPF.at(0).DebugString() << std::endl;
+    if (verbosity >= verbosityLevel::debug) std::cout << outputs_perPF.at(0).DebugString() << std::endl;
     //    std::cout << outputs_perEVT_mc[0].DebugString() << std::endl;
     //    std::cout << outputs_perEVT_data[0].DebugString() << std::endl;
       
@@ -1676,23 +1677,23 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     //auto finalOutputTensor_perEVT_mc = outputs_perEVT_mc[0].tensor<float, 2>();
     //auto finalOutputTensor_perEVT_data = outputs_perEVT_data[0].tensor<float, 2>();
 
-    std::cout << "DNN: After result assignment" << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "DNN: After result assignment" << std::endl; 
 
-    std::cout << "TrackCollection sizes: " << trackcollection.size() << ", " << count_dnn << std::endl; 
+    if (verbosity >= verbosityLevel::info) std::cout << "TrackCollection sizes: " << trackcollection.size() << ", " << count_dnn << std::endl; 
 
 
     for(int i=0; i < numPFtoConsider; i++)
     {
       int ic = count_dnn + i; 
-      std::cout << "Index values: " << i << ", " << ic << std::endl; 
+      if (verbosity >= verbosityLevel::info) std::cout << "Index values: " << i << ", " << ic << std::endl; 
       assert(i <= min(static_cast<int>(trackcollection.size()), 12)); 
       assert(i >= 0); 
       assert(ic = i+2); 
 
       PiTrackCandidate& modifiablecand = trackcollection[i]; 
       //      std::cout << "check: " << ic << " " <<finalOutputTensor_perPF(0, ic, 1) << std::endl;
-      std::cout << "Tensor components: " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 3) << ", " << finalOutputTensor_perPF(0, ic, 4) << " " << std::endl; 
-      std::cout << "TF data type: " << typeid(finalOutputTensor_perPF(0, ic, 1)).name() << std::endl; 
+      if (verbosity >= verbosityLevel::debug) std::cout << "Tensor components: " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 3) << ", " << finalOutputTensor_perPF(0, ic, 4) << " " << std::endl; 
+      if (verbosity >= verbosityLevel::debug) std::cout << "TF data type: " << typeid(finalOutputTensor_perPF(0, ic, 1)).name() << std::endl; 
 
       modifiablecand.dnn = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1));
       modifiablecand.dnn_1prong = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 2));
@@ -1729,7 +1730,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
     if (trackcandidates.size() < 3) 
     {
-    	std::cerr << "WARNING: less than 3 tracks provided to reconstrucTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
+    	if (verbosity >= verbosityLevel::warning) std::cerr << "WARNING: less than 3 tracks provided to reconstrucTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
     	return std::vector<taucand>(); 
     }
 
@@ -1940,7 +1941,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         if (match1 || match2 || match3 || matched1 || matched2 || matched3) {} // Hack for unused variable
 
 
-        std::cout << "Number of times gen tau pions were matched (pi1, pi2, pi3): (" << nMatched1 << ", " << nMatched2 << ", " << nMatched3 << ")" << std::endl; 
+        if (verbosity >= verbosityLevel::info) std::cout << "Number of times gen tau pions were matched (pi1, pi2, pi3): (" << nMatched1 << ", " << nMatched2 << ", " << nMatched3 << ")" << std::endl; 
         //assert((nMatched1 == 1) && (nMatched2 == 1) && (nMatched3 == 1)); 
            
 
@@ -1956,7 +1957,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     std::vector<taucand> finalcands; 
     Float_t dnn1 = -1, dnn2 = -1, dnn3 = -1; 
 
-    std::cout << "DNN: Before tau loop" << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "DNN: Before tau loop" << std::endl; 
 
     for(int iii = 0; iii < numOfch; iii ++)
     {
@@ -1976,7 +1977,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
         for(int jjj = iii+1; jjj < numOfch; jjj ++)
         {
-        	std::cout << "DNN: Inside second tau loop" << std::endl; 
+        	if (verbosity >= verbosityLevel::debug) std::cout << "DNN: Inside second tau loop" << std::endl; 
 
             if(jjj==kidx || jjj==pidx || jjj==sidx) continue;
 
@@ -1991,7 +1992,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
             for(int kkk = jjj+1; kkk < numOfch; kkk ++)
             {
-            	std::cout << "DNN: Inside third tau loop" << std::endl; 
+            	if (verbosity >= verbosityLevel::debug) std::cout << "DNN: Inside third tau loop" << std::endl; 
 
                 if(kkk==kidx || kkk==pidx || kkk==sidx) continue;
 
@@ -2388,9 +2389,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
     if (cands.size() > 0) nBranches_->GenMatchCutflow->Increment("tau reco"); 
 
-    std::cout << "Before sorting. " << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "Before sorting. " << std::endl; 
     sort(cands.begin(), cands.end());
-    std::cout << "After sorting. " << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "After sorting. " << std::endl; 
     if (isMC) 
     {
         for (unsigned int i=0; i<cands.size(); i++) 
@@ -2448,7 +2449,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         {
             isK = true; 
             K = edm::Ref(trackcandidates, idx); 
-            std::cout << "K pt: " << item.pt() << std::endl; 
+            if (verbosity >= verbosityLevel::debug) std::cout << "K pt: " << item.pt() << std::endl; 
             kidx = idx; 
         }
         cand.SetPtEtaPhiM(item.pt(), item.eta(), item.phi(), mass_pion); 
@@ -2469,7 +2470,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         //assert(!(isPi && isPis)); 
     }
 
-    if (!K.isNull()) std::cout << "K pt set: " << K->pt() << std::endl; 
+    if (!K.isNull() && verbosity >= verbosityLevel::debug) std::cout << "K pt set: " << K->pt() << std::endl; 
 
     if ((!pi.isNull()) && (!K.isNull())) // && (!pis.isNull())
     {
@@ -2487,7 +2488,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
 
         if(D0Tree->isEmpty() || !D0Tree->isValid() || !D0Tree->isConsistent()) return candidates;
 
-        std::cout << "Passing fit " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Passing fit " << std::endl; 
 
         nBranches_->D0cutflow->Increment("D0 kinematic fit"); 
 
@@ -2507,14 +2508,14 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
 
         nBranches_->D0cutflow->Increment("D0 kinematic fit w. mass constraint"); 
 
-        std::cout << "Passing state validity " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Passing state validity " << std::endl; 
 
         D0cand.vertex = D0Tree->currentDecayVertex();
         if(!D0cand.vertex->vertexIsValid()) return candidates;
 
         nBranches_->D0cutflow->Increment("D0 valid vertex "); 
 
-        std::cout << "Passing vertex validity " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Passing vertex validity " << std::endl; 
 
         //if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
         D0cand.vtxProb = TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()); 
@@ -2524,7 +2525,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
 
         //if(D0cand.fls3d < 2) return candidates;
 
-        std::cout << "Passing flight significance " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Passing flight significance " << std::endl; 
 
         D0cand.pt = D0cand.particle->currentState().globalMomentum().perp();
 
@@ -2606,11 +2607,11 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
 
         //if(!(Ds_mass < (mass_Dstar + 0.03) && Ds_mass > (mass_Dstar - 0.03))) continue; 
 
-        std::cout << "Before fit " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Before fit " << std::endl; 
 
         RefCountedKinematicTree DsTree = kpvFitter.fit(DstarParticles); 
 
-        std::cout << "After fit " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "After fit " << std::endl; 
 
         if(DsTree->isEmpty() || !DsTree->isValid() || !DsTree->isConsistent()) return candidates;    
 
@@ -2881,11 +2882,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     TLorentzVector genKP4, genPiP4; 
     if(isMC) 
     {
-        std::cout << "Before GenMatching. " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "Before GenMatching. " << std::endl; 
         doGenMatching(event); 
-        std::cout << "After GenMatching. " << std::endl; 
+        if (verbosity >= verbosityLevel::debug) std::cout << "After GenMatching. " << std::endl; 
 
-        std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 
+        if (verbosity >= verbosityLevel::info) std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 
                                                                                                             << genTau.size() << ", " << genTauPis.size() << ", " << genTauPi0.size() << ", " << genNu.size() << ", " << genNuBar.size() << std::endl; 
 
         if ((genB0.size()==1) // The B0
@@ -2905,9 +2906,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
     
 
-    if (genB0.size() > 0) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
+    if (genB0.size() > 0 && (verbosity >= verbosityLevel::debug)) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
 
-    std::cout << "New event" << std::endl; 
+    if (verbosity >= verbosityLevel::info) std::cout << "New event" << std::endl; 
     // Unpacking the gen particles
     int validGenP4 = 0; 
     if ((genPi.size() > 0) && (genK.size() > 0)) 
@@ -2918,7 +2919,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
             const reco::GenParticle* genparticle = genPi.at(m); 
             if (TMath::Abs(genparticle->pdgId()) == 321) 
             {
-                std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
                 validGenP4 = -9999;
             }
             else if (TMath::Abs(genparticle->pdgId()) == 211) 
@@ -2928,7 +2929,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
             }
             else 
             {
-                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
                 validGenP4 = -9999; 
             }
         }
@@ -2942,12 +2943,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
             }
             else if (TMath::Abs(genparticle->pdgId()) == 211) 
             {
-                std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
                 validGenP4 = -9999;
             }
             else 
             {
-                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
                 validGenP4 = -9999; 
             }
         }
@@ -2982,13 +2983,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
             if (pf->hasTrackDetails() && isMatched) 
             {
-                std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid, highpurity, hasdetails, npixelhits, nvalidhits, chi2): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
+                if (verbosity >= verbosityLevel::debug) std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid, highpurity, hasdetails, npixelhits, nvalidhits, chi2): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
                 << pf->pdgId() << ", " << pf->trackHighPurity() << ", " << pf->hasTrackDetails() << ", " << pf->pseudoTrack().hitPattern().numberOfValidPixelHits() << ", " << pf->pseudoTrack().hitPattern().numberOfValidHits() << ", " << pf->pseudoTrack().normalizedChi2() << ", " << (pf->pseudoTrack().normalizedChi2() < 100) << ") " 
                 << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
             }
             else if (isMatched) 
             {
-                std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
+                if (verbosity >= verbosityLevel::debug) std::cout << "Candidate properties: (pt, eta, phi, vz, dz, pdgid): (" << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << ", " << pf->vz() <<  ", " << pf->vz() - muonVertex.position().z() << ", "
                 << pf->pdgId() << ") " 
                 << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
             }
@@ -3021,7 +3022,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     }
 
-    std::cout << "Matching: (K, pi, both): (" << KaonMatched << ", " << PionMatched << ", " << (KaonMatched && PionMatched) << ")" << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "Matching: (K, pi, both): (" << KaonMatched << ", " << PionMatched << ", " << (KaonMatched && PionMatched) << ")" << std::endl; 
 
     //    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii ){
     //
@@ -3042,7 +3043,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     //std::cout << "Number of D0 candidates reconstructed and genmatched, gen and reco matched: " << D0cands.size() << ", " << D0gencands.size() << std::endl; 
 
-    std::cout << "Number of D0 candidates: " << D0cands.size() << std::endl; 
+    if (verbosity >= verbosityLevel::info) std::cout << "Number of D0 candidates: " << D0cands.size() << std::endl; 
 
     
 
@@ -3088,7 +3089,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     //Int_t qp = Dstarcand.D0.qp;
     //D0Candidate D0cand = Dstarcand.D0; 
 
-    std::cout << "Number of Dstar candidates: " << Dstarcands.size() << std::endl; 
+    if (verbosity >= verbosityLevel::info) std::cout << "Number of Dstar candidates: " << Dstarcands.size() << std::endl; 
 
     //std::cout << "Number of Dstar candidates reconstruceted and genmatched, gen and reco matched: " << Dstarcands.size() << ", " << DstarGenCands.size() << std::endl; 
 
@@ -3101,7 +3102,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     DstarCandidate Dstarcand = Dstarcands.at(0); // TODO: fix this 
 
-    std::cout << "(D0, Ds) candidates found with mass = (" << Dstarcand.D0.vector.M() << " " << Dstarcand.vector.M() << ")" << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "(D0, Ds) candidates found with mass = (" << Dstarcand.D0.vector.M() << " " << Dstarcand.vector.M() << ")" << std::endl; 
     //std::cout << "Starts to build tau candidate out of " << numOfch << " pion candidates" << std::endl; // TODO: reenable 
 
     std::vector<Float_t> mydnn; 
@@ -3142,7 +3143,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         
         // Accessing the Dstar vertex 
         RefCountedKinematicVertex& DstarVertex = Dstarcand.vertex; 
-        helper::printout(DstarVertex); 
+        if (verbosity >= verbosityLevel::debug) helper::printout(DstarVertex); 
 
         // Computing the IP to the Dstar vertex 
         reco::TransientTrack& track = tracksprefiltered.at(i).second; //  _track = (*builder).build(pf.pseudoTrack());
@@ -3244,13 +3245,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     }
 
-    std::cout << TString::Format("Number of preselected tracks: %d, from %d", static_cast<int>(trackscollection.size()), static_cast<int>(tracksprefiltered.size())) << std::endl; 
+    if (verbosity >= verbosityLevel::info) std::cout << TString::Format("Number of preselected tracks: %d, from %d", static_cast<int>(trackscollection.size()), static_cast<int>(tracksprefiltered.size())) << std::endl; 
     nBranches_->track_pre_multiplicity = tracksprefiltered.size(); 
     nBranches_->track_multiplicity = trackscollection.size(); 
 
     if (useDNN_) filterPFcandidatesDNN(trackscandcollection, Dstarcand); 
 
-    std::cout << "After DNN preselection. " << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "After DNN preselection. " << std::endl; 
 
     std::vector<bool> matched(trackscollection.size(), false); 
 
@@ -3294,7 +3295,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(cands.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
 
-    std::cout << "Dstar charge: " << Dstarcand.qsp << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "Dstar charge: " << Dstarcand.qsp << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
 
     if (wrongSign && (Dstarcand.qsp*cands.at(0).cand_tau_charge < 0)) 
     {
@@ -3306,7 +3307,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         return false; 
     }
 
-    std::cout << "Number of tau candidates: " << cands.size() << std::endl; 
+    if (verbosity >= verbosityLevel::info) std::cout << "Number of tau candidates: " << cands.size() << std::endl; 
 
     nBranches_->cutflow->Increment("Tau reco"); 
 
@@ -3540,7 +3541,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_B_mm2.push_back(mm2);
 		nBranches_->BsDstarTauNu_B_q2.push_back(q2);
 
-        for (unsigned int i=0; i<genB0.size(); i++) 
+        if (verbosity >= verbosityLevel::debug) for (unsigned int i=0; i<genB0.size(); i++) 
         {
             std::cout << "Dstar reco (pt. eta, phi, mass): (" << Tlv_Ds.Pt() << ", " << Tlv_Ds.Eta() << ", " << Tlv_Ds.Phi() << ", " << Tlv_Ds.M() << ")" << std::endl; 
             std::cout << "Dstar gen (pt, eta, phi, mass): (" << genDstar.at(i)->pt() << ", " << genDstar.at(i)->eta() << ", " << genDstar.at(i)->phi() << ", " << genDstar.at(i)->mass() << ")" << std::endl; 

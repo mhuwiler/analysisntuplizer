@@ -92,6 +92,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   runValues["vprobcut"] = iConfig.getParameter<double>("vprobcut");
   runValues["dnncut"] = iConfig.getParameter<double>("dnncut");
   runValues["tauCharge"] = iConfig.getParameter<unsigned int>("tau_charge");
+  runValues["verbosity"] = iConfig.getParameter<unsigned int>("verbosity"); 
 
   runStrings["dnnfile"] = iConfig.getParameter<std::string>("dnnfile");  
 
