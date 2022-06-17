@@ -3009,8 +3009,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         // if(pf->pseudoTrack().normalizedChi2() > 100) continue;
         
 
-        reco::TransientTrack  tt_track = (*builder).build(pf->pseudoTrack());
-        tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); 
+        // Correct the track 
+        reco::Track correctedTrack = helper::fix_track(&pf->pseudoTrack()); 
+        reco::TransientTrack  tt_track = (*builder).build(&correctedTrack);
+        tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); // TODO: change this to vector of PiTrackCandidates
 
         ptsum += pf->pt();
 

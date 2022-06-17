@@ -5,6 +5,7 @@
 #include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
 #include "TrackingTools/GeomPropagators/interface/AnalyticalImpactPointExtrapolator.h"
 #include "DataFormats/PatCandidates/interface/PackedCandidate.h"
+#include "DataFormats/TrackReco/interface/Track.h"
 #include "TLorentzVector.h"
 #include "../interface/CutFlowMonitor.h"
 
@@ -110,14 +111,16 @@ public:
   Float_t eta = -999.; 
   Float_t phi = -999.; // TODO: remove? 
 
-  PiTrackCandidate(std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, bool isMatched = false) 
-    : element(otherElement), matched(isMatched) {}; 
+  PiTrackCandidate(std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, bool isMatched = false) //std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, const reco::Track& otherCorrectedTrack, bool isMatched = false
+    : element(otherElement), matched(isMatched) {}; //element(otherElement), correctedTrack(otherCorrectedTrack), matched(isMatched)
 
   PiTrackCandidate() = delete; 
 
   //const edm::Ref<pat::PackedCandidateCollection>& pf; 
 
   std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* element; 
+
+  //reco::Track correctedTrack; 
 
   inline const edm::Ref<pat::PackedCandidateCollection> pf() const {return element->first; }; 
   inline reco::TransientTrack& track() {return element->second; }; 

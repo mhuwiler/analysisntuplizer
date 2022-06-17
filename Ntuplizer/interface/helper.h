@@ -221,6 +221,8 @@ class helper{
 
   bool basicPFcut(pat::PackedCandidate pf);
 
+  static reco::Track fix_track(const reco::Track *tk, double delta = 0.02); 
+
 };
 
 
