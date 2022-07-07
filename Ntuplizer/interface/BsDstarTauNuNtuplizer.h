@@ -297,7 +297,7 @@ private:
     std::vector<std::vector<const reco::GenParticle*> > genTauPis;  
     std::vector<std::vector<const reco::GenParticle*> > genTauPi0; 
 
-   	const int numberofDNN = 14; //50
+   	const int numberofDNN = 20; //50
 
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 

@@ -1449,10 +1449,10 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     //for(size_t imu = 0; imu < muoncollection_selected.size(); imu++){
       
       // Hack: using the D0 daughters instead of the J/Psi muons 
-      data.tensor<float, 3>()(0, 0, 0) = DstarCand.D0.Kaon->eta();
-      data.tensor<float, 3>()(0, 0, 1) = DstarCand.D0.Kaon->phi();
-      data.tensor<float, 3>()(0, 0, 2) = TMath::Log(DstarCand.D0.Kaon->pt());
-      data.tensor<float, 3>()(0, 0, 3) = DstarCand.D0.Kaon->charge();
+      data.tensor<float, 3>()(0, 0, 0) = DstarCand.particle->currentState().globalMomentum().eta();
+      data.tensor<float, 3>()(0, 0, 1) = DstarCand.particle->currentState().globalMomentum().phi();
+      data.tensor<float, 3>()(0, 0, 2) = TMath::Log(DstarCand.particle->currentState().globalMomentum().perp());
+      data.tensor<float, 3>()(0, 0, 3) = DstarCand.qsp;
       data.tensor<float, 3>()(0, 0, 4) = 0;
       data.tensor<float, 3>()(0, 0, 5) = 0;
       data.tensor<float, 3>()(0, 0, 6) = 0;
@@ -1463,19 +1463,19 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       data.tensor<float, 3>()(0, 0, 11) = 0;
       data.tensor<float, 3>()(0, 0, 12) = 1;
 
-      data.tensor<float, 3>()(0, 1, 0) = DstarCand.D0.Pion->eta();
-      data.tensor<float, 3>()(0, 1, 1) = DstarCand.D0.Pion->phi();
-      data.tensor<float, 3>()(0, 1, 2) = TMath::Log(DstarCand.D0.Pion->pt());
-      data.tensor<float, 3>()(0, 1, 3) = DstarCand.D0.Pion->charge();
-      data.tensor<float, 3>()(0, 1, 4) = 0;
-      data.tensor<float, 3>()(0, 1, 5) = 0;
-      data.tensor<float, 3>()(0, 1, 6) = 0;
-      data.tensor<float, 3>()(0, 1, 7) = 0;
-      data.tensor<float, 3>()(0, 1, 8) = 0;
-      data.tensor<float, 3>()(0, 1, 9) = 0;
-      data.tensor<float, 3>()(0, 1, 10) = 0;
-      data.tensor<float, 3>()(0, 1, 11) = 0;
-      data.tensor<float, 3>()(0, 1, 12) = 1;
+      //data.tensor<float, 3>()(0, 1, 0) = DstarCand.D0.Pion->eta();
+      //data.tensor<float, 3>()(0, 1, 1) = DstarCand.D0.Pion->phi();
+      //data.tensor<float, 3>()(0, 1, 2) = TMath::Log(DstarCand.D0.Pion->pt());
+      //data.tensor<float, 3>()(0, 1, 3) = DstarCand.D0.Pion->charge();
+      //data.tensor<float, 3>()(0, 1, 4) = 0;
+      //data.tensor<float, 3>()(0, 1, 5) = 0;
+      //data.tensor<float, 3>()(0, 1, 6) = 0;
+      //data.tensor<float, 3>()(0, 1, 7) = 0;
+      //data.tensor<float, 3>()(0, 1, 8) = 0;
+      //data.tensor<float, 3>()(0, 1, 9) = 0;
+      //data.tensor<float, 3>()(0, 1, 10) = 0;
+      //data.tensor<float, 3>()(0, 1, 11) = 0;
+      //data.tensor<float, 3>()(0, 1, 12) = 1;
       
 //      data_v2.tensor<float, 3>()(0, count_dnn_v2, 0) = muoncollection_selected[imu].eta();
 //      data_v2.tensor<float, 3>()(0, count_dnn_v2, 1) = muoncollection_selected[imu].phi();
