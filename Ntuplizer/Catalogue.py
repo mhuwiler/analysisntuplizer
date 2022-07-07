@@ -63,8 +63,10 @@ SignalOfficialProd50M = official50M.FILES
 
 # Restricted phase space for NN training 
 import MCprod.PrivateProdTightAL1 as rps1
+import MCprod.PrivateProdTightAL2 as rps2
+import MCprod.PrivateProdTightAL3 as rps3
 
-SignalRestrictedPhasespace = rps1.FILES
+SignalRestrictedPhasespace = rps1.FILES + rps2.FILES + rps3.FILES
 
 # Backgroundproductions
 import ProductionDstarDsFirstSample

@@ -1,0 +1,10 @@
+FILES = ["/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_1.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_2.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_3.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_4.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_5.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_6.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_7.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_8.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_9.root", 
+"/store/user/alorenze/signal_for_NN/BtoDstarTauNuSig/BtoDstarTauNuSig_firstprod_20220610_134852/220610_114903/0000/MINIAOD_10.root", ]
