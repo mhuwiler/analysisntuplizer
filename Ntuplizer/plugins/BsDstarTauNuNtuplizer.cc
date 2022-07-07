@@ -125,8 +125,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
         //    graphDef = tensorflow::loadMetaGraph(edm::FileInPath(dnnfilepath).fullPath());
         //    session = tensorflow::createSession(graphDef, edm::FileInPath(dnnfilepath).fullPath());   
 
-        data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 10, numberofDNN, 13 }); // single batch of dimension 10
-        label = tensorflow::Tensor(tensorflow::DT_INT32, { 10, numberofDNN});
+        data = tensorflow::Tensor(tensorflow::DT_FLOAT, { batchsize, numberofDNN, 13 }); // single batch of dimension 10
+        label = tensorflow::Tensor(tensorflow::DT_INT32, { batchsize, numberofDNN});
         //add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
         isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
         norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN });    
@@ -1651,8 +1651,6 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       //      label_perEVT.matrix<int>()(0, ic) = 0;
       //      std::cout << "step4 " << ic  << "/" << numberofDNN << std::endl;
     }
-
-    const int batchsize = 10; 
 
     for (int ibatch = 1; ibatch < batchsize; ibatch++) 
     {

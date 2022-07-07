@@ -299,6 +299,8 @@ private:
 
    	const int numberofDNN = 20; //50
 
+    const int batchsize = 10; 
+
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 
     tensorflow::Tensor data; // (tensorflow::DT_FLOAT, { 1, 50, 8 }); // single batch of dimension 10
