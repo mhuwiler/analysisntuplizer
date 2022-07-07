@@ -44,8 +44,8 @@ config["ISTRUTH"] = False
 config["DOGENHIST"] = (True and config["RUNONMC"]);
 
 
-config["DNNFILE"] = "data/DNN/RDBatchsize/DUMMY" #"data/DNN/BcJPsi/DUMMY"
-config["DNNFILE_PERPF"] = "data/DNN/RDBatchsize/DUMMY" #"data/DNN/BcJPsi/TAU_UL18/DUMMY"
+config["DNNFILE"] = "data/DNN/RDFirst/DUMMY" #"data/DNN/BcJPsi/DUMMY"
+config["DNNFILE_PERPF"] = "data/DNN/RDFirst/DUMMY" #"data/DNN/BcJPsi/TAU_UL18/DUMMY"
 config["DNNFILE_PEREVT"] = "data/DNN/BcJPsi/TAU_class/DUMMY" #"data/DNN/BcJPsi/TAU_class/DUMMY"
 config["BWEIGHTFILE"] = "data/BWEIGHT/decay_weight.root"
 

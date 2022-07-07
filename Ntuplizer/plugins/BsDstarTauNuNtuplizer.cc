@@ -125,8 +125,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
         //    graphDef = tensorflow::loadMetaGraph(edm::FileInPath(dnnfilepath).fullPath());
         //    session = tensorflow::createSession(graphDef, edm::FileInPath(dnnfilepath).fullPath());   
 
-        data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN, 13 }); // single batch of dimension 10
-        label = tensorflow::Tensor(tensorflow::DT_INT32, { 1, numberofDNN});
+        data = tensorflow::Tensor(tensorflow::DT_FLOAT, { 10, numberofDNN, 13 }); // single batch of dimension 10
+        label = tensorflow::Tensor(tensorflow::DT_INT32, { 10, numberofDNN});
         //add_global = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, 2 });
         isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
         norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN });    
@@ -1503,8 +1503,8 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       
       //count_dnn_muon++;
       //count_dnn++;
-      count_dnn+=2; 
-      count_dnn_muon+=2; 
+      count_dnn+=1; 
+      count_dnn_muon+=1; 
       //      count_dnn_v2++;
       
     //}
@@ -1650,6 +1650,47 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       //      label.matrix<int>()(0, ic) = 0;
       //      label_perEVT.matrix<int>()(0, ic) = 0;
       //      std::cout << "step4 " << ic  << "/" << numberofDNN << std::endl;
+    }
+
+    const int batchsize = 10; 
+
+    for (int ibatch = 1; ibatch < batchsize; ibatch++) 
+    {
+        data.tensor<float, 3>()(ibatch, 0, 0) = 1.;
+        data.tensor<float, 3>()(ibatch, 0, 1) = 1.;
+        data.tensor<float, 3>()(ibatch, 0, 2) = 1.;
+        data.tensor<float, 3>()(ibatch, 0, 3) = 1.;
+        data.tensor<float, 3>()(ibatch, 0, 4) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 5) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 6) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 7) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 8) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 9) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 10) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 11) = 0;
+        data.tensor<float, 3>()(ibatch, 0, 12) = 1.;
+
+        label.matrix<int>()(ibatch, 0) = 0;
+
+        for(int ic=1; ic < numberofDNN; ic++)
+        {   
+            data.tensor<float, 3>()(ibatch, ic, 0) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 1) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 2) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 3) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 4) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 5) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 6) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 7) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 8) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 9) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 10) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 11) = 0;
+            data.tensor<float, 3>()(ibatch, ic, 12) = 0;
+            
+
+            label.matrix<int>()(ibatch, ic) = 0;
+        }
     }
 
 
