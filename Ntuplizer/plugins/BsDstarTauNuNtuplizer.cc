@@ -1654,23 +1654,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
 
     for (int ibatch = 1; ibatch < batchsize; ibatch++) 
     {
-        data.tensor<float, 3>()(ibatch, 0, 0) = 1.;
-        data.tensor<float, 3>()(ibatch, 0, 1) = 1.;
-        data.tensor<float, 3>()(ibatch, 0, 2) = 1.;
-        data.tensor<float, 3>()(ibatch, 0, 3) = 1.;
-        data.tensor<float, 3>()(ibatch, 0, 4) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 5) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 6) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 7) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 8) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 9) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 10) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 11) = 0;
-        data.tensor<float, 3>()(ibatch, 0, 12) = 1.;
-
-        label.matrix<int>()(ibatch, 0) = 0;
-
-        for(int ic=1; ic < numberofDNN; ic++)
+        for(int ic=0; ic < numberofDNN; ic++)
         {   
             data.tensor<float, 3>()(ibatch, ic, 0) = 0;
             data.tensor<float, 3>()(ibatch, ic, 1) = 0;
