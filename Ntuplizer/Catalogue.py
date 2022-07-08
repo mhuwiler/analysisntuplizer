@@ -68,6 +68,13 @@ import MCprod.PrivateProdTightAL3 as rps3
 
 SignalRestrictedPhasespace = rps1.FILES + rps2.FILES + rps3.FILES
 
+# Corrected neutrino eta
+import MCprod.PrivateProdNeutrinoAL1 as nueta1
+import MCprod.PrivateProdNeutrinoAL2 as nueta2
+import MCprod.PrivateProdNeutrinoAL3 as nueta3
+
+SignalNeutrinoEta = nueta1.FILES + nueta2.FILES + nueta3.FILES
+
 # Backgroundproductions
 import ProductionDstarDsFirstSample
 BackgroundDsDstar = ProductionDstarDsFirstSample.FILES
