@@ -119,7 +119,7 @@ if __name__ == "__main__":
 	parser.add_argument("--skiperror", dest="noerror", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument('-b', "--batch", dest="batch", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
-	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
+	parser.add_argument("--max", dest="max", action="store", type=int, default=-1, help="The last file of the chunk to test")
 
 	filename = "ParkingBPH1Run2018B.root"
 
@@ -192,6 +192,9 @@ if __name__ == "__main__":
 		return filestohadd
 
 	filestohadd = GetListOfFiles(options.path)
+
+	if (options.max != -1): 
+		filestohadd = filestohadd[0:options.max]
 
 	print filestohadd
 
