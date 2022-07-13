@@ -236,7 +236,7 @@ if __name__ == "__main__":
 		HaddFilesInteractive(intermediatefiles, options.basename)
 			
 	else: 
-		if (not options.batch): HoldUntilKeyPress()
+		#if (not options.batch): HoldUntilKeyPress()
 		HaddFilesInteractive(filestohadd, options.basename)
 
 
