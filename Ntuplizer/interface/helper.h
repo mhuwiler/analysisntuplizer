@@ -223,6 +223,8 @@ class helper{
 
   static reco::Track fix_track(const reco::Track *tk, double delta = 1e-8); 
 
+  static bool isDescendantOf(const reco::GenParticleRef& particle, const reco::GenParticleRef& potentialParent); 
+
 };
 
 

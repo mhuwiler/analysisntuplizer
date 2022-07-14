@@ -1,6 +1,9 @@
 #include "../interface/helper.h"
 #include "TMatrixDSym.h"
 #include "TVectorD.h"
+#include "PhysicsTools/HepMCCandAlgos/interface/GenParticlesHelper.h"
+#include "DataFormats/HepMCCandidate/interface/GenParticle.h"
+#include "DataFormats/HepMCCandidate/interface/GenParticleFwd.h"
 
 bool DEBUG = true; 
 
@@ -170,6 +173,34 @@ reco::Track helper::fix_track(const reco::Track *tk, double delta)
     }
 
     return reco::Track(tk->chi2(), tk->ndof(), tk->referencePoint(), tk->momentum(), tk->charge(), cov, tk->algo(), (reco::TrackBase::TrackQuality) tk->qualityMask());
+}
+
+
+bool helper::isDescendantOf(const reco::GenParticleRef& particle, const reco::GenParticleRef& potentialParent) 
+{
+    using namespace GenParticlesHelper; 
+
+    bool particleFound = false; 
+
+    const reco::GenParticleRefVector& daughters = potentialParent->daughterRefVector(); 
+    for (auto daughter = daughters.begin(); daughter != daughters.end(); daughter++) 
+    {
+        if (*daughter == particle) 
+        {
+            particleFound = true; 
+            //std::cout << "[GEN UNPACKING] Is descendant" << std::endl; 
+        }
+        else 
+        {
+            bool foundInDescendants = isDescendantOf(particle, *daughter); 
+            if (foundInDescendants) particleFound = true; 
+        }
+    }
+
+    //reco::GenParticleRefVector decayTree; 
+    //findDescendents(particle, decayTree, 2); 
+
+    return particleFound; 
 }
 
 

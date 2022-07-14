@@ -1,4 +1,5 @@
 #include "../interface/BsDstarTauNuNtuplizer.h"
+#include "PhysicsTools/HepMCCandAlgos/interface/GenParticlesHelper.h"
 #include <typeinfo>
 
 
@@ -395,14 +396,8 @@ bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTt
 }
 
 
-void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event) 
+void BsDstarTauNuNtuplizer::resetGenDecay() 
 {
-    event.getByToken(genParticlesToken_ , genParticles_); 
-    // For tau visible pT 
-    event.getByToken(genTauToken_, genTaus_);
-
-    numGenSigPerEvent = 0; 
-
     genB0.clear(); 
     genDstar.clear(); 
     genD0.clear(); 
@@ -414,6 +409,18 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
     genTauPi0.clear(); 
     genNu.clear(); 
     genNuBar.clear(); 
+}
+
+
+void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event) 
+{
+    event.getByToken(genParticlesToken_ , genParticles_); 
+    // For tau visible pT 
+    event.getByToken(genTauToken_, genTaus_);
+
+    numGenSigPerEvent = 0; 
+
+    resetGenDecay(); 
 
 
     TLorentzVector genvis;
@@ -683,6 +690,152 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 
 
     }
+
+}
+
+
+void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event) 
+{
+    event.getByToken(genParticlesToken_ , genParticles_);   
+    //event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
+
+    using namespace GenParticlesHelper;
+
+    resetGenDecay(); 
+
+    // Find the B 
+    reco::GenParticleRefVector B0s;  
+    findParticles(*genParticles_, B0s, 511, 2);
+
+    std::cout << "[GEN UNPACKING] Number of B0s: " << B0s.size() << std::endl; 
+
+    // Find the tau 
+    reco::GenParticleRefVector taus;  
+    findParticles(*genParticles_, taus, 15, 2);
+
+    // Find the D0 
+    //reco::GenParticleRefVector D0s;  
+    //findParticles(*genParticles_, D0s, 421, 2);
+
+    // Find the Dstar 
+    //reco::GenParticleRefVector Dstars;  
+    //findParticles(*genParticles_, Dstars, 413, 2);
+
+    // Find the K 
+    //reco::GenParticleRefVector Ks;  
+    //findParticles(*genParticles_, Ks, 321, 1); // Final state particles
+
+    // Find the pis 
+    //reco::GenParticleRefVector pis;  
+    //findParticles(*genParticles_, pis, 211, 1); // Final state particles
+
+
+    for (auto particle : B0s) 
+    {
+        std::cout << "[GEN UNPACKING] B with PDGID: " << (*particle).pdgId() << std::endl;
+        //reco::GenParticleRefVector decayTree; 
+        //findDescendents(particle, decayTree, 2); 
+
+        //reco::GenParticleRefVector finalStates; 
+        //findDescendents(particle, finalStates, 1); 
+
+        //if (!(finalStates.size() > 7)) continue; 
+
+        // Find the Dstar 
+        reco::GenParticleRefVector Dstars;  
+        findDescendents(particle, Dstars, 2, 413);
+
+        if (!(Dstars.size() > 0)) continue; 
+
+        // Find the tau 
+        reco::GenParticleRefVector taus;  
+        findDescendents(particle, taus, 2, 15);
+
+        if (!(taus.size() > 0)) continue; 
+
+        // Find the D0 
+        reco::GenParticleRefVector D0s;  
+        findDescendents(particle, D0s, 2, 421);
+
+        if (!(D0s.size() > 0)) continue; 
+
+        // Find the K 
+        reco::GenParticleRefVector Ks;  
+        findDescendents(particle, Ks, 1, 321); // Final state particles
+
+        if (!(Ks.size() > 0)) continue; 
+
+        // Find the pis 
+        reco::GenParticleRefVector pis;  
+        findDescendents(particle, pis, 1, 211); // Final state particles
+
+
+        // We assume we have only once each particle
+        assert(Dstars.size() == 1); 
+        assert(D0s.size() == 1); 
+        assert(taus.size() == 1); 
+
+        auto D0 = D0s.at(0); 
+        auto Dstar = Dstars.at(0); 
+        auto tau = taus.at(0); 
+        auto K = Ks.at(0); 
+
+        genB0.push_back(&(*particle)); 
+        genDstar.push_back(&(*Dstar)); 
+        genTau.push_back(&(*tau)); 
+
+        std::vector<const reco::GenParticle*> tauPis; 
+        tauPis.reserve(3); 
+
+        if (helper::isDescendantOf(D0, Dstar)) 
+        {
+            genD0.push_back(&(*D0)); 
+        }
+
+        if (helper::isDescendantOf(K, D0)) 
+        {
+            genK.push_back(&(*K)); 
+        }
+
+        for (auto pion : pis) 
+        {
+            if (helper::isDescendantOf(pion, tau)) 
+            {
+                tauPis.push_back(&(*pion)); 
+            }
+            else if (helper::isDescendantOf(pion, D0)) 
+            {
+                genPi.push_back(&(*pion)); 
+            }
+            else if (helper::isDescendantOf(pion, Dstar)) 
+            {
+                genPis.push_back(&(*pion)); 
+            }
+        }
+
+        genTauPis.push_back(tauPis); 
+
+        
+
+//        std::cout << "Number of Dstar, D0: " << Dstars.size() << " " << D0s.size() << std::endl; //
+
+//        for (auto daughter : decayTree) 
+//        {
+//            std::cout << "[GEN UNPACKING] B daughter with PDGID: " << daughter->pdgId() << std::endl; 
+//        }
+//        for (auto daughter : finalStates) 
+//        {
+//            std::cout << "[GEN UNPACKING] B daughter (final state) with PDGID: " << daughter->pdgId() << std::endl; 
+//        }//
+
+//        for (auto pi : finalStates) 
+//        {
+//            bool isFromDecay = helper::isDescendantOf(pi, particle); //
+
+//            std::cout << "[GEN UNPACKING] Pion is desccendant of the B: " << isFromDecay << std::endl; 
+//        }
+    }
+
 
 }
 
@@ -2903,7 +3056,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(isMC) 
     {
         std::cout << "Before GenMatching. " << std::endl; 
-        doGenMatching(event); 
+        //doGenMatching(event); 
+        alternativeGenUnpacking(event); 
         std::cout << "After GenMatching. " << std::endl; 
 
         std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 

@@ -183,9 +183,11 @@ public:
     std::vector<D0Candidate> reconstructGenD0Candidate(const edm::Handle<std::vector<pat::PackedCandidate> >&, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     std::vector<DstarCandidate> reconstructGenDstarCandidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const std::vector<D0Candidate>&, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
+    void alternativeGenUnpacking(const edm::Event& event); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 
     void resetVariables(); 
+    void resetGenDecay(); 
   
 private:
     edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
