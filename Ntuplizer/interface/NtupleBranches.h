@@ -79,6 +79,7 @@ public:
   TH1F *histDstarVtxPionEta; 
   TH1F *histDstarVtxPionPhi; 
   TH1F *histDstarVtxPionDz; 
+  TH1I* numgen; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;

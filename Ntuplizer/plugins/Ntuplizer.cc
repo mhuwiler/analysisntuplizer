@@ -167,6 +167,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   nBranches_->histDstarVtxPionDz = fs->make<TH1F>("histDstarVtxPionDz", "pi dz for Dstar vtx fit",  100, -0.4, 0.4); 
 
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
+
+  nBranches_->numgen = fs->make<TH1I>("numgen", "Number of gen events", 12, -1, 11); 
   
   /* Histogram for genParticles */ 
   if (runFlags["doGenHist"]){

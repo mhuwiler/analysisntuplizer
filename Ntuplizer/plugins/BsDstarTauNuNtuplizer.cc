@@ -650,6 +650,8 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
         std::cout << "Number of generated signal in event: " << numGenSigPerEvent << std::endl; //TODO: remove 
         nBranches_->numGeneratedSignal = numGenSigPerEvent; 
 
+        if (numGenSigPerEvent > 0) nBranches_->numgen->Fill(numGenSigPerEvent); 
+
 
         // calculate visible pt ...
 
