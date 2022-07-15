@@ -815,6 +815,8 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
 
         genTauPis.push_back(tauPis); 
 
+        if (genTauPis.size() ==3) nBranches_->numgen->Fill(1); 
+
         
 
 //        std::cout << "Number of Dstar, D0: " << Dstars.size() << " " << D0s.size() << std::endl; //
