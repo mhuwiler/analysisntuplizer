@@ -770,52 +770,78 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
         findDescendents(particle, pis, 1, 211); // Final state particles
 
 
-        // We assume we have only once each particle
-        assert(Dstars.size() == 1); 
-        assert(D0s.size() == 1); 
-        assert(taus.size() == 1); 
+        // We assume we have only once each particle // No wrong! 
+       
+        edm::Ref<std::vector<reco::GenParticle> > localD0; 
+        reco::GenParticle *localDstar; 
+        reco::GenParticle *localTau; 
+        edm::Ref<std::vector<reco::GenParticle> > localK; 
+        std::vector<const reco::GenParticle*> localPi; 
+        std::vector<const reco::GenParticle*> localPis; 
+        std::vector<const reco::GenParticle*> localTauPis; 
 
-        auto D0 = D0s.at(0); 
-        auto Dstar = Dstars.at(0); 
-        auto tau = taus.at(0); 
+
+        auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
+        auto tau = taus.at(0); // Same for tau
         auto K = Ks.at(0); 
-
-        genB0.push_back(&(*particle)); 
-        genDstar.push_back(&(*Dstar)); 
-        genTau.push_back(&(*tau)); 
+        // Todo: check directness of Dstar 
+        bool localD0Set = false, localKSet = false; 
 
         std::vector<const reco::GenParticle*> tauPis; 
         tauPis.reserve(3); 
 
-        if (helper::isDescendantOf(D0, Dstar)) 
+        for (auto D0 : D0s) // in principle could use the first element... 
         {
-            genD0.push_back(&(*D0)); 
+            if (helper::isDescendantOf(D0, Dstar)) 
+            {
+                localD0 = D0; 
+                localD0Set = true; 
+            }
+            else 
+            {
+                continue; // We possibly have D0 as intermediate resonance of the tau 
+            }
         }
 
-        if (helper::isDescendantOf(K, D0)) 
+        if (helper::isDescendantOf(K, localD0)) 
         {
-            genK.push_back(&(*K)); 
+            localK = K; 
+            localKSet = true; 
+        }
+        else 
+        {
+            continue; // TODO: check for kaon in tau decay 
         }
 
         for (auto pion : pis) 
         {
             if (helper::isDescendantOf(pion, tau)) 
             {
-                tauPis.push_back(&(*pion)); 
+                localTauPis.push_back(&(*pion)); 
             }
-            else if (helper::isDescendantOf(pion, D0)) 
+            else if (helper::isDescendantOf(pion, localD0)) 
             {
-                genPi.push_back(&(*pion)); 
+                localPi.push_back(&(*pion)); 
             }
-            else if (helper::isDescendantOf(pion, Dstar)) 
+            else if (helper::isDescendantOf(pion, Dstar)) //  Checking after the pion from D0 
             {
-                genPis.push_back(&(*pion)); 
+                localPis.push_back(&(*pion)); 
             }
         }
 
-        genTauPis.push_back(tauPis); 
+        if (!((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && localD0Set && localKSet)) continue; 
+        nBranches_->numgen->Fill(1); 
 
-        if (genTauPis.size() ==3) nBranches_->numgen->Fill(1); 
+        genTauPis.push_back(localTauPis); 
+
+        genD0.push_back(&(*localD0)); 
+        genK.push_back(&(*localK)); 
+        genPi.push_back(localPi.at(0)); 
+        genPis.push_back(localPis.at(0)); 
+        genB0.push_back(&(*particle)); 
+        genDstar.push_back(&(*Dstar)); 
+        genTau.push_back(&(*tau)); 
+        
 
         
 
