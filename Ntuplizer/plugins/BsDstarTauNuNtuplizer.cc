@@ -784,7 +784,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
         auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
         auto tau = taus.at(0); // Same for tau
         // Todo: check directness of Dstar 
-        bool localD0Set = false, localKSet = false; 
+        int localD0Set = 0, localKSet = 0; 
 
         std::vector<const reco::GenParticle*> tauPis; 
         tauPis.reserve(3); 
@@ -794,7 +794,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
             if (helper::isDescendantOf(D0, Dstar)) 
             {
                 localD0 = D0; 
-                localD0Set = true; 
+                localD0Set++; 
             }
             else 
             {
@@ -807,7 +807,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
             if (helper::isDescendantOf(K, localD0)) 
             {
                 localK = K; 
-                localKSet = true; 
+                localKSet++; 
             }
             else if (helper::isDescendantOf(K, tau))
             {
@@ -831,7 +831,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
             }
         }
 
-        if (localD0Set && localKSet && (localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) 
+        if (localD0Set && localKSet && (localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
         
