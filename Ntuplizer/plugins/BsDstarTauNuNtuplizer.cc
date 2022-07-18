@@ -730,6 +730,8 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
     //findParticles(*genParticles_, pis, 211, 1); // Final state particles
 
 
+    bool foundGenDecay = false; 
+
     for (auto particle : B0s) 
     {
         std::cout << "[GEN UNPACKING] B with PDGID: " << (*particle).pdgId() << std::endl;
@@ -834,6 +836,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
         if (localD0Set && localKSet && (localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
+            foundGenDecay = true; 
         
             genB0.push_back(&(*particle)); 
             genD0.push_back(&(*localD0)); 
@@ -866,6 +869,9 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
 //            std::cout << "[GEN UNPACKING] Pion is desccendant of the B: " << isFromDecay << std::endl; 
 //        }
     }
+
+    nBranches_->numMatchTau->Increment("Initial"); 
+    if (foundGenDecay) nBranches_->numMatchTau->Increment("GEN tree full"); 
 
 
 }
@@ -955,6 +961,7 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::Pa
 
     }
 
+    // Computing some other flags 
     bool allMatched = numMatchPi1 && numMatchPi2 && numMatchPi3;
 
     bool twoMatched = (numMatchPi1 && numMatchPi2) || (numMatchPi2 && numMatchPi3) || (numMatchPi1 && numMatchPi3); 
@@ -964,6 +971,9 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::Pa
     bool D0matched = numMatchK && numMatchPi; 
 
     bool DstarMatched = D0matched && numMatchPis; 
+
+
+    // Filling cutflow plot 
 
     if (numMatchK == 1) nBranches_->numMatchTau->Increment("K matched"); 
 
