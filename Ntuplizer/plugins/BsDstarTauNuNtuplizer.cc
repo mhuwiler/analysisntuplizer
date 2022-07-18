@@ -783,7 +783,6 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
 
         auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
         auto tau = taus.at(0); // Same for tau
-        auto K = Ks.at(0); 
         // Todo: check directness of Dstar 
         bool localD0Set = false, localKSet = false; 
 
@@ -803,14 +802,17 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
             }
         }
 
-        if (helper::isDescendantOf(K, localD0)) 
-        {
-            localK = K; 
-            localKSet = true; 
-        }
-        else 
-        {
-            continue; // TODO: check for kaon in tau decay 
+        for (auto K : Ks) 
+        {    
+            if (helper::isDescendantOf(K, localD0)) 
+            {
+                localK = K; 
+                localKSet = true; 
+            }
+            else if (helper::isDescendantOf(K, tau))
+            {
+                localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
+            }
         }
 
         for (auto pion : pis) 
@@ -829,18 +831,19 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
             }
         }
 
-        if (!((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && localD0Set && localKSet)) continue; 
-        nBranches_->numgen->Fill(1); 
-
-        genTauPis.push_back(localTauPis); 
-
-        genD0.push_back(&(*localD0)); 
-        genK.push_back(&(*localK)); 
-        genPi.push_back(localPi.at(0)); 
-        genPis.push_back(localPis.at(0)); 
-        genB0.push_back(&(*particle)); 
-        genDstar.push_back(&(*Dstar)); 
-        genTau.push_back(&(*tau)); 
+        if (localD0Set && localKSet && (localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) 
+        {
+            nBranches_->numgen->Fill(1); 
+        
+            genB0.push_back(&(*particle)); 
+            genD0.push_back(&(*localD0)); 
+            genK.push_back(&(*localK)); 
+            genPi.push_back(localPi.at(0)); 
+            genDstar.push_back(&(*Dstar)); 
+            genPis.push_back(localPis.at(0)); 
+            genTau.push_back(&(*tau)); 
+            genTauPis.push_back(localTauPis); 
+        }
         
 
         
