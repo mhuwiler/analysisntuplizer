@@ -184,6 +184,9 @@ public:
     std::vector<DstarCandidate> reconstructGenDstarCandidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const std::vector<D0Candidate>&, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
     void alternativeGenUnpacking(const edm::Event& event); 
+    void genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection);
+    TLorentzVector getGenKinematics(const reco::GenParticle* genCand);
+    void genMatchTracks(const PFtrackCollection& trackCandidateCollection); 
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 
     void resetVariables(); 

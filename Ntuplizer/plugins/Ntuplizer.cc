@@ -126,6 +126,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->Taucutflow = new CutFlow("Taucutflow", "Cut flow for tau reconstruction", fs->getBareDirectory(), true); 
 
+  nBranches_->numMatchTau = new CutFlow("numMatchTau", "Number of gen matches for tau pions", fs->getBareDirectory()); 
+
   nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
 
   nBranches_->dzDistribution = fs->make<TH1F>("dzDistribution", "dz of track without preselection", 1000, -1., 1.); 
@@ -169,6 +171,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
 
   nBranches_->numgen = fs->make<TH1I>("numgen", "Number of gen events", 12, -1, 11); 
+
+  nBranches_->numMatchPerPF = fs->make<TH1I>("numMatchPerPF", "Number of gen matched per pf", 6, -1, 5); 
   
   /* Histogram for genParticles */ 
   if (runFlags["doGenHist"]){
@@ -318,6 +322,7 @@ Ntuplizer::~Ntuplizer()
    nBranches_->D0cutflowGenmatch->WriteHistogram(); 
    nBranches_->vertexFitStats->WriteHistogram(); 
    nBranches_->Taucutflow->WriteHistogram(); 
+   nBranches_->numMatchTau->WriteHistogram(); 
    
    delete nBranches_;
    

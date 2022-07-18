@@ -58,6 +58,7 @@ public:
   CutFlow *GenMatchCutflow; 
   CutFlow *D0cutflowGenmatch; 
   CutFlow *Taucutflow; 
+  CutFlow *numMatchTau; 
   TH1F *mcContainsSignal; 
   TH1F *dzDistribution; 
   TH1F *histoDstarVProb; 
@@ -80,6 +81,7 @@ public:
   TH1F *histDstarVtxPionPhi; 
   TH1F *histDstarVtxPionDz; 
   TH1I* numgen; 
+  TH1I *numMatchPerPF; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;

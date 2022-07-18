@@ -871,6 +871,156 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
 }
 
 
+void BsDstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection) // TODO: also use lost track collection to increase efficiency 
+{
+    int numMatchK = 0, numMatchPi = 0, numMatchPis = 0, numMatchPi1 = 0, numMatchPi2 = 0, numMatchPi3 = 0; 
+
+    if (genB0.size()<1) 
+    {
+        return; 
+    }
+    //assert(genB0.size() == 1); // TODO: fix this
+
+    // Loop over the collection 
+    for (unsigned int i=0; i<pfCollection->size(); i++) 
+    {
+        const auto pf = pfCollection->at(i); 
+
+
+        TLorentzVector candK; 
+        candK.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), mass_kaon);
+
+        TLorentzVector cand; 
+        cand.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), mass_pion);
+
+
+        TLorentzVector K = getGenKinematics(genK.at(0)); 
+        TLorentzVector pi = getGenKinematics(genPi.at(0)); 
+        TLorentzVector pis = getGenKinematics(genPis.at(0)); 
+        TLorentzVector pi1 = getGenKinematics(genTauPis.at(0).at(0)); 
+        TLorentzVector pi2 = getGenKinematics(genTauPis.at(0).at(1)); 
+        TLorentzVector pi3 = getGenKinematics(genTauPis.at(0).at(2)); 
+        
+        // Check which gen particle the pf candidate matches 
+        bool isMatchedK = false, isMatchedPi = false, isMatchedPis = false, isMatchedPi1 = false, isMatchedPi2 = false, isMatchedPi3 = false; 
+        int numMatch = 0; 
+
+        if ((candK.DeltaR(K) < fGenMatchDrThres) && (candK.Pt()/K.Pt() < fGenMatchPtRmax) && (candK.Pt()/K.Pt() > fGenMatchPtRmin)) 
+        {
+            isMatchedK = true; 
+            numMatch++; 
+            numMatchK++; 
+        }
+
+        if ((cand.DeltaR(pi) < fGenMatchDrThres) && (cand.Pt()/pi.Pt() < fGenMatchPtRmax) && (cand.Pt()/pi.Pt() > fGenMatchPtRmin)) 
+        {
+            isMatchedPi = true; 
+            numMatch++; 
+            numMatchPi++; 
+        }
+
+        if ((cand.DeltaR(pis) < fGenMatchDrThres) && (cand.Pt()/pis.Pt() < fGenMatchPtRmax) && (cand.Pt()/pis.Pt() > fGenMatchPtRmin)) 
+        {
+            isMatchedPis = true; 
+            numMatch++; 
+            numMatchPis++; 
+        }
+
+        if ((cand.DeltaR(pi1) < fGenMatchDrThres) && (cand.Pt()/pi1.Pt() < fGenMatchPtRmax) && (cand.Pt()/pi1.Pt() > fGenMatchPtRmin)) 
+        {
+            isMatchedPi1 = true; 
+            numMatch++; 
+            numMatchPi1++; 
+        }
+
+        if ((cand.DeltaR(pi2) < fGenMatchDrThres) && (cand.Pt()/pi2.Pt() < fGenMatchPtRmax) && (cand.Pt()/pi2.Pt() > fGenMatchPtRmin)) 
+        {
+            isMatchedPi2 = true; 
+            numMatch++; 
+            numMatchPi2++; 
+        }
+
+        if ((cand.DeltaR(pi3) < fGenMatchDrThres) && (cand.Pt()/pi3.Pt() < fGenMatchPtRmax) && (cand.Pt()/pi3.Pt() > fGenMatchPtRmin)) 
+        {
+            isMatchedPi3 = true; 
+            numMatch++; 
+            numMatchPi3++; 
+        }
+        
+        bool isMatched = (isMatchedK || isMatchedPi || isMatchedPis || isMatchedPi1 || isMatchedPi2 || isMatchedPi3); 
+
+
+        // Filling histiograms with matching information 
+        nBranches_->numMatchPerPF->Fill(numMatch); 
+
+    }
+
+    bool allMatched = numMatchPi1 && numMatchPi2 && numMatchPi3;
+
+    bool twoMatched = (numMatchPi1 && numMatchPi2) || (numMatchPi2 && numMatchPi3) || (numMatchPi1 && numMatchPi3); 
+
+    bool oneMatched = numMatchPi1 || numMatchPi2 || numMatchPi3; 
+
+    bool D0matched = numMatchK && numMatchPi; 
+
+    bool DstarMatched = D0matched && numMatchPis; 
+
+    if (numMatchK == 1) nBranches_->numMatchTau->Increment("K matched"); 
+
+    if (numMatchK > 1) nBranches_->numMatchTau->Increment("K multiple match"); 
+
+    if (numMatchPi == 1) nBranches_->numMatchTau->Increment("pi matched"); 
+
+    if (numMatchPi > 1) nBranches_->numMatchTau->Increment("pi multiple match"); 
+
+    if (numMatchPis == 1) nBranches_->numMatchTau->Increment("pis matched"); 
+
+    if (numMatchPis > 1) nBranches_->numMatchTau->Increment("pis multiple match"); 
+
+    if (D0matched) nBranches_->numMatchTau->Increment("D0 matched"); 
+
+    if (DstarMatched) nBranches_->numMatchTau->Increment("Dstar matched"); 
+
+    if (allMatched) nBranches_->numMatchTau->Increment("tau matched"); 
+
+    if (twoMatched) nBranches_->numMatchTau->Increment("tau 2 pions match"); 
+
+    if (oneMatched) nBranches_->numMatchTau->Increment("tau 1 pion match"); 
+
+    if (numMatchPi1 == 1) nBranches_->numMatchTau->Increment("pi1 matched"); 
+
+    if (numMatchPi1 > 1) nBranches_->numMatchTau->Increment("pi1 multiple match"); 
+
+    if (numMatchPi2 == 1) nBranches_->numMatchTau->Increment("pi2 matched"); 
+
+    if (numMatchPi2 > 1) nBranches_->numMatchTau->Increment("pi2 multiple match"); 
+
+    if (numMatchPi3 == 1) nBranches_->numMatchTau->Increment("pi3 matched"); 
+
+    if (numMatchPi3 > 1) nBranches_->numMatchTau->Increment("pi3 multiple match"); 
+
+}
+
+
+TLorentzVector BsDstarTauNuNtuplizer::getGenKinematics(const reco::GenParticle* genCand) 
+{
+    // Extract the lorentz vector from the candidate 
+    TLorentzVector vec; 
+    vec.SetPtEtaPhiM(genCand->pt(), genCand->eta(), genCand->phi(), genCand->mass()); 
+    return vec; 
+}
+
+
+void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandidateCollection) 
+{
+    // Loop over the collection 
+    for (auto trkCand : trackCandidateCollection) 
+    {
+        const pat::PackedCandidate pf = *(trkCand.first); 
+    }
+}
+
+
 std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
 {
     // Constructing the D0 candidate
@@ -3090,6 +3240,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //doGenMatching(event); 
         alternativeGenUnpacking(event); 
         std::cout << "After GenMatching. " << std::endl; 
+
+        genMatchTracks(packedpfcandidates_); 
 
         std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 
                                                                                                             << genTau.size() << ", " << genTauPis.size() << ", " << genTauPi0.size() << ", " << genNu.size() << ", " << genNuBar.size() << std::endl; 
