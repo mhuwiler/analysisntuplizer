@@ -3253,6 +3253,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         genMatchTracks(packedpfcandidates_); 
 
+        genMatchTracks(losttrack_); 
+
         std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 
                                                                                                             << genTau.size() << ", " << genTauPis.size() << ", " << genTauPi0.size() << ", " << genNu.size() << ", " << genNuBar.size() << std::endl; 
 
