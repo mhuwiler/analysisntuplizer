@@ -61,6 +61,20 @@ import MCprod.ProdOfficialMC50M as official50M
 
 SignalOfficialProd50M = official50M.FILES
 
+# Restricted phase space for NN training 
+import MCprod.PrivateProdTightAL1 as rps1
+import MCprod.PrivateProdTightAL2 as rps2
+import MCprod.PrivateProdTightAL3 as rps3
+
+SignalRestrictedPhasespace = rps1.FILES + rps2.FILES + rps3.FILES
+
+# Corrected neutrino eta
+import MCprod.PrivateProdNeutrinoAL1 as nueta1
+import MCprod.PrivateProdNeutrinoAL2 as nueta2
+import MCprod.PrivateProdNeutrinoAL3 as nueta3
+
+SignalNeutrinoEta = nueta1.FILES + nueta2.FILES + nueta3.FILES
+
 # Backgroundproductions
 import ProductionDstarDsFirstSample
 BackgroundDsDstar = ProductionDstarDsFirstSample.FILES

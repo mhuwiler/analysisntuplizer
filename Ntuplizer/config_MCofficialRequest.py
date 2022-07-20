@@ -389,7 +389,7 @@ print "doing corrections  to met on the fly %s" ,config["CORRMETONTHEFLY"]
 print "*************************************** GLOBAL TAG *************************************************" 
 print GT
 print "****************************************************************************************************" 
-GT = '102X_upgrade2018_realistic_v18'
+GT = '102X_upgrade2018_realistic_v18' #TODO: update GT
 
 process.GlobalTag = GlobalTag(process.GlobalTag, GT)
 

@@ -1,0 +1,136 @@
+image: 
+  name: gitlab-registry.cern.ch/cms-cloud/cmssw-docker/cc7-cms:latest
+  entrypoint: [""]
+
+before_script:
+  - mkdir build
+
+
+tutorial:
+  tags:
+    - cvmfs
+  variables:
+    # This is also set on LXPLUS
+    CMS_PATH: /cvmfs/cms.cern.ch
+  script:
+    # IMPORTANT: Expand aliases in noninteractive bash mode
+    # Otherwise cmsrel and cmsenv won't work
+    - shopt -s expand_aliases
+    # access CVMFS
+    - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
+    - cmsrel CMSSW_10_6_8_patch1
+    - cd CMSSW_10_6_8_patch1/src
+    - cmsenv
+    - cmsRun --help
+
+#setup_CMSSW:
+#  tags: 
+#    - cvmfs
+#  script:
+#    # access CVMFS
+#    #- chsh -s $(which bash)
+#    - set +u && source /cvmfs/cms.cern.ch/cmsset_default.sh; set -u
+#    - scramv1 project CMSSW CMSSW_10_6_8_patch1
+#    - cd CMSSW_10_6_8_patch1/src
+#    - eval $(scram runtime -sh)
+#    - eval $(scram build -j8)
+
+build_code:
+  tags: 
+    - cvmfs
+  variables:
+    # This is also set on LXPLUS
+    CMS_PATH: /cvmfs/cms.cern.ch
+    SCRAM_ARCH: slc7_amd64_gcc820
+    CMSSW_RELEASE: CMSSW_11_1_0
+    GIT_USER_NAME: 'Marc Huwiler'
+    GIT_USER_EMAIL: marc.huwiler@cern.ch
+    GIT_USER_GITHUB: mhuwiler
+    EOS_MGM_URL: "root://eosuser.cern.ch"
+    T2_CH_CSCS: "root://storage01.lcg.cscs.ch/"
+
+
+  script:
+    # IMPORTANT: Expand aliases in noninteractive bash mode
+    # Otherwise cmsrel and cmsenv won't work
+    - shopt -s expand_aliases
+    # access CVMFS
+    - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
+    # Setting up CMSSW release
+    - export SCRAM_ARCH=${SCRAM_ARCH}
+    - cmsrel ${CMSSW_RELEASE}
+    - cd ${CMSSW_RELEASE}/src
+    - cmsenv
+    # If within CERN, we can speed up interaction with CMSSW:
+    - export CMSSW_MIRROR=https://:@git.cern.ch/kerberos/CMSSW.git
+    # This is another trick to speed things up independent of your location:
+    - export CMSSW_GIT_REFERENCE=/cvmfs/cms.cern.ch/cmssw.git.daily
+    # Initiating token for EOS access
+    - printf $SERVICE_PWD | base64 -d | kinit $CERN_USER@CERN.CH
+    # Getting proxy for grid and eos access
+    - mkdir -p ${HOME}/.globus
+    - printf "${GRID_USERCERT}" | base64 -d > ${HOME}/.globus/usercert.pem
+    - printf "${GRID_USERKEY}" | base64 -d > ${HOME}/.globus/userkey.pem
+    - chmod 400 ${HOME}/.globus/userkey.pem
+    - printf "${SERVICE_PWD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
+    - voms-proxy-info --all
+    # Checking out the analysis code
+    - mkdir -p EXOVVNtuplizerRunII
+    - echo "${PWD}"
+    - echo "${CI_PROJECT_DIR}"
+    - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
+    - scram b -j8
+    # Testing access to EOS
+    - xrdfs $EOS_MGM_URL ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
+    - xrdfs $T2_CH_CSCS ls -l /pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210903_180301/210903_160313/0000
+    - cd ./EXOVVNtuplizerRunII/Ntuplizer/
+    - voms-proxy-destroy
+
+run_code:
+  tags: 
+    - cvmfs
+  variables:
+    # This is also set on LXPLUS
+    CMS_PATH: /cvmfs/cms.cern.ch
+    SCRAM_ARCH: slc7_amd64_gcc820
+    CMSSW_RELEASE: CMSSW_11_1_0
+    GIT_USER_NAME: 'Marc Huwiler'
+    GIT_USER_EMAIL: marc.huwiler@cern.ch
+    GIT_USER_GITHUB: mhuwiler
+    EOS_MGM_URL: "root://eosuser.cern.ch"
+    T2_CH_CSCS: "root://storage01.lcg.cscs.ch/"
+
+
+  script:
+    # IMPORTANT: Expand aliases in noninteractive bash mode
+    # Otherwise cmsrel and cmsenv won't work
+    - shopt -s expand_aliases
+    # access CVMFS
+    - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
+    # Setting up CMSSW release
+    - export SCRAM_ARCH=${SCRAM_ARCH}
+    - cmsrel ${CMSSW_RELEASE}
+    - cd ${CMSSW_RELEASE}/src
+    - cmsenv
+    # If within CERN, we can speed up interaction with CMSSW:
+    - export CMSSW_MIRROR=https://:@git.cern.ch/kerberos/CMSSW.git
+    # This is another trick to speed things up independent of your location:
+    - export CMSSW_GIT_REFERENCE=/cvmfs/cms.cern.ch/cmssw.git.daily
+    # Initiating token for EOS access
+    - printf $SERVICE_PWD | base64 -d | kinit $CERN_USER@CERN.CH
+    # Getting proxy for grid and eos access
+    - mkdir -p ${HOME}/.globus
+    - printf "${GRID_USERCERT}" | base64 -d > ${HOME}/.globus/usercert.pem
+    - printf "${GRID_USERKEY}" | base64 -d > ${HOME}/.globus/userkey.pem
+    - chmod 400 ${HOME}/.globus/userkey.pem
+    - printf "${SERVICE_PWD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
+    - voms-proxy-info --all
+    # Checking out the analysis code
+    - mkdir -p EXOVVNtuplizerRunII
+    - echo "${PWD}"
+    - echo "${CI_PROJECT_DIR}"
+    - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
+    - scram b -j8
+    - cd ./EXOVVNtuplizerRunII/Ntuplizer/
+    - cmsRun config_AutomaticTesting.py 
+    - voms-proxy-destroy

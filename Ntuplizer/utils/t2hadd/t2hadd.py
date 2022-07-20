@@ -114,12 +114,13 @@ if __name__ == "__main__":
 	parser.add_argument('path', action="store", type=str, help="Which time list you want to analyse")
 	parser.add_argument("--server", dest="server", action="store", type=str, default="root://storage01.lcg.cscs.ch/", help="Turn on debug output")
 	parser.add_argument("--name", dest="basename", action="store", type=str, default="test", help="Turn on debug output")
+	parser.add_argument("--pattern", dest="pattern", action="store", type=str, default="", help="Turn on debug output")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--force", dest="force", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--skiperror", dest="noerror", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument('-b', "--batch", dest="batch", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
-	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
+	parser.add_argument("--max", dest="max", action="store", type=int, default=-1, help="The last file of the chunk to test")
 
 	filename = "ParkingBPH1Run2018B.root"
 
@@ -181,7 +182,8 @@ if __name__ == "__main__":
 			if ((not isdir) and (not isother)): #isinstance(content, str)
 			 	if (".root" in item.name): 
 			 		print "Is file "
-			 		filestohadd.append(options.server+file)
+			 		if ((options.pattern == "") or (options.pattern in item.name)): 
+			 			filestohadd.append(options.server+file)
 			elif isdir: 
 				if (level<MAXDEPTH): # Safeguard against infinite loops 
 					filestohadd+=GetListOfFiles(file, level+1)
@@ -192,6 +194,9 @@ if __name__ == "__main__":
 		return filestohadd
 
 	filestohadd = GetListOfFiles(options.path)
+
+	if (options.max != -1): 
+		filestohadd = filestohadd[0:options.max]
 
 	print filestohadd
 
@@ -231,7 +236,7 @@ if __name__ == "__main__":
 		HaddFilesInteractive(intermediatefiles, options.basename)
 			
 	else: 
-		if (not options.batch): HoldUntilKeyPress()
+		#if (not options.batch): HoldUntilKeyPress()
 		HaddFilesInteractive(filestohadd, options.basename)
 
 
