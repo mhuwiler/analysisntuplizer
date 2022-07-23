@@ -1021,6 +1021,18 @@ TLorentzVector BsDstarTauNuNtuplizer::getGenKinematics(const reco::GenParticle* 
 }
 
 
+TLorentzVector BsDstarTauNuNtuplizer::getKinematics(const reco::Candidate* cand, double mass) 
+{
+    // Extract the lorentz vector from the candidate 
+    TLorentzVector vec; 
+    double massHypothesis = mass; 
+    if (mass < 0) massHypothesis = cand->mass(); 
+
+    vec.SetPtEtaPhiM(cand->pt(), cand->eta(), cand->phi(), massHypothesis); 
+    return vec; 
+}
+
+
 void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandidateCollection) 
 {
     // Loop over the collection 
@@ -1028,6 +1040,39 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandida
     {
         const pat::PackedCandidate pf = *(trkCand.first); 
     }
+}
+
+
+bool BsDstarTauNuNtuplizer::verifyGenMatching(const std::vector<DstarCandidate>& Dstarcands, const std::vector<taucand>& Taucands) 
+{
+    bool allmatched = false; 
+
+    const auto pis = (&(*Dstarcands.at(0).sPion)); 
+    auto K = Dstarcands.at(0).D0.Kaon; 
+    auto pi = Dstarcands.at(0).D0.Pion; 
+
+    TLorentzVector pisVec = getKinematics(pis); 
+    std::cout << "Slow pion Lorentz vector: " << pisVec.Pt() << std::endl; 
+    //pisVec.SetPtEtaPhiM(pis->pt(), pis->eta(), pis->phi(), pion_mass); 
+
+    TLorentzVector KVec; 
+    KVec.SetPtEtaPhiM(K->pt(), K->eta(), K->phi(), kaon_mass); 
+    TLorentzVector piVec; 
+    piVec.SetPtEtaPhiM(pi->pt(), pi->eta(), pi->phi(), pion_mass); 
+
+    bool D0Matched = isGenMatch(KVec, getGenKinematics(genK.at(0))) && isGenMatch(piVec, getGenKinematics(genPi.at(0))); 
+
+    bool DStarMatched = isGenMatch(pisVec, getGenKinematics(genPis.at(0))) && D0Matched; 
+
+    allmatched = DStarMatched; 
+
+    return allmatched;     
+}
+
+
+bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector) 
+{
+    return ((candVector.DeltaR(genVector) < fGenMatchDrThres) && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin));  
 }
 
 
