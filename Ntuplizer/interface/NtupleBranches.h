@@ -82,6 +82,7 @@ public:
   TH1F *histDstarVtxPionDz; 
   TH1I* numgen; 
   TH1I *numMatchPerPF; 
+  TH1I *genmatchingCheck; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;

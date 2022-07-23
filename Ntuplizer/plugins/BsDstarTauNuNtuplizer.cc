@@ -1043,13 +1043,13 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandida
 }
 
 
-bool BsDstarTauNuNtuplizer::verifyGenMatching(const std::vector<DstarCandidate>& Dstarcands, const std::vector<taucand>& Taucands) 
+bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand) 
 {
     bool allmatched = false; 
 
-    const auto pis = (&(*Dstarcands.at(0).sPion)); 
-    auto K = Dstarcands.at(0).D0.Kaon; 
-    auto pi = Dstarcands.at(0).D0.Pion; 
+    const auto pis = (&(*Dstarcand.sPion)); 
+    auto K = Dstarcand.D0.Kaon; 
+    auto pi = Dstarcand.D0.Pion; 
 
     TLorentzVector pisVec = getKinematics(pis); 
     std::cout << "Slow pion Lorentz vector: " << pisVec.Pt() << std::endl; 
@@ -3702,6 +3702,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::cout << "Number of tau candidates: " << cands.size() << std::endl; 
 
     nBranches_->cutflow->Increment("Tau reco"); 
+
+    if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0))); 
 
   //    std::cout << "step1" << std::endl;
 

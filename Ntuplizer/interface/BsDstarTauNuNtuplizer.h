@@ -187,7 +187,7 @@ public:
     void genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection);
     TLorentzVector getGenKinematics(const reco::GenParticle* genCand);
     void genMatchTracks(const PFtrackCollection& trackCandidateCollection); 
-    bool verifyGenMatching(const std::vector<DstarCandidate>& Dstarcands, const std::vector<taucand>& Taucands);
+    bool verifyGenMatching(const DstarCandidate& Dstarcands, const taucand& Taucand);
     bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);
     TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
     //TLorentzVector getKinematics(const pat::Candidate* cand, double mass = -1.);
