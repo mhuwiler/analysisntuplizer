@@ -1043,7 +1043,7 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandida
 }
 
 
-bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand) 
+bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3) 
 {
     bool allmatched = false; 
 
@@ -1064,7 +1064,24 @@ bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, c
 
     bool DStarMatched = isGenMatch(pisVec, getGenKinematics(genPis.at(0))) && D0Matched; 
 
-    allmatched = DStarMatched; 
+    TLorentzVector pi1Vec, pi2Vec, pi3Vec; 
+    pi1Vec.SetPtEtaPhiM(pf1->pt(), pf1->eta(), pf1->phi(), pion_mass); 
+    pi2Vec.SetPtEtaPhiM(pf2->pt(), pf2->eta(), pf2->phi(), pion_mass); 
+    pi3Vec.SetPtEtaPhiM(pf3->pt(), pf3->eta(), pf3->phi(), pion_mass); 
+
+    int match1 = 0, match2 = 0, match3 = 0; 
+    for (auto genPi : genTauPis.at(0)) 
+    {
+        // Check which matches 
+        auto genPiVec = getKinematics(genPi); 
+        if (isGenMatch(pi1Vec, genPiVec)) match1++; 
+        if (isGenMatch(pi2Vec, genPiVec)) match2++; 
+        if (isGenMatch(pi3Vec, genPiVec)) match3++; 
+    }
+
+    bool tauMatched = ((match1 == 1) && (match2 == 1) && (match3 == 1)); 
+
+    allmatched = (DStarMatched && tauMatched); 
 
     return allmatched;     
 }
@@ -3703,8 +3720,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     nBranches_->cutflow->Increment("Tau reco"); 
 
-    if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0))); 
-
   //    std::cout << "step1" << std::endl;
 
     for(int ic=0; ic < (int)cands.size(); ic++) //or ic < 1
@@ -3777,6 +3792,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		Int_t charge_pion1 = pf1->charge(); 
 		Int_t charge_pion2 = pf2->charge(); 
 		Int_t charge_pion3 = pf3->charge(); 
+
+
+        if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3)); 
 
 
 		if(pf1->charge()*pf2->charge() == -1)
