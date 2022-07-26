@@ -1062,6 +1062,14 @@ bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, c
 
     bool D0Matched = isGenMatch(KVec, getGenKinematics(genK.at(0))) && isGenMatch(piVec, getGenKinematics(genPi.at(0))); 
 
+    if (not isGenMatch(KVec, getGenKinematics(genK.at(0)))) nBranches_->genMatchDetails->Increment("K false match"); 
+
+    if (not isGenMatch(piVec, getGenKinematics(genPi.at(0)))) nBranches_->genMatchDetails->Increment("pi false match"); 
+
+    if (not isGenMatch(pisVec, getGenKinematics(genPis.at(0)))) nBranches_->genMatchDetails->Increment("pis false match"); 
+
+    if (not D0Matched) nBranches_->genMatchDetails->Increment("D0 false match"); 
+
     bool DStarMatched = isGenMatch(pisVec, getGenKinematics(genPis.at(0))) && D0Matched; 
 
     TLorentzVector pi1Vec, pi2Vec, pi3Vec; 
@@ -1079,7 +1087,17 @@ bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, c
         if (isGenMatch(pi3Vec, genPiVec)) match3++; 
     }
 
+    if (not match1) nBranches_->genMatchDetails->Increment("pi 1 false match"); 
+
+    if (not match2) nBranches_->genMatchDetails->Increment("pi 2 false match"); 
+
+    if (not match3) nBranches_->genMatchDetails->Increment("pi 3 false match"); 
+
     bool tauMatched = ((match1 == 1) && (match2 == 1) && (match3 == 1)); 
+
+    if (not DStarMatched) nBranches_->genMatchDetails->Increment("Dstar false match"); 
+
+    if (not tauMatched) nBranches_->genMatchDetails->Increment("tau false match"); 
 
     allmatched = (DStarMatched && tauMatched); 
 
