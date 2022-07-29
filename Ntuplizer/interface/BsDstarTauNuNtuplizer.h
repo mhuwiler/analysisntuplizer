@@ -187,6 +187,10 @@ public:
     void genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection);
     TLorentzVector getGenKinematics(const reco::GenParticle* genCand);
     void genMatchTracks(const PFtrackCollection& trackCandidateCollection); 
+    bool verifyGenMatching(const DstarCandidate& Dstarcands, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3);
+    bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);
+    TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
+    //TLorentzVector getKinematics(const pat::Candidate* cand, double mass = -1.);
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 
     void resetVariables(); 

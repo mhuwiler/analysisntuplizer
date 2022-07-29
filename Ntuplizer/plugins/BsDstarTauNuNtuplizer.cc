@@ -1022,6 +1022,18 @@ TLorentzVector BsDstarTauNuNtuplizer::getGenKinematics(const reco::GenParticle* 
 }
 
 
+TLorentzVector BsDstarTauNuNtuplizer::getKinematics(const reco::Candidate* cand, double mass) 
+{
+    // Extract the lorentz vector from the candidate 
+    TLorentzVector vec; 
+    double massHypothesis = mass; 
+    if (mass < 0) massHypothesis = cand->mass(); 
+
+    vec.SetPtEtaPhiM(cand->pt(), cand->eta(), cand->phi(), massHypothesis); 
+    return vec; 
+}
+
+
 void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandidateCollection) 
 {
     // Loop over the collection 
@@ -1029,6 +1041,74 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandida
     {
         const pat::PackedCandidate pf = *(trkCand.first); 
     }
+}
+
+
+bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3) 
+{
+    bool allmatched = false; 
+
+    const auto pis = (&(*Dstarcand.sPion)); 
+    auto K = Dstarcand.D0.Kaon; 
+    auto pi = Dstarcand.D0.Pion; 
+
+    TLorentzVector pisVec = getKinematics(pis); 
+    std::cout << "Slow pion Lorentz vector: " << pisVec.Pt() << std::endl; 
+    //pisVec.SetPtEtaPhiM(pis->pt(), pis->eta(), pis->phi(), pion_mass); 
+
+    TLorentzVector KVec; 
+    KVec.SetPtEtaPhiM(K->pt(), K->eta(), K->phi(), kaon_mass); 
+    TLorentzVector piVec; 
+    piVec.SetPtEtaPhiM(pi->pt(), pi->eta(), pi->phi(), pion_mass); 
+
+    bool D0Matched = isGenMatch(KVec, getGenKinematics(genK.at(0))) && isGenMatch(piVec, getGenKinematics(genPi.at(0))); 
+
+    if (not isGenMatch(KVec, getGenKinematics(genK.at(0)))) nBranches_->genMatchDetails->Increment("K false match"); 
+
+    if (not isGenMatch(piVec, getGenKinematics(genPi.at(0)))) nBranches_->genMatchDetails->Increment("pi false match"); 
+
+    if (not isGenMatch(pisVec, getGenKinematics(genPis.at(0)))) nBranches_->genMatchDetails->Increment("pis false match"); 
+
+    if (not D0Matched) nBranches_->genMatchDetails->Increment("D0 false match"); 
+
+    bool DStarMatched = isGenMatch(pisVec, getGenKinematics(genPis.at(0))) && D0Matched; 
+
+    TLorentzVector pi1Vec, pi2Vec, pi3Vec; 
+    pi1Vec.SetPtEtaPhiM(pf1->pt(), pf1->eta(), pf1->phi(), pion_mass); 
+    pi2Vec.SetPtEtaPhiM(pf2->pt(), pf2->eta(), pf2->phi(), pion_mass); 
+    pi3Vec.SetPtEtaPhiM(pf3->pt(), pf3->eta(), pf3->phi(), pion_mass); 
+
+    int match1 = 0, match2 = 0, match3 = 0; 
+    for (auto genPi : genTauPis.at(0)) 
+    {
+        // Check which matches 
+        auto genPiVec = getKinematics(genPi); 
+        if (isGenMatch(pi1Vec, genPiVec)) match1++; 
+        if (isGenMatch(pi2Vec, genPiVec)) match2++; 
+        if (isGenMatch(pi3Vec, genPiVec)) match3++; 
+    }
+
+    if (not match1) nBranches_->genMatchDetails->Increment("pi 1 false match"); 
+
+    if (not match2) nBranches_->genMatchDetails->Increment("pi 2 false match"); 
+
+    if (not match3) nBranches_->genMatchDetails->Increment("pi 3 false match"); 
+
+    bool tauMatched = ((match1 == 1) && (match2 == 1) && (match3 == 1)); 
+
+    if (not DStarMatched) nBranches_->genMatchDetails->Increment("Dstar false match"); 
+
+    if (not tauMatched) nBranches_->genMatchDetails->Increment("tau false match"); 
+
+    allmatched = (DStarMatched && tauMatched); 
+
+    return allmatched;     
+}
+
+
+bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector) 
+{
+    return ((candVector.DeltaR(genVector) < fGenMatchDrThres) && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin));  
 }
 
 
@@ -2600,51 +2680,56 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Float_t matched_gentaupt = -999; 
 
 
-                if(isMC && (gps.size() > 0) )
+                if(isMC && (genTauPis.size() > 0) )
                 {
-                    for(unsigned int iGen=0; iGen < gps.size(); iGen++)
+                    for(unsigned int iGen=0; iGen < genTauPis.size(); iGen++)
                     {
 
                         Bool_t isRight1_ = false;
                         Bool_t isRight2_ = false;
                         Bool_t isRight3_ = false;
 
-                        std::vector<TLorentzVector> tlvs = gps.at(iGen);
+                        std::vector<const reco::GenParticle*> tlvs = genTauPis.at(iGen);
 
                         for(unsigned int iPion=0; iPion < tlvs.size(); iPion++)
                         {
-                            if(reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
-                                tau1_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
-                                tau1_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
+                            const reco::GenParticle& particle = (*(tlvs.at(iPion))); 
+                            //if(reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
+                            //    tau1_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
+                            //    tau1_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
+                            //{
+                            if(reco::deltaR(pf1.eta(), pf1.phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi()) < fGenMatchDrThres &&
+                                pf1.pt()/tlvs.at(iPion)->pt() > fGenMatchPtRmin &&
+                                pf1.pt()/tlvs.at(iPion)->pt() < fGenMatchPtRmax)
                             {
                                 isRight1_ = true;
-                                dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
-                                ptres1 = tau1_fit.Pt()/tlvs.at(iPion).Pt();
+                                dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi());
+                                ptres1 = tau1_fit.Pt()/tlvs.at(iPion)->pt();
                       //        std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << iii << ", with (pt,eta,phi) = " << tau1_fit.Pt() << ", " << tau1_fit.Eta() << ", " << tau1_fit.Phi() <<  std::endl;
                       //        std::cout << "\t\t\t fitted pt respoinse = " << (tau1_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                       //        std::cout << "\t\t\t original pt respoinse = " << (pf1.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf1.eta(), pf1.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                             }
 
-                            if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
-                                tau2_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
-                                tau2_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
+                            if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), particle.eta(), particle.phi()) < fGenMatchDrThres &&
+                                tau2_fit.Pt()/particle.pt() > fGenMatchPtRmin &&
+                                tau2_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                             {
                                 isRight2_ = true;
-                                dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
-                                ptres2 = tau2_fit.Pt()/tlvs.at(iPion).Pt();
+                                dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), particle.eta(), particle.phi());
+                                ptres2 = tau2_fit.Pt()/particle.pt();
                                 //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << jjj << ", with (pt,eta,phi) = " << tau2_fit.Pt() << ", " << tau2_fit.Eta() << ", " << tau2_fit.Phi() <<  std::endl;
                                 //      std::cout << "\t\t\t fitted pt respoinse = " << (tau2_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                                 //      std::cout << "\t\t\t original pt respoinse = " << (pf2.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf2.eta(), pf2.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                             }
 
 
-                            if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
-                                tau3_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
-                                tau3_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
+                            if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), particle.eta(), particle.phi()) < fGenMatchDrThres &&
+                                tau3_fit.Pt()/particle.pt() > fGenMatchPtRmin &&
+                                tau3_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                             {
                                 isRight3_ = true;
-                                dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi());
-                                ptres3 = tau3_fit.Pt()/tlvs.at(iPion).Pt();
+                                dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), particle.eta(), particle.phi());
+                                ptres3 = tau3_fit.Pt()/particle.pt();
                       //        std::cout << "bgen. Nr" << iGen << " is matched with PF index = " << kkk << std::endl;
 
                         //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << kkk << ", with (pt,eta,phi) = " << tau3_fit.Pt() << ", " << tau3_fit.Eta() << ", " << tau3_fit.Phi() <<  std::endl;
@@ -3761,6 +3846,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		Int_t charge_pion1 = pf1->charge(); 
 		Int_t charge_pion2 = pf2->charge(); 
 		Int_t charge_pion3 = pf3->charge(); 
+
+
+        if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3)); 
 
 
 		if(pf1->charge()*pf2->charge() == -1)
