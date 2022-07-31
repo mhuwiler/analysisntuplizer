@@ -3342,11 +3342,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         alternativeGenUnpacking(event); 
         if (verbosity >= verbosityLevel::debug) std::cout << "After GenMatching. " << std::endl; 
 
-        if (verbosity >= verbosityLevel::info) std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 
-
         genMatchTracks(packedpfcandidates_); 
 
         genMatchTracks(losttrack_); 
+
+        if (verbosity >= verbosityLevel::info) std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 
                                                                                                             << genTau.size() << ", " << genTauPis.size() << ", " << genTauPi0.size() << ", " << genNu.size() << ", " << genNuBar.size() << std::endl; 
 
         if ((genB0.size()==1) // The B0
