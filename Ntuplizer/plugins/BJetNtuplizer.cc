@@ -44,8 +44,14 @@ BJetNtuplizer::~BJetNtuplizer( void )
 //===================================================================================================================
 bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetup& iSetup )
 {
+  event.getByToken(jetInputToken_, jets_);
+  event.getByToken(packedpfcandidatesToken_, packedpfcandidates_);
     
-
+  for (unsigned int i=0; i<jets_->size(); i++) 
+  {
+    const auto jet = jets_->at(i); 
+    std::cout << "Jet pt: " << jet.pt() << std::endl; 
+  }
 
 
   return true;

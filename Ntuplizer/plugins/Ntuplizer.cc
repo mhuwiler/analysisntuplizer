@@ -83,6 +83,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   runFlags["doBsTauTauFH"] = iConfig.getParameter<bool>("doBsTauTauFH");
   runFlags["doBsTauTauFH_mr"] = iConfig.getParameter<bool>("doBsTauTauFH_mr");
   runFlags["doBsDstarTauNu"] = iConfig.getParameter<bool>("doBsDstarTauNu");
+  runFlags["doBJets"] = iConfig.getParameter<bool>("doQCDJets");
   runFlags["doCutFlow"] = iConfig.getParameter<bool>("doCutFlow");
   runFlags["doGenHist"] = iConfig.getParameter<bool>("doGenHist");
   runFlags["isTruth"] = iConfig.getParameter<bool>("isTruth");
