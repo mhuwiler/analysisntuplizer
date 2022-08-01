@@ -6,6 +6,7 @@
 #include "../interface/GenParticlesNtuplizer.h"
 #include "../interface/VerticesNtuplizer.h"
 #include "../interface/BsDstarTauNuNtuplizer.h"
+#include "../interface/BJetNtuplizer.h"
 
 #include "DataFormats/PatCandidates/interface/TriggerObjectStandAlone.h"
 #include "DataFormats/PatCandidates/interface/PackedTriggerPrescales.h"
@@ -237,6 +238,23 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
                         corrFormulas       ,
 					    nBranches_         ,
 					    runFlags  );
+  }
+
+  if (runFlags["doBJets"]) {    
+    nTuplizers_["BJets"] = std::make_unique<BJetNtuplizer>(  muonToken_   , 
+               vtxToken_   , 
+               beamToken_ ,
+               jetForMetCorrToken_, 
+               packedpfcandidatesToken_,
+               losttrackToken_,
+               triggerToken_,
+               triggerObjects_,
+               genparticleToken_,
+               gentauToken_,
+               runFlags,
+               runValues,
+               runStrings,
+               nBranches_ );
   }
     
   

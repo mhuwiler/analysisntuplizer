@@ -5,315 +5,46 @@
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 
 //===================================================================================================================        
-BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::METCollection>     mettoken    , 
-				edm::EDGetTokenT<pat::METCollection>     metpuppitoken    , 
-				edm::EDGetTokenT<pat::METCollection>     metmvatoken    , 
- 	 			edm::EDGetTokenT<pat::JetCollection>	 jettoken    ,
-				edm::EDGetTokenT<pat::MuonCollection> 	 muontoken   ,
-				edm::EDGetTokenT<double> 		 rhotoken    ,
-				edm::EDGetTokenT<reco::VertexCollection> vtxtoken    ,
-				edm::EDGetTokenT<double>	      metSigtoken    ,
-				edm::EDGetTokenT<math::Error<2>::type> metCovtoken ,
-
-				std::vector<std::string> 		 jecAK4labels,
-				std::vector<std::string>	  	 corrformulas,
-				NtupleBranches* 			 nBranches   , 
-				std::map< std::string, bool >&                        runFlags 	)
-									
-  : CandidateNtuplizer ( nBranches    )
-  , metInputToken_     ( mettoken     )
-  , metpuppiInputToken_( metpuppitoken)
-  , metmvaInputToken_  ( metmvatoken  )
-  , jetInputToken_     ( jettoken     )
-  , muonInputToken_    ( muontoken    )	    
-  , rhoToken_	     ( rhotoken     )	    
-  , verticeToken_	     ( vtxtoken     )	
-  , metSigToken_       ( metSigtoken  )
-  , metCovToken_       ( metCovtoken  )
-  , jetCorrLabel_	     ( jecAK4labels )
-  , corrFormulas_	     ( corrformulas )	
-  , doMVAMET_        ( runFlags["doMVAMET"]  )					    
-  , isJpsiMu_( runFlags["doJpsiMu"]  )
-  , isJpsiEle_( runFlags["doJpsiEle"]  )
-  , isJpsiTau_( runFlags["doJpsiTau"]  )
+BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::MuonCollection> muonToken, 
+        edm::EDGetTokenT<reco::VertexCollection> verticeToken, 
+        edm::EDGetTokenT<reco::BeamSpot> bsToken, 
+        edm::EDGetTokenT<pat::JetCollection>       jettoken    ,
+        edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken, 
+        edm::EDGetTokenT<pat::PackedCandidateCollection> losttrackToken, 
+        edm::EDGetTokenT<edm::TriggerResults> triggertoken, 
+        edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject, 
+        edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
+        edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
+        std::map< std::string, bool >& runFlags, 
+        std::map< std::string, double >& runValues, 
+        std::map< std::string, std::string >& runStrings, 
+        NtupleBranches* nBranches)
+    : CandidateNtuplizer(nBranches)
+    , muonToken_(muonToken)
+    , verticeToken_(verticeToken)
+    , bsToken_(bsToken)
+    , jetInputToken_     ( jettoken     )
+    , packedpfcandidatesToken_(packedpfcandidatesToken)
+    , losttrackToken_(losttrackToken)
+    , HLTtriggersToken_(triggertoken)
+    , triggerObjects_(triggerobject)
+    , genParticlesToken_(genptoken)
+    , genTauToken_(genttoken)
+    , verbosity(runValues["verbosity"])
 {
-        if( jetCorrLabel_.size() != 0 ){
-	   offsetCorrLabel_.push_back(jetCorrLabel_[0]);
-	   initJetCorrFactors();
-	   doCorrOnTheFly_ = true;
-	}
-	else doCorrOnTheFly_ = false;	 
+    std::cout << "QCD ntuplizer running!" << std::endl; 
 }
 
 //===================================================================================================================
 BJetNtuplizer::~BJetNtuplizer( void )
 {
-	TypeICorrMap_.clear();
-}
-
-//===================================================================================================================
-void BJetNtuplizer::initJetCorrFactors( void ){
-
-  std::vector<JetCorrectorParameters> vPar;
-  for ( std::vector<std::string>::const_iterator payloadBegin = jetCorrLabel_.begin(), payloadEnd = jetCorrLabel_.end(), ipayload = payloadBegin; ipayload != payloadEnd; ++ipayload ) {
-     JetCorrectorParameters pars(*ipayload);
-     vPar.push_back(pars);
-  }
-  
-  // Make the FactorizedJetCorrector
-  jecAK4_ = boost::shared_ptr<FactorizedJetCorrector> ( new FactorizedJetCorrector(vPar) );
-  
-  vPar.clear();
-  for ( std::vector<std::string>::const_iterator payloadBegin = offsetCorrLabel_.begin(), payloadEnd = offsetCorrLabel_.end(), ipayload = payloadBegin; ipayload != payloadEnd; ++ipayload ) {
-     JetCorrectorParameters pars(*ipayload);
-     vPar.push_back(pars);
-  }
-  
-  jecOffset_ = boost::shared_ptr<FactorizedJetCorrector> ( new FactorizedJetCorrector(vPar) );  
-}
-
-//===================================================================================================================
-double BJetNtuplizer::getJEC( reco::Candidate::LorentzVector& rawJetP4, const pat::Jet& jet, double& jetCorrEtaMax, std::vector<std::string> jecPayloadNames_ ){
-   
-   double jetCorrFactor = 1.;
-   if ( fabs(rawJetP4.eta()) < jetCorrEtaMax ){     
-      jecAK4_->setJetEta( rawJetP4.eta() );
-      jecAK4_->setJetPt ( rawJetP4.pt()	);
-      jecAK4_->setJetE  ( rawJetP4.energy() );
-      jecAK4_->setJetPhi( rawJetP4.phi()    );
-      jecAK4_->setJetA  ( jet.jetArea()	);
-      jecAK4_->setRho   ( *(rho_.product()) );
-      jecAK4_->setNPV   ( vertices_->size() );
-      jetCorrFactor = jecAK4_->getCorrection();	  
-   }
-
-   reco::Candidate::LorentzVector corrJetP4 = rawJetP4;
-   corrJetP4 *= jetCorrFactor;
-   
-   return jetCorrFactor;
- 
-}
-
-//===================================================================================================================
-double BJetNtuplizer::getJECOffset( reco::Candidate::LorentzVector& rawJetP4, const pat::Jet& jet, double& jetCorrEtaMax, std::vector<std::string> jecPayloadNames_ ){
-   
-   double jetCorrFactor = 1.;
-   if ( fabs(rawJetP4.eta()) < jetCorrEtaMax ){     
-      jecOffset_->setJetEta( rawJetP4.eta()	);
-      jecOffset_->setJetPt ( rawJetP4.pt()	);
-      jecOffset_->setJetE  ( rawJetP4.energy()  );
-      jecOffset_->setJetPhi( rawJetP4.phi()     );
-      jecOffset_->setJetA  ( jet.jetArea()	);
-      jecOffset_->setRho   ( *(rho_.product())  );
-      jecOffset_->setNPV   ( vertices_->size()  );
-      jetCorrFactor = jecOffset_->getCorrection();	  
-   }
-
-   reco::Candidate::LorentzVector corrJetP4 = rawJetP4;
-   corrJetP4 *= jetCorrFactor;
-   
-   return jetCorrFactor;
- 
-}
-
-//===================================================================================================================
-void BJetNtuplizer::addTypeICorr( edm::Event const & event ){
-
-   TypeICorrMap_.clear();
-      
-   event.getByToken(jetInputToken_    	, jets_    );
-   event.getByToken(rhoToken_          	, rho_     );
-   event.getByToken(verticeToken_      	, vertices_);   
-   event.getByToken(muonInputToken_   	, muons_   );
-        
-   bool skipEM_                    = true; 
-   double skipEMfractionThreshold_ = 0.9;
-   bool skipMuons_                 = true;
-   std::string skipMuonSelection_string = "isGlobalMuon | isStandAloneMuon";
-   StringCutObjectSelector<reco::Candidate>* skipMuonSelection_ = new StringCutObjectSelector<reco::Candidate>(skipMuonSelection_string,true);
-  
-   double jetCorrEtaMax_           = 9.9;
-   double type1JetPtThreshold_     = 15.0;
-   
-   double corrEx    = 0;
-   double corrEy    = 0;
-   double corrSumEt = 0;
-
-   for (const pat::Jet &jet : *jets_) {
-	     	   
-     double emEnergyFraction = jet.chargedEmEnergyFraction() + jet.neutralEmEnergyFraction();
-     if ( skipEM_ && emEnergyFraction > skipEMfractionThreshold_ ) continue;
-     
-     reco::Candidate::LorentzVector rawJetP4 = jet.correctedP4(0); 
-     double corr = getJEC(rawJetP4, jet, jetCorrEtaMax_, jetCorrLabel_);    
-              
-     if ( skipMuons_ ) {
-       const std::vector<reco::CandidatePtr> & cands = jet.daughterPtrVector();
-       for ( std::vector<reco::CandidatePtr>::const_iterator cand = cands.begin();
-             cand != cands.end(); ++cand ) {
-     	 const reco::PFCandidate *pfcand = dynamic_cast<const reco::PFCandidate *>(cand->get());
-     	 const reco::Candidate *mu = (pfcand != 0 ? ( pfcand->muonRef().isNonnull() ? pfcand->muonRef().get() : 0) : cand->get());
-         if ( mu != 0 && (*skipMuonSelection_)(*mu) ) {
-           reco::Candidate::LorentzVector muonP4 = (*cand)->p4();
-           rawJetP4 -= muonP4;
-         }
-       }
-     }
-           
-     reco::Candidate::LorentzVector corrJetP4 = corr*rawJetP4;     
-       
-     if ( corrJetP4.pt() > type1JetPtThreshold_ ) {
-
-	reco::Candidate::LorentzVector tmpP4 = jet.correctedP4(0);
-	corr = getJECOffset(tmpP4, jet, jetCorrEtaMax_, offsetCorrLabel_);
-	reco::Candidate::LorentzVector rawJetP4offsetCorr = corr*rawJetP4;
 	
-	corrEx    -= (corrJetP4.px() - rawJetP4offsetCorr.px());
-	corrEy    -= (corrJetP4.py() - rawJetP4offsetCorr.py());
-	corrSumEt += (corrJetP4.Et() - rawJetP4offsetCorr.Et());
-	
-     }
-     
- }
- 
- TypeICorrMap_["corrEx"]    = corrEx;
- TypeICorrMap_["corrEy"]    = corrEy;
- TypeICorrMap_["corrSumEt"] = corrSumEt;
- 
 }
 
 //===================================================================================================================
-bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetup& iSetup ){
-    //Skip events with no jspi if that analysis is chosen
-   
-//    bool rflag = false;
-//    
-//    if(isJpsiEle_ || isJpsiMu_){
-//      if ( nBranches_->JpsiMu_B_pt.size() >=1) rflag = true;
-//    }
-//    
-//    if(isJpsiTau_){
-//      if ( nBranches_->JpsiTau_B_pt.size() >=1)  rflag = true;
-//    }
-//
-//    if(rflag==false) return;
-      
-        // PFMET
-	
-  event.getByToken(metInputToken_, METs_ );
-
-  if( doCorrOnTheFly_ ) addTypeICorr(event);
-
-  event.getByToken(rhoToken_ , rho_ );
-  nBranches_->rho = *(rho_.product()); //moving this from JetsNtuplizer.cc to here
-
-  for (const pat::MET &met : *METs_) {
-    //const float rawPt	= met.shiftedPt(pat::MET::NoShift, pat::MET::Raw);
-    //const float rawPhi  = met.shiftedPhi(pat::MET::NoShift, pat::MET::Raw);
-    //const float rawSumEt= met.shiftedSumEt(pat::MET::NoShift, pat::MET::Raw);
-    const float rawPt	 = met.uncorPt();//met.shiftedPt(pat::MET::METUncertainty::NoShift, pat::MET::METUncertaintyLevel::Raw);
-    const float rawPhi   = met.uncorPhi();//met.shiftedPhi(pat::MET::METUncertainty::NoShift, pat::MET::METUncertaintyLevel::Raw);
-    const float rawSumEt = met.uncorSumEt();//met.shiftedSumEt(pat::MET::METUncertainty::NoShift, pat::MET::METUncertaintyLevel::Raw);
-        
-    TVector2 rawMET_;
-    rawMET_.SetMagPhi (rawPt, rawPhi );
-
-    Double_t rawPx = rawMET_.Px();
-    Double_t rawPy = rawMET_.Py();
-    Double_t rawEt = std::hypot(rawPx,rawPy);  
+bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetup& iSetup )
+{
     
-    nBranches_->METraw_et .push_back(rawEt); 
-    nBranches_->METraw_phi.push_back(rawPhi);
-    nBranches_->METraw_sumEt.push_back(rawSumEt);
-
-    double pxcorr = met.px();
-    double pycorr = met.py();
-    double et	  = met.et();
-    double sumEtcorr = met.sumEt();
-
-    if( doCorrOnTheFly_ ){
-       pxcorr = rawPx+TypeICorrMap_["corrEx"];
-       pycorr = rawPy+TypeICorrMap_["corrEy"];
-       et     = std::hypot(pxcorr,pycorr);
-       sumEtcorr = rawSumEt+TypeICorrMap_["corrSumEt"];
-    }
-    
-    TLorentzVector corrmet; corrmet.SetPxPyPzE(pxcorr,pycorr,0.,et);
-    nBranches_->MET_et .push_back(et);
-    nBranches_->MET_phi.push_back(corrmet.Phi());
-    nBranches_->MET_sumEt.push_back(sumEtcorr);
-    nBranches_->MET_corrPx.push_back(TypeICorrMap_["corrEx"]);
-    nBranches_->MET_corrPy.push_back(TypeICorrMap_["corrEy"]); 	 
-    
-    nBranches_->MET_JetEnUp.push_back( met.shiftedPt(pat::MET::METUncertainty::JetEnUp) / met.et() );
-    nBranches_->MET_JetEnDown.push_back( met.shiftedPt(pat::MET::METUncertainty::JetEnDown) / met.et() );
-    nBranches_->MET_JetResUp.push_back( met.shiftedPt(pat::MET::METUncertainty::JetResUp) / met.et() );
-    nBranches_->MET_JetResDown.push_back( met.shiftedPt(pat::MET::METUncertainty::JetResDown) / met.et() );
-    nBranches_->MET_UnclusteredEnUp.push_back( met.shiftedPt(pat::MET::METUncertainty::UnclusteredEnUp) / met.et() );
-    nBranches_->MET_UnclusteredEnDown.push_back( met.shiftedPt(pat::MET::METUncertainty::UnclusteredEnDown) / met.et() );
-    
-  } 
-
-
-  // Y.T added 6 Sep. For puppi MET
-  event.getByToken(metpuppiInputToken_, METspuppi_ );
-
-  for (const pat::MET &met : *METspuppi_) {
-    nBranches_->MET_puppi_et.push_back(met.pt());
-    nBranches_->MET_puppi_phi.push_back(met.phi());
-
-  }
-
-  
-  // Y.T added 10 Sep. For MVA MET -> add options here 
-
-
-  if (doMVAMET_) {
-
-    event.getByToken(metmvaInputToken_, METsmva_ );
-    
-    int nmva = 0;
-    
-    for (const pat::MET &met : *METsmva_) {
-      
-      nmva++;
-      
-      std::vector<float> recoil_pt;
-      std::vector<float> recoil_eta;
-      std::vector<float> recoil_phi;
-      std::vector<int> recoil_pdgId;
-      
-      recoil_pt.clear();
-      recoil_eta.clear();
-      recoil_phi.clear();
-      recoil_pdgId.clear();
-
-      //    std::cout << "met = " << met.pt() << std::endl;
-      
-      for(auto name: met.userCandNames()){
-	reco::CandidatePtr aRecoCand = met.userCand(name);
-	
-	recoil_pt.push_back(aRecoCand->p4().Pt());
-	recoil_eta.push_back(aRecoCand->p4().Eta());
-	recoil_phi.push_back(aRecoCand->p4().Phi());
-	recoil_pdgId.push_back(aRecoCand->pdgId());
-      }
-
-      nBranches_->MET_mva_et.push_back(met.pt());
-      nBranches_->MET_mva_phi.push_back(met.phi());
-      nBranches_->MET_mva_cov00.push_back(met.getSignificanceMatrix()(0,0));
-      nBranches_->MET_mva_cov10.push_back(met.getSignificanceMatrix()(1,0));
-      nBranches_->MET_mva_cov11.push_back(met.getSignificanceMatrix()(1,1));
-      
-      nBranches_->MET_mva_recoil_pt.push_back(recoil_pt);
-      nBranches_->MET_mva_recoil_eta.push_back(recoil_eta);
-      nBranches_->MET_mva_recoil_phi.push_back(recoil_phi);
-      nBranches_->MET_mva_recoil_pdgId.push_back(recoil_pdgId);
-      
-    }
-
-    nBranches_->MET_Nmva.push_back(nmva);
-  }
 
 
 
