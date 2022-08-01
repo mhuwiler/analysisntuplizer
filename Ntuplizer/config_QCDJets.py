@@ -90,9 +90,10 @@ import ProductionOfficialRequestSample
 import ProductionOfficialReleaseAndSample
 import ProductionDstarDsFirstSample
 import Catalogue
+import QCDBJetFiles
 #import BsTauTauMCfiles
 
-files = Catalogue.SignalOfficialProd50M #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
+files = QCDBJetFiles.FILES #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample
@@ -476,7 +477,7 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     corrMetPx = cms.string("+0.1166 + 0.0200*Nvtx"),
     corrMetPy = cms.string("+0.2764 - 0.1280*Nvtx"),
     jecAK4forMetCorr = cms.vstring( jecLevelsForMET ),
-    jetsForMetCorr = cms.InputTag("FatJets"),
+    jetsForMetCorr = cms.InputTag("slimmedJets"),
     rho = cms.InputTag("fixedGridRhoFastjetAll"),
     genparticles = cms.InputTag("prunedGenParticles"),
     gentaus = cms.InputTag("tauGenJets"),

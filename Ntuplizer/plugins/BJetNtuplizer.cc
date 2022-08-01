@@ -46,6 +46,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 {
   event.getByToken(jetInputToken_, jets_);
   event.getByToken(packedpfcandidatesToken_, packedpfcandidates_);
+
+  std::cout << "Size of jet collection: " << jets_->size() << std::endl; 
     
   for (unsigned int i=0; i<jets_->size(); i++) 
   {
