@@ -53,6 +53,14 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
   {
     const auto jet = jets_->at(i); 
     std::cout << "Jet pt: " << jet.pt() << std::endl; 
+
+    std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
+
+    for (int j=0; j < jet.nConstituents(); j++) 
+    {
+      auto item = jet.daughter(j); 
+      std::cout << "\tConstituent pid: " << item->pdgId() << std::endl; 
+    }
   }
 
 
