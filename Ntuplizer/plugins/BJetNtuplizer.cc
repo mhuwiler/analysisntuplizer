@@ -3,6 +3,7 @@
 #include "CommonTools/Utils/interface/StringCutObjectSelector.h"
 #include <TFormula.h>
 #include "FWCore/Framework/interface/ConsumesCollector.h"
+#include <typeinfo>
 
 //===================================================================================================================        
 BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::MuonCollection> muonToken, 
@@ -55,11 +56,28 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     std::cout << "Jet pt: " << jet.pt() << std::endl; 
 
     std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
+    assert(jet.nConstituents() == static_cast<int>(jet.numberOfDaughters())); 
 
     for (int j=0; j < jet.nConstituents(); j++) 
     {
-      auto item = jet.daughter(j); 
-      std::cout << "\tConstituent pid: " << item->pdgId() << std::endl; 
+      auto item = static_cast<const pat::PackedCandidate*>(jet.daughter(j)); 
+      //std::cout << "Type of jet constituent: " << typeid(item).name() << std::endl; 
+      //if (item->status() == 1) // Final state particles
+      {
+        std::cout << "\tConstituent pid: " << item->pdgId() << ", status: " << item->status() << std::endl; 
+      }
+    }
+
+    auto constituents = jet.getJetConstituents(); 
+
+    for (auto item: constituents) 
+    {
+      //auto item = static_cast<const pat::PackedCandidate*>(jet.daughter(j)); 
+      //std::cout << "Type of jet constituent: " << typeid(item).name() << std::endl; 
+      //if (item->status() == 1) // Final state particles
+      {
+        std::cout << "\tConstituent pid: " << item->pdgId() << ", status: " << item->status() << std::endl; 
+      }
     }
   }
 
