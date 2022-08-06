@@ -178,6 +178,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   nBranches_->numMatchPerPF = fs->make<TH1I>("numMatchPerPF", "Number of gen matched per pf", 6, -1, 5); 
 
   nBranches_->genmatchingCheck = fs->make<TH1I>("genmatchingCheck", "Check for correct genmatching", 4, -1, 2); 
+
+  nBranches_->DNNResponseMatch = fs->make<TH1F>("DNNResponseMatch", "DNN response on matched tracks", 200, -1.1, 1.1); 
   
   /* Histogram for genParticles */ 
   if (runFlags["doGenHist"]){

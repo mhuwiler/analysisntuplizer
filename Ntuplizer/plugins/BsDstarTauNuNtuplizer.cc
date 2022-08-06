@@ -2149,6 +2149,8 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       modifiablecand.dnn_otherB = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 3));
       modifiablecand.dnn_pu = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 4));
 
+      if (modifiablecand.matched) nBranches_->DNNResponseMatch->Fill(static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1))); 
+
     }
 
     return; 
@@ -3690,6 +3692,19 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 
         IPvariables IPvarsPV = computeDoca(track, DstarVertex, muonVertex, extrapolator);
         trackCandidate.IPvars["PV"] = IPvarsPV; 
+        // GenMatch traccks to tau pions 
+        TLorentzVector piVec; 
+        piVec.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass); 
+
+        int match = 0; 
+        for (auto genPi : genTauPis.at(0)) 
+        {
+            // Check which matches 
+            auto genPiVec = getKinematics(genPi); 
+            if (isGenMatch(piVec, genPiVec)) match++; 
+        }
+
+        if (match == 1) trackCandidate.matched = true; 
         trackscandcollection.push_back(trackCandidate); 
 
         nBranches_->track_PV_doca.push_back(IPvarsPV.doca()); 
