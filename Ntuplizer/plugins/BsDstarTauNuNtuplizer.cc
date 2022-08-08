@@ -2002,7 +2002,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
 /////    //sorting by distance to the vertex
 /////    sort(pfcands.begin(), pfcands.end());
 
-      const int numPFtoConsider = min(static_cast<int>(trackcollection.size()), 12); // TODO: adjust max here 
+      const int numPFtoConsider = min(static_cast<int>(trackcollection.size()), numberofDNN - count_dnn_muon); // TODO: adjust max here 
 
     for(int ic = 0; ic < numPFtoConsider; ic++){
       //      Int_t idx = pfcands[ic].cand_idx;
@@ -2133,23 +2133,27 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
 
     for(int i=0; i < numPFtoConsider; i++)
     {
-      int ic = count_dnn + i; 
-      if (verbosity >= verbosityLevel::info) std::cout << "Index values: " << i << ", " << ic << std::endl; 
-      assert(i <= min(static_cast<int>(trackcollection.size()), 12)); 
+      int ic = count_dnn_muon + i; 
+      std::cout << "Index values: " << i << ", " << ic << std::endl; 
+      assert(i <= min(static_cast<int>(trackcollection.size()), numberofDNN - count_dnn_muon)); 
       assert(i >= 0); 
-      assert(ic = i+2); 
+      assert(ic == i+1); 
 
       PiTrackCandidate& modifiablecand = trackcollection[i]; 
       //      std::cout << "check: " << ic << " " <<finalOutputTensor_perPF(0, ic, 1) << std::endl;
-      if (verbosity >= verbosityLevel::debug) std::cout << "Tensor components: " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 3) << ", " << finalOutputTensor_perPF(0, ic, 4) << " " << std::endl; 
+      std::cout << "Tensor components: " << finalOutputTensor_perPF(0, ic, 0) << ", " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 2) << ", " << finalOutputTensor_perPF(0, ic, 3) << std::endl;
+      //std::cout << "Result shape: " << finalOutputTensor_perPF.DebugString() << std::endl; 
       if (verbosity >= verbosityLevel::debug) std::cout << "TF data type: " << typeid(finalOutputTensor_perPF(0, ic, 1)).name() << std::endl; 
 
       modifiablecand.dnn = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1));
       modifiablecand.dnn_1prong = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 2));
-      modifiablecand.dnn_otherB = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 3));
-      modifiablecand.dnn_pu = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 4));
+      //modifiablecand.dnn_otherB = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 3));
+      //modifiablecand.dnn_pu = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 4));
 
-      if (modifiablecand.matched) nBranches_->DNNResponseMatch->Fill(static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1))); 
+      if (modifiablecand.matched) {
+        nBranches_->DNNResponseMatch->Fill(static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1))); 
+        std::cout << "Matched" << std::endl; 
+      }
 
     }
 
