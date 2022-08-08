@@ -2030,8 +2030,8 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     data.tensor<float, 3>()(0, count_dnn, 7) = cand.IPvars.at("Dstarvtx").docaError();
     data.tensor<float, 3>()(0, count_dnn, 8) = cand.IPvars.at("Dstarvtx").doca2DError();
     data.tensor<float, 3>()(0, count_dnn, 9) = cand.dzToPV;
-    data.tensor<float, 3>()(0, count_dnn, 10) = cand.isAssociatedToPV;
-    data.tensor<float, 3>()(0, count_dnn, 11) = cand.dzToPV; //cand.near_dz;
+    data.tensor<float, 3>()(0, count_dnn, 10) = cand.dzToClosestVtx;
+    data.tensor<float, 3>()(0, count_dnn, 11) = cand.dzToClosestVtx; //cand.near_dz;
     data.tensor<float, 3>()(0, count_dnn, 12) = 0;
     
     label.matrix<int>()(0, count_dnn) = 0;
@@ -3687,6 +3687,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         PiTrackCandidate trackCandidate(&(tracksprefiltered.at(i))); 
         trackCandidate.isAssociatedToPV = isAssociate; 
         trackCandidate.dzToPV = deltaZtoPV; 
+        trackCandidate.dzToClosestVtx = dzToClosestVertex; 
         //trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
         trackscollection.push_back(tracksprefiltered.at(i)); 
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 

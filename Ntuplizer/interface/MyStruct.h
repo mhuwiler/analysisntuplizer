@@ -157,6 +157,8 @@ public:
 
   Float_t dRwrtD = -999.; 
 
+  Float_t dzToClosestVtx = -999.; 
+
   bool matched; 
 
   // Variables for DNN score 
