@@ -708,7 +708,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
     reco::GenParticleRefVector B0s;  
     findParticles(*genParticles_, B0s, 511, 2);
 
-    std::cout << "[GEN UNPACKING] Number of B0s: " << B0s.size() << std::endl; 
+    if (verbosity >= verbosityLevel::milestone) std::cout << "[GEN UNPACKING] Number of B0s: " << B0s.size() << std::endl; 
 
     // Find the tau 
     reco::GenParticleRefVector taus;  
@@ -735,7 +735,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
 
     for (auto particle : B0s) 
     {
-        std::cout << "[GEN UNPACKING] B with PDGID: " << (*particle).pdgId() << std::endl;
+        if (verbosity >= verbosityLevel::milestone) std::cout << "[GEN UNPACKING] B with PDGID: " << (*particle).pdgId() << std::endl;
         //reco::GenParticleRefVector decayTree; 
         //findDescendents(particle, decayTree, 2); 
 
