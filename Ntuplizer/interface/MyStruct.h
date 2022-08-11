@@ -159,6 +159,8 @@ public:
 
   Float_t dzToClosestVtx = -999.; 
 
+  Int_t pvAssociationQuality = -999.; 
+
   bool matched; 
 
   // Variables for DNN score 

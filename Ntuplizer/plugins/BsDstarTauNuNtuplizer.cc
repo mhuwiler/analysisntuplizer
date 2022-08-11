@@ -3692,7 +3692,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         trackCandidate.isAssociatedToPV = isAssociate; 
         trackCandidate.dzToPV = deltaZtoPV; 
         trackCandidate.dzToClosestVtx = dzToClosestVertex; 
-        //trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
+        trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
         trackscollection.push_back(tracksprefiltered.at(i)); 
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 
         IPvariables IPvarsPV = computeDoca(track, DstarVertex, muonVertex, extrapolator);
