@@ -249,6 +249,10 @@ private:
 
     unsigned int verbosity; 
 
+    // For debuging
+    ofstream dnndebugfile; 
+    ofstream dnnresponsefile;
+
     // Internal arguments 
 
     reco::Vertex muonVertex;

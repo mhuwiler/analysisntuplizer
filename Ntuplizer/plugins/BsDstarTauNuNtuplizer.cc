@@ -1,6 +1,7 @@
 #include "../interface/BsDstarTauNuNtuplizer.h"
 #include "PhysicsTools/HepMCCandAlgos/interface/GenParticlesHelper.h"
 #include <typeinfo>
+#include <fstream>
 
 
 //===================================================================================================================
@@ -133,6 +134,9 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
         isTraining = tensorflow::Tensor(tensorflow::DT_BOOL, tensorflow::TensorShape());
         norm = tensorflow::Tensor(tensorflow::DT_FLOAT, { 1, numberofDNN });    
 
+        dnndebugfile.open("./dnndebug.txt"); 
+        dnnresponsefile.open("./dnnresponse.txt"); 
+
         //  for (size_t i = 0; i < 10; i++) input.matrix<float>()(0, i) = float(i);
 
     }
@@ -150,6 +154,9 @@ BsDstarTauNuNtuplizer::~BsDstarTauNuNtuplizer( void )
         tensorflow::closeSession(session); 
         delete graphDef; 
     }
+
+    dnndebugfile.close(); 
+    dnnresponsefile.close(); 
 
 }
 
@@ -2035,6 +2042,9 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     data.tensor<float, 3>()(0, count_dnn, 12) = 0;
     
     label.matrix<int>()(0, count_dnn) = 0;
+
+    dnndebugfile << TMath::Log(pf.pt()) << ", " << pf.eta() << ", " << pf.phi() << ", " << pf.charge() << ", " << pf.pvAssociationQuality() << ", " << cand.IPvars.at("Dstarvtx").doca() << ", " << cand.IPvars.at("Dstarvtx").doca2D() << ", " << cand.IPvars.at("Dstarvtx").docaError() << ", " << cand.IPvars.at("Dstarvtx").doca2DError() << ", " << cand.dzToPV << ", " << cand.pvAssociationQuality << ", " << cand.dzToClosestVtx << std::endl; 
+
 //  label.matrix<int>()(0, count_dnn) = 0;
     //  label_perEVT.matrix<int>()(0, count_dnn) = 0;
     //  norm.matrix<float>()(0, count_dnn) = float(1);
@@ -2123,6 +2133,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
     //    std::cout << outputs_perEVT_data[0].DebugString() << std::endl;
       
     auto finalOutputTensor_perPF = outputs_perPF.at(0).tensor<float, 3>();
+    std::cout << "Result shape: " << outputs_perPF.at(0).DebugString() << std::endl; 
     //auto finalOutputTensor_perEVT_mc = outputs_perEVT_mc[0].tensor<float, 2>();
     //auto finalOutputTensor_perEVT_data = outputs_perEVT_data[0].tensor<float, 2>();
 
@@ -2150,8 +2161,11 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       //modifiablecand.dnn_otherB = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 3));
       //modifiablecand.dnn_pu = static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 4));
 
+      dnnresponsefile << finalOutputTensor_perPF(0, ic, 0) << ", " << finalOutputTensor_perPF(0, ic, 1) << ", " << finalOutputTensor_perPF(0, ic, 2) << std::endl;
+
       if (modifiablecand.matched) {
         nBranches_->DNNResponseMatch->Fill(static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 1))); 
+        nBranches_->DNNResponseBackground->Fill(static_cast<Float_t>(finalOutputTensor_perPF(0, ic, 0))); 
         std::cout << "Matched" << std::endl; 
       }
 
@@ -3604,7 +3618,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
 
     // Compute IP and doca to Dstar vertex 
-    for( Int_t i = 0; i < static_cast<Int_t>(tracksprefiltered.size()); ++i) 
+    for( Int_t i = 0; i < static_cast<Int_t>(tracksprefiltered.size()); i++) 
     {
         if (tracksprefiltered.at(i).first == Dstarcand.D0.Kaon || tracksprefiltered.at(i).first == Dstarcand.D0.Pion || tracksprefiltered.at(i).first == Dstarcand.sPion) continue; 
         const pat::PackedCandidate* pf = &(*tracksprefiltered.at(i).first); 

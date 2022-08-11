@@ -85,6 +85,7 @@ public:
   TH1I *numMatchPerPF; 
   TH1I *genmatchingCheck; 
   TH1F *DNNResponseMatch;
+  TH1F *DNNResponseBackground;
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;
