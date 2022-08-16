@@ -54,7 +54,7 @@ def GetReference(frame, quantity, checks = ["mean", "stddev", "count"]):
 	if "count" in checks: params["count"] = histo.GetEntries()
 	if "integral" in checks : params["integral"] = histo.Integral()
 
-	print "Tau pt (mean), (sigma), (nentries): {}, {}, {}".format(params["mean"], params["stddev"], params["count"])
+	print "{} (mean), (sigma), (nentries): {}, {}, {}".format(quantity, params["mean"], params["stddev"], params["count"])
 
 	return params
 
@@ -62,7 +62,7 @@ def GetReference(frame, quantity, checks = ["mean", "stddev", "count"]):
 
 tolerance = 0.05
 
-variables = ["BsDstarTauNu_tau_pt"]
+variables = ["BsDstarTauNu_tau_pt", "BsDstarTauNu_tau_eta", "BsDstarTauNu_tau_phi", "BsDstarTauNu_tau_lip", "BsDstarTauNu_tau_lips", "BsDstarTauNu_tau_pvip", "BsDstarTauNu_tau_pvips", "BsDstarTauNu_tau_fl3d", "BsDstarTauNu_tau_fls3d", "BsDstarTauNu_tau_alpha", "BsDstarTauNu_tau_vprob", "BsDstarTauNu_tau_pi1_pt", "BsDstarTauNu_tau_pi1_eta", "BsDstarTauNu_tau_pi1_phi", "BsDstarTauNu_tau_pi2_pt", "BsDstarTauNu_tau_pi2_eta", "BsDstarTauNu_tau_pi2_phi", "BsDstarTauNu_tau_pi3_pt", "BsDstarTauNu_tau_pi3_eta", "BsDstarTauNu_tau_pi3_phi", "track_doca", "track_docasigma", "track_dR_Dstar", "track_pvAssociationQuality", "track_pt", "track_eta", "track_phi", "track_charge", "track_isAssociatedToPV", "track_dzToPV", "track_genmatched_doca", "track_genmatched_docasigma", "track_genmatched_dR_Dstar", "track_genmatched_pvAssociationQuality", "track_genmatched_pt", "track_genmatched_eta", "track_genmatched_phi", "track_genmatched_charge", "track_genmatched_isAssociatedToPV", "track_genmatched_dzToPV", "BsDstarTauNu_Ds_pt", "BsDstarTauNu_Ds_eta", "BsDstarTauNu_Ds_phi", "BsDstarTauNu_Ds_vprob", "BsDstarTauNu_Ds_lip", "BsDstarTauNu_Ds_lips", "BsDstarTauNu_Ds_pvip", "BsDstarTauNu_Ds_pvips", "BsDstarTauNu_Ds_fl3d", "BsDstarTauNu_Ds_fls3d", "BsDstarTauNu_Ds_alpha", "BsDstarTauNu_Ds_vx", "BsDstarTauNu_Ds_vy", "BsDstarTauNu_Ds_vz", "BsDstarTauNu_Ds_unfit_pt", "BsDstarTauNu_Ds_unfit_mass", "BsDstarTauNu_D0_eta", "BsDstarTauNu_D0_phi", "BsDstarTauNu_D0_vprob", "BsDstarTauNu_D0_lip", "BsDstarTauNu_D0_lips", "BsDstarTauNu_D0_pvip", "BsDstarTauNu_D0_pvips", "BsDstarTauNu_D0_fl3d", "BsDstarTauNu_D0_fls3d", "BsDstarTauNu_D0_alpha", "BsDstarTauNu_D0_vx", "BsDstarTauNu_D0_vy", "BsDstarTauNu_D0_vz", "BsDstarTauNu_D0_unfit_pt", "BsDstarTauNu_D0_ptfrac", "BsDstarTauNu_B_pt", "BsDstarTauNu_B_eta", "BsDstarTauNu_B_phi", "BsDstarTauNu_B_vprob", "BsDstarTauNu_B_lip", "BsDstarTauNu_B_lips", "BsDstarTauNu_B_pvip", "BsDstarTauNu_B_pvips", "BsDstarTauNu_B_fl3d", "BsDstarTauNu_B_fls3d", "BsDstarTauNu_B_alpha"]
 
 if __name__ == "__main__":
 
