@@ -95,7 +95,7 @@ if __name__ == "__main__":
 	print checks
 
 	with open("monitoring.json", "w") as monitoringfile: 
-		json.dump(checks, monitoringfile)
+		json.dump(checks, monitoringfile, ensure_ascii=False, encoding="utf8")
 
 
 	#HoldUntilKeyPress()

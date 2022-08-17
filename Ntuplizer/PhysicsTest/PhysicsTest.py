@@ -8,6 +8,7 @@ import parse
 from argparse import ArgumentParser
 import ROOT
 import numpy as np
+import json
 
 
 def stripLine(line, pattern): 
@@ -45,7 +46,7 @@ def HoldUntilKeyPress(otherThanEnter=False):
 def CheckHisto(frame, quantity, check): 
 	print quantity
 	print check
-	histo = frame.Histo1D(quantity)
+	histo = frame.Histo1D(str(quantity))
 
 	mean = histo.GetMean()
 
@@ -55,7 +56,7 @@ def CheckHisto(frame, quantity, check):
 
 	integral = histo.Integral()
 
-	print "Tau pt (mean), (sigma), (nentries): {}, {}, {}".format(mean, sigma, count)
+	print "{} (mean), (sigma), (nentries): {}, {}, {}".format(quantity, mean, sigma, count)
 
 	# Do the checks 
 	if "mean" in check: 
@@ -72,13 +73,8 @@ def CheckHisto(frame, quantity, check):
 
 tolerance = 0.05
 
-monitoring = {
-	"BsDstarTauNu_tau_pt": { 
-		"mean" : 10.55, 
-		"stddev" : 7.62, 
-		"count" : 16, 
-	}
-}
+monitoringfile = open("monitoring.json", "r")
+monitoring = json.load(monitoringfile, encoding="utf8")
 
 if __name__ == "__main__":
 
@@ -104,6 +100,8 @@ if __name__ == "__main__":
 
 	for item, check in monitoring.items(): 
 		CheckHisto(frame, item, check)
+
+monitoringfile.close()
 
 
 	#HoldUntilKeyPress()
