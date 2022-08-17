@@ -66,6 +66,8 @@ def CheckHisto(frame, quantity, check):
 	if "count" in check: 
 		assert(count == check["count"])
 	# TODO: maybe make this a function 
+	if "integral" in check: 
+		assert(integral == params["integral"]) 
 
 	return
 
