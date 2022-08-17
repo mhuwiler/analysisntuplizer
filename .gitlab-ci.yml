@@ -136,7 +136,7 @@ run_code:
     - voms-proxy-destroy
   artifacts: 
     paths: 
-        flatTuple.root
+        - flatTuple.root
 
 physics_test:
   tags: 
