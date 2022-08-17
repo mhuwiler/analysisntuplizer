@@ -135,9 +135,16 @@ run_code:
     - cmsRun config_AutomaticTesting.py 
     - voms-proxy-destroy
 
+  artifacts: 
+    paths: 
+      - flatTuple.root
+    
+
 physics_test:
   tags: 
     - cvmfs
+  dependencies: 
+    - run_code
   variables:
     # This is also set on LXPLUS
     CMS_PATH: /cvmfs/cms.cern.ch
