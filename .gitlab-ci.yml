@@ -134,6 +134,7 @@ run_code:
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/
     - cmsRun config_AutomaticTesting.py 
     - voms-proxy-destroy
+    
   artifacts: 
     paths: 
         - flatTuple.root
