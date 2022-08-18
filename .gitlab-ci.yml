@@ -5,6 +5,11 @@ image:
 before_script:
   - mkdir build
 
+stages: 
+  - build
+  - run
+  - test
+
 
 tutorial:
   tags:
@@ -38,6 +43,7 @@ tutorial:
 build_code:
   tags: 
     - cvmfs
+  stage: build 
   variables:
     # This is also set on LXPLUS
     CMS_PATH: /cvmfs/cms.cern.ch
@@ -89,6 +95,7 @@ build_code:
 run_code:
   tags: 
     - cvmfs
+  stage: run
   variables:
     # This is also set on LXPLUS
     CMS_PATH: /cvmfs/cms.cern.ch
@@ -138,11 +145,11 @@ run_code:
   artifacts: 
     paths: 
       - flatTuple.root
-    
 
 physics_test:
   tags: 
     - cvmfs
+  stage: test
   dependencies: 
     - run_code
   variables:
