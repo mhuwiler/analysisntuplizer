@@ -140,6 +140,7 @@ run_code:
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/
     - cmsRun config_AutomaticTesting.py 
+    - ls -lhrt
     - voms-proxy-destroy
 
   artifacts: 
@@ -188,6 +189,7 @@ physics_test:
     - chmod 400 ${HOME}/.globus/userkey.pem
     - printf "${SERVICE_PWD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
     - voms-proxy-info --all
+    - ls -lhrt
     # Checking out the analysis code
     - mkdir -p EXOVVNtuplizerRunII
     - echo "${PWD}"
@@ -195,5 +197,6 @@ physics_test:
     - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/PhysicsTest/
+    - ls -lhrt
     - python PhysicsTest.py --file flatTuple.root
     - voms-proxy-destroy
