@@ -4,7 +4,6 @@ import os
 import sys
 import time
 from datetime import datetime
-import parse
 from argparse import ArgumentParser
 import ROOT
 import numpy as np
