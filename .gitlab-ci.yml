@@ -107,6 +107,10 @@ run_code:
     EOS_MGM_URL: "root://eosuser.cern.ch"
     T2_CH_CSCS: "root://storage01.lcg.cscs.ch/"
 
+  artifacts: 
+    paths: 
+      - flatTuple.root
+
 
   script:
     # IMPORTANT: Expand aliases in noninteractive bash mode
@@ -143,10 +147,6 @@ run_code:
     - ls -lhrt
     - voms-proxy-destroy
 
-  artifacts: 
-    paths: 
-      - flatTuple.root
-
 physics_test:
   tags: 
     - cvmfs
@@ -169,6 +169,7 @@ physics_test:
     # IMPORTANT: Expand aliases in noninteractive bash mode
     # Otherwise cmsrel and cmsenv won't work
     - shopt -s expand_aliases
+    - ls -lhrt
     # access CVMFS
     - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
     # Setting up CMSSW release
