@@ -201,6 +201,9 @@ physics_test:
     - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/PhysicsTest/
+    - ls -lhrt 
+    - ls -lhrt ..
+    - cp ../flatTuple.root . 
     - ls -lhrt
     - python PhysicsTest.py --file flatTuple.root
     - voms-proxy-destroy
