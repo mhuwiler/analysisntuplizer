@@ -197,6 +197,6 @@ physics_test:
     - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/PhysicsTest/
-    - cp ../flatTuple.root . 
-    - python PhysicsTest.py --file flatTuple.root
+    # Artifacts are added to the same path as they were created
+    - python PhysicsTest.py --file ../flatTuple.root
     - voms-proxy-destroy
