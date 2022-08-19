@@ -147,7 +147,7 @@ run_code:
 
   artifacts: 
     paths: 
-      - $WORKDIR/flatTuple.root
+      - EXOVVNtuplizerRunII/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/flatTuple.root
 
 physics_test:
   tags: 
