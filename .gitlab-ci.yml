@@ -107,6 +107,10 @@ run_code:
     EOS_MGM_URL: "root://eosuser.cern.ch"
     T2_CH_CSCS: "root://storage01.lcg.cscs.ch/"
 
+  artifacts: 
+    paths: 
+      - /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/flatTuple.root
+
 
   script:
     # IMPORTANT: Expand aliases in noninteractive bash mode
@@ -139,15 +143,10 @@ run_code:
     - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/
-    - export WORKDIR=${PWD}
-    - echo $WORKDIR
     - cmsRun config_AutomaticTesting.py 
     - ls -lhrt
     - voms-proxy-destroy
 
-  artifacts: 
-    paths: 
-      - /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/flatTuple.root
 
 physics_test:
   tags: 
@@ -171,13 +170,11 @@ physics_test:
     # IMPORTANT: Expand aliases in noninteractive bash mode
     # Otherwise cmsrel and cmsenv won't work
     - shopt -s expand_aliases
-    - ls -lhrt /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/
     # access CVMFS
     - set +u && source ${CMS_PATH}/cmsset_default.sh; set -u
     # Setting up CMSSW release
     - export SCRAM_ARCH=${SCRAM_ARCH}
     - cmsrel ${CMSSW_RELEASE}
-    - ls -lhrt
     - cd ${CMSSW_RELEASE}/src
     - cmsenv
     # If within CERN, we can speed up interaction with CMSSW:
@@ -193,7 +190,6 @@ physics_test:
     - chmod 400 ${HOME}/.globus/userkey.pem
     - printf "${SERVICE_PWD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
     - voms-proxy-info --all
-    - ls -lhrt
     # Checking out the analysis code
     - mkdir -p EXOVVNtuplizerRunII
     - echo "${PWD}"
@@ -201,9 +197,6 @@ physics_test:
     - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/PhysicsTest/
-    - ls -lhrt 
-    - ls -lhrt ..
     - cp ../flatTuple.root . 
-    - ls -lhrt
     - python PhysicsTest.py --file flatTuple.root
     - voms-proxy-destroy
