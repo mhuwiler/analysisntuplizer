@@ -107,10 +107,6 @@ run_code:
     EOS_MGM_URL: "root://eosuser.cern.ch"
     T2_CH_CSCS: "root://storage01.lcg.cscs.ch/"
 
-  artifacts: 
-    paths: 
-      - flatTuple.root
-
 
   script:
     # IMPORTANT: Expand aliases in noninteractive bash mode
@@ -143,9 +139,15 @@ run_code:
     - cp -r "${CI_PROJECT_DIR}/Ntuplizer" ./EXOVVNtuplizerRunII # Checking out code ./AnalysisCode
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/
+    - export WORKDIR=${PWD}
+    - echo $WORKDIR
     - cmsRun config_AutomaticTesting.py 
     - ls -lhrt
     - voms-proxy-destroy
+
+  artifacts: 
+    paths: 
+      - $WORKDIR/flatTuple.root
 
 physics_test:
   tags: 
