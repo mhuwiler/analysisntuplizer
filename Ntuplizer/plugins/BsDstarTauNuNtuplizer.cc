@@ -2877,14 +2877,18 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->GenMatchCutflow->Increment("tau gen matched"); 
             }
         }
-        if (cands.size() > 0) 
-        {
-            if (cands.at(0).second) finalcands.push_back(cands.at(0).first); // Add the highest in pT only if it is genmatched 
-        }
+        //if (cands.size() > 0) 
+        //{
+        //    if (cands.at(0).second) finalcands.push_back(cands.at(0).first); // Add the highest in pT only if it is genmatched 
+        //}
     }
-    else 
+    //else 
+    //{
+    //    if (cands.size() > 0) finalcands.push_back(cands.at(0).first); // Keep the highest in pT 
+    //}
+    for (auto cand : cands) 
     {
-        if (cands.size() > 0) finalcands.push_back(cands.at(0).first); // Keep the highest in pT 
+        finalcands.push_back(cand.first);         
     }
 
     //std::vector<taucand> result; 
