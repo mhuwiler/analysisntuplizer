@@ -1121,7 +1121,7 @@ public:
   float tau_sumofdnn; 
   int  tau_pfidx1;
   int  tau_pfidx2;
-  int  tau_pfi;
+  int  tau_pfidx3;
   float tau_pi1_dnn; 
   float tau_pi2_dnn; 
   float tau_pi3_dnn; 

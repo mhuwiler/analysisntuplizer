@@ -4070,7 +4070,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	}
 
     // Getting the tau candidate
-    taucand pickedCand; 
+    taucand pickedCand = cands.at(0); 
     if (isMC) 
     {
         // We take the genmatched one //TODO: decide if we really want this behaviour
@@ -4079,20 +4079,26 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
             if (cands.at(i).cand_tau_isRight) pickedCand = cands.at(i); //Add the genmatched one
         }
     }
-    else 
+    /*else 
     {
         pickedCand = cands.at(0); 
-    }
+    }*/
+
+    std::cout << "After picking the tau" << std::endl; 
 
     nBranches_->tau_pt = pickedCand.cand_tau_pt;
     nBranches_->tau_eta = pickedCand.cand_tau_eta;
     nBranches_->tau_phi = pickedCand.cand_tau_phi;
     nBranches_->tau_mass = pickedCand.cand_tau_mass;
 
+    std::cout << "After setting kinematics" << std::endl; 
+
     std::vector<Float_t> rhomass;
-    const pat::PackedCandidate *pf1 = trackscollection.at(pickedCand.cand_tau_id1).first.get();
-    const pat::PackedCandidate *pf2 = trackscollection.at(pickedCand.cand_tau_id2).first.get();
-    const pat::PackedCandidate *pf3 = trackscollection.at(pickedCand.cand_tau_id3).first.get();
+    const pat::PackedCandidate *pf1 = &(*pickedCand.pf1->pf());
+    const pat::PackedCandidate *pf2 = &(*pickedCand.pf2->pf());
+    const pat::PackedCandidate *pf3 = &(*pickedCand.pf3->pf());
+
+    std::cout << "After getting pf references" << std::endl; 
 
     TLorentzVector tlv_pion1;
     TLorentzVector tlv_pion2;
@@ -4102,9 +4108,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     tlv_pion2.SetPtEtaPhiM(pf2->pt(), pf2->eta(), pf2->phi(), pf2->mass());
     tlv_pion3.SetPtEtaPhiM(pf3->pt(), pf3->eta(), pf3->phi(), pf3->mass());
 
+    std::cout << "After setting charge" << std::endl; 
+
     Int_t charge_pion1 = pf1->charge(); 
     Int_t charge_pion2 = pf2->charge(); 
     Int_t charge_pion3 = pf3->charge(); 
+
+    std::cout << "After kinematics" << std::endl; 
 
 
     if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0), pf1, pf2, pf3)); 
@@ -4146,58 +4156,62 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->tau_vy = pickedCand.cand_tau_vy;
     nBranches_->tau_vz = pickedCand.cand_tau_vz;
 
-    nBranches_->BsDstarTauNu_tau_max_dr_3prong.push_back(pickedCand.cand_tau_max_dr_3prong);
-    nBranches_->BsDstarTauNu_tau_lip.push_back(pickedCand.cand_tau_lip);
-    nBranches_->BsDstarTauNu_tau_lips.push_back(pickedCand.cand_tau_lips);
-    nBranches_->BsDstarTauNu_tau_pvip.push_back(pickedCand.cand_tau_pvip);
-    nBranches_->BsDstarTauNu_tau_pvips.push_back(pickedCand.cand_tau_pvips);
-    nBranches_->BsDstarTauNu_tau_fl3d.push_back(pickedCand.cand_tau_fl3d);
-    nBranches_->BsDstarTauNu_tau_fls3d.push_back(pickedCand.cand_tau_fls3d);
-    nBranches_->BsDstarTauNu_tau_alpha.push_back(pickedCand.cand_tau_alpha);
-    nBranches_->BsDstarTauNu_tau_vprob.push_back(pickedCand.cand_tau_vprob);
-    nBranches_->BsDstarTauNu_tau_isRight.push_back(pickedCand.cand_tau_isRight);
-    nBranches_->BsDstarTauNu_tau_matched_ppdgId.push_back(pickedCand.cand_tau_matched_ppdgId);
-    nBranches_->BsDstarTauNu_tau_matched_gentaupt.push_back(pickedCand.cand_tau_matched_gentaupt);
-    nBranches_->BsDstarTauNu_tau_sumofdnn.push_back(pickedCand.cand_tau_sumofdnn);
-    nBranches_->BsDstarTauNu_tau_pfidx1.push_back(pickedCand.cand_tau_id1);
-    nBranches_->BsDstarTauNu_tau_pfidx2.push_back(pickedCand.cand_tau_id2);
-    nBranches_->BsDstarTauNu_tau_pfidx3.push_back(pickedCand.cand_tau_id3);
+    nBranches_->tau_max_dr_3prong = pickedCand.cand_tau_max_dr_3prong;
+    nBranches_->tau_lip = pickedCand.cand_tau_lip;
+    nBranches_->tau_lips = pickedCand.cand_tau_lips;
+    nBranches_->tau_pvip = pickedCand.cand_tau_pvip;
+    nBranches_->tau_pvips = pickedCand.cand_tau_pvips;
+    nBranches_->tau_fl3d = pickedCand.cand_tau_fl3d;
+    nBranches_->tau_fls3d = pickedCand.cand_tau_fls3d;
+    nBranches_->tau_alpha = pickedCand.cand_tau_alpha;
+    nBranches_->tau_vprob = pickedCand.cand_tau_vprob;
+    nBranches_->tau_isRight = pickedCand.cand_tau_isRight;
+    nBranches_->tau_matched_ppdgId = pickedCand.cand_tau_matched_ppdgId;
+    nBranches_->tau_matched_gentaupt = pickedCand.cand_tau_matched_gentaupt;
+    nBranches_->tau_sumofdnn = pickedCand.cand_tau_sumofdnn;
+    nBranches_->tau_pfidx1 = pickedCand.cand_tau_id1;
+    nBranches_->tau_pfidx2 = pickedCand.cand_tau_id2;
+    nBranches_->tau_pfidx3 = pickedCand.cand_tau_id3;
+
+    std::cout << "After vprob" << std::endl; 
 
 
-    nBranches_->BsDstarTauNu_tau_pi1_pt.push_back(tlv_pion1.Pt());
-    nBranches_->BsDstarTauNu_tau_pi1_eta.push_back(tlv_pion1.Eta());
-    nBranches_->BsDstarTauNu_tau_pi1_phi.push_back(tlv_pion1.Phi());
-    nBranches_->BsDstarTauNu_tau_pi1_mass.push_back(tlv_pion1.M());
-    nBranches_->BsDstarTauNu_tau_pi1_charge.push_back(charge_pion1); 
-    nBranches_->BsDstarTauNu_tau_pi1_dnn.push_back(pickedCand.cand_tau_pi1_dnn); 
+    nBranches_->tau_pi1_pt = tlv_pion1.Pt();
+    nBranches_->tau_pi1_eta = tlv_pion1.Eta();
+    nBranches_->tau_pi1_phi = tlv_pion1.Phi();
+    nBranches_->tau_pi1_mass = tlv_pion1.M();
+    nBranches_->tau_pi1_charge = charge_pion1; 
+    nBranches_->tau_pi1_dnn = pickedCand.cand_tau_pi1_dnn; 
 
-    nBranches_->BsDstarTauNu_tau_pi2_pt.push_back(tlv_pion2.Pt());
-    nBranches_->BsDstarTauNu_tau_pi2_eta.push_back(tlv_pion2.Eta());
-    nBranches_->BsDstarTauNu_tau_pi2_phi.push_back(tlv_pion2.Phi());
-    nBranches_->BsDstarTauNu_tau_pi2_mass.push_back(tlv_pion2.M());
-    nBranches_->BsDstarTauNu_tau_pi2_charge.push_back(charge_pion2); 
-    nBranches_->BsDstarTauNu_tau_pi2_dnn.push_back(pickedCand.cand_tau_pi2_dnn); 
+    nBranches_->tau_pi2_pt = tlv_pion2.Pt();
+    nBranches_->tau_pi2_eta = tlv_pion2.Eta();
+    nBranches_->tau_pi2_phi = tlv_pion2.Phi();
+    nBranches_->tau_pi2_mass = tlv_pion2.M();
+    nBranches_->tau_pi2_charge = charge_pion2; 
+    nBranches_->tau_pi2_dnn = pickedCand.cand_tau_pi2_dnn; 
 
-    nBranches_->BsDstarTauNu_tau_pi3_pt.push_back(tlv_pion3.Pt());
-    nBranches_->BsDstarTauNu_tau_pi3_eta.push_back(tlv_pion3.Eta());
-    nBranches_->BsDstarTauNu_tau_pi3_phi.push_back(tlv_pion3.Phi());
-    nBranches_->BsDstarTauNu_tau_pi3_mass.push_back(tlv_pion3.M());
-    nBranches_->BsDstarTauNu_tau_pi3_charge.push_back(charge_pion3); 
-    nBranches_->BsDstarTauNu_tau_pi3_dnn.push_back(pickedCand.cand_tau_pi3_dnn); 
+    nBranches_->tau_pi3_pt = tlv_pion3.Pt();
+    nBranches_->tau_pi3_eta = tlv_pion3.Eta();
+    nBranches_->tau_pi3_phi = tlv_pion3.Phi();
+    nBranches_->tau_pi3_mass = tlv_pion3.M();
+    nBranches_->tau_pi3_charge = charge_pion3; 
+    nBranches_->tau_pi3_dnn = pickedCand.cand_tau_pi3_dnn; 
+
+    std::cout << "After setting tau variables" << std::endl; 
 
 
-    nBranches_->BsDstarTauNu_B_pt.push_back(pickedCand.cand_b_pt);
-    nBranches_->BsDstarTauNu_B_eta.push_back(pickedCand.cand_b_eta);
-    nBranches_->BsDstarTauNu_B_phi.push_back(pickedCand.cand_b_phi);
-    nBranches_->BsDstarTauNu_B_mass.push_back(pickedCand.cand_b_mass);
-    nBranches_->BsDstarTauNu_B_vprob.push_back(pickedCand.cand_b_vprob);
-    nBranches_->BsDstarTauNu_B_lip.push_back(pickedCand.cand_b_lip);
-    nBranches_->BsDstarTauNu_B_lips.push_back(pickedCand.cand_b_lips);
-    nBranches_->BsDstarTauNu_B_pvip.push_back(pickedCand.cand_b_pvip);
-    nBranches_->BsDstarTauNu_B_pvips.push_back(pickedCand.cand_b_pvips);
-    nBranches_->BsDstarTauNu_B_fls3d.push_back(pickedCand.cand_b_fls3d);
-    nBranches_->BsDstarTauNu_B_fl3d.push_back(pickedCand.cand_b_fl3d);
-    nBranches_->BsDstarTauNu_B_alpha.push_back(pickedCand.cand_b_alpha);
+    /*nBranches_->B_pt.push_back(pickedCand.cand_b_pt);
+    nBranches_->B_eta.push_back(pickedCand.cand_b_eta);
+    nBranches_->B_phi.push_back(pickedCand.cand_b_phi);
+    nBranches_->B_mass.push_back(pickedCand.cand_b_mass);
+    nBranches_->B_vprob.push_back(pickedCand.cand_b_vprob);
+    nBranches_->B_lip.push_back(pickedCand.cand_b_lip);
+    nBranches_->B_lips.push_back(pickedCand.cand_b_lips);
+    nBranches_->B_pvip.push_back(pickedCand.cand_b_pvip);
+    nBranches_->B_pvips.push_back(pickedCand.cand_b_pvips);
+    nBranches_->B_fls3d.push_back(pickedCand.cand_b_fls3d);
+    nBranches_->B_fl3d.push_back(pickedCand.cand_b_fl3d);
+    nBranches_->B_alpha.push_back(pickedCand.cand_b_alpha);
 
     if (isMC) assert(genB0.size() == 1); 
 
@@ -4277,7 +4291,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->BsDstarTauNu_B_Es.push_back(Tlv_tau.E());
 
     Float_t ptback = pickedCand.cand_b_pt*mass_B0/pickedCand.cand_b_mass;
-    nBranches_->BsDstarTauNu_B_ptback.push_back(ptback);
+    nBranches_->BsDstarTauNu_B_ptback.push_back(ptback);*/
 
 
     if (isMC) 

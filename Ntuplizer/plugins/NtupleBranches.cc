@@ -1063,7 +1063,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("tau_sumofdnn", &tau_sumofdnn, "tau_sumofdnn/F"); 
     tree_->Branch("tau_pfidx1", &tau_pfidx1, "tau_pfidx1/I"); 
     tree_->Branch("tau_pfidx2", &tau_pfidx2, "tau_pfidx2/I"); 
-    tree_->Branch("tau_pfi", &tau_pfi, "tau_pfi/I"); 
+    tree_->Branch("tau_pfidx3", &tau_pfidx3, "tau_pfidx3/I"); 
     tree_->Branch("tau_pi1_dnn", &tau_pi1_dnn, "tau_pi1_dnn/F"); 
     tree_->Branch("tau_pi2_dnn", &tau_pi2_dnn, "tau_pi2_dnn/F"); 
     tree_->Branch("tau_pi3_dnn", &tau_pi3_dnn, "tau_pi3_dnn/F"); 
