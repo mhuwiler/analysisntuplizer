@@ -4084,21 +4084,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         pickedCand = cands.at(0); 
     }*/
 
-    std::cout << "After picking the tau" << std::endl; 
-
     nBranches_->tau_pt = pickedCand.cand_tau_pt;
     nBranches_->tau_eta = pickedCand.cand_tau_eta;
     nBranches_->tau_phi = pickedCand.cand_tau_phi;
     nBranches_->tau_mass = pickedCand.cand_tau_mass;
 
-    std::cout << "After setting kinematics" << std::endl; 
-
     std::vector<Float_t> rhomass;
     const pat::PackedCandidate *pf1 = &(*pickedCand.pf1->pf());
     const pat::PackedCandidate *pf2 = &(*pickedCand.pf2->pf());
     const pat::PackedCandidate *pf3 = &(*pickedCand.pf3->pf());
-
-    std::cout << "After getting pf references" << std::endl; 
 
     TLorentzVector tlv_pion1;
     TLorentzVector tlv_pion2;
@@ -4108,13 +4102,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     tlv_pion2.SetPtEtaPhiM(pf2->pt(), pf2->eta(), pf2->phi(), pf2->mass());
     tlv_pion3.SetPtEtaPhiM(pf3->pt(), pf3->eta(), pf3->phi(), pf3->mass());
 
-    std::cout << "After setting charge" << std::endl; 
-
     Int_t charge_pion1 = pf1->charge(); 
     Int_t charge_pion2 = pf2->charge(); 
     Int_t charge_pion3 = pf3->charge(); 
-
-    std::cout << "After kinematics" << std::endl; 
 
 
     if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0), pf1, pf2, pf3)); 
@@ -4173,8 +4163,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->tau_pfidx2 = pickedCand.cand_tau_id2;
     nBranches_->tau_pfidx3 = pickedCand.cand_tau_id3;
 
-    std::cout << "After vprob" << std::endl; 
-
 
     nBranches_->tau_pi1_pt = tlv_pion1.Pt();
     nBranches_->tau_pi1_eta = tlv_pion1.Eta();
@@ -4196,8 +4184,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->tau_pi3_mass = tlv_pion3.M();
     nBranches_->tau_pi3_charge = charge_pion3; 
     nBranches_->tau_pi3_dnn = pickedCand.cand_tau_pi3_dnn; 
-
-    std::cout << "After setting tau variables" << std::endl; 
 
 
     /*nBranches_->B_pt.push_back(pickedCand.cand_b_pt);
