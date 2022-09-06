@@ -27,6 +27,8 @@ public:
    ~BJetNtuplizer( void );
    
    bool 	fillBranches      ( edm::Event const & event, const edm::EventSetup& iSetup );
+
+   bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);  
    
    private:
      edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
@@ -50,6 +52,10 @@ public:
      edm::Handle<pat::TriggerObjectStandAloneCollection> triggerObjects; 
      edm::Handle<reco::GenParticleCollection> genParticles_; 
      edm::Handle<std::vector<reco::GenJet>> genTaus_; 
+
+     Double_t fGenMatchDrThres = 0.015; 
+     Double_t fGenMatchPtRmax = 1.15; 
+     Double_t fGenMatchPtRmin = 0.85; 
 
     
      int verbosity = 0; 

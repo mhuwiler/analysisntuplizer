@@ -42,11 +42,19 @@ BJetNtuplizer::~BJetNtuplizer( void )
 	
 }
 
+bool BJetNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector) 
+{
+    return ((candVector.DeltaR(genVector) < fGenMatchDrThres) && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin));  
+}
+
 //===================================================================================================================
 bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetup& iSetup )
 {
   event.getByToken(jetInputToken_, jets_);
   event.getByToken(packedpfcandidatesToken_, packedpfcandidates_);
+
+
+  event.getByToken(genParticlesToken_, genParticles_);
 
   std::cout << "Size of jet collection: " << jets_->size() << std::endl; 
     
@@ -78,7 +86,26 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       {
         std::cout << "\tConstituent pid: " << item->pdgId() << ", status: " << item->status() << std::endl; 
       }
+
+      // Loop over the gen particles and find the matching one 
+      TLorentzVector jetConstituent; 
+      jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
+      for (unsigned int i=0; i<genParticles_->size(); i++) 
+      {
+        auto genparticle = genParticles_->at(i); 
+        if (genparticle.status() == 1) // if it is a final state particle 
+        {
+          TLorentzVector genFinalState; 
+          genFinalState.SetPtEtaPhiM(genparticle.pt(), genparticle.eta(), genparticle.phi(), genparticle.mass()); 
+          // check if it is genmatched to the jec consituent
+          if (isGenMatch(genFinalState, jetConstituent))
+          {
+            std::cout << "Final state particle of type " << genparticle.pdgId() << " matched to jet constituent with status " << item->status() << std::endl; 
+          }
+        }
+      }
     }
+
   }
 
 
