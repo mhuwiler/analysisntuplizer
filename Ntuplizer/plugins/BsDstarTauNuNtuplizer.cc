@@ -3720,11 +3720,14 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         piVec.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass); 
 
         int match = 0; 
-        for (auto genPi : genTauPis.at(0)) 
+        if (isMC) 
         {
-            // Check which matches 
-            auto genPiVec = getKinematics(genPi); 
-            if (isGenMatch(piVec, genPiVec)) match++; 
+            for (auto genPi : genTauPis.at(0)) 
+            {
+                // Check which matches 
+                auto genPiVec = getKinematics(genPi); 
+                if (isGenMatch(piVec, genPiVec)) match++; 
+            }
         }
 
         if (match == 1) trackCandidate.matched = true; 
