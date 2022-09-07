@@ -30,6 +30,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 	geneventToken_        	    (consumes<GenEventInfoProduct>(iConfig.getParameter<edm::InputTag>("genEventInfo"))),     
 	lheEventProductToken_       (consumes<LHEEventProduct>(iConfig.getParameter<edm::InputTag>("externallheProducer"))),     
 	genparticleToken_     	    (consumes<reco::GenParticleCollection>(iConfig.getParameter<edm::InputTag>("genparticles"))),
+  packedGenparticleToken_     (consumes<pat::PackedGenParticleCollection>(iConfig.getParameter<edm::InputTag>("packedgenparticles"))),
     gentauToken_     	    (consumes<std::vector<reco::GenJet>>(iConfig.getParameter<edm::InputTag>("gentaus"))),
 
 	muonToken_	      	    (consumes<pat::MuonCollection>(iConfig.getParameter<edm::InputTag>("muons"))),
@@ -251,6 +252,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
                triggerToken_,
                triggerObjects_,
                genparticleToken_,
+               packedGenparticleToken_, 
                gentauToken_,
                runFlags,
                runValues,

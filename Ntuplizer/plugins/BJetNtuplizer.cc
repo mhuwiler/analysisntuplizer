@@ -15,6 +15,7 @@ BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::MuonCollection> muonToken,
         edm::EDGetTokenT<edm::TriggerResults> triggertoken, 
         edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject, 
         edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
+        edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgentoken, 
         edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
         std::map< std::string, bool >& runFlags, 
         std::map< std::string, double >& runValues, 
@@ -30,6 +31,7 @@ BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::MuonCollection> muonToken,
     , HLTtriggersToken_(triggertoken)
     , triggerObjects_(triggerobject)
     , genParticlesToken_(genptoken)
+    , packedgentoken_(packedgentoken)
     , genTauToken_(genttoken)
     , verbosity(runValues["verbosity"])
 {
@@ -44,7 +46,7 @@ BJetNtuplizer::~BJetNtuplizer( void )
 
 bool BJetNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector) 
 {
-    return ((candVector.DeltaR(genVector) < fGenMatchDrThres) && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin));  
+    return ((candVector.DeltaR(genVector) < fGenMatchDrThres) );  // && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin)
 }
 
 //===================================================================================================================
@@ -56,6 +58,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
   event.getByToken(genParticlesToken_, genParticles_);
 
+  event.getByToken(packedgentoken_, packedGenParticles_);
+
   std::cout << "Size of jet collection: " << jets_->size() << std::endl; 
     
   for (unsigned int i=0; i<jets_->size(); i++) 
@@ -66,7 +70,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
     assert(jet.nConstituents() == static_cast<int>(jet.numberOfDaughters())); 
 
-    for (int j=0; j < jet.nConstituents(); j++) 
+    /*for (int j=0; j < jet.nConstituents(); j++) 
     {
       auto item = static_cast<const pat::PackedCandidate*>(jet.daughter(j)); 
       //std::cout << "Type of jet constituent: " << typeid(item).name() << std::endl; 
@@ -74,7 +78,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       {
         std::cout << "\tConstituent pid: " << item->pdgId() << ", status: " << item->status() << std::endl; 
       }
-    }
+    }*/
 
     auto constituents = jet.getJetConstituents(); 
 
@@ -90,9 +94,11 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       // Loop over the gen particles and find the matching one 
       TLorentzVector jetConstituent; 
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
-      for (unsigned int i=0; i<genParticles_->size(); i++) 
+      //std::cout << "Size of gen collection: " << genParticles_->size() << std::endl; 
+      for (unsigned int i=0; i<packedGenParticles_->size(); i++) 
       {
-        auto genparticle = genParticles_->at(i); 
+        //std::cout << "Gen particle: " << i << std::endl; 
+        auto genparticle = packedGenParticles_->at(i); 
         if (genparticle.status() == 1) // if it is a final state particle 
         {
           TLorentzVector genFinalState; 
