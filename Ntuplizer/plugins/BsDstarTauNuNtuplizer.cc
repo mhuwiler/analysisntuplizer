@@ -2858,6 +2858,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 {
                     cands.push_back(std::pair<taucand, bool>(_cand_, isRight)); 
                 }
+
+                assert(kkk < numOfch); 
             }
         }
     }
@@ -3649,7 +3651,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //assert(trackCandidate.IPvars[&DstarVertex].docaError() == doca3de); // TODO: Critical fix this 
         //assert(trackCandidate.IPvars[&DstarVertex].docaSigma() == doca3ds); 
  
-        if (doca3d > 0.06) continue; 
+        if (doca3d > 0.06) continue; // TODO: relax a bit these cuts 
         if (doca3d < -0.05) continue; 
 
         //std::cout << "Doca 3D: " << doca3d << std::endl; 
@@ -3752,6 +3754,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if (verbosity >= verbosityLevel::info) std::cout << TString::Format("Number of preselected tracks: %d, from %d", static_cast<int>(trackscollection.size()), static_cast<int>(tracksprefiltered.size())) << std::endl; 
     nBranches_->track_pre_multiplicity = tracksprefiltered.size(); 
     nBranches_->track_multiplicity = trackscollection.size(); 
+    assert(trackscollection.size() == trackscandcollection.size()); 
 
     if (useDNN_) filterPFcandidatesDNN(trackscandcollection, Dstarcand); 
 
@@ -3761,7 +3764,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
     std::vector<taucand> cands = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator); 
-    Int_t numOfch = static_cast<size_t>(trackscollection.size()); 
+    const size_t numOfch = static_cast<size_t>(trackscollection.size()); 
 
     
 
@@ -3786,6 +3789,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
     }
     assert(nBranches_->track_isgenmatched.size() == nBranches_->track_pt.size()); 
+    assert(numOfch == nBranches_->track_pt.size()); 
     //  std::vector<Int_t> dict_idx;
     Int_t ncomb = 0;
 
@@ -3822,6 +3826,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
   		Int_t _idx1 = cands[ic].cand_tau_id1;
   		Int_t _idx2 = cands[ic].cand_tau_id2;
   		Int_t _idx3 = cands[ic].cand_tau_id3;
+        assert(_idx1 < static_cast<int>(trackscandcollection.size())); 
+        assert(_idx2 < static_cast<int>(trackscandcollection.size())); 
+        assert(_idx3 < static_cast<int>(trackscandcollection.size())); 
 	    //
 	    //      bool flag_overlap = false;
 	    //      for(int idc=0; idc<(int) dict_idx.size(); idc++){
@@ -4474,6 +4481,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_nch_qr.push_back(npf_qr);
 	nBranches_->BsDstarTauNu_ngentau3.push_back(gps.size());
 	nBranches_->BsDstarTauNu_ngentau.push_back(vec_gentaudm.size());
+
+    assert(nBranches_->track_pt.size() == numOfch); 
 
 	if(vec_gentaudm.size() >=1)
 	{
