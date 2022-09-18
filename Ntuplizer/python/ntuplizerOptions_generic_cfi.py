@@ -15,8 +15,8 @@ config["VPROBCUT"] = 0.1
 #--------- For taus ----------#
 config["USEDNN"] = True # Deprecated
 config["DNNCUT"] = 0. #0.1443 #TODO: optimize # Deprecated 
-config["FSIGCUTTAU"] = 3
-config["VPROBCUTTAU"] = 0.1
+config["FSIGCUTTAU"] = 1
+config["VPROBCUTTAU"] = 0.05
 config["TAU_CHARGE"] = 1
 #--------- General ----------#
 config["wrongSign"] = False
