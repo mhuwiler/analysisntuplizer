@@ -8,15 +8,20 @@ config = dict()
 config["RUNONMC"] = False
 #-----------------------------------------#
 
-#--------- For taus ----------#
-config["USEDNN"] = True
+#--------- For D0 and Dstar ----------#
 config["DZCUT"] = 0.12 # this is fixed !!
 config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1
-config["DNNCUT"] = 0. #0.1443 #TODO: optimize
+#--------- For taus ----------#
+config["USEDNN"] = True # Deprecated
+config["DNNCUT"] = 0. #0.1443 #TODO: optimize # Deprecated 
+config["FSIGCUTTAU"] = 3
+config["VPROBCUTTAU"] = 0.1
 config["TAU_CHARGE"] = 1
+#--------- General ----------#
 config["wrongSign"] = False
 config["verbosity"] = 1
+
 
 config["USEJSON"] = False #not (config["RUNONMC"])
 #config["USEJSON"] = False
@@ -34,6 +39,7 @@ config["DOVERTICES"] = True
 config["DOMISSINGET"] = True
 config["DOCUTFLOW"] = True
 
+# TODO: cleanup this 
 config["DOJPSIMU"] = False
 config["DOJPSITAU"] = False
 config["DOBSTAUTAU"] = False

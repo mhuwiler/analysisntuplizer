@@ -232,6 +232,8 @@ private:
     float dzThres; 
     float flightSigThres; 
     float c_vprob; 
+    float flightSigThresTau; 
+    float vprobThresTau; 
     float c_dnn; 
     int fTauCharge; 
 
