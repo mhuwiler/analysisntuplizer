@@ -16,6 +16,9 @@ FILENAME=${PRODNAME}.root
 DESTINATION=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
 NEVENTS=100000
 
+# Usage: 
+# sbatch submithadd.sh ProductionName /pnfs/lcg.cscs.ch/cms/trivcat//store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/FirstRun/ParkingBPH2/ParkingBPH2_Run2018B-UL2018_MiniAODv2-v1ULFirstWithFix/220906_152308/
+
 echo Starting job
 
 mkdir -p $FOLDER
