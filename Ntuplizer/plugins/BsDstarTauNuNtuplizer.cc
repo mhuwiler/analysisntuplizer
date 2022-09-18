@@ -34,6 +34,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , dzThres(runValues["dzcut"])
     , flightSigThres(runValues["fsigcut"])
     , c_vprob(runValues["vprobcut"])
+    , flightSigThresTau(runValues["fsigThresTau"])
+    , vprobThresTau(runValues["vprobThresTau"])
     , c_dnn(runValues["dnncut"])
     , fTauCharge(runValues["tauCharge"])
     , displayMCstats(true)

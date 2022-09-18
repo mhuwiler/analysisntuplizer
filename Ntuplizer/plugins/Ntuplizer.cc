@@ -90,6 +90,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   runValues["dzcut"] = iConfig.getParameter<double>("dzcut");
   runValues["fsigcut"] = iConfig.getParameter<double>("fsigcut");
   runValues["vprobcut"] = iConfig.getParameter<double>("vprobcut");
+  runValues["fsigThresTau"] = iConfig.getParameter<double>("fsigcuttau"); 
+  runValues["vprobThresTau"] = iConfig.getParameter<double>("vprobcuttau"); 
   runValues["dnncut"] = iConfig.getParameter<double>("dnncut");
   runValues["tauCharge"] = iConfig.getParameter<unsigned int>("tau_charge");
   runValues["verbosity"] = iConfig.getParameter<unsigned int>("verbosity"); 
