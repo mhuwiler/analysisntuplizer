@@ -2547,7 +2547,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->Taucutflow->Increment("Mass cut"); 
 
                // 6.1.2020 commented out
-                if(TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()) <= c_vprob) continue;
+                if(TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()) <= vprobThresTau) continue;
 
                 nBranches_->Taucutflow->Increment("Vertex prob"); 
 
@@ -2566,7 +2566,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     if(Taucand.fls3d < 3) continue;
 
                // 6.1.2020 commented out
-                if(Taucand.fls3d < flightSigThres) continue;
+                if(Taucand.fls3d < flightSigThresTau) continue;
 
                 nBranches_->Taucutflow->Increment("Flight significance"); 
 
