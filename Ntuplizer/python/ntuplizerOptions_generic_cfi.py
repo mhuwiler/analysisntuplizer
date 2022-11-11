@@ -13,7 +13,7 @@ config["DZCUT"] = 0.12 # this is fixed !!
 config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1
 #--------- For taus ----------#
-config["USEDNN"] = True # Deprecated
+config["USEDNN"] = False # Deprecated
 config["DNNCUT"] = 0. #0.1443 #TODO: optimize # Deprecated 
 config["FSIGCUTTAU"] = 1
 config["VPROBCUTTAU"] = 0.05
