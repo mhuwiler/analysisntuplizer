@@ -1,3 +1,4 @@
+
 #include "../interface/BsDstarTauNuNtuplizer.h"
 #include "PhysicsTools/HepMCCandAlgos/interface/GenParticlesHelper.h"
 #include <typeinfo>
@@ -377,16 +378,17 @@ bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTt
         //if(trigNames.triggerName(i).find("HLT_DoubleMu4_JpsiTrk_Displaced_v")!= std::string::npos || trigNames.triggerName(i).find("HLT_Dimuon0_Jpsi3p5_Muon2_v")!= std::string::npos ){
    
     //     nBranches_->HLT_BPH_isFired[trigNames.triggerName(i)] = HLTtriggers->accept(i); // TODO: restore 
-        if(trigNames.triggerName(i).find("HLT_Mu8_IP3")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu8_IP5")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu8_IP6")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu8p5_IP3p5")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu9_IP4")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu9_IP5")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu9_IP6")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu10p5_IP3p5")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu12_IP6")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu7_IP4")!= std::string::npos)
+        if( //trigNames.triggerName(i).find("HLT_Mu8_IP3")!= std::string::npos || 
+            //trigNames.triggerName(i).find("HLT_Mu8_IP5")!= std::string::npos || 
+            //trigNames.triggerName(i).find("HLT_Mu8_IP6")!= std::string::npos || 
+            //trigNames.triggerName(i).find("HLT_Mu8p5_IP3p5")!= std::string::npos || 
+            //trigNames.triggerName(i).find("HLT_Mu9_IP4")!= std::string::npos || 
+            //trigNames.triggerName(i).find("HLT_Mu9_IP5")!= std::string::npos || 
+            trigNames.triggerName(i).find("HLT_Mu9_IP6")!= std::string::npos //|| 
+            //trigNames.triggerName(i).find("HLT_Mu10p5_IP3p5")!= std::string::npos || 
+            //trigNames.triggerName(i).find("HLT_Mu12_IP6")!= std::string::npos || 
+            //trigNames.triggerName(i).find("HLT_Mu7_IP4")!= std::string::npos
+            )
         {
             nBranches_->HLT_BPH_isFired[trigNames.triggerName(i)] = HLTtriggers->accept(i);
 
@@ -2495,7 +2497,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 tlv_pion3.SetPtEtaPhiM(pf3.pt(), pf3.eta(), pf3.phi(), pf3.mass());
 
                 TLorentzVector tlv_tau_pre = tlv_pion1 + tlv_pion2 + tlv_pion3;
-                if(tlv_tau_pre.Pt() < 3) continue;
+                if(tlv_tau_pre.Pt() < 2) continue;
 
                 nBranches_->Taucutflow->Increment("Tau pt"); 
 
