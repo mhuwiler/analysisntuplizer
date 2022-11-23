@@ -1068,6 +1068,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("tau_pi2_dnn", &tau_pi2_dnn, "tau_pi2_dnn/F"); 
     tree_->Branch("tau_pi3_dnn", &tau_pi3_dnn, "tau_pi3_dnn/F"); 
     tree_->Branch("track_doca", &track_doca); 
+    tree_->Branch("nPi0", &nPi0, "nPi0/I"); 
     tree_->Branch("track_docaerror", &track_docaerror); 
     tree_->Branch("track_docasigma", &track_docasigma); 
     tree_->Branch("track_dR_Dstar", &track_dR_Dstar); 
@@ -1293,6 +1294,7 @@ void NtupleBranches::reset( void ){
   lheNj = 0;
   lheNb = 0;
   lheV_mass = 0;
+  nPi0 = 0; 
     
  
 
