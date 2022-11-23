@@ -337,14 +337,13 @@ Ntuplizer::~Ntuplizer()
    nBranches_->Taucutflow->WriteHistogram(); 
    nBranches_->numMatchTau->WriteHistogram(); 
    nBranches_->genMatchDetails->WriteHistogram(); 
+   
+   delete nBranches_;
 
    // Dumping stats for efficiency calculation 
    effs->Branch("numSelected", &nevents, "numSelected/I"); 
    effs->Branch("numTotal", &nevents_all, "numTotal/I"); 
    effs->Fill(); 
-   effs->Write(); 
-   
-   delete nBranches_;
    
    std::cout << "Total number of filled events = " << nevents << "/" << nevents_all << ", eff = " << Float_t(nevents)/Float_t(nevents_all) << std::endl;
 
