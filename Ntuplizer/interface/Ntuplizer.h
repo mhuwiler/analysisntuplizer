@@ -103,4 +103,6 @@ private:
   edm::EDGetTokenT<bool>                                    HBHENoiseIsoFilterResultToken_;  
   edm::EDGetTokenT<bool>                                    ecalBadCalibFilterUpdateToken_;
 
+  TTree *effs; 
+
 };

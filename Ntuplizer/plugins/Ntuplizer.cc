@@ -98,6 +98,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   runStrings["dnnfile"] = iConfig.getParameter<std::string>("dnnfile");  
 
+  effs = fs->make<TTree>("EffCalc", "EffCalc"); 
+
 
   std::cout << "Ntuplizer: dnn file: " << runStrings["dnnfile"] << std::endl;
   std::cout << "Ntuplizer: (dzcut, fsigcut, vprobcut, dnn cut, tau_charge) = " << runValues["dzcut"] << " " << runValues["fsigcut"] << " " << runValues["vprobcut"] << " " << runValues["dnncut"] << " " << runValues["tau_charge"] << std::endl;
@@ -335,6 +337,12 @@ Ntuplizer::~Ntuplizer()
    nBranches_->Taucutflow->WriteHistogram(); 
    nBranches_->numMatchTau->WriteHistogram(); 
    nBranches_->genMatchDetails->WriteHistogram(); 
+
+   // Dumping stats for efficiency calculation 
+   effs->Branch("numSelected", &nevents, "numSelected/I"); 
+   effs->Branch("numTotal", &nevents_all, "numTotal/I"); 
+   effs->Fill(); 
+   effs->Write(); 
    
    delete nBranches_;
    
