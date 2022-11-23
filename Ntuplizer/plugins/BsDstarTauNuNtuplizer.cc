@@ -3823,6 +3823,23 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     nBranches_->cutflow->Increment("Tau reco"); 
 
+    //Int_t nPi0 = 0; 
+    for (unsigned int i=0; i < packedpfcandidates_->size(); i++) 
+    {
+        auto& pf = packedpfcandidates_->at(i); 
+        //std::cout << "Pdgid of pf: " << pf.pdgId() << std::endl; 
+        if (pf.pdgId() == 130) 
+        { // It is a pi0 
+            std::cout << "Found pi0 with pdgid " << pf.pdgId() << std::endl; 
+            if (reco::deltaR(Dstarcand.vector.Eta(), Dstarcand.vector.Phi(), pf.eta(), pf.phi()) < 1.) 
+            {
+                // Found a pi0 within Dr of 1 from Dstar
+                nBranches_->nPi0++; 
+            }
+        
+        }
+    }
+
   //    std::cout << "step1" << std::endl;
 
     for(int ic=0; ic < (int)cands.size(); ic++) //or ic < 1

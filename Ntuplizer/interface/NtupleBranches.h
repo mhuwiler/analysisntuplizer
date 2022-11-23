@@ -1125,6 +1125,7 @@ public:
   float tau_pi1_dnn; 
   float tau_pi2_dnn; 
   float tau_pi3_dnn; 
+  int nPi0; 
   std::vector<float> track_doca; 
   std::vector<float> track_docaerror; 
   std::vector<float> track_docasigma; 
