@@ -48,6 +48,7 @@ process.load('Configuration.Geometry.GeometryRecoDB_cff')
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
 # change from its original value
+config["USEDNN"] = False
 #config["DZCUT"] = 0.25
 #config["FSIGCUT"] = 3
 #config["VPROBCUT"] = 0.1
