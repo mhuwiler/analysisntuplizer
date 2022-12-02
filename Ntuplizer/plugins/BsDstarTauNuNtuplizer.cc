@@ -2549,7 +2549,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->Taucutflow->Increment("Mass cut"); 
 
                // 6.1.2020 commented out
-                if(TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()) <= vprobThresTau) continue;
+                auto tauVertex = tau_vertex->position(); 
+                double tauVprob = TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()); 
+                double tauVtxChi2 = tau_vertex->chiSquared(); 
+                double tauVtxChi2Ndof = tau_vertex->chiSquared()/tau_vertex->degreesOfFreedom(); 
+                if(tauVprob <= vprobThresTau) continue;
 
                 nBranches_->Taucutflow->Increment("Vertex prob"); 
 
@@ -2646,6 +2650,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Float_t iso_mindoca = 999;
 
 
+                double vtx4trkProb = 0.;
+                double vtx4trkChi2 = 9999.; 
+                double vtx4trkChi2ndof = 9999.; 
                 for(int itrk = 0; itrk < numOfch;  itrk++)
                 {
                     if(itrk==iii || itrk==jjj || itrk==kkk) continue;
@@ -2667,7 +2674,28 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     if(pvip_pf < 0.03) ntracks+=1;
 
                     if(iso_mindoca > pvip_pf) iso_mindoca = pvip_pf;
+
+                    // Check the chi2 of the tau vertex fit with a 4th track
+                    KinematicParticleVertexFitter tau4trackFitter;
+                    std::vector<RefCountedKinematicParticle> tauTracks = tauParticles; // Initialise with actual tau content
+                    tauTracks.push_back(pFactory.particle(trackcandidates.at(itrk).track(), pion_mass, chi, ndf, pion_sigma));
+                    RefCountedKinematicTree tau4Tracks = tau4trackFitter.fit(tauTracks); 
+                    if(tau4Tracks->isEmpty() || !tau4Tracks->isValid() || !tau4Tracks->isConsistent()) continue;
+                    tau4Tracks->movePointerToTheTop();
+                    //if(!tau4Tracks->currentParticle()->currentState().isValid()) continue;
+                    RefCountedKinematicVertex vertex4tracks = tau4Tracks->currentDecayVertex();
+                    if(!vertex4tracks->vertexIsValid()) continue; 
+                    double chi2 = vertex4tracks->chiSquared(); 
+                    if (chi2 < vtx4trkChi2) 
+                    {
+                        vtx4trkChi2 = chi2; 
+                        std::cout << "Chi2: " << chi2 << std::endl; 
+                        vtx4trkProb = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
+                        vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
+                    }
                 }
+
+                assert(vtx4trkProb > -1.); 
 
 
 
@@ -2850,6 +2878,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     //(Float_t) doca3de, 
                     //(Float_t) doca3ds, 
                     //(Float_t) dRDstarPiTrack, 
+                    (Float_t) vtx4trkChi2, 
+                    (Float_t) vtx4trkProb, 
+                    (Float_t) vtx4trkChi2ndof, 
+                    (float_t) (vtx4trkChi2 - tauVtxChi2),
+                    (Float_t) (vtx4trkChi2ndof - tauVtxChi2Ndof),
                 };
 
                //   std::cout << cands.size() << std::endl;
@@ -3993,6 +4026,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_tau_pi3_mass.push_back(tlv_pion3.M());
 		nBranches_->BsDstarTauNu_tau_pi3_charge.push_back(charge_pion3); 
         nBranches_->BsDstarTauNu_tau_pi3_dnn.push_back(cands[ic].cand_tau_pi3_dnn); 
+
+        nBranches_->v_tau_vtx4trkChi2.push_back(cands[ic].vtx4trkChi2); 
+        nBranches_->v_tau_vtx4trkProb.push_back(cands[ic].vtx4trkProb); 
+        nBranches_->v_tau_vtx4trkChi2Ndof.push_back(cands[ic].vtx4trkChi2Ndof); 
+        nBranches_->v_tau_vtx4trkDeltaChi2.push_back(cands[ic].vtx4trkDeltaChi2); 
+        nBranches_->v_tau_vtx4trkDeltaChi2Ndof.push_back(cands[ic].vtx4trkDeltaChi2Ndof); 
 
 
 		nBranches_->BsDstarTauNu_B_pt.push_back(cands[ic].cand_b_pt);
