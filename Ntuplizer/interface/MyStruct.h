@@ -269,6 +269,11 @@ struct taucand{
   Float_t cand_b_iso;
   Float_t cand_b_iso_ntracks;
   Float_t cand_b_iso_mindoca;
+  Float_t vtx4trkChi2; 
+  Float_t vtx4trkProb; 
+  Float_t vtx4trkChi2Ndof; 
+  Float_t vtx4trkDeltaChi2; 
+  Float_t vtx4trkDeltaChi2Ndof; 
     
   bool operator<(const taucand& another) const { 
     return cand_tau_pt > another.cand_tau_pt;

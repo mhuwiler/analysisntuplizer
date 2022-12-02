@@ -1067,8 +1067,13 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("tau_pi1_dnn", &tau_pi1_dnn, "tau_pi1_dnn/F"); 
     tree_->Branch("tau_pi2_dnn", &tau_pi2_dnn, "tau_pi2_dnn/F"); 
     tree_->Branch("tau_pi3_dnn", &tau_pi3_dnn, "tau_pi3_dnn/F"); 
-    tree_->Branch("track_doca", &track_doca); 
+    tree_->Branch("v_tau_vtx4trkChi2", &v_tau_vtx4trkChi2); 
+    tree_->Branch("v_tau_vtx4trkProb", &v_tau_vtx4trkProb); 
+    tree_->Branch("v_tau_vtx4trkChi2Ndof", &v_tau_vtx4trkChi2Ndof); 
+    tree_->Branch("v_tau_vtx4trkDeltaChi2", &v_tau_vtx4trkDeltaChi2); 
+    tree_->Branch("v_tau_vtx4trkDeltaChi2Ndof", &v_tau_vtx4trkDeltaChi2Ndof); 
     tree_->Branch("nPi0", &nPi0, "nPi0/I"); 
+    tree_->Branch("track_doca", &track_doca); 
     tree_->Branch("track_docaerror", &track_docaerror); 
     tree_->Branch("track_docasigma", &track_docasigma); 
     tree_->Branch("track_dR_Dstar", &track_dR_Dstar); 
@@ -2196,6 +2201,11 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_tau_pi1_dnn.clear(); 
   BsDstarTauNu_tau_pi2_dnn.clear(); 
   BsDstarTauNu_tau_pi3_dnn.clear(); 
+  v_tau_vtx4trkChi2.clear();
+  v_tau_vtx4trkProb.clear(); 
+  v_tau_vtx4trkChi2Ndof.clear();
+  v_tau_vtx4trkDeltaChi2.clear();
+  v_tau_vtx4trkDeltaChi2Ndof.clear();
 
   BsDstarTauNu_tau_pi1_pt.clear();
   BsDstarTauNu_tau_pi1_eta.clear();
