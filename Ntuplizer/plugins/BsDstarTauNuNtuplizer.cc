@@ -2686,11 +2686,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     RefCountedKinematicVertex vertex4tracks = tau4Tracks->currentDecayVertex();
                     if(!vertex4tracks->vertexIsValid()) continue; 
                     double chi2 = vertex4tracks->chiSquared(); 
-                    if (chi2 < vtx4trkChi2) 
+                    double newVprob = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
+                    if (newvprob > tauVprob) 
                     {
                         vtx4trkChi2 = chi2; 
                         std::cout << "Chi2: " << chi2 << std::endl; 
-                        vtx4trkProb = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
+                        vtx4trkProb = newVprob; 
                         vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
                     }
                 }
