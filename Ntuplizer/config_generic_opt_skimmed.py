@@ -55,6 +55,7 @@ config["USEDNN"] = False
 #config["DNNCUT"] = 0.2
 
 config["wrongSign"] = False
+config["TAU_CHARGE"] = 1
 
 				   
 ####### Config parser ##########
