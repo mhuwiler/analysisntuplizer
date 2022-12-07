@@ -2687,7 +2687,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     if(!vertex4tracks->vertexIsValid()) continue; 
                     double chi2 = vertex4tracks->chiSquared(); 
                     double newVprob = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
-                    if (newvprob > tauVprob) 
+                    if (newVprob > tauVprob) 
                     {
                         vtx4trkChi2 = chi2; 
                         std::cout << "Chi2: " << chi2 << std::endl; 
