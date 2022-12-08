@@ -2710,6 +2710,37 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 if(max_dr_3prong < dR_13) max_dr_3prong = dR_13;
                 if(max_dr_3prong < dR_23) max_dr_3prong = dR_23;
 
+                // Now check how many pi0 and photons are inside the cone of the tau
+                int npi0 = 0; 
+                int ngamma = 0; 
+                for (unsigned int i=0; i < packedpfcandidates_->size(); i++) 
+                {
+                    auto& pf = packedpfcandidates_->at(i); 
+                    //std::cout << "Pdgid of pf: " << pf.pdgId() << std::endl; 
+                    if (pf.pdgId() == 130) 
+                    { // It is a pi0 
+                        std::cout << "Found pi0 with pdgid " << pf.pdgId() << std::endl; 
+                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < max_dr_3prong) 
+                        {
+                            // Found a pi0 within Dr of 1 from Dstar
+                            npi0++; 
+                        }
+                    
+                    }
+                    else if (pf.pdgId() == 22) 
+                    { // It is a pi0 
+                        std::cout << "Found photon with pdgid " << pf.pdgId() << std::endl; 
+                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < max_dr_3prong) 
+                        {
+                            // Found a pi0 within Dr of 1 from Dstar
+                            ngamma++; 
+                        }
+                    
+                    }
+                }
+                std::cout << "Number of pi0: " << npi0 << std::endl; 
+                std::cout << "Number of photons: " << ngamma << std::endl; 
+
 
                 //  std::cout << "\t tau1 (pt, eta, phi) = "  << tau1_fit.Pt()  << "  " << tau1_fit.Eta() <<  " " << tau1_fit.Phi() << std::endl;
                 //  std::cout << "\t tau2 (pt, eta, phi) = "  << tau2_fit.Pt()  << "  " << tau2_fit.Eta() <<  " " << tau2_fit.Phi() << std::endl;
@@ -3864,7 +3895,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //std::cout << "Pdgid of pf: " << pf.pdgId() << std::endl; 
         if (pf.pdgId() == 130) 
         { // It is a pi0 
-            std::cout << "Found pi0 with pdgid " << pf.pdgId() << std::endl; 
+            //std::cout << "Found pi0 with pdgid " << pf.pdgId() << std::endl; 
             if (reco::deltaR(Dstarcand.vector.Eta(), Dstarcand.vector.Phi(), pf.eta(), pf.phi()) < 1.) 
             {
                 // Found a pi0 within Dr of 1 from Dstar
