@@ -2549,7 +2549,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->Taucutflow->Increment("Mass cut"); 
 
                // 6.1.2020 commented out
-                //auto tauVertex = tau_vertex->position(); 
+                auto tauVertex = tau_vertex->position(); 
                 double tauVprob = TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()); 
                 double tauVtxChi2 = tau_vertex->chiSquared(); 
                 double tauVtxChi2Ndof = tau_vertex->chiSquared()/tau_vertex->degreesOfFreedom(); 
@@ -2835,10 +2835,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) Taucand.fl3d,
                     (Float_t) Taucand.fls3d,
                     (Float_t) Taucand.alpha,
-                    (Float_t) TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()),
-                    (Float_t) tau_vertex->vertexState().position().x(),
-                    (Float_t) tau_vertex->vertexState().position().y(),
-                    (Float_t) tau_vertex->vertexState().position().z(),
+                    (Float_t) tauVprob,
+                    (Float_t) tauVertex.x(),
+                    (Float_t) tauVertex.y(),
+                    (Float_t) tauVertex.z(),
                     (Float_t) max_dr_3prong,
                     (Int_t) tau_charge,
                     (Bool_t) isRight,
