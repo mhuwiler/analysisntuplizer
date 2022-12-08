@@ -2193,7 +2193,7 @@ TLorentzVector BsDstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLoren
 }
 
 
-std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator) 
+std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon) 
 {
     gps.clear(); 
 
@@ -2642,7 +2642,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 if(tlv_tau_fit.Pt() < 3.) continue;
 
-                nBranches_->Taucutflow->Increment("B pt"); 
+                nBranches_->Taucutflow->Increment("B pt"); // TODO: No 
+
+                // Calculate the delta R between B flight direction and muon 
+                double deltaRBMu = reco::deltaR(bc_part->currentState().globalMomentum().eta(), bc_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
+                std::cout << "DeltaR B mu: " << deltaRBMu << std::endl; 
 
 
                 Float_t iso = 0;
@@ -3832,7 +3836,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<bool> matched(trackscollection.size(), false); 
 
 
-    std::vector<taucand> cands = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator); 
+    std::vector<taucand> cands = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0)); 
     const size_t numOfch = static_cast<size_t>(trackscollection.size()); 
 
     
