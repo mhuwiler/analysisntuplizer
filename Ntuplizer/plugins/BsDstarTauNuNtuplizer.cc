@@ -3417,8 +3417,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // Looping over all vertices and finding the colosest in z 
     Float_t dzMuonVtx = 9999.;
     muonVertex = *(vertices_->begin());
+    int count = 0; 
+    int closest = -1; 
     for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
     {
+        //std::cout << "Vertex pt2: " << vtx->pt2() << std::endl;
         Float_t localDz = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
 
         //bool isFake = (vtx->chi2()==0 && vtx->ndof()==0);
@@ -3431,8 +3434,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         {
             dzMuonVtx = localDz; 
             muonVertex = *vtx; 
+            closest = count; 
         }
+        count++; 
     }
+    std::cout << "Closest vertex " << closest << std::endl; 
+    nBranches_->muVertexIdx->Fill(closest); 
+    
 
     // now muonVertex contains the reco::Vertex closest in z to the muon vertex 
 

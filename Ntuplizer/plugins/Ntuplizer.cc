@@ -187,6 +187,10 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   nBranches_->DNNResponseMatch = fs->make<TH1F>("DNNResponseMatch", "DNN response on matched tracks", 200, -1.1, 1.1);
 
   nBranches_->DNNResponseBackground = fs->make<TH1F>("DNNResponseBackground", "DNN response on background tracks", 200, -1.1, 1.1);  
+
+  nBranches_->muVertexIdx = fs->make<TH1I>("muVertexIdx", "Index of mu vertex in vertex collection", 22, -1, 21); 
+
+  nBranches_->genVertexIdx = fs->make<TH1I>("genVertexIdx", "Index of gen vertex in vertex collection", 22, -1, 21); 
   
   /* Histogram for genParticles */ 
   if (runFlags["doGenHist"]){
