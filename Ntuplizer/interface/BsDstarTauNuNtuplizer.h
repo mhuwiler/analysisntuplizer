@@ -183,13 +183,14 @@ public:
     std::vector<D0Candidate> reconstructGenD0Candidate(const edm::Handle<std::vector<pat::PackedCandidate> >&, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     std::vector<DstarCandidate> reconstructGenDstarCandidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const std::vector<D0Candidate>&, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
-    void alternativeGenUnpacking(const edm::Event& event); 
+    void alternativeGenUnpacking(const edm::Event& event, const TString&); 
     void genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection);
     TLorentzVector getGenKinematics(const reco::GenParticle* genCand);
     void genMatchTracks(const PFtrackCollection& trackCandidateCollection); 
     bool verifyGenMatching(const DstarCandidate& Dstarcands, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3);
     bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);
     TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
+    void atomicDbg(const std::string& message); 
     //TLorentzVector getKinematics(const pat::Candidate* cand, double mass = -1.);
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 

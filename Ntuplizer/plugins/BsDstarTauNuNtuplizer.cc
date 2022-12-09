@@ -367,6 +367,11 @@ math::PtEtaPhiMLorentzVector BsDstarTauNuNtuplizer::daughter_p4(std::vector< Ref
         state.mass());
 }
 
+void atomicDbg(const std::string& message) 
+{
+    std::cout << "DBG: " << message << std::endl; 
+}
+
 bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
 {
     bool isTriggered = false;
@@ -706,7 +711,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 }
 
 
-void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event) 
+void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, const TString& sample) 
 {
     event.getByToken(genParticlesToken_ , genParticles_);   
     //event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
@@ -762,10 +767,28 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
         if (!(Dstars.size() > 0)) continue; 
 
         // Find the tau 
-        reco::GenParticleRefVector taus;  
-        findDescendents(particle, taus, 2, 15);
-
-        if (!(taus.size() > 0)) continue; 
+        reco::GenParticleRefVector taus; // What plays the role of the tau 
+        if (sample == "Sig") 
+        {
+            findDescendents(particle, taus, 2, 15);
+            if (!(taus.size() > 0)) continue; // For signal case we want a strict matching
+        }
+        else if (sample == "BkgDstarDs") 
+        {
+            findDescendents(particle, taus, 2, 432);
+        }
+        else if (sample == "BkgDstarDsstar") 
+        {
+            findDescendents(particle, taus, 2, 433);
+        }
+        else if (sample == "BkgDstar3pi") 
+        {
+            taus.push_back(particle); 
+        }
+        else 
+        {
+            continue; // TODO: do better error handling
+        }
 
         // Find the D0 
         reco::GenParticleRefVector D0s;  
@@ -782,6 +805,10 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
         // Find the pis 
         reco::GenParticleRefVector pis;  
         findDescendents(particle, pis, 1, 211); // Final state particles
+
+        if (!(taus.size() > 0)) continue; 
+
+        // TODO: also check size of pis?
 
 
         // We assume we have only once each particle // No wrong! 
@@ -845,7 +872,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event)
             }
         }
 
-        if (localD0Set && localKSet && (localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) // TODO: maybe check that we have only one D0 respectively K candidate 
+        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() == 1) && (localPis.size()  == 1) && ((localTauPis.size() == 3) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
@@ -3438,7 +3465,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         if (verbosity >= verbosityLevel::debug) std::cout << "Before GenMatching. " << std::endl; 
         //doGenMatching(event); 
-        alternativeGenUnpacking(event); 
+        alternativeGenUnpacking(event, "BkgDstarDs"); 
         if (verbosity >= verbosityLevel::debug) std::cout << "After GenMatching. " << std::endl; 
 
         genMatchTracks(packedpfcandidates_); 
