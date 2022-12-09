@@ -5,6 +5,9 @@
 #include <fstream>
 
 
+typedef ROOT::Math::PositionVector3D<ROOT::Math::Cartesian3D<double> > Point;
+
+
 //===================================================================================================================
 BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollection> muonToken,
     edm::EDGetTokenT<reco::VertexCollection> verticeToken,
@@ -3412,48 +3415,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     const reco::TrackRef muonTrackRef = muoncollection[0].muonBestTrack();
     reco::TransientTrack muonTrack = (*builder).build(muonTrackRef);    
-    
-
-    // Looping over all vertices and finding the colosest in z 
-    Float_t dzMuonVtx = 9999.;
-    muonVertex = *(vertices_->begin());
-    int count = 0; 
-    int closest = -1; 
-    for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
-    {
-        //std::cout << "Vertex pt2: " << vtx->pt2() << std::endl;
-        Float_t localDz = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
-
-        //bool isFake = (vtx->chi2()==0 && vtx->ndof()==0);
-        //if( !isFake && vtx->ndof()>=4. && vtx->position().Rho()<=2.0 && fabs(vtx->position().Z())<=24.0) {
-        //  irstGoodVertex = vtx;
-        //  reak;
-        //}
-
-        if(localDz < dzMuonVtx)
-        {
-            dzMuonVtx = localDz; 
-            muonVertex = *vtx; 
-            closest = count; 
-        }
-        count++; 
-    }
-    std::cout << "Closest vertex " << closest << std::endl; 
-    nBranches_->muVertexIdx->Fill(closest); 
-    
-
-    // now muonVertex contains the reco::Vertex closest in z to the muon vertex 
-
-
-
-
-
-  /********************************************************************
-   *
-   * Step6: Tau selection
-   *        Just select highest in pT but there might be better selection ...
-   *
-   ********************************************************************/
 
     event.getByToken(packedpfcandidatesToken_, packedpfcandidates_);
     event.getByToken(losttrackToken_, losttrack_); // not used? // TODO: remove 
@@ -3469,6 +3430,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     Float_t ptsum = 0.;
 
+    Point GenVertexB; 
     TLorentzVector genKP4, genPiP4; 
     if(isMC) 
     {
@@ -3501,56 +3463,112 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
     
 
-    if (genB0.size() > 0 && (verbosity >= verbosityLevel::debug)) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl; 
+        if (genB0.size() > 0 && (verbosity >= verbosityLevel::debug)) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl;   
 
-    if (verbosity >= verbosityLevel::info) std::cout << "New event" << std::endl; 
-    // Unpacking the gen particles
-    int validGenP4 = 0; 
-    if ((genPi.size() > 0) && (genK.size() > 0)) 
+        if (verbosity >= verbosityLevel::info) std::cout << "New event" << std::endl; 
+        // Unpacking the gen particles
+        int validGenP4 = 0; 
+        if ((genPi.size() > 0) && (genK.size() > 0)) 
+        {
+            assert((genPi.size() == 1) && (genK.size()==1)); 
+            for (size_t m=0; m<genPi.size(); m++) 
+            {
+                const reco::GenParticle* genparticle = genPi.at(m); 
+                if (TMath::Abs(genparticle->pdgId()) == 321) 
+                {
+                    if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999;
+                }
+                else if (TMath::Abs(genparticle->pdgId()) == 211) 
+                {
+                    genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                    validGenP4 +=10; 
+                }
+                else 
+                {
+                    if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999; 
+                }
+            }
+            for (size_t m=0; m<genK.size(); m++) 
+            {
+                const reco::GenParticle* genparticle = genK.at(m); 
+                if (TMath::Abs(genparticle->pdgId()) == 321) 
+                {
+                    genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                    validGenP4+=1; 
+                }
+                else if (TMath::Abs(genparticle->pdgId()) == 211) 
+                {
+                    if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999;
+                }
+                else 
+                {
+                    if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999; 
+                }
+            }
+            assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
+        }
+        else return false; 
+    }
+
+    GenVertexB = genB0.at(0)->vertex(); 
+    
+
+    // Looping over all vertices and finding the colosest in z 
+    Float_t dzMuonVtx = 9999.;
+    muonVertex = *(vertices_->begin());
+    int count = 0; 
+    int closest = -1; 
+    double deltaRecoGenVtx = 9999.; 
+    int closestToGen = -1; 
+    for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
     {
-        assert((genPi.size() == 1) && (genK.size()==1)); 
-        for (size_t m=0; m<genPi.size(); m++) 
+        //std::cout << "Vertex pt2: " << vtx->pt2() << std::endl;
+        Float_t localDz = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
+
+        //bool isFake = (vtx->chi2()==0 && vtx->ndof()==0);
+        //if( !isFake && vtx->ndof()>=4. && vtx->position().Rho()<=2.0 && fabs(vtx->position().Z())<=24.0) {
+        //  irstGoodVertex = vtx;
+        //  reak;
+        //}
+        double diff = (vtx->position() - GenVertexB).Mag2(); 
+        //TMath::Abs(vtx->position().z() - GenVertexB.z()); 
+
+
+        if(localDz < dzMuonVtx)
         {
-            const reco::GenParticle* genparticle = genPi.at(m); 
-            if (TMath::Abs(genparticle->pdgId()) == 321) 
-            {
-                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: pi from D0 unpacked as as a kaon: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999;
-            }
-            else if (TMath::Abs(genparticle->pdgId()) == 211) 
-            {
-                genPiP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
-                validGenP4 +=10; 
-            }
-            else 
-            {
-                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999; 
-            }
+            dzMuonVtx = localDz; 
+            muonVertex = *vtx; 
+            closest = count; 
         }
-        for (size_t m=0; m<genK.size(); m++) 
+        if (diff < deltaRecoGenVtx) 
         {
-            const reco::GenParticle* genparticle = genK.at(m); 
-            if (TMath::Abs(genparticle->pdgId()) == 321) 
-            {
-                genKP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
-                validGenP4+=1; 
-            }
-            else if (TMath::Abs(genparticle->pdgId()) == 211) 
-            {
-                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: K from D0 unpacked as as a pion: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999;
-            }
-            else 
-            {
-                if (verbosity >= verbosityLevel::warning) std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999; 
-            }
+            deltaRecoGenVtx = diff; 
+            closestToGen = count; 
         }
-        assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
+        count++; 
     }
-    else return false; 
-    }
+    nBranches_->muVertexIdx->Fill(closest); 
+    nBranches_->genVertexIdx->Fill(closestToGen); 
+    
+
+    // now muonVertex contains the reco::Vertex closest in z to the muon vertex 
+
+
+
+
+
+  /********************************************************************
+   *
+   * Step6: Tau selection
+   *        Just select highest in pT but there might be better selection ...
+   *
+   ********************************************************************/
+
+    
 
     //nBranches_->GenMatchCutflow->Increment("D0 gen daughters"); 
 
