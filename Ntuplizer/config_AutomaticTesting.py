@@ -55,10 +55,12 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
-config["RUNONMC"] = True
+config["SAMPLE"] = "Sig"
 config["USEDNN"] = True
 config["useGenDstar"] = False
 config["wrongSign"] = False
+
+isMC = (config["SAMPLE"] != "data")
 
 # change from its original value
 #config["DZCUT"] = 0.25
@@ -192,7 +194,7 @@ process.maxEvents = cms.untracked.PSet(
 # run, lumi, event ID
 #                              eventsToProcess = cms.untracked.VEventRange('1:94:182460'),
 
-if config["RUNONMC"]:
+if isMC:
   process.source = cms.Source("PoolSource",
                               fileNames = cms.untracked.vstring(options.inputFiles),
                               skipBadFiles = cms.untracked.bool(True), 
@@ -210,7 +212,7 @@ print " process source filenames %s" %(process.source)
 ######## Sequence settings ##########
 
 hltFiltersProcessName = 'RECO'
-if config["RUNONMC"] or config["JSONFILE"].find('reMiniAOD') != -1:
+if isMC or config["JSONFILE"].find('reMiniAOD') != -1:
   hltFiltersProcessName = 'PAT'
 
 # ####### Logger ##########
@@ -234,7 +236,7 @@ GT = ''
 
 jetcorr_levels=[]
 jetcorr_levels_groomed=[]
-if config["RUNONMC"]:
+if isMC:
   jetcorr_levels = cms.vstring(['L1FastJet', 'L2Relative', 'L3Absolute'])
   jetcorr_levels_groomed = cms.vstring(['L2Relative', 'L3Absolute']) # NO L1 corretion for groomed jets
 else:
@@ -243,7 +245,7 @@ else:
 
    
 ######### read JSON file for data ##########					                                                             
-if (not(config["RUNONMC"]) and config["USEJSON"]):
+if (not(isMC) and config["USEJSON"]):
 
   import FWCore.PythonUtilities.LumiList as LumiList
   import FWCore.ParameterSet.Types as CfgTypes
@@ -320,7 +322,7 @@ jecLevelsForMET = []
 print "1. options.RunPeriod ", options.RunPeriod
 if options.RunPeriod=="" : options.RunPeriod=options.inputFiles[0]
 
-if  config["RUNONMC"] :
+if  isMC :
   JECprefix = ""
   if ("Fall17" in options.RunPeriod):
     JECprefix = "Fall17_17Nov2017_V32"
@@ -404,7 +406,7 @@ process.GlobalTag = GlobalTag(process.GlobalTag, GT)
 
 
 if config["CORRMETONTHEFLY"]:  
-   if config["RUNONMC"]:
+   if isMC:
      jecLevelsForMET = [				       
      	 'JEC/%s_MC_L1FastJet_AK4PFchs.txt'%(JECprefix),
      	 'JEC/%s_MC_L2Relative_AK4PFchs.txt'%(JECprefix),
@@ -422,7 +424,7 @@ if config["CORRMETONTHEFLY"]:
                                                                        
 ################## Ntuplizer ###################
 process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
-    runOnMC	      = cms.bool(config["RUNONMC"]),
+    sample	      = cms.string(config["SAMPLE"]),
     useDNN	      = cms.bool(config["USEDNN"]),
     doGenParticles    = cms.bool(config["DOGENPARTICLES"]),
     doGenEvent	      = cms.bool(config["DOGENEVENT"]),
@@ -578,7 +580,7 @@ process.p = cms.Path()
 
 process.p += process.ecalBadCalibReducedMINIAODFilter
 
-if config["RUNONMC"]:
+if isMC:
   process.load("PhysicsTools.JetMCAlgos.TauGenJets_cfi")
   process.tauGenJets.GenParticles = cms.InputTag('prunedGenParticles')
   process.p += process.tauGenJets

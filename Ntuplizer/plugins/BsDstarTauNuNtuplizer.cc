@@ -40,7 +40,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , c_dnn(runValues["dnncut"])
     , fTauCharge(runValues["tauCharge"])
     , displayMCstats(true)
-    , isMC(runFlags["runOnMC"])
+    , sample(runStrings["sample"])
+    , isMC(runFlags["runOnMC"]) // Is set in Ntuplizer constructor according to sample
     , useDNN_(runFlags["useDNN"])
     , tauonly(runFlags["useGenDstar"])
     , wrongSign(runFlags["wrongSign"])
@@ -3465,7 +3466,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         if (verbosity >= verbosityLevel::debug) std::cout << "Before GenMatching. " << std::endl; 
         //doGenMatching(event); 
-        alternativeGenUnpacking(event, "BkgDstarDs"); 
+        alternativeGenUnpacking(event, sample); 
         if (verbosity >= verbosityLevel::debug) std::cout << "After GenMatching. " << std::endl; 
 
         genMatchTracks(packedpfcandidates_); 

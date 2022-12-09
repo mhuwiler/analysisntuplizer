@@ -5,7 +5,8 @@ config = dict()
 #--------- general ----------#
 
 #--------- Set Just one to true ----------#
-config["RUNONMC"] = False
+config["SAMPLE"] = "data"
+isMC = (config["SAMPLE"] == "data")
 #-----------------------------------------#
 
 #--------- For D0 and Dstar ----------#
@@ -32,9 +33,9 @@ config["USENOHF"] = False
 
 
 #--------- basic sequences ----------#
-config["DOGENPARTICLES"] = (True and config["RUNONMC"])
-config["DOGENEVENT"] = (True and config["RUNONMC"])
-config["DOPILEUP"] = (True and config["RUNONMC"])
+config["DOGENPARTICLES"] = (True and isMC) # TODO: Why true and ?
+config["DOGENEVENT"] = (True and isMC)
+config["DOPILEUP"] = (True and isMC)
 config["DOVERTICES"] = True
 config["DOMISSINGET"] = True
 config["DOCUTFLOW"] = True
@@ -48,7 +49,7 @@ config["DOBSTAUTAUFH_mr"] = False # mass regression
 config["DOBSDSTARTAUNU"] = True
 config["ISTRUTH"] = False
 
-config["DOGENHIST"] = (True and config["RUNONMC"]);
+config["DOGENHIST"] = (True and isMC);
 
 
 config["DNNFILE"] = "data/DNN/RDFirst/DUMMY" #"data/DNN/BcJPsi/DUMMY"

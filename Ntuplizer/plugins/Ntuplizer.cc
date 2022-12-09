@@ -69,7 +69,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   TTree* tree = fs->make<TTree>( "tree", "tree" );
  
   //std::map< std::string, bool > runFlags;
-  runFlags["runOnMC"] = iConfig.getParameter<bool>("runOnMC");
+  runStrings["sample"] = iConfig.getParameter<std::string>("sample");
   runFlags["useDNN"] = iConfig.getParameter<bool>("useDNN");
   runFlags["doGenParticles"] = iConfig.getParameter<bool>("doGenParticles");
   runFlags["doGenEvent"] = iConfig.getParameter<bool>("doGenEvent");
@@ -97,6 +97,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   runValues["verbosity"] = iConfig.getParameter<unsigned int>("verbosity"); 
 
   runStrings["dnnfile"] = iConfig.getParameter<std::string>("dnnfile");  
+  runFlags["runOnMC"] = (runStrings["sample"] != "data"); 
 
   effs = fs->make<TTree>("EffCalc", "EffCalc"); 
 
