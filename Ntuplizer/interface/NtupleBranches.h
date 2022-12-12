@@ -1122,7 +1122,7 @@ public:
   float tau_fls3d;
   float tau_alpha;
   float tau_vprob;
-  bool tau_isRight;
+  int tau_isRight;
   int  tau_matched_ppdgId;
   float tau_matched_gentaupt;
   float tau_sumofdnn; 
