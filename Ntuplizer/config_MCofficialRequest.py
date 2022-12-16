@@ -56,7 +56,12 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
+supportedSamples = ["Sig", "BkgDstarDs", "BkgDstarDsstar", "BkgDstar3pi"]
 config["SAMPLE"] = options.sample # Get from registry
+genmatching = config["SAMPLE"]
+print options.sample
+if (config["SAMPLE"] not in supportedSamples): # Hack to process samples without dedicated genmatching
+  genmatching = "data"
 config["USEDNN"] = False
 config["useGenDstar"] = False
 config["wrongSign"] = False
@@ -98,6 +103,7 @@ import Catalogue
 
 sample = Catalogue.samples[config["SAMPLE"]]
 files = sample.FILES #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
+print files
 
 if (len(options.filelist)!=0): 
   options.inputFiles = options.filelist
@@ -363,7 +369,7 @@ if config["CORRMETONTHEFLY"]:
                                                                        
 ################## Ntuplizer ###################
 process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
-    sample	      = cms.string(config["SAMPLE"]),
+    sample	      = cms.string(genmatching),
     useDNN	      = cms.bool(config["USEDNN"]),
     doGenParticles    = cms.bool(config["DOGENPARTICLES"]),
     doGenEvent	      = cms.bool(config["DOGENEVENT"]),
