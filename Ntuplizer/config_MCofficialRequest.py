@@ -56,12 +56,7 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
-supportedSamples = ["Sig", "BkgDstarDs", "BkgDstarDsstar", "BkgDstar3pi"]
 config["SAMPLE"] = options.sample # Get from registry
-genmatching = config["SAMPLE"]
-print options.sample
-if (config["SAMPLE"] not in supportedSamples): # Hack to process samples without dedicated genmatching
-  genmatching = "data"
 config["USEDNN"] = False
 config["useGenDstar"] = False
 config["wrongSign"] = False
@@ -369,7 +364,7 @@ if config["CORRMETONTHEFLY"]:
                                                                        
 ################## Ntuplizer ###################
 process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
-    sample	      = cms.string(genmatching),
+    sample	      = cms.string(Catalogue.samples[config["SAMPLE"]].genmatchscheme),
     useDNN	      = cms.bool(config["USEDNN"]),
     doGenParticles    = cms.bool(config["DOGENPARTICLES"]),
     doGenEvent	      = cms.bool(config["DOGENEVENT"]),

@@ -3,7 +3,7 @@
 
 
 class Sample: 
-	def __init__(self, fileCollection, splitting): 
+	def __init__(self, fileCollection, splitting, genmatchscheme): 
 		if (isinstance(fileCollection, list)): 
 			self.FILES = fileCollection
 		elif (isinstance(fileCollection, Sample)): 
@@ -11,6 +11,7 @@ class Sample:
 		else: 
 			print "ERROR: Constructor requires either another Sample or a list of files."
 		self.splitting = splitting
+		self.genmatchscheme = genmatchscheme
 		
 	def __add__(self, other): 
 		if (isinstance(other, Sample)): 
@@ -111,12 +112,12 @@ BackgroundDstar3piNonres = Dstar3pi1.FILES
 
 
 samples = {
-	"Sig": Sample(SignalOfficialProd50M, 15),  
-	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 50), 
-	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50), 
-	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50), 
-	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 50), 
-	"data": Sample(rps1.FILES, 5),  
+	"Sig": Sample(SignalOfficialProd50M, 15, "Sig"),  
+	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 50, "BkgDstarDs"), 
+	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50, "BkgDstarDsstar"), 
+	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "BkgDstar3pi"), 
+	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 50, "BkgDstarDs"), 
+	"data": Sample(rps1.FILES, 5, "data"),  
 }
 
 
