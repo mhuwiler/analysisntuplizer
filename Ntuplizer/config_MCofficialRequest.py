@@ -22,6 +22,7 @@ from FWCore.ParameterSet.VarParsing import VarParsing
 options = VarParsing ('analysis')
 
 options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
+options.register('sample', default="Sig", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register( 'RunPeriod',
@@ -37,7 +38,7 @@ options.register( 'runUpToEarlyF',
                   "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
 options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
-options.register('sample', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
+options.register('filelist', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
 
 
 if __name__ == "__main__": # Do this only if it is the main file (to prevent interference with options of caller)
@@ -55,12 +56,12 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
-config["SAMPLE"] = "BkgDstarDs" # Get from registry
+config["SAMPLE"] = options.sample # Get from registry
 config["USEDNN"] = False
 config["useGenDstar"] = False
 config["wrongSign"] = False
 
-isMC = (config["SAMPLE"] != "data")
+isMC = (not ("data" in config["SAMPLE"]))
 
 # change from its original value
 #config["DZCUT"] = 0.25
@@ -95,10 +96,11 @@ import ProductionDstarDsFirstSample
 import Catalogue
 #import BsTauTauMCfiles
 
-files = Catalogue.BackgroundDstarDsIncl #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
+sample = Catalogue.samples[config["SAMPLE"]]
+files = sample.FILES #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
 
-if (len(options.sample)!=0): 
-  options.inputFiles = options.sample
+if (len(options.filelist)!=0): 
+  options.inputFiles = options.filelist
 
 else: 
   if not ((options.min == -999) or (options.max == -999)): 

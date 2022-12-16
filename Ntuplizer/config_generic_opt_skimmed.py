@@ -55,7 +55,7 @@ config["USEDNN"] = False
 #config["DNNCUT"] = 0.2
 config["SAMPLE"] = "data"
 
-isMC = (config["SAMPLE"] != "data")
+isMC = (not ("data" in config["SAMPLE"]))
 
 config["wrongSign"] = False
 config["TAU_CHARGE"] = 1

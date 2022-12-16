@@ -3,13 +3,14 @@
 
 
 class Sample: 
-	def __init__(self, fileCollection): 
+	def __init__(self, fileCollection, splitting): 
 		if (isinstance(fileCollection, list)): 
 			self.FILES = fileCollection
 		elif (isinstance(fileCollection, Sample)): 
 			self.FILES = fileCollection.FILES
 		else: 
 			print "ERROR: Constructor requires either another Sample or a list of files."
+		self.splitting = splitting
 		
 	def __add__(self, other): 
 		if (isinstance(other, Sample)): 
@@ -101,5 +102,14 @@ BackgroundDstarDsstarIncl = DstarDsstar1.FILES + DstarDsstar2.FILES
 import MCprod.PrivateProdDstar3piNonresMH1 as Dstar3pi1
 
 BackgroundDstar3piNonres = Dstar3pi1.FILES
+
+
+samples = {
+	"Sig": Sample(SignalOfficialProd50M, 15),  
+	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 50), 
+	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50), 
+	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50), 
+	"data": Sample(rps1.FILES, 5),  
+}
 
 

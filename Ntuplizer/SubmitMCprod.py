@@ -12,7 +12,7 @@ import FirstProductionB0
 import math
 import SecondProductionB0
 import FirstProductionB0bar
-from config_MCofficialRequest import files as filecollection
+import Catalogue
 
 
 def stripLine(line, pattern): 
@@ -53,21 +53,22 @@ if __name__ == "__main__":
 	#parser.add_argument('filename', action="store", type=str, help="Which time list you want to analyse")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
-	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
-	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
+	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
+	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
 
 	options = parser.parse_args()
 
-	numjobs = 50
+	assert(not (("data" in options.sample) and (options.match))), "Error: genmatching is not available for data: {}".format(options.sample)
 
 	prodname = options.name #"TauCutflowNoCuts"
 
-	allfiles = filecollection #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
+	thisSample = Catalogue.samples[options.sample] # Get the sample from the catalogue 
+	allfiles = thisSample.FILES #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
 
-	chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
+	#chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
 
-	chunksize = 50 #15
+	chunksize = thisSample.splitting #50 #15
 
 	print chunksize
 
@@ -77,8 +78,8 @@ if __name__ == "__main__":
 		minnumber = currentmax
 		currentmax = minnumber+chunksize
 
-		print "Submitting preselection jobs for files between {} and {}, with production name '{}'.".format(minnumber, currentmax-1, prodname)
-		os.system("sbatch submitMCprod.sh {} {} {}".format(minnumber, currentmax-1, prodname))
+		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, prodname)
+		os.system("sbatch submitMCprod.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
 
 	if (options.debug): HoldUntilKeyPress()
 
