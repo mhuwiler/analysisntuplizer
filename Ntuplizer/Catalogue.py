@@ -91,6 +91,12 @@ import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
 BackgroundDstarDsIncl = DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
 
 
+# DstarDsEtaPi
+import MCprod.BkgDstarDsEtaRhoMH1 as BkgDstarDsEtaRhoMH1
+
+BackgroundDstarDsEtaRho = BkgDstarDsEtaRhoMH1.FILES
+
+
 # DstarDsstarIncl
 import MCprod.PrivateProdDstarDsstarInclMH1 as DstarDsstar1
 import MCprod.PrivateProdDstarDsstarInclBJK1 as DstarDsstar2
@@ -109,6 +115,7 @@ samples = {
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 50), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50), 
+	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 50), 
 	"data": Sample(rps1.FILES, 5),  
 }
 
