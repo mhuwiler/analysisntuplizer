@@ -8,10 +8,7 @@ import parse
 from argparse import ArgumentParser
 import ROOT
 import numpy as np
-import FirstProductionB0
 import math
-import SecondProductionB0
-import FirstProductionB0bar
 import Catalogue
 
 
@@ -50,7 +47,6 @@ def HoldUntilKeyPress(otherThanEnter=False):
 if __name__ == "__main__":
 
 	parser = ArgumentParser(description="CheckFiles")
-	#parser.add_argument('filename', action="store", type=str, help="Which time list you want to analyse")
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
 	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
@@ -79,7 +75,7 @@ if __name__ == "__main__":
 		currentmax = minnumber+chunksize
 
 		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, prodname)
-		os.system("sbatch submitMCprod.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
+		os.system("sbatch submitMCprod.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match)) # TODO: implement matching option downstream
 
 	if (options.debug): HoldUntilKeyPress()
 

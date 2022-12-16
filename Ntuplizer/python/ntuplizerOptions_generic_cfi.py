@@ -6,13 +6,14 @@ config = dict()
 
 #--------- Set Just one to true ----------#
 config["SAMPLE"] = "data"
-isMC = (config["SAMPLE"] == "data")
+isMC = (not ("data" in config["SAMPLE"]))
 #-----------------------------------------#
 
 #--------- For D0 and Dstar ----------#
 config["DZCUT"] = 0.12 # this is fixed !!
 config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1
+config["useGenDstar"] = False
 #--------- For taus ----------#
 config["USEDNN"] = False # Deprecated
 config["DNNCUT"] = 0. #0.1443 #TODO: optimize # Deprecated 
@@ -20,16 +21,14 @@ config["FSIGCUTTAU"] = 1
 config["VPROBCUTTAU"] = 0.05
 config["TAU_CHARGE"] = 1
 #--------- General ----------#
-config["wrongSign"] = False
 config["verbosity"] = 1
+config["wrongSign"] = False
 
 
-config["USEJSON"] = False #not (config["RUNONMC"])
-#config["USEJSON"] = False
-#config["JSONFILE"] = "JSON/Cert_294927-306462_13TeV_PromptReco_Collisions17_JSON.txt" #data 2017
-#config["JSONFILE"] = "JSON/Cert_271036-284044_13TeV_PromptReco_Collisions16_JSON.txt" # data 2016
+config["USEJSON"] = True #not (config["RUNONMC"])
 config["JSONFILE"] = "JSON/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt" # data 2018 # TODO: update
-config["USENOHF"] = False
+# JSON/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON_MuonPhys.txt
+config["USENOHF"] = False # TODO: drop
 
 
 #--------- basic sequences ----------#
