@@ -4043,11 +4043,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3)); 
 
 
+        bool oppositeCharge = false; 
 		if(pf1->charge()*pf2->charge() == -1)
 		{
 			//	std::cout << "this is 1" << std::endl;
 			TLorentzVector tlv_rho = tlv_pion1 + tlv_pion2;
 			rhomass.push_back(tlv_rho.M());
+			oppositeCharge = true; 
 		}
 
 		if(pf1->charge()*pf3->charge() == -1)
@@ -4055,6 +4057,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 			//	std::cout << "this is 2" << std::endl;
 			TLorentzVector tlv_rho = tlv_pion1 + tlv_pion3;
 			rhomass.push_back(tlv_rho.M());
+			oppositeCharge = true; 
 		}
 
 		if(pf2->charge()*pf3->charge() == -1)
@@ -4062,7 +4065,29 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 			//	std::cout << "this is 3" << std::endl;
 			TLorentzVector tlv_rho = tlv_pion2 + tlv_pion3;
 			rhomass.push_back(tlv_rho.M());
+			oppositeCharge = true; 
 		}
+
+		if (!oppositeCharge) // All charges are the same, tau WS sample
+		{
+			std::vector<double> localRhoMasses; 
+			localRhoMasses.reserve(3);
+			localRhoMasses.push_back((tlv_pion1 + tlv_pion2).M());
+			localRhoMasses.push_back((tlv_pion2 + tlv_pion3).M());
+			localRhoMasses.push_back((tlv_pion1 + tlv_pion3).M());
+			std::sort(localRhoMasses.begin(), localRhoMasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
+			for (auto element : localRhoMasses) 
+			{
+				std::cout << element << std::endl; 
+			}
+			localRhoMasses.erase(localRhoMasses.end()-1); 
+			std::cout << localRhoMasses.size() << std::endl; 
+			//std::transform(localRhoMasses.begin(), localRhoMasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
+			for (auto element : localRhoMasses)
+			{
+				rhomass.push_back(static_cast<double>(element)); 
+			}
+		} // TODO: do a similar treatement for opposite sign
 
 		//      std::cout << "rho masses size = " << rhomass.size() << " "  << rhomass.at(0) << " " << rhomass.at(1) << std::endl;
 
@@ -4270,12 +4295,14 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0), pf1, pf2, pf3)); 
 
 
+    bool oppositeCharge = false; 
     // TODO: change logic to sort by largest
     if(pf1->charge()*pf2->charge() == -1)
     {
         //  std::cout << "this is 1" << std::endl;
         TLorentzVector tlv_rho = tlv_pion1 + tlv_pion2;
         rhomass.push_back(tlv_rho.M());
+        oppositeCharge = true; 
     }
 
     if(pf1->charge()*pf3->charge() == -1)
@@ -4283,6 +4310,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //  std::cout << "this is 2" << std::endl;
         TLorentzVector tlv_rho = tlv_pion1 + tlv_pion3;
         rhomass.push_back(tlv_rho.M());
+        oppositeCharge = true;
     }
 
     if(pf2->charge()*pf3->charge() == -1)
@@ -4290,7 +4318,28 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //  std::cout << "this is 3" << std::endl;
         TLorentzVector tlv_rho = tlv_pion2 + tlv_pion3;
         rhomass.push_back(tlv_rho.M());
+        oppositeCharge = true;
     }
+    if (!oppositeCharge) // All charges are the same, tau WS sample
+	{
+		std::vector<double> localRhoMasses; 
+		localRhoMasses.reserve(3);
+		localRhoMasses.push_back((tlv_pion1 + tlv_pion2).M());
+		localRhoMasses.push_back((tlv_pion2 + tlv_pion3).M());
+		localRhoMasses.push_back((tlv_pion1 + tlv_pion3).M());
+		std::sort(localRhoMasses.begin(), localRhoMasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
+		for (auto element : localRhoMasses) 
+		{
+			std::cout << element << std::endl; 
+		}
+		localRhoMasses.erase(localRhoMasses.end()-1); 
+		std::cout << localRhoMasses.size() << std::endl; 
+		//std::transform(localRhoMasses.begin(), localRhoMasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
+		for (auto element : localRhoMasses)
+		{
+			rhomass.push_back(static_cast<double>(element)); 
+		}
+	} // TODO: do a similar treatement for opposite sign
 
     //      std::cout << "rho masses size = " << rhomass.size() << " "  << rhomass.at(0) << " " << rhomass.at(1) << std::endl;
 
