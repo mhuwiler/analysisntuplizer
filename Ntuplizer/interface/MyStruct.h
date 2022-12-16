@@ -280,6 +280,26 @@ struct taucand{
   }
 };
 
+class MatchCheck 
+{
+public: 
+
+  bool Dstar() { return (D0() && pis); }; 
+  bool D0() { return (K && pi); }; 
+  bool tau() { return (pi1 && pi2 && pi3); }; 
+  bool all() { return (Dstar() && tau()); }; 
+
+  bool K = false; 
+  bool pi = false; 
+  //bool D0 = false; 
+  bool pis = false; 
+  //bool Dstar = false; 
+  bool pi1 = false; 
+  bool pi2 = false; 
+  bool pi3 = false; 
+  
+}; 
+
 
 
 struct taucandsimple{

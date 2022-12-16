@@ -1086,7 +1086,7 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandida
 }
 
 
-bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3) 
+bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3, MatchCheck& matched) 
 {
     bool allmatched = false; 
 
@@ -1143,6 +1143,14 @@ bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, c
     if (not tauMatched) nBranches_->genMatchDetails->Increment("tau false match"); 
 
     allmatched = (DStarMatched && tauMatched); 
+
+    // Update matching info
+    matched.pi = isGenMatch(piVec, getGenKinematics(genPi.at(0))); 
+    matched.K = isGenMatch(KVec, getGenKinematics(genK.at(0))); 
+    matched.pis = isGenMatch(pisVec, getGenKinematics(genPis.at(0))); 
+    matched.pi1 = match1; 
+    matched.pi2 = match2; 
+    matched.pi3 = match3; 
 
     return allmatched;     
 }
@@ -4039,8 +4047,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		Int_t charge_pion2 = pf2->charge(); 
 		Int_t charge_pion3 = pf3->charge(); 
 
+        MatchCheck genMatchStatus; 
 
-        if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3)); 
+        if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3, genMatchStatus)); 
 
 
         bool oppositeCharge = false; 
@@ -4291,8 +4300,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     Int_t charge_pion2 = pf2->charge(); 
     Int_t charge_pion3 = pf3->charge(); 
 
+    MatchCheck genMatchStatus; 
 
-    if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0), pf1, pf2, pf3)); 
+    if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0), pf1, pf2, pf3, genMatchStatus)); 
 
 
     bool oppositeCharge = false; 
