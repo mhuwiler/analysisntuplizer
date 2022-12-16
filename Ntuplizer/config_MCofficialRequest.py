@@ -56,7 +56,10 @@ process.TFileService = cms.Service("TFileService",
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 
+supportedSamples = ["Sig", "BkgDstarDs", "BkgDstarDsstar", "BkgDstar3pi"]
 config["SAMPLE"] = options.sample # Get from registry
+if (config["SAMPLE"] not in supportedSamples): # Hack to process samples without dedicated genmatching
+  config["SAMPLE"] = "data"
 config["USEDNN"] = False
 config["useGenDstar"] = False
 config["wrongSign"] = False
