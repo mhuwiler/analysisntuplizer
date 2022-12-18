@@ -63,6 +63,18 @@ import MCprod.ProdOfficialMC50M as official50M
 
 SignalOfficialProd50M = official50M.FILES
 
+import MCprod.SignalOfficialMCTopUp as officialTopUp100M
+
+SignalOfficialProd100M = officialTopUp100M.FILES # This is the top up of 100M without neutrino eta restriction
+
+# What we actually want to do is use half of it together with the first prod (eta rerstricted) for training and half of it for validation 
+import MCprod.SignalOfficialMCTopUp_part1 as officialTopUppart1
+import MCprod.SignalOfficialMCTopUp_part2 as officialTopUppart2
+
+SignalOfficialProdTrain = official50M.FILES + officialTopUppart1.FILES
+SignalOfficialProdSample = officialTopUppart2.FILES
+
+
 # Restricted phase space for NN training 
 import MCprod.PrivateProdTightAL1 as rps1
 import MCprod.PrivateProdTightAL2 as rps2
@@ -112,7 +124,8 @@ BackgroundDstar3piNonres = Dstar3pi1.FILES
 
 
 samples = {
-	"Sig": Sample(SignalOfficialProd50M, 15, "Sig"),  
+	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),  
+	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 50, "BkgDstarDs"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50, "BkgDstarDsstar"), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "BkgDstar3pi"), 
