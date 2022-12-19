@@ -228,6 +228,23 @@ class helper{
 };
 
 
+class Checkpoint 
+{
+  public: 
+  Checkpoint() 
+  {
+    //std::call_once(firstInitFlag, firstInitFunc);
+    count++; 
+    std::cout << "Checpoint " << count << std::endl; 
+  }; 
+
+  inline static int count = 0; 
+
+  inline static void reset() { count = 0; }; 
+
+}; 
+
+
 
 
 
