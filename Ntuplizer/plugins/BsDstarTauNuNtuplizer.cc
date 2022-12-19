@@ -3520,9 +3520,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
             assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
         }
         else return false; 
+
+        GenVertexB = genB0.at(0)->vertex(); 
     }
 
-    GenVertexB = genB0.at(0)->vertex(); 
     
 
     // Looping over all vertices and finding the colosest in z 
