@@ -71,10 +71,6 @@ if __name__ == "__main__":
 	parser = ArgumentParser(description="CheckFiles")
 	parser.add_argument('--file', action="store", type=str, default="flatTuple.root", help="Which time list you want to analyse")
 	parser.add_argument("--tree", dest="tree", action="store", default="ntuplizer/tree", help="Turn on debug output")
-	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
-	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
-	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
-	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
 
 	options = parser.parse_args()
 
