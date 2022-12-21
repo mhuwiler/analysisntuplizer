@@ -4269,14 +4269,14 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     // Getting the tau candidate
     taucand pickedCand = cands.at(0); 
-    if (isMC) 
-    {
-        // We take the genmatched one //TODO: decide if we really want this behaviour
-        for (unsigned int i=0; i<cands.size(); i++)
-        {
-            if (cands.at(i).cand_tau_isRight) pickedCand = cands.at(i); //Add the genmatched one
-        }
-    }
+    //if (isMC) 
+    //{
+    //    // We take the genmatched one //TODO: decide if we really want this behaviour
+    //    for (unsigned int i=0; i<cands.size(); i++)
+    //    {
+    //        if (cands.at(i).cand_tau_isRight) pickedCand = cands.at(i); //Add the genmatched one
+    //    }
+    //}
     /*else 
     {
         pickedCand = cands.at(0); 
