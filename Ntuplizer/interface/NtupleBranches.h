@@ -1079,6 +1079,9 @@ public:
   std::vector<float> BsDstarTauNu_tau_pi1_dnn; 
   std::vector<float> BsDstarTauNu_tau_pi2_dnn; 
   std::vector<float> BsDstarTauNu_tau_pi3_dnn; 
+  std::vector<float> v_tau_match1; 
+  std::vector<float> v_tau_match2; 
+  std::vector<float> v_tau_match3; 
   std::vector<float> v_tau_vtx4trkChi2; 
   std::vector<float> v_tau_vtx4trkProb; 
   std::vector<float> v_tau_vtx4trkChi2Ndof; 

@@ -1067,6 +1067,9 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("tau_pi1_dnn", &tau_pi1_dnn, "tau_pi1_dnn/F"); 
     tree_->Branch("tau_pi2_dnn", &tau_pi2_dnn, "tau_pi2_dnn/F"); 
     tree_->Branch("tau_pi3_dnn", &tau_pi3_dnn, "tau_pi3_dnn/F"); 
+    tree_->Branch("v_tau_match1", &v_tau_match1); 
+    tree_->Branch("v_tau_match2", &v_tau_match2); 
+    tree_->Branch("v_tau_match3", &v_tau_match3); 
     tree_->Branch("v_tau_vtx4trkChi2", &v_tau_vtx4trkChi2); 
     tree_->Branch("v_tau_vtx4trkProb", &v_tau_vtx4trkProb); 
     tree_->Branch("v_tau_vtx4trkChi2Ndof", &v_tau_vtx4trkChi2Ndof); 
@@ -2201,6 +2204,9 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_tau_pi1_dnn.clear(); 
   BsDstarTauNu_tau_pi2_dnn.clear(); 
   BsDstarTauNu_tau_pi3_dnn.clear(); 
+  v_tau_match1.clear(); 
+  v_tau_match2.clear(); 
+  v_tau_match3.clear(); 
   v_tau_vtx4trkChi2.clear();
   v_tau_vtx4trkProb.clear(); 
   v_tau_vtx4trkChi2Ndof.clear();

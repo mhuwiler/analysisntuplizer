@@ -4123,6 +4123,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 		nBranches_->BsDstarTauNu_tau_alpha.push_back(cands[ic].cand_tau_alpha);
 		nBranches_->BsDstarTauNu_tau_vprob.push_back(cands[ic].cand_tau_vprob);
 		nBranches_->BsDstarTauNu_tau_isRight.push_back(cands[ic].cand_tau_isRight);
+        nBranches_->v_tau_match1.push_back(cands[ic].cand_tau_isRight1); 
+        nBranches_->v_tau_match2.push_back(cands[ic].cand_tau_isRight2); 
+        nBranches_->v_tau_match3.push_back(cands[ic].cand_tau_isRight3); 
 		nBranches_->BsDstarTauNu_tau_matched_ppdgId.push_back(cands[ic].cand_tau_matched_ppdgId);
 		nBranches_->BsDstarTauNu_tau_matched_gentaupt.push_back(cands[ic].cand_tau_matched_gentaupt);
 		nBranches_->BsDstarTauNu_tau_sumofdnn.push_back(cands[ic].cand_tau_sumofdnn);
