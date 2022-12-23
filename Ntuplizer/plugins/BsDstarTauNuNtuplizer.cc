@@ -1283,9 +1283,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track 2 to pion (pt, eta, phi): " << pf2.pt() << ", " << pf2.eta() << ", " << pf2.phi() << std::endl; 
                     twoIsPi = true; 
                 }
-                if (!(twoIsK || twoIsPi)) continue;     
+                //if (!(twoIsK || twoIsPi)) continue;     
 
-                assert(!(twoIsK && twoIsPi)); 
+                //assert(!(twoIsK && twoIsPi)); 
 
                 if (verbosity >= verbosityLevel::debug) std::cout << "cand1: " << cand1.DeltaR(genKP4) << ", " << (cand1.Pt()/genKP4.Pt()) << ", " << cand1.Pt()/genKP4.Pt() << ", " << cand1.DeltaR(genPiP4) << ", " << cand1.Pt()/genPiP4.Pt() << ", " << cand1.Pt()/genPiP4.Pt() << std::endl; 
                 if (verbosity >= verbosityLevel::debug) std::cout << "cand2: " << cand2.DeltaR(genPiP4) << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.Pt()/genPiP4.Pt() << ", " << cand2.DeltaR(genKP4) << ", " << cand2.Pt()/genKP4.Pt() << ", " << cand2.Pt()/genKP4.Pt() << std::endl;     
@@ -1328,7 +1328,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             for(int kp=0; kp<2; kp++)
             {
                 D0Candidate D0cand;
-                bool genmatched = false; 
 
                 TLorentzVector tlv_kaon;
                 TLorentzVector tlv_pion;
@@ -1360,10 +1359,6 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) //if (((kp == 0) && oneIsK && twoIsPi) || ((kp == 1) && twoIsK && oneIsPi)) // The daughters were genmatched
                 {
                     if (verbosity >= verbosityLevel::debug) std::cout << "D0 mass: " << D0_mass << std::endl; 
-                }
-                else 
-                {
-                    if(isMC) continue; //TODO: remove 
                 }
 
                 countGenmatched = true; 
@@ -1493,9 +1488,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
                     D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
+                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) D0cand.genmatched = true; 
 
-                    if (genmatched) // Filling the vector of matched gen particles 
+                    if (D0cand.genmatched) // Filling the vector of matched gen particles 
                     {
                         genVectorsMatched.insert(std::make_pair("K", genKP4)); 
                         genVectorsMatched.insert(std::make_pair("pi", genPiP4)); 
@@ -1503,8 +1498,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
 
                     if (isMC) {
-                        matchtable.push_back(std::pair<double, bool>(D0cand.pt, genmatched)); 
-                        D0cand.genmatched = genmatched; 
+                        matchtable.push_back(std::pair<double, bool>(D0cand.pt, D0cand.genmatched)); 
+                        //D0cand.genmatched = genmatched; 
                     }
 
                     //if (genmatched or !isMC) myCands.push_back(D0cand); 
@@ -1655,14 +1650,14 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             TLorentzVector cand; 
             cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_pion);
-            if (isMC) 
-            {
-                if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue;    
+            //if (isMC) 
+            //{
+            //    if (!(validGenP4 && (cand.DeltaR(genPisP4) < fGenMatchDrThres) && (cand.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genPisP4.Pt() > fGenMatchPtRmin))) continue;    
 
-                if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track (pt, eta, phi): " << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << std::endl;    
+            //    if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track (pt, eta, phi): " << pf->pt() << ", " << pf->eta() << ", " << pf->phi() << std::endl;    
 
-                countGenmatched = true; 
-            }
+            //    countGenmatched = true; 
+            //}
 
             // Dedicated track prefiltering for D0
             if(pf->pt() < 0.5) continue;  
@@ -1847,7 +1842,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
                     //myCand = Dstarcand; 
 
-            if (myCand.pt != -1.) cands.push_back(Dstarcand); // Fill all candidates
+            cands.push_back(Dstarcand); // Fill all candidates
         }
 
     }
@@ -1870,6 +1865,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
         {
             //cands.push_back(myCand); 
             genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
+            countGenmatched = true; 
         }
 	}
 
