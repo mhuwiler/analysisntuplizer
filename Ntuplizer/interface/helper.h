@@ -238,6 +238,11 @@ class Checkpoint
     std::cout << "Checpoint " << count << std::endl; 
   }; 
 
+  Checkpoint(const std::string message) 
+  {
+    std::cout << "Checpoint " << message << std::endl; 
+  }
+
   inline static int count = 0; 
 
   inline static void reset() { count = 0; }; 
