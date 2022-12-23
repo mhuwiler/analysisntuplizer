@@ -359,6 +359,8 @@ void Ntuplizer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup)
   
   nBranches_->reset();
 
+  Checkpoint::reset(); 
+
   edm::Handle<reco::VertexCollection> vertices;
   iEvent.getByToken(vtxToken_, vertices);
   if( vertices->empty() ) return; // skip the event if no PV found
