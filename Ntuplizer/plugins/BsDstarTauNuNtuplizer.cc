@@ -1824,7 +1824,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres) && (tlv_spion.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (tlv_spion.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
 
-            if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, genmatched)); 
+            if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, D0cand.genmatched && genmatched)); 
 
             //if(isMC) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
             //{
