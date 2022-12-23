@@ -124,13 +124,14 @@ BackgroundDstar3piNonres = Dstar3pi1.FILES
 
 
 samples = {
-	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),  
+	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 50, "BkgDstarDs"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50, "BkgDstarDsstar"), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "BkgDstar3pi"), 
 	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 50, "BkgDstarDs"), 
 	"data": Sample(rps1.FILES, 5, "data"),  
+	"SigOld": Sample(SignalOfficialProd50M, 15, "Sig"),  
 }
 
 
