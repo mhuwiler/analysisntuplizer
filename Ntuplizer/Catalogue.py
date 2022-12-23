@@ -126,6 +126,7 @@ BackgroundDstar3piNonres = Dstar3pi1.FILES
 samples = {
 	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
+	"SigPart": Sample(SignalOfficialProdSample, 5, "data"),
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 50, "BkgDstarDs"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50, "BkgDstarDsstar"), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "BkgDstar3pi"), 
