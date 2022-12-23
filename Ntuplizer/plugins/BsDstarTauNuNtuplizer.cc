@@ -1840,6 +1840,12 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
             Dstarcand.genmatched = (D0cand.genmatched && genmatched); 
 
+            if (Dstarcand.genmatched) 
+            {
+                genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
+                countGenmatched = true; 
+            }
+
                     //myCand = Dstarcand; 
 
             cands.push_back(Dstarcand); // Fill all candidates
@@ -1861,12 +1867,6 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
                 //nBranches_->GenMatchCutflow->Increment("pis gen matched"); 
             }
 	    }
-        if ((myCand.pt != -1.) && myCand.genmatched) 
-        {
-            //cands.push_back(myCand); 
-            genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
-            countGenmatched = true; 
-        }
 	}
 
     if (countGenmatched) 
@@ -4296,7 +4296,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     MatchCheck genMatchStatus; 
 
-    if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(0), pf1, pf2, pf3, genMatchStatus)); 
+    if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, pickedCand, pf1, pf2, pf3, genMatchStatus)); 
 
 
     bool oppositeCharge = false; 
@@ -4493,7 +4493,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->BsDstarTauNu_B_ptback.push_back(ptback);*/
 
 
-    if (isMC) 
+    if (Dstarcand.genmatched) 
     {
         for (unsigned int i=0; i<1; i++) // TODO: hack, as of now genmatched get overwritten by last if more than one 
         {
