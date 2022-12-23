@@ -1279,6 +1279,7 @@ public:
   std::vector<float> BsDstarTauNu_gen_pis_pt; 
   std::vector<float> BsDstarTauNu_gen_pis_eta; 
   std::vector<float> BsDstarTauNu_gen_pis_phi; 
+  std::vector<int> v_Dstar_match; 
 
   std::vector<float>                BsDstarTauNu_D0_pt      ;
   std::vector<float>                BsDstarTauNu_D0_eta     ;
@@ -1298,6 +1299,7 @@ public:
   std::vector<float>                BsDstarTauNu_D0_unfit_pt      ;
   std::vector<float>                BsDstarTauNu_D0_unfit_mass       ;
   std::vector<float>                BsDstarTauNu_D0_ptfrac       ;
+  std::vector<int> v_D0_match; 
 
   std::vector<float>                BsDstarTauNu_genPV_vx       ;
   std::vector<float>                BsDstarTauNu_genPV_vy       ;

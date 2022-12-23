@@ -1858,7 +1858,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
     //if (myCand.pt != -1.) nBranches_->GenMatchCutflow->Increment("Dstar reco"); 
 
-    if (isMC && (!tauonly)) 
+    if (isMC && (!tauonly)) // TODO: fix this 
     {
     	// Sort the table according to pT 
 	    sort(matchtable.rbegin(), matchtable.rend()); // works 
@@ -1872,14 +1872,12 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 	    }
         if ((myCand.pt != -1.) && myCand.genmatched) 
         {
-            cands.push_back(myCand); 
+            //cands.push_back(myCand); 
             genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
         }
 	}
-    else 
-    {
-        if (myCand.pt != -1.) cands.push_back(myCand); 
-    }
+    
+    if (myCand.pt != -1.) cands.push_back(myCand); // Just inserting the highest in pT 
 
     if (countGenmatched) 
     {
@@ -4598,6 +4596,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_D0_unfit_pt.push_back(Dstarcand.D0.vector.Pt());
 	nBranches_->BsDstarTauNu_D0_unfit_mass.push_back(Dstarcand.D0.vector.M());
 	nBranches_->BsDstarTauNu_D0_ptfrac.push_back(Dstarcand.D0.particle->currentState().globalMomentum().perp()/ptsum);
+    nBranches_->v_D0_match.push_back(Dstarcand.D0.genmatched); 
 
 	nBranches_->BsDstarTauNu_Ds_pt.push_back(Dstarcand.particle->currentState().globalMomentum().perp());
 	nBranches_->BsDstarTauNu_Ds_eta.push_back(Dstarcand.particle->currentState().globalMomentum().eta());
@@ -4617,6 +4616,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	nBranches_->BsDstarTauNu_Ds_unfit_pt.push_back(Dstarcand.vector.Pt());
 	nBranches_->BsDstarTauNu_Ds_unfit_mass.push_back(Dstarcand.vector.M());
 	nBranches_->BsDstarTauNu_Ds_ptfrac.push_back(Dstarcand.particle->currentState().globalMomentum().perp()/ptsum);
+    nBranches_->v_Dstar_match.push_back(Dstarcand.genmatched); 
 
     nBranches_->BsDstarTauNu_K_pt.push_back(Dstarcand.D0.Kaon->pt()); 
     nBranches_->BsDstarTauNu_K_eta.push_back(Dstarcand.D0.Kaon->eta()); 
