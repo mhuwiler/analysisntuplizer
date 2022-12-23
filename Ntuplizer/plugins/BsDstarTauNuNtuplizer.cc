@@ -1839,19 +1839,15 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             //    }
             //}
             //else 
-            {   // Select the one with highest pT 
-                if (myCand.pt < Dstarcand.pt) 
-                {
-                    Dstarcand.qsp = pf->charge(); 
-                    Dstarcand.D0 = D0cand;  
-                    Dstarcand.spidx = kkk; 
-                    Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
-                    Dstarcand.genmatched = (D0cand.genmatched && genmatched); 
+            Dstarcand.qsp = pf->charge(); 
+            Dstarcand.D0 = D0cand;  
+            Dstarcand.spidx = kkk; 
+            Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
+            Dstarcand.genmatched = (D0cand.genmatched && genmatched); 
 
-                    myCand = Dstarcand; 
-                }
+                    //myCand = Dstarcand; 
 
-            }
+            if (myCand.pt != -1.) cands.push_back(Dstarcand); // Fill all candidates
         }
 
     }
@@ -1876,8 +1872,6 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
         }
 	}
-    
-    if (myCand.pt != -1.) cands.push_back(myCand); // Just inserting the highest in pT 
 
     if (countGenmatched) 
     {
@@ -1895,6 +1889,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
         if (countVertex) nBranches_->GenMatchCutflow->Increment("Dstar vertex fit"); 
         if (countFlightsig) nBranches_->GenMatchCutflow->Increment("Dstar flight significance"); 
     }
+
+    sort(cands.begin(), cands.end(), std::greater<DstarCandidate>()); // Sorting the candidates according to pT 
 
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }

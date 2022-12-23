@@ -44,6 +44,11 @@ public:
 
   bool calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex, CutFlow* cutflow = nullptr); 
 
+  bool operator>(const Candidate& other) const 
+  { 
+      return particle->currentState().globalMomentum().perp() > other.particle->currentState().globalMomentum().perp();
+  };
+
 
   RefCountedKinematicParticle particle; // TODO: make them pointers to check existence 
   RefCountedKinematicVertex vertex; 
