@@ -8,7 +8,7 @@
 #curl --location --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/jobs/artifacts/majorRefactoring/download?job=26662974"
 
 for i in {0..20}; do # there are 3 jobs per pipeline so the numbers need to be multiplied by 3 
-	LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines" | jq ".[${i}].id") #jq ".[]| select(.status==\"success\").id" | head -n 1
+	LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines" | jq "[.[] | select(.status==\"success\")] | first | .id") #jq ".[]| select(.status==\"success\").id" | head -n 1
 	echo $LAST_PIPELINE_ID
 
 	JOB_ID=$(curl -s --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines/$LAST_PIPELINE_ID/jobs | jq '.[] | select(.name=="run_code") | .id')
