@@ -5,10 +5,31 @@
 # https://stackoverflow.com/questions/53837426/gitlab-how-can-i-programatically-download-the-artifacts-issued-at-end-of-ci-pip
 # https://stackoverflow.com/questions/71051029/download-the-latest-artifacts-of-failed-gitlab-pipeline
 
+LASTSUCCESSFUL=0
+
+while [ "$1" != "" ]; do # Looping over all arguments, see shift
+	if [[ $1 == "-s" ]]; then # We want the last successful pipeline 
+		LASTSUCCESSFUL=1
+	elif [[ $1 =~ "--min" ]]; then # If the argument contains 'config='
+		shift 
+		MINIMUM=$1 
+		echo $MINIMUM
+	else 
+		echo "WARNING: Unknown argument: $1"
+	fi
+
+	shift
+
+done
+
+
 #curl --location --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/jobs/artifacts/majorRefactoring/download?job=26662974"
 
 for i in {0..20}; do # there are 3 jobs per pipeline so the numbers need to be multiplied by 3 
-	LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines" | jq "[.[] | select(.status==\"success\")] | first | .id") #jq ".[]| select(.status==\"success\").id" | head -n 1
+	LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines" | jq ".[${i}].id") #jq ".[]| select(.status==\"success\").id" | head -n 1
+	if [ $LASTSUCCESSFUL -ne "0" ]; then
+		LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines" | jq "[.[] | select(.status==\"success\")] | first | .id") #jq ".[]| select(.status==\"success\").id" | head -n 1
+	fi
 	echo $LAST_PIPELINE_ID
 
 	JOB_ID=$(curl -s --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines/$LAST_PIPELINE_ID/jobs | jq '.[] | select(.name=="run_code") | .id')
