@@ -2226,13 +2226,15 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 {
     gps.clear(); 
 
+    std::vector<TauCandidate> taus; 
+
     const int mult = trackcandidates.size(); 
     const int mult3 = mult*mult*mult; 
     nBranches_->Taucutflow->Increment("Initial", mult3); 
 
     if (trackcandidates.size() < 3) 
     {
-    	if (verbosity >= verbosityLevel::warning) std::cerr << "WARNING: less than 3 tracks provided to reconstrucTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
+    	if (verbosity >= verbosityLevel::warning) std::cerr << "WARNING: less than 3 tracks provided to reconstructTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
     	return std::vector<taucand>(); 
     }
 
@@ -2321,7 +2323,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
         //////////////////////////
         // check decay mod. To do this, take matching with tau-genjet.
         //////////////////////////
-        if (genTau.size() > 0) 
+        if (genTau.size() > 0) // TODO: check if this still works 
         {
             Float_t min_gendr = 999;
             Int_t taugendm = -999;
@@ -2509,10 +2511,16 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
            //     const reco::Track pf3_track = pf3.pseudoTrack();
 
+                TauCandidate currentTau; 
 
-                Int_t tau_charge = pf1.charge() + pf2.charge() + pf3.charge();
+                currentTau.idx1 = iii; 
+                currentTau.idx2 = jjj; 
+                currentTau.idx3 = kkk; 
 
-                if (TMath::Abs(tau_charge)!=fTauCharge) continue; 
+                currentTau.q = pf1.charge() + pf2.charge() + pf3.charge();
+                float tau_charge = currentTau.q; // TODO: remove 
+
+                if (TMath::Abs(currentTau.q)!=fTauCharge) continue; 
 
                 nBranches_->Taucutflow->Increment("Tau charge"); 
 
@@ -2521,12 +2529,19 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 TLorentzVector tlv_pion2;
                 TLorentzVector tlv_pion3;
 
+                //nBranches_->o_tau.push_back(currentTau); 
+
                 tlv_pion1.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), pf1.mass());
                 tlv_pion2.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), pf2.mass());
                 tlv_pion3.SetPtEtaPhiM(pf3.pt(), pf3.eta(), pf3.phi(), pf3.mass());
 
                 TLorentzVector tlv_tau_pre = tlv_pion1 + tlv_pion2 + tlv_pion3;
-                if(tlv_tau_pre.Pt() < 2) continue;
+                if(tlv_tau_pre.Pt() < 2.) continue;
+
+
+                currentTau.prefit_pt = tlv_tau_pre.Pt(); 
+                currentTau.prefit_eta = tlv_tau_pre.Eta();
+                currentTau.prefit_phi = tlv_tau_pre.Phi(); 
 
                 nBranches_->Taucutflow->Increment("Tau pt"); 
 
@@ -2534,9 +2549,6 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 //  Float_t taumass = tlv_tau_pre.M();
                 //  if(!(taumass > 0.2 && taumass < 1.5)) continue;
-
-
-                /* reconstruct taus*/
 
                 std::vector<RefCountedKinematicParticle> tauParticles;
 
@@ -2573,16 +2585,21 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 nBranches_->Taucutflow->Increment("Vertex"); 
 
+                currentTau.pt = tau_part->currentState().globalMomentum().perp(); 
+                currentTau.eta = tau_part->currentState().globalMomentum().eta();
+                currentTau.phi = tau_part->currentState().globalMomentum().phi(); 
+                currentTau.m = tau_part->currentState().mass(); 
+
                 if (tau_part->currentState().mass() > 1.7) continue; 
 
                 nBranches_->Taucutflow->Increment("Mass cut"); 
 
                // 6.1.2020 commented out
                 auto tauVertex = tau_vertex->position(); 
-                double tauVprob = TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()); 
-                double tauVtxChi2 = tau_vertex->chiSquared(); 
-                double tauVtxChi2Ndof = tau_vertex->chiSquared()/tau_vertex->degreesOfFreedom(); 
-                if(tauVprob <= vprobThresTau) continue;
+                currentTau.vprob = TMath::Prob(tau_vertex->chiSquared(), tau_vertex->degreesOfFreedom()); 
+                currentTau.vChi2 = tau_vertex->chiSquared(); 
+                currentTau.vChi2Ndof = tau_vertex->chiSquared()/tau_vertex->degreesOfFreedom(); 
+                if(currentTau.vprob <= vprobThresTau) continue;
 
                 nBranches_->Taucutflow->Increment("Vertex prob"); 
 
@@ -2720,7 +2737,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     if(!vertex4tracks->vertexIsValid()) continue; 
                     double chi2 = vertex4tracks->chiSquared(); 
                     double newVprob = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
-                    if (newVprob > tauVprob) 
+                    if (newVprob > currentTau.vprob) 
                     {
                         vtx4trkChi2 = chi2; 
                         std::cout << "Chi2: " << chi2 << std::endl; 
@@ -2899,7 +2916,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) Taucand.fl3d,
                     (Float_t) Taucand.fls3d,
                     (Float_t) Taucand.alpha,
-                    (Float_t) tauVprob,
+                    (Float_t) currentTau.vprob,
                     (Float_t) tauVertex.x(),
                     (Float_t) tauVertex.y(),
                     (Float_t) tauVertex.z(),
@@ -2946,8 +2963,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) vtx4trkChi2, 
                     (Float_t) vtx4trkProb, 
                     (Float_t) vtx4trkChi2ndof, 
-                    (float_t) (vtx4trkChi2 - tauVtxChi2),
-                    (Float_t) (vtx4trkChi2ndof - tauVtxChi2Ndof),
+                    (float_t) (vtx4trkChi2 - currentTau.vChi2),
+                    (Float_t) (vtx4trkChi2ndof - currentTau.vChi2Ndof),
                 };
 
                //   std::cout << cands.size() << std::endl;

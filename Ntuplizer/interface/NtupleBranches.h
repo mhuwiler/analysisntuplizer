@@ -29,6 +29,8 @@
 #include "TMatrixD.h"
 #include "TMatrix.h"
 #include "../interface/CutFlowMonitor.h"
+//#include "CustomClasses/TauCandidate/interface/TauCandidate.h"
+#include "../interface/TauCandidate.h"
 
 #include "TTree.h"
 #include "TLorentzVector.h"
