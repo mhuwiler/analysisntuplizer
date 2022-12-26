@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Useful resources:
+
+# https://stackoverflow.com/questions/53837426/gitlab-how-can-i-programatically-download-the-artifacts-issued-at-end-of-ci-pip
+# https://stackoverflow.com/questions/71051029/download-the-latest-artifacts-of-failed-gitlab-pipeline
+
+#curl --location --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/jobs/artifacts/majorRefactoring/download?job=26662974"
+
+for i in {0..20}; do
+	LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines" | jq ".[${i}].id") #jq ".[]| select(.status==\"success\").id" | head -n 1
+	echo $LAST_PIPELINE_ID
+
+	JOB_ID=$(curl -s --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines/$LAST_PIPELINE_ID/jobs | jq '.[] | select(.name=="run_code") | .id')
+	echo $JOB_ID
+
+	curl -L -f --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/jobs/${JOB_ID}/artifacts" --output artifacts.zip
+
+	if [ $? -eq 0 ]; then
+		unzip artifacts.zip
+		ls -lhrt
+		return $?
+	else 
+		echo "Artifact not found, looking into previous job..."
+	fi
+
+done #26662974 
+
+#curl -L -f --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/jobs/artifacts/majorRefactoring/download?job=physics_test" #Working for latest if present? 
+
