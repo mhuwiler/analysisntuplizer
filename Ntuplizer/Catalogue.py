@@ -133,6 +133,7 @@ samples = {
 	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 50, "BkgDstarDs"), 
 	"data": Sample(rps1.FILES, 5, "data"),  
 	"SigOld": Sample(SignalOfficialProd50M, 15, "Sig"),  
+	"SigOldPart": Sample(SignalOfficialProd50M, 5, "data"),
 }
 
 
