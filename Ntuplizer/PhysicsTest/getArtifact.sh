@@ -33,8 +33,10 @@ echo $START
 
 for i in $(eval echo {$START..$STOP}); do # there are 3 jobs per pipeline so the numbers need to be multiplied by 3 
 	LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines?per_page=100" | jq ".[${i}].id") #jq ".[]| select(.status==\"success\").id" | head -n 1
+	COMMIT=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines?per_page=100" | jq -r ".[${i}].sha")
 	if [ $LASTSUCCESSFUL -ne "0" ]; then
-		LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines?per_page=100" | jq "[.[] | select(.status==\"success\")] | .[${i}] | .id") #jq ".[]| select(.status==\"success\").id" | head -n 1
+		LAST_PIPELINE_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines?per_page=100" | jq "[.[] | select(.status==\"success\")] | .[${i}] | .id") #jq "[.[] | select(.status==\"success\")] | first | .id"
+		COMMIT=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines?per_page=100" | jq -r "[.[] | select(.status==\"success\")] | .[${i}] | .sha")
 	fi
 	echo $LAST_PIPELINE_ID
 
@@ -45,8 +47,10 @@ for i in $(eval echo {$START..$STOP}); do # there are 3 jobs per pipeline so the
 
 	if [ $? -eq 0 ]; then
 		DATE=$(date +"%Y_%m_%d__%H_%M_%S")
+		NAME=flatTuple_${DATE}_${COMMIT}.root
+		echo $NAME
 		unzip artifacts.zip
-		mv CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/flatTuple.root flatTuple_$DATE.root
+		mv CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/flatTuple.root $NAME
 		rm -r CMSSW_11_1_0/
 		rm artifacts.zip
 		return $?
