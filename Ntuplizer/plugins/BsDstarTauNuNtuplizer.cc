@@ -2613,7 +2613,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
 
                 Candidate Taucand;
+                helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau);
                 Taucand = helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex);
+
+                assert(Taucand.pvip == currentTau.pvip); 
+                assert(Taucand.fl3d == currentTau.fl); 
+                assert(Taucand.lip == currentTau.lip); 
 
                //     if(Taucand.fls3d < 3) continue;
 
@@ -2909,13 +2914,13 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) tlv_tau_fit.Eta(),
                     (Float_t) tlv_tau_fit.Phi(),
                     (Float_t) tlv_tau_fit.M(),
-                    (Float_t) Taucand.lip,
-                    (Float_t) Taucand.lips,
-                    (Float_t) Taucand.pvip,
-                    (Float_t) Taucand.pvips,
-                    (Float_t) Taucand.fl3d,
-                    (Float_t) Taucand.fls3d,
-                    (Float_t) Taucand.alpha,
+                    (Float_t) currentTau.lip,
+                    (Float_t) currentTau.lipsig,
+                    (Float_t) currentTau.pvip,
+                    (Float_t) currentTau.pvips,
+                    (Float_t) currentTau.fl,
+                    (Float_t) currentTau.fsig,
+                    (Float_t) currentTau.alpha,
                     (Float_t) currentTau.vprob,
                     (Float_t) tauVertex.x(),
                     (Float_t) tauVertex.y(),

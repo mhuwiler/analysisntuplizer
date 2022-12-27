@@ -272,6 +272,74 @@ Candidate helper::calculateIPvariables(
 }
 
 
+void helper::calculateIPvariables(
+             AnalyticalImpactPointExtrapolator extrapolator,
+             RefCountedKinematicParticle particle,
+             RefCountedKinematicVertex vertex,
+             reco::Vertex wrtVertex, 
+             TauCandidate& tau
+             ){
+  
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(),
+                                                             RecoVertex::convertPos(wrtVertex.position()));
+
+
+    VertexDistance3D a3d;  
+
+    // Computing the longitudinal IP to PV (or reference vertex)
+    std::pair<bool,Measurement1D> longIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // OK 
+    std::pair<bool,Measurement1D> PVIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d); // Check difference between doca and IP3D
+  
+    // flight length
+    auto flightLength = a3d.distance(wrtVertex, vertex->vertexState()); // OK 
+    Float_t fl3d = flightLength.value();
+    Float_t fl3de = flightLength.error();
+    Float_t fls3d = -1;
+
+    if(fl3de!=0) fls3d = fl3d/fl3de;
+
+    // longitudinal impact parameters
+    Float_t lip = longIp.second.value();
+    Float_t lipe = longIp.second.error();
+    Float_t lips = -1;
+  
+    if(lipe!=0) lips = lip/lipe;
+
+    // impact parameter to the PV
+    Float_t pvip = PVIP.second.value();
+    Float_t pvipe = PVIP.second.error();
+    Float_t pvips = -1;
+  
+    if(pvipe!=0) pvips = pvip/pvipe;
+
+    // opening angle
+    TVector3 plab = TVector3(particle->currentState().globalMomentum().x(),
+                             particle->currentState().globalMomentum().y(),
+                             particle->currentState().globalMomentum().z());
+
+    const TVector3 tv3diff = TVector3(vertex->vertexState().position().x() - wrtVertex.position().x(),
+                                      vertex->vertexState().position().y() - wrtVertex.position().y(),
+                                      vertex->vertexState().position().z() - wrtVertex.position().z()
+                                      );
+
+    Float_t alpha = -1;
+
+    if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+    {
+        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()); // OK 
+    }
+
+    tau.pvip = pvip;
+    tau.pvips = pvips;
+    tau.fl = fl3d;
+    tau.fsig = fls3d;
+    tau.lip = lip;
+    tau.lipsig = lips;
+    tau.alpha = alpha;
+
+}
+
+
 
 
 std::pair<float, float> helper::calculateIPvariables(
