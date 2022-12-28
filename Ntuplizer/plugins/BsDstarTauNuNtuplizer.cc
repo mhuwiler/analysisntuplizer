@@ -2604,29 +2604,23 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->Taucutflow->Increment("Vertex prob"); 
 
 
+                Candidate Taucand;
+                helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau);
+
+               //     if(Taucand.fls3d < 3) continue;
+
+                if(currentTau.fsig < flightSigThresTau) continue;
+
+                nBranches_->Taucutflow->Increment("Flight significance"); 
+
+
+
                 std::vector< RefCountedKinematicParticle > tau_children = tauTree->finalStateParticles();
 
                 math::PtEtaPhiMLorentzVector tau1_fit = daughter_p4(tau_children, 0);
                 math::PtEtaPhiMLorentzVector tau2_fit = daughter_p4(tau_children, 1);
                 math::PtEtaPhiMLorentzVector tau3_fit = daughter_p4(tau_children, 2);
-               //
-               //     math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
-
-                Candidate Taucand;
-                helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau);
-                Taucand = helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex);
-
-                assert(Taucand.pvip == currentTau.pvip); 
-                assert(Taucand.fl3d == currentTau.fl); 
-                assert(Taucand.lip == currentTau.lip); 
-
-               //     if(Taucand.fls3d < 3) continue;
-
-               // 6.1.2020 commented out
-                if(Taucand.fls3d < flightSigThresTau) continue;
-
-                nBranches_->Taucutflow->Increment("Flight significance"); 
-
+                // math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
 
 
             //
@@ -2645,26 +2639,26 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 // TODO: move B reconstruction code to a separate method 
 
-                std::vector<RefCountedKinematicParticle> allParticles;
-                allParticles.push_back(pFactory.particle(trackcandidates.at(iii).track(), pion_mass, chi, ndf, pion_sigma)); // TODO: why using again the pions and not the tau? 
-                allParticles.push_back(pFactory.particle(trackcandidates.at(jjj).track(), pion_mass, chi, ndf, pion_sigma));
-                allParticles.push_back(pFactory.particle(trackcandidates.at(kkk).track(), pion_mass, chi, ndf, pion_sigma));
-                //allParticles.push_back(tau_part); 
+                std::vector<RefCountedKinematicParticle> Bparticles;
+                Bparticles.push_back(pFactory.particle(trackcandidates.at(iii).track(), pion_mass, chi, ndf, pion_sigma)); // TODO: why using again the pions and not the tau? 
+                Bparticles.push_back(pFactory.particle(trackcandidates.at(jjj).track(), pion_mass, chi, ndf, pion_sigma));
+                Bparticles.push_back(pFactory.particle(trackcandidates.at(kkk).track(), pion_mass, chi, ndf, pion_sigma));
+                //Bparticles.push_back(tau_part); 
 
                 RefCountedKinematicParticle Ds_part_rec = DstarCand.particle; // TODO: clean 
-                allParticles.push_back(Ds_part_rec);
+                Bparticles.push_back(Ds_part_rec);
 
-                RefCountedKinematicTree bcTree = kpvFitter.fit(allParticles);
+                RefCountedKinematicTree bdTree = kpvFitter.fit(Bparticles);
 
-                if(bcTree->isEmpty() || !bcTree->isValid() || !bcTree->isConsistent()) continue;
+                if(bdTree->isEmpty() || !bdTree->isValid() || !bdTree->isConsistent()) continue;
 
                 nBranches_->Taucutflow->Increment("B kinematic fit"); 
 
-                RefCountedKinematicParticle bc_part = bcTree->currentParticle();
+                RefCountedKinematicParticle bc_part = bdTree->currentParticle();
                 if(!bc_part->currentState().isValid()) continue;
 
 
-                RefCountedKinematicVertex bc_vertex = bcTree->currentDecayVertex();
+                RefCountedKinematicVertex bc_vertex = bdTree->currentDecayVertex();
                 if(!bc_vertex->vertexIsValid()) continue;
 
                 nBranches_->Taucutflow->Increment("B state valid"); 
@@ -2672,20 +2666,20 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     if(TMath::Prob(bc_vertex->chiSquared(), bc_vertex->degreesOfFreedom()) <=0.1) continue;
 
 
-               //     const auto& Taucand = bc_children.at(0);
-               //     const auto& JPcand = bc_children.at(1);
+               //     const auto& Taucand = Bchildren.at(0);
+               //     const auto& JPcand = Bchildren.at(1);
 
                 Candidate Bcand;
                 Bcand = helper::calculateIPvariables(extrapolator, bc_part, bc_vertex, muonVertex);
 
 
-                std::vector< RefCountedKinematicParticle > bc_children = bcTree->finalStateParticles();
+                std::vector< RefCountedKinematicParticle > Bchildren = bdTree->finalStateParticles();
 
                //     const auto& state = fitted_children.at(i)->currentState();
 
-                math::PtEtaPhiMLorentzVector tt1_fit = daughter_p4(bc_children, 0);
-                math::PtEtaPhiMLorentzVector tt2_fit = daughter_p4(bc_children, 1);
-                math::PtEtaPhiMLorentzVector tt3_fit = daughter_p4(bc_children, 2);
+                math::PtEtaPhiMLorentzVector tt1_fit = daughter_p4(Bchildren, 0);
+                math::PtEtaPhiMLorentzVector tt2_fit = daughter_p4(Bchildren, 1);
+                math::PtEtaPhiMLorentzVector tt3_fit = daughter_p4(Bchildren, 2);
 
                 math::PtEtaPhiMLorentzVector tlv_tau_fit = tt1_fit + tt2_fit + tt3_fit;
 
