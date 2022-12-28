@@ -2590,7 +2590,11 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 currentTau.phi = tau_part->currentState().globalMomentum().phi(); 
                 currentTau.m = tau_part->currentState().mass(); 
 
-                if (tau_part->currentState().mass() > 1.7) continue; 
+                if(currentTau.pt < 3.) continue;
+
+                nBranches_->Taucutflow->Increment("tau pt");
+
+                if (tau_part->currentState().mass() > 1.7) continue; //TODO: remove 
 
                 nBranches_->Taucutflow->Increment("Mass cut"); 
 
@@ -2645,8 +2649,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Bparticles.push_back(pFactory.particle(trackcandidates.at(kkk).track(), pion_mass, chi, ndf, pion_sigma));
                 //Bparticles.push_back(tau_part); 
 
-                RefCountedKinematicParticle Ds_part_rec = DstarCand.particle; // TODO: clean 
-                Bparticles.push_back(Ds_part_rec);
+                Bparticles.push_back(DstarCand.particle);
 
                 RefCountedKinematicTree bdTree = kpvFitter.fit(Bparticles);
 
@@ -2654,23 +2657,25 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 nBranches_->Taucutflow->Increment("B kinematic fit"); 
 
-                RefCountedKinematicParticle bc_part = bdTree->currentParticle();
-                if(!bc_part->currentState().isValid()) continue;
+                RefCountedKinematicParticle bd_part = bdTree->currentParticle();
+                if(!bd_part->currentState().isValid()) continue;
 
 
-                RefCountedKinematicVertex bc_vertex = bdTree->currentDecayVertex();
-                if(!bc_vertex->vertexIsValid()) continue;
+                RefCountedKinematicVertex bd_vertex = bdTree->currentDecayVertex();
+                if(!bd_vertex->vertexIsValid()) continue;
 
                 nBranches_->Taucutflow->Increment("B state valid"); 
 
-               //     if(TMath::Prob(bc_vertex->chiSquared(), bc_vertex->degreesOfFreedom()) <=0.1) continue;
+                float Bvprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
+
+               //     if(TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()) <=0.1) continue;
 
 
                //     const auto& Taucand = Bchildren.at(0);
                //     const auto& JPcand = Bchildren.at(1);
 
                 Candidate Bcand;
-                Bcand = helper::calculateIPvariables(extrapolator, bc_part, bc_vertex, muonVertex);
+                Bcand = helper::calculateIPvariables(extrapolator, bd_part, bd_vertex, muonVertex);
 
 
                 std::vector< RefCountedKinematicParticle > Bchildren = bdTree->finalStateParticles();
@@ -2681,16 +2686,16 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 math::PtEtaPhiMLorentzVector tt2_fit = daughter_p4(Bchildren, 1);
                 math::PtEtaPhiMLorentzVector tt3_fit = daughter_p4(Bchildren, 2);
 
-                math::PtEtaPhiMLorentzVector tlv_tau_fit = tt1_fit + tt2_fit + tt3_fit;
+                math::PtEtaPhiMLorentzVector tlv_tau_fit = tt1_fit + tt2_fit + tt3_fit; // This is after the B fit 
+
+                
 
                // calculation of the isolation
 
-                if(tlv_tau_fit.Pt() < 3.) continue;
-
-                nBranches_->Taucutflow->Increment("B pt"); // TODO: No 
+                //if(tlv_tau_fit.Pt() < 3.) continue;
 
                 // Calculate the delta R between B flight direction and muon 
-                double deltaRBMu = reco::deltaR(bc_part->currentState().globalMomentum().eta(), bc_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
+                double deltaRBMu = reco::deltaR(bd_part->currentState().globalMomentum().eta(), bd_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
                 std::cout << "DeltaR B mu: " << deltaRBMu << std::endl; 
 
 
@@ -2709,12 +2714,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                     iso += trackcandidates.at(itrk).pf()->pt();
 
-                    TrajectoryStateOnSurface tsos_pf = extrapolator.extrapolate(trackcandidates.at(itrk).track().impactPointState(), bc_vertex->position());
+                    TrajectoryStateOnSurface tsos_pf = extrapolator.extrapolate(trackcandidates.at(itrk).track().impactPointState(), bd_vertex->position());
 
 
                     VertexDistance3D a3d_pf;
 
-                    std::pair<bool,Measurement1D> cur3DIP_pf = BsDstarTauNuNtuplizer::absoluteImpactParameter(tsos_pf, bc_vertex, a3d_pf);
+                    std::pair<bool,Measurement1D> cur3DIP_pf = BsDstarTauNuNtuplizer::absoluteImpactParameter(tsos_pf, bd_vertex, a3d_pf);
 
                     Float_t pvip_pf = cur3DIP_pf.second.value();
 
@@ -2937,14 +2942,14 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) dnn1, //mydnn[iii],
                     (Float_t) dnn2, //mydnn[jjj],
                     (Float_t) dnn3, //mydnn[kkk],
-                    (Float_t) TMath::Prob(bc_vertex->chiSquared(), bc_vertex->degreesOfFreedom()),
-                    (Float_t) bc_vertex->vertexState().position().x(),
-                    (Float_t) bc_vertex->vertexState().position().y(),
-                    (Float_t) bc_vertex->vertexState().position().z(),
-                    (Float_t) bc_part->currentState().globalMomentum().perp(),
-                    (Float_t) bc_part->currentState().globalMomentum().eta(),
-                    (Float_t) bc_part->currentState().globalMomentum().phi(),
-                    (Float_t) bc_part->currentState().mass(),
+                    (Float_t) TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()),
+                    (Float_t) bd_vertex->vertexState().position().x(),
+                    (Float_t) bd_vertex->vertexState().position().y(),
+                    (Float_t) bd_vertex->vertexState().position().z(),
+                    (Float_t) bd_part->currentState().globalMomentum().perp(),
+                    (Float_t) bd_part->currentState().globalMomentum().eta(),
+                    (Float_t) bd_part->currentState().globalMomentum().phi(),
+                    (Float_t) bd_part->currentState().mass(),
                     (Float_t) Bcand.lip,
                     (Float_t) Bcand.lips,
                     (Float_t) Bcand.pvip,
