@@ -2688,7 +2688,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 math::PtEtaPhiMLorentzVector tlv_tau_fit = tt1_fit + tt2_fit + tt3_fit; // This is after the B fit 
 
-                
+
 
                // calculation of the isolation
 
@@ -2696,7 +2696,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 // Calculate the delta R between B flight direction and muon 
                 double deltaRBMu = reco::deltaR(bd_part->currentState().globalMomentum().eta(), bd_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
-                std::cout << "DeltaR B mu: " << deltaRBMu << std::endl; 
+                std::cout << "DeltaR B mu: " << deltaRBMu << std::endl; // TODO: add as variable 
 
 
                 Float_t iso = 0;
@@ -2754,15 +2754,19 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
 
 
-                Float_t max_dr_3prong = -1;
-
                 Float_t dR_12 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tau2_fit.Eta(), tau2_fit.Phi());
                 Float_t dR_13 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tau3_fit.Eta(), tau3_fit.Phi());
                 Float_t dR_23 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tau3_fit.Eta(), tau3_fit.Phi());
 
-                if(max_dr_3prong < dR_12) max_dr_3prong = dR_12;
-                if(max_dr_3prong < dR_13) max_dr_3prong = dR_13;
-                if(max_dr_3prong < dR_23) max_dr_3prong = dR_23;
+                currentTau.r = max(max(reco::deltaR(currentTau.eta, currentTau.phi, tau1_fit.Eta(), tau1_fit.Phi()), reco::deltaR(currentTau.eta, currentTau.phi, tau2_fit.Eta(), tau2_fit.Phi())), reco::deltaR(currentTau.eta, currentTau.phi, tau3_fit.Eta(), tau3_fit.Phi()));
+
+                currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
+
+                for (int i=0; i<3; i++) 
+                {
+                    // Write method to get p3 in tlv from fitted particle 
+                    // compare fitted tau to daughter_p4 
+                }
 
                 // Now check how many pi0 and photons are inside the cone of the tau
                 int npi0 = 0; 
@@ -2774,7 +2778,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     if (pf.pdgId() == 130) 
                     { // It is a pi0 
                         std::cout << "Found pi0 with pdgid " << pf.pdgId() << std::endl; 
-                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < max_dr_3prong) 
+                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             npi0++; 
@@ -2784,7 +2788,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     else if (pf.pdgId() == 22) 
                     { // It is a pi0 
                         std::cout << "Found photon with pdgid " << pf.pdgId() << std::endl; 
-                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < max_dr_3prong) 
+                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             ngamma++; 
@@ -2807,12 +2811,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 Bool_t isRight1 = false;
                 Bool_t isRight2 = false;
                 Bool_t isRight3 = false;
-                Float_t dr1 = 999;
-                Float_t dr2 = 999;
-                Float_t dr3 = 999;
-                Float_t ptres1 = 999;
-                Float_t ptres2 = 999;
-                Float_t ptres3 = 999;
+                Float_t dr1 = 999.;
+                Float_t dr2 = 999.;
+                Float_t dr3 = 999.;
+                Float_t ptres1 = 999.;
+                Float_t ptres2 = 999.;
+                Float_t ptres3 = 999.;
 
                 Int_t pid = -999;
                 Float_t matched_gentaupt = -999; 
@@ -2823,9 +2827,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     for(unsigned int iGen=0; iGen < genTauPis.size(); iGen++)
                     {
 
-                        Bool_t isRight1_ = false;
-                        Bool_t isRight2_ = false;
-                        Bool_t isRight3_ = false;
+                        Bool_t isRight1 = false;
+                        Bool_t isRight2 = false;
+                        Bool_t isRight3 = false;
 
                         std::vector<const reco::GenParticle*> tlvs = genTauPis.at(iGen);
 
@@ -2840,7 +2844,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                                 pf1.pt()/tlvs.at(iPion)->pt() > fGenMatchPtRmin &&
                                 pf1.pt()/tlvs.at(iPion)->pt() < fGenMatchPtRmax)
                             {
-                                isRight1_ = true;
+                                isRight1 = true;
                                 dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi());
                                 ptres1 = tau1_fit.Pt()/tlvs.at(iPion)->pt();
                       //        std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << iii << ", with (pt,eta,phi) = " << tau1_fit.Pt() << ", " << tau1_fit.Eta() << ", " << tau1_fit.Phi() <<  std::endl;
@@ -2852,7 +2856,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                                 tau2_fit.Pt()/particle.pt() > fGenMatchPtRmin &&
                                 tau2_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                             {
-                                isRight2_ = true;
+                                isRight2 = true;
                                 dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), particle.eta(), particle.phi());
                                 ptres2 = tau2_fit.Pt()/particle.pt();
                                 //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << jjj << ", with (pt,eta,phi) = " << tau2_fit.Pt() << ", " << tau2_fit.Eta() << ", " << tau2_fit.Phi() <<  std::endl;
@@ -2865,7 +2869,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                                 tau3_fit.Pt()/particle.pt() > fGenMatchPtRmin &&
                                 tau3_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                             {
-                                isRight3_ = true;
+                                isRight3 = true;
                                 dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), particle.eta(), particle.phi());
                                 ptres3 = tau3_fit.Pt()/particle.pt();
                       //        std::cout << "bgen. Nr" << iGen << " is matched with PF index = " << kkk << std::endl;
@@ -2878,10 +2882,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                         }
 
-                        Bool_t isRight_ = isRight1_ && isRight2_ && isRight3_;
-                        if(isRight1_) isRight1 = true;
-                        if(isRight2_) isRight2 = true;
-                        if(isRight3_) isRight3 = true;
+                        // TODO: implement checking of how many match 
+
+                        Bool_t isRight_ = isRight1 && isRight2 && isRight3;
+                        if(isRight1) currentTau.match1 = true;
+                        if(isRight2) currentTau.match2 = true;
+                        if(isRight3) currentTau.match3 = true;
 
                         if(isRight_)
                         {
@@ -2924,12 +2930,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) tauVertex.x(),
                     (Float_t) tauVertex.y(),
                     (Float_t) tauVertex.z(),
-                    (Float_t) max_dr_3prong,
+                    (Float_t) currentTau.r,
                     (Int_t) currentTau.q,
                     (Bool_t) isRight,
-                    (Bool_t) isRight1,
-                    (Bool_t) isRight2,
-                    (Bool_t) isRight3,
+                    (Bool_t) currentTau.match1,
+                    (Bool_t) currentTau.match2,
+                    (Bool_t) currentTau.match3,
                     (Float_t) dr1,
                     (Float_t) dr2,
                     (Float_t) dr3,
