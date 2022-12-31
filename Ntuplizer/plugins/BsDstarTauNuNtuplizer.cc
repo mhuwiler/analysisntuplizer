@@ -2930,7 +2930,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) tauVertex.x(),
                     (Float_t) tauVertex.y(),
                     (Float_t) tauVertex.z(),
-                    (Float_t) currentTau.r,
+                    (Float_t) currentTau.legacyMaxdr,
                     (Int_t) currentTau.q,
                     (Bool_t) isRight,
                     (Bool_t) currentTau.match1,
