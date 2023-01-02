@@ -2763,12 +2763,6 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
 
-                for (int i=0; i<3; i++) 
-                {
-                    // Write method to get p3 in tlv from fitted particle 
-                    // compare fitted tau to daughter_p4 
-                }
-
                 // Now check how many pi0 and photons are inside the cone of the tau
                 int npi0 = 0; 
                 int ngamma = 0; 
@@ -2809,9 +2803,6 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 // Do the genmatching of the tau candidate 
                 Bool_t isRight = false;
-                Bool_t isRight1 = false;
-                Bool_t isRight2 = false;
-                Bool_t isRight3 = false;
                 Float_t dr1 = 999.;
                 Float_t dr2 = 999.;
                 Float_t dr3 = 999.;
