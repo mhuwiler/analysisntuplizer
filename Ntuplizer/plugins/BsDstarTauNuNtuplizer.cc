@@ -2665,6 +2665,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 nBranches_->Taucutflow->Increment("B state valid"); 
 
+                auto Bvertex = bd_vertex->vertexState().position(); 
+
                 float Bvprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
 
                //     if(TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()) <=0.1) continue;
@@ -2942,10 +2944,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) dnn1, //mydnn[iii],
                     (Float_t) dnn2, //mydnn[jjj],
                     (Float_t) dnn3, //mydnn[kkk],
-                    (Float_t) TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()),
-                    (Float_t) bd_vertex->vertexState().position().x(),
-                    (Float_t) bd_vertex->vertexState().position().y(),
-                    (Float_t) bd_vertex->vertexState().position().z(),
+                    (Float_t) Bvprob,
+                    (Float_t) Bvertex.x(),
+                    (Float_t) Bvertex.y(),
+                    (Float_t) Bvertex.z(),
                     (Float_t) bd_part->currentState().globalMomentum().perp(),
                     (Float_t) bd_part->currentState().globalMomentum().eta(),
                     (Float_t) bd_part->currentState().globalMomentum().phi(),
