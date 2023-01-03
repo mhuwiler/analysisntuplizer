@@ -63,6 +63,10 @@ class TauCandidate
 
     float legacyMaxdr = -999.; 
 
+    float fitB_pt = -999.;
+    float fitB_eta = -999.;
+    float fitB_phi = -999.;
+
     //ClassDef(TauCandidate, 0);
 
     virtual ~TauCandidate() = default; 

@@ -2608,7 +2608,6 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 nBranches_->Taucutflow->Increment("Vertex prob"); 
 
 
-                Candidate Taucand;
                 helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau);
 
                //     if(Taucand.fls3d < 3) continue;
@@ -2647,8 +2646,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 //Bparticles.push_back(pFactory.particle(trackcandidates.at(iii).track(), pion_mass, chi, ndf, pion_sigma)); // TODO: why using again the pions and not the tau? 
                 //Bparticles.push_back(pFactory.particle(trackcandidates.at(jjj).track(), pion_mass, chi, ndf, pion_sigma));
                 //Bparticles.push_back(pFactory.particle(trackcandidates.at(kkk).track(), pion_mass, chi, ndf, pion_sigma));
-                //Bparticles.push_back(tau_part); 
-
+                
                 Bparticles.push_back(tau_part); 
                 Bparticles.push_back(DstarCand.particle);
 
@@ -2688,6 +2686,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 math::PtEtaPhiMLorentzVector tt3_fit = daughter_p4(Bchildren, 2);
 
                 math::PtEtaPhiMLorentzVector tlv_tau_fit = tt1_fit + tt2_fit + tt3_fit; // This is after the B fit 
+
+                currentTau.fitB_pt = tlv_tau_fit.Pt(); 
+                currentTau.fitB_eta = tlv_tau_fit.Eta(); 
+                currentTau.fitB_phi = tlv_tau_fit.Phi(); 
 
 
 
@@ -2773,7 +2775,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     if (pf.pdgId() == 130) 
                     { // It is a pi0 
                         std::cout << "Found pi0 with pdgid " << pf.pdgId() << std::endl; 
-                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < currentTau.r) 
+                        if (reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             npi0++; 
@@ -2783,7 +2785,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     else if (pf.pdgId() == 22) 
                     { // It is a pi0 
                         std::cout << "Found photon with pdgid " << pf.pdgId() << std::endl; 
-                        if (reco::deltaR(tlv_tau_fit.Eta(), tlv_tau_fit.Phi(), pf.eta(), pf.phi()) < currentTau.r) 
+                        if (reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             ngamma++; 
