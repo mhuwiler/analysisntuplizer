@@ -2649,8 +2649,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 //Bparticles.push_back(pFactory.particle(trackcandidates.at(kkk).track(), pion_mass, chi, ndf, pion_sigma));
                 //Bparticles.push_back(tau_part); 
 
-                Bparticles.push_back(DstarCand.particle);
                 Bparticles.push_back(tau_part); 
+                Bparticles.push_back(DstarCand.particle);
 
                 RefCountedKinematicTree bdTree = kpvFitter.fit(Bparticles);
 
