@@ -1,6 +1,10 @@
 
 push() 
 {
+	if [ ! -d /eos/home-m/mhuwiler/ ]; then
+        mounteos
+	fi
+
 	cp all.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/${1}
 }
 
