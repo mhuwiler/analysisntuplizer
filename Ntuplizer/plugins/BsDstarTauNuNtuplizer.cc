@@ -2625,6 +2625,18 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                 math::PtEtaPhiMLorentzVector tau3_fit = daughter_p4(tau_children, 2);
                 // math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
 
+                currentTau.pi1pt = tau1_fit.Pt(); 
+                currentTau.pi1eta = tau1_fit.Eta(); 
+                currentTau.pi1phi = tau1_fit.Phi(); 
+
+                currentTau.pi2pt = tau2_fit.Pt(); 
+                currentTau.pi2eta = tau2_fit.Eta(); 
+                currentTau.pi2phi = tau2_fit.Phi(); 
+
+                currentTau.pi3pt = tau3_fit.Pt(); 
+                currentTau.pi3eta = tau3_fit.Eta(); 
+                currentTau.pi3phi = tau3_fit.Phi(); 
+
 
             //
             //    Float_t vprob_3 = -9;
