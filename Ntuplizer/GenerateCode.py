@@ -51,7 +51,7 @@ if __name__ == "__main__":
 	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
 	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
 
-	defaultvalues = {"f": "-999.", "i": "-999", "b": "false"} # since code generation given as string
+	defaultvalues = {"f": "-999.", "i": "-999", "b": "false", "d": "-999." } # since code generation given as string
 
 	candidates = ["tau", "B"]
 
@@ -97,6 +97,7 @@ if __name__ == "__main__":
 										# Start writing out the generated code
 										cpptype = ""
 										branchtypesuffix = ""
+										branchtype = ""
 										if (vartype == "f"): 
 											cpptype = "float"
 											branchtypesuffix = "/F"
@@ -105,25 +106,34 @@ if __name__ == "__main__":
 											branchtypesuffix = "/I"
 										elif (vartype == "b"): 
 											cpptype = "bool"
-											branchtypesuffix = "/I"
-										else: # TODO: add double case
+											branchtypesuffix = "/I" # Use here O for bool branches (if int branch OK, implicit conversion: https://stackoverflow.com/questions/5369770/bool-to-int-conversion)
+										elif (vartype == "d"):
+											cpptype = "double"
+											branchtypesuffix = "/F" # If really want to store double put D here 
+											branchtype = "float"
+										else: 
 											raise AttributeError, "No known type: {}".format(vartype)
 										assert(cpptype)
 										assert(branchtypesuffix)
 
 										objectfile.write("{} {} = {};\n".format(cpptype, name, default))
 
-										branchinclude.write("{} {};\n".format(cpptype, branch))
-										branchinclude.write("std::vector<{}> {};\n".format(cpptype, vbranch))
+										if (branchtype == ""): 
+											filling.write("nBranches_->{} = obj.{};\n".format(branch, name))
+											vfilling.write("nBranches_->{}.push_back(obj.{});\n".format(vbranch, name))
+											branchtype = cpptype
+										else:
+											filling.write("nBranches_->{} = static_cast<{}>(obj.{});\n".format(branch, branchtype, name))
+											vfilling.write("nBranches_->{}.push_back(static_cast<{}>(obj.{}));\n".format(vbranch, branchtype, name))
+
+										branchinclude.write("{} {};\n".format(branchtype, branch))
+										branchinclude.write("std::vector<{}> {};\n".format(branchtype, vbranch))
 
 										bracnhassignement.write("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
 										bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
 
 										branchcleaning.write("{}.clear();\n".format(vbranch))
 										branchcleaning.write("{} = {};\n".format(branch, default)) # Some variables need to be reset
-
-										filling.write("nBranches_->{} = obj.{};\n".format(branch, name))
-										vfilling.write("nBranches_->{}.push_back(obj.{});\n".format(vbranch, name))
 
 	print("\nSucessfully generated object variables!\n\n")
 
