@@ -21,7 +21,7 @@ nBranches_->v_t_tau_dnn3.push_back(obj.dnn3);
 nBranches_->v_t_tau_alpha.push_back(obj.alpha);
 nBranches_->v_t_tau_fl.push_back(obj.fl);
 nBranches_->v_t_tau_pvip.push_back(obj.pvip);
-nBranches_->v_t_tau_pvips.push_back(obj.pvips);
+nBranches_->v_t_tau_pvipsig.push_back(obj.pvipsig);
 nBranches_->v_t_tau_dr.push_back(obj.dr);
 nBranches_->v_t_tau_pi1pt.push_back(obj.pi1pt);
 nBranches_->v_t_tau_pi2pt.push_back(obj.pi2pt);

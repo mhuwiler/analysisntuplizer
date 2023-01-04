@@ -29,7 +29,7 @@
     <Variable name="alpha" type="f" /> 
     <Variable name="fl" type="f" /> 
     <Variable name="pvip" type="f" /> 
-    <Variable name="pvips" type="f" /> 
+    <Variable name="pvipsig" type="f" /> 
     <Variable name="dr" type="f" /> 
     <Variable name="pi1pt" type="f" /> 
     <Variable name="pi2pt" type="f" /> 

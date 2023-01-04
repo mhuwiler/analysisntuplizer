@@ -2952,7 +2952,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) currentTau.lip,
                     (Float_t) currentTau.lipsig,
                     (Float_t) currentTau.pvip,
-                    (Float_t) currentTau.pvips,
+                    (Float_t) currentTau.pvipsig,
                     (Float_t) currentTau.fl,
                     (Float_t) currentTau.fsig,
                     (Float_t) currentTau.alpha,

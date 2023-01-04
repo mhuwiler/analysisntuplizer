@@ -330,7 +330,7 @@ void helper::calculateIPvariables(
     }
 
     tau.pvip = pvip;
-    tau.pvips = pvips;
+    tau.pvipsig = pvips;
     tau.fl = fl3d;
     tau.fsig = fls3d;
     tau.lip = lip;
