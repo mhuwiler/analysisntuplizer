@@ -2607,6 +2607,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 nBranches_->Taucutflow->Increment("Vertex prob"); 
 
+                currentTau.vx = tauVertex.x(); 
+                currentTau.vy = tauVertex.y(); 
+                currentTau.vz = tauVertex.z(); 
+
 
                 helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau);
 
