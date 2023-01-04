@@ -1,0 +1,129 @@
+#!/usr/bin/env python
+
+
+from __future__ import division, print_function
+
+import os
+import sys
+import time
+from datetime import datetime
+from argparse import ArgumentParser
+from xml.dom.minidom import parse
+
+
+def stripLine(line, pattern): 
+	line = line.replace(pattern, "")
+	t = time.strptime(line, "%H:%M:%S")
+	dt = datetime.fromtimestamp(time.mktime(t))
+	timevalue = dt.hour + dt.minute/60.
+	return timevalue
+
+
+
+def PromptYesNo(answerasbool=False): 
+	# Inspired from Fabrice Couderc 
+	rep = ''
+	while not rep in [ 'yes', 'no' ]:
+		rep = raw_input( "(type 'yes' or 'no'): " ).lower()
+	if (answerasbool): 
+		if (rep == 'yes'): 
+			return True
+		else: 
+			return False
+	return rep
+
+def HoldUntilKeyPress(otherThanEnter=False): 
+	# Inspired from Fabrice Couderc 
+	rep = ''
+	if otherThanEnter: 
+		while rep in [ "" ]:
+			rep = raw_input( "Press a key to continue... " ).lower()
+	else:
+		rep = raw_input( "Press a key to continue... " ).lower()
+	
+	return
+
+if __name__ == "__main__":
+
+	parser = ArgumentParser(description="CheckFiles")
+	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
+	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
+	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
+	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
+
+	defaultvalues = {"f": "-999.", "i": "-999", "b": "false"} # since code generation given as string
+
+	
+	options = parser.parse_args()
+
+	with open("Variables.xml") as variables: 
+		document = parse(variables)
+
+		print(document.encoding)
+
+		tau = document.getElementById("tau")
+
+		with open(os.path.expandvars("$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/interface/tauobjectcontent.gcf"), "w") as objectfile: 
+			with open("./interface/tauvariables.gcf", "w") as branchinclude: 
+				with open("./plugins/taubranches.gcf", "w") as bracnhassignement: 
+					with open("./plugins/taubranchcleaning.gcf", "w") as branchcleaning: 
+						with open("./plugins/taufilling.gcf", "w") as taufilling: 
+							with open("./plugins/tauvfilling.gcf", "w") as tauvfilling: 
+
+								objectvars = tau.getElementsByTagName("Variable")
+								for var in objectvars: 
+									if (options.debug): print("Attributes: name={} type={}".format(var.getAttribute("name"), var.getAttribute("type")))
+									name = var.getAttribute("name")
+									assert(name), "Variable has no field \"name\""
+									vartype = var.getAttribute("type")
+									assert(vartype), "Variable {} no field \"type\"".format(name)
+									branch = var.getAttribute("branch")
+									if (not branch): 
+										branch = name
+										if (options.debug): print("Using variable name as branch name: {}".format(branch))
+									vbranch = var.getAttribute("vbranch")
+									if (not vbranch): 
+										vbranch = "v_"+branch
+										if (options.debug): print("Using variable default name as vbranch name: {}".format(vbranch))
+									default = var.getAttribute("default")
+									if (not default): 
+										default = defaultvalues[vartype]
+										if (options.debug): print("Using variable default name as default name: {}".format(default))
+
+									# Start writing out the generated code
+									cpptype = ""
+									branchtypesuffix = ""
+									if (vartype == "f"): 
+										cpptype = "float"
+										branchtypesuffix = "/F"
+									elif (vartype == "i"): 
+										cpptype = "int"
+										branchtypesuffix = "/I"
+									elif (vartype == "b"): 
+										cpptype = "bool"
+										branchtypesuffix = "/I"
+									else:
+										raise AttributeError, "No known type: {}".format(vartype)
+									assert(cpptype)
+									assert(branchtypesuffix)
+
+									objectfile.write("{} {} = {};\n".format(cpptype, name, default))
+
+									branchinclude.write("{} {};\n".format(cpptype, branch))
+									branchinclude.write("std::vector<{}> {};\n".format(cpptype, vbranch))
+
+									bracnhassignement.write("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
+									bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
+
+									branchcleaning.write("{}.clear();\n".format(vbranch))
+									branchcleaning.write("{} = {};\n".format(branch, default)) # Some variables need to be reset
+
+									taufilling.write("nBranches_->{} = obj.{};\n".format(branch, name))
+									tauvfilling.write("nBranches_->{}.push_back(obj.{});\n".format(vbranch, name))
+
+		
+
+
+		
+
+

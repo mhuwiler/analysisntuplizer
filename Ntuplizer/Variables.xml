@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE Candidates PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+    <!ENTITY custom_entity "Hello">
+    <!ATTLIST Object name ID #IMPLIED>
+    <!ATTLIST Variable name ID #IMPLIED>
+]>
+<Candidates>
+<Object name="tau">
+    <Variable name="pt" type="f" /> 
+    <Variable name="eta" type="f" /> 
+    <Variable name="phi" type="f" /> 
+    <Variable name="q" type="i" /> 
+    <Variable name="m" type="f" /> 
+    <Variable name="prefit_pt" type="f" /> 
+    <Variable name="prefit_eta" type="f" /> 
+    <Variable name="prefit_phi" type="f" />
+    <Variable name="prefit_m" type="f" /> 
+    <Variable name="vprob" type="f" /> 
+    <Variable name="fsig" type="f" /> 
+    <Variable name="lip" type="f" /> 
+    <Variable name="lipsig" type="f" /> 
+    <Variable name="idx1" type="i" default="-999" /> 
+    <Variable name="idx2" type="i" default="-999" /> 
+    <Variable name="idx3" type="i" default="-999" /> 
+    <Variable name="sumdnn" type="f" /> 
+    <Variable name="dnn1" type="f" /> 
+    <Variable name="dnn2" type="f" /> 
+    <Variable name="dnn3" type="f" /> 
+    <Variable name="alpha" type="f" /> 
+    <Variable name="fl" type="f" /> 
+    <Variable name="pvip" type="f" /> 
+    <Variable name="pvips" type="f" /> 
+    <Variable name="dr" type="f" /> 
+    <Variable name="pi1pt" type="f" /> 
+    <Variable name="pi2pt" type="f" /> 
+    <Variable name="pi3pt" type="f" /> 
+    <Variable name="pi1eta" type="f" /> 
+    <Variable name="pi2eta" type="f" /> 
+    <Variable name="pi3eta" type="f" /> 
+    <Variable name="pi1phi" type="f" /> 
+    <Variable name="pi2phi" type="f" /> 
+    <Variable name="pi3phi" type="f" /> 
+    <Variable name="rhomass1" type="f" /> 
+    <Variable name="rhomass2" type="f" /> 
+    <Variable name="match1" type="b" /> 
+    <Variable name="match2" type="b" /> 
+    <Variable name="match3" type="b" /> 
+    <Variable name="vChi2" type="f" />
+    <Variable name="vChi2Ndof" type="f" /> 
+    <Variable name="vx" type="f" />
+    <Variable name="vy" type="f" />
+    <Variable name="vz" type="f" />
+    <Variable name="r" type="f" />
+    <Variable name="legacyMaxdr" type="f" /> 
+    <Variable name="fitB_pt" type="f" />
+    <Variable name="fitB_eta" type="f" />
+    <Variable name="fitB_phi" type="f" />
+</Object>
+</Candidates>
