@@ -2932,9 +2932,9 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
 
                 taucand _cand_ = {
-                    iii,
-                    jjj,
-                    kkk,
+                    currentTau.idx1,
+                    currentTau.idx2,
+                    currentTau.idx3,
                     &(trackcandidates.at(iii)), 
                     &(trackcandidates.at(jjj)), 
                     &(trackcandidates.at(kkk)), 
@@ -2950,12 +2950,12 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) currentTau.fsig,
                     (Float_t) currentTau.alpha,
                     (Float_t) currentTau.vprob,
-                    (Float_t) tauVertex.x(),
-                    (Float_t) tauVertex.y(),
-                    (Float_t) tauVertex.z(),
+                    (Float_t) currentTau.vx,
+                    (Float_t) currentTau.vy,
+                    (Float_t) currentTau.vz,
                     (Float_t) currentTau.legacyMaxdr,
                     (Int_t) currentTau.q,
-                    (Bool_t) isRight,
+                    (Bool_t) (currentTau.match1 && currentTau.match2 && currentTau.match3), // TODO: add here match
                     (Bool_t) currentTau.match1,
                     (Bool_t) currentTau.match2,
                     (Bool_t) currentTau.match3,
