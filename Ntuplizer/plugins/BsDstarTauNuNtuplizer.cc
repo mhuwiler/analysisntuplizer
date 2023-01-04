@@ -2973,6 +2973,10 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) (vtx4trkChi2ndof - currentTau.vChi2Ndof),
                 };
 
+                auto obj = currentTau; 
+                
+                #include "tauvfilling.gcf"
+
                //   std::cout << cands.size() << std::endl;
                 //if (isMC && isRight) // In case of MC we keep it if it is genmatched 
                 //{

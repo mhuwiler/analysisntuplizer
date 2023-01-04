@@ -1171,6 +1171,8 @@ public:
   std::vector<int> track_isgenmatched; 
   std::vector<float> gen_pi_eta; 
 
+  #include "tauvariables.gcf"
+
   Int_t numGeneratedSignal; 
   Int_t DstarGenmatchedPtRank; 
   Int_t D0GenmatchedPtRank; 

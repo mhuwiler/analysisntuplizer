@@ -1115,6 +1115,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_genmatched_dzToPV", &track_genmatched_dzToPV); 
     tree_->Branch("track_isgenmatched", &track_isgenmatched); 
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
+    #include "taubranches.gcf"
 
     tree_->Branch("BsDstarTauNu_dnn", &pfPi_dnn); 
     tree_->Branch("BsDstarTauNu_dnn_1prong", &pfPi_dnn_1prong); 
@@ -2274,6 +2275,7 @@ void NtupleBranches::reset( void ){
   TauGenmatchedPtRank = -1; 
   track_pre_multiplicity = 0; 
   track_multiplicity = 0; 
+  #include "taubranchcleaning.gcf"
 
   pfPi_dnn.clear(); 
   pfPi_dnn_1prong.clear(); 
