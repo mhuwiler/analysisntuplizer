@@ -48,6 +48,7 @@
     <Variable name="match1" type="b" /> 
     <Variable name="match2" type="b" /> 
     <Variable name="match3" type="b" /> 
+    <Variable name="match" type="b" /> 
     <Variable name="vChi2" type="f" />
     <Variable name="vChi2Ndof" type="f" /> 
     <Variable name="vx" type="f" />

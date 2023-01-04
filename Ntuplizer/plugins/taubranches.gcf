@@ -82,6 +82,8 @@ tree_->Branch("t_tau_match2", &t_tau_match2, "t_tau_match2/I");
 tree_->Branch("v_t_tau_match2", &v_t_tau_match2);
 tree_->Branch("t_tau_match3", &t_tau_match3, "t_tau_match3/I");
 tree_->Branch("v_t_tau_match3", &v_t_tau_match3);
+tree_->Branch("t_tau_match", &t_tau_match, "t_tau_match/I");
+tree_->Branch("v_t_tau_match", &v_t_tau_match);
 tree_->Branch("t_tau_vChi2", &t_tau_vChi2, "t_tau_vChi2/F");
 tree_->Branch("v_t_tau_vChi2", &v_t_tau_vChi2);
 tree_->Branch("t_tau_vChi2Ndof", &t_tau_vChi2Ndof, "t_tau_vChi2Ndof/F");

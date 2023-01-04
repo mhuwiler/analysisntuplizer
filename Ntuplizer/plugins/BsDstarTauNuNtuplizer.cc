@@ -1162,6 +1162,13 @@ bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const T
 }
 
 
+void finaliseTau(TauCandidate& tau) 
+{
+    // Compute rhomasses
+    tau.match = (tau.match1 && tau.match2 && tau.match3); 
+}
+
+
 std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
 {
     // Constructing the D0 candidate
@@ -2226,7 +2233,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 {
     gps.clear(); 
 
-    std::vector<TauCandidate> taus; 
+    std::vector<std::pair<TauCandidate, BCandidate> > taus; 
 
     const int mult = trackcandidates.size(); 
     const int mult3 = mult*mult*mult; 

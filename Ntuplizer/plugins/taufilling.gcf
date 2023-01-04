@@ -40,6 +40,7 @@ nBranches_->t_tau_rhomass2 = obj.rhomass2;
 nBranches_->t_tau_match1 = obj.match1;
 nBranches_->t_tau_match2 = obj.match2;
 nBranches_->t_tau_match3 = obj.match3;
+nBranches_->t_tau_match = obj.match;
 nBranches_->t_tau_vChi2 = obj.vChi2;
 nBranches_->t_tau_vChi2Ndof = obj.vChi2Ndof;
 nBranches_->t_tau_vx = obj.vx;

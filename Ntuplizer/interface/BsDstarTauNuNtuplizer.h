@@ -191,6 +191,7 @@ public:
     bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);
     TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
     void atomicDbg(const std::string& message);
+    void finaliseTau(TauCandidate&); 
     //TLorentzVector getKinematics(const pat::Candidate* cand, double mass = -1.);
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 

@@ -40,6 +40,7 @@ nBranches_->v_t_tau_rhomass2.push_back(obj.rhomass2);
 nBranches_->v_t_tau_match1.push_back(obj.match1);
 nBranches_->v_t_tau_match2.push_back(obj.match2);
 nBranches_->v_t_tau_match3.push_back(obj.match3);
+nBranches_->v_t_tau_match.push_back(obj.match);
 nBranches_->v_t_tau_vChi2.push_back(obj.vChi2);
 nBranches_->v_t_tau_vChi2Ndof.push_back(obj.vChi2Ndof);
 nBranches_->v_t_tau_vx.push_back(obj.vx);

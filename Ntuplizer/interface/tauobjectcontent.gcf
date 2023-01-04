@@ -40,6 +40,7 @@ float rhomass2 = -999.;
 bool match1 = false;
 bool match2 = false;
 bool match3 = false;
+bool match = false;
 float vChi2 = -999.;
 float vChi2Ndof = -999.;
 float vx = -999.;

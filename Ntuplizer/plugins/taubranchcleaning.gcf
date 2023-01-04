@@ -82,6 +82,8 @@ v_t_tau_match2.clear();
 t_tau_match2 = false;
 v_t_tau_match3.clear();
 t_tau_match3 = false;
+v_t_tau_match.clear();
+t_tau_match = false;
 v_t_tau_vChi2.clear();
 t_tau_vChi2 = -999.;
 v_t_tau_vChi2Ndof.clear();
