@@ -1,0 +1,3 @@
+nBranches_->t_B_pt = obj.pt;
+nBranches_->t_B_eta = obj.eta;
+nBranches_->t_B_phi = obj.phi;

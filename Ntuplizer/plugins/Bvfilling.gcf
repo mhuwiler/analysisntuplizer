@@ -1,0 +1,3 @@
+nBranches_->v_t_B_pt.push_back(obj.pt);
+nBranches_->v_t_B_eta.push_back(obj.eta);
+nBranches_->v_t_B_phi.push_back(obj.phi);

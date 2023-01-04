@@ -3,7 +3,6 @@
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
     <!ENTITY custom_entity "Hello">
     <!ATTLIST Object name ID #IMPLIED>
-    <!ATTLIST Variable name ID #IMPLIED>
 ]>
 <Candidates>
 <Object name="tau">
@@ -56,5 +55,10 @@
     <Variable name="fitB_pt" type="f" />
     <Variable name="fitB_eta" type="f" />
     <Variable name="fitB_phi" type="f" />
+</Object>
+<Object name="B">
+    <Variable name="pt" type="f" /> 
+    <Variable name="eta" type="f" /> 
+    <Variable name="phi" type="f" /> 
 </Object>
 </Candidates>

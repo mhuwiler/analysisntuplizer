@@ -1,0 +1,6 @@
+v_t_B_pt.clear();
+t_B_pt = -999.;
+v_t_B_eta.clear();
+t_B_eta = -999.;
+v_t_B_phi.clear();
+t_B_phi = -999.;

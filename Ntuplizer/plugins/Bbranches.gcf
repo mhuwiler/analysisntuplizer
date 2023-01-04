@@ -1,0 +1,6 @@
+tree_->Branch("t_B_pt", &t_B_pt, "t_B_pt/F");
+tree_->Branch("v_t_B_pt", &v_t_B_pt);
+tree_->Branch("t_B_eta", &t_B_eta, "t_B_eta/F");
+tree_->Branch("v_t_B_eta", &v_t_B_eta);
+tree_->Branch("t_B_phi", &t_B_phi, "t_B_phi/F");
+tree_->Branch("v_t_B_phi", &v_t_B_phi);

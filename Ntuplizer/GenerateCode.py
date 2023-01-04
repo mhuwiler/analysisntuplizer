@@ -53,6 +53,8 @@ if __name__ == "__main__":
 
 	defaultvalues = {"f": "-999.", "i": "-999", "b": "false"} # since code generation given as string
 
+	candidates = ["tau", "B"]
+
 	
 	options = parser.parse_args()
 
@@ -61,65 +63,69 @@ if __name__ == "__main__":
 
 		print(document.encoding)
 
-		tau = document.getElementById("tau")
+		for candidate in candidates: 
+			element = document.getElementById(candidate)
 
-		with open(os.path.expandvars("$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/interface/tauobjectcontent.gcf"), "w") as objectfile: 
-			with open("./interface/tauvariables.gcf", "w") as branchinclude: 
-				with open("./plugins/taubranches.gcf", "w") as bracnhassignement: 
-					with open("./plugins/taubranchcleaning.gcf", "w") as branchcleaning: 
-						with open("./plugins/taufilling.gcf", "w") as taufilling: 
-							with open("./plugins/tauvfilling.gcf", "w") as tauvfilling: 
+			with open(os.path.expandvars("$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/interface/{}objectcontent.gcf".format(candidate)), "w") as objectfile: 
+				with open("./interface/{}variables.gcf".format(candidate), "w") as branchinclude: 
+					with open("./plugins/{}branches.gcf".format(candidate), "w") as bracnhassignement: 
+						with open("./plugins/{}branchcleaning.gcf".format(candidate), "w") as branchcleaning: 
+							with open("./plugins/{}filling.gcf".format(candidate), "w") as filling: 
+								with open("./plugins/{}vfilling.gcf".format(candidate), "w") as vfilling: 
 
-								objectvars = tau.getElementsByTagName("Variable")
-								for var in objectvars: 
-									if (options.debug): print("Attributes: name={} type={}".format(var.getAttribute("name"), var.getAttribute("type")))
-									name = var.getAttribute("name")
-									assert(name), "Variable has no field \"name\""
-									vartype = var.getAttribute("type")
-									assert(vartype), "Variable {} no field \"type\"".format(name)
-									branch = var.getAttribute("branch")
-									if (not branch): 
-										branch = name
-										if (options.debug): print("Using variable name as branch name: {}".format(branch))
-									vbranch = var.getAttribute("vbranch")
-									if (not vbranch): 
-										vbranch = "v_"+branch
-										if (options.debug): print("Using variable default name as vbranch name: {}".format(vbranch))
-									default = var.getAttribute("default")
-									if (not default): 
-										default = defaultvalues[vartype]
-										if (options.debug): print("Using variable default name as default name: {}".format(default))
+									objectvars = element.getElementsByTagName("Variable")
+									for var in objectvars: 
+										if (options.debug): print("Attributes: name={} type={}".format(var.getAttribute("name"), var.getAttribute("type")))
+										name = var.getAttribute("name")
+										assert(name), "Variable has no field \"name\""
+										vartype = var.getAttribute("type")
+										assert(vartype), "Variable {} no field \"type\"".format(name)
+										assert(vartype in defaultvalues), "Variable {} has unsupported type: {}".format(name)
+										branch = var.getAttribute("branch")
+										if (not branch): 
+											branch = "t_{}_{}".format(candidate, name)
+											if (options.debug): print("Using variable name as branch name: {}".format(branch))
+										vbranch = var.getAttribute("vbranch")
+										if (not vbranch): 
+											vbranch = "v_"+branch
+											if (options.debug): print("Using variable default name as vbranch name: {}".format(vbranch))
+										default = var.getAttribute("default")
+										if (not default): 
+											default = defaultvalues[vartype]
+											if (options.debug): print("Using variable default name as default name: {}".format(default))
 
-									# Start writing out the generated code
-									cpptype = ""
-									branchtypesuffix = ""
-									if (vartype == "f"): 
-										cpptype = "float"
-										branchtypesuffix = "/F"
-									elif (vartype == "i"): 
-										cpptype = "int"
-										branchtypesuffix = "/I"
-									elif (vartype == "b"): 
-										cpptype = "bool"
-										branchtypesuffix = "/I"
-									else:
-										raise AttributeError, "No known type: {}".format(vartype)
-									assert(cpptype)
-									assert(branchtypesuffix)
+										# Start writing out the generated code
+										cpptype = ""
+										branchtypesuffix = ""
+										if (vartype == "f"): 
+											cpptype = "float"
+											branchtypesuffix = "/F"
+										elif (vartype == "i"): 
+											cpptype = "int"
+											branchtypesuffix = "/I"
+										elif (vartype == "b"): 
+											cpptype = "bool"
+											branchtypesuffix = "/I"
+										else: # TODO: add double case
+											raise AttributeError, "No known type: {}".format(vartype)
+										assert(cpptype)
+										assert(branchtypesuffix)
 
-									objectfile.write("{} {} = {};\n".format(cpptype, name, default))
+										objectfile.write("{} {} = {};\n".format(cpptype, name, default))
 
-									branchinclude.write("{} {};\n".format(cpptype, branch))
-									branchinclude.write("std::vector<{}> {};\n".format(cpptype, vbranch))
+										branchinclude.write("{} {};\n".format(cpptype, branch))
+										branchinclude.write("std::vector<{}> {};\n".format(cpptype, vbranch))
 
-									bracnhassignement.write("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
-									bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
+										bracnhassignement.write("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
+										bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
 
-									branchcleaning.write("{}.clear();\n".format(vbranch))
-									branchcleaning.write("{} = {};\n".format(branch, default)) # Some variables need to be reset
+										branchcleaning.write("{}.clear();\n".format(vbranch))
+										branchcleaning.write("{} = {};\n".format(branch, default)) # Some variables need to be reset
 
-									taufilling.write("nBranches_->{} = obj.{};\n".format(branch, name))
-									tauvfilling.write("nBranches_->{}.push_back(obj.{});\n".format(vbranch, name))
+										filling.write("nBranches_->{} = obj.{};\n".format(branch, name))
+										vfilling.write("nBranches_->{}.push_back(obj.{});\n".format(vbranch, name))
+
+	print("\nSucessfully generated object variables!\n\n")
 
 		
 
