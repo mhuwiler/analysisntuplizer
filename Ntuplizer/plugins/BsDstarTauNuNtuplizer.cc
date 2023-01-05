@@ -2229,7 +2229,7 @@ TLorentzVector BsDstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLoren
 }
 
 
-std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon) 
+std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon, std::vector<taucand>& finalcands) 
 {
     gps.clear(); 
 
@@ -2242,7 +2242,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
     if (trackcandidates.size() < 3) 
     {
     	if (verbosity >= verbosityLevel::warning) std::cerr << "WARNING: less than 3 tracks provided to reconstructTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
-    	return std::vector<taucand>(); 
+    	return taus; 
     }
 
     nBranches_->Taucutflow->Increment("Number of tracks", mult3); 
@@ -2466,7 +2466,6 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
     // Start the tau reconstruction so to say 
     std::vector<std::pair<taucand, bool>> cands; 
-    std::vector<taucand> finalcands; 
     Float_t dnn1 = -1, dnn2 = -1, dnn3 = -1; 
 
     if (verbosity >= verbosityLevel::debug) std::cout << "DNN: Before tau loop" << std::endl; 
@@ -2947,6 +2946,8 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
                 }
 
+                taus.push_back(std::make_pair(currentTau, myBCandidate)); 
+
 
 
                 taucand _cand_ = {
@@ -3072,7 +3073,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
     // TODO: add a reference to the pion tracks in the tau candidate 
 
-    return finalcands; 
+    return taus; 
 }
 
 std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) {
@@ -3961,7 +3962,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<bool> matched(trackscollection.size(), false); 
 
 
-    std::vector<taucand> cands = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0)); 
+    std::vector<taucand> cands; 
+    auto tauAndB = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0), cands); 
     const size_t numOfch = static_cast<size_t>(trackscollection.size()); 
 
     
