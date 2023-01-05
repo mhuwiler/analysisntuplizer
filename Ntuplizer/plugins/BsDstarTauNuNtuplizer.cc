@@ -376,6 +376,25 @@ void atomicDbg(const std::string& message)
     std::cout << "DBG: " << message << std::endl; 
 }
 
+void BsDstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates) 
+{
+    for (auto candidate : candidates) 
+    {
+        {   // Filling the tau vector branches
+            auto obj = candidate.first; 
+
+            #include "tauvfilling.gcf"
+        }
+        // And filling the B vector branches 
+        {
+            auto obj = candidate.second; 
+
+            #include "Bvfilling.gcf"
+
+        }
+    }
+}
+
 bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
 {
     bool isTriggered = false;
@@ -3019,9 +3038,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     (Float_t) (vtx4trkChi2ndof - currentTau.vChi2Ndof),
                 };
 
-                auto obj = currentTau; 
-                
-                #include "tauvfilling.gcf"
+                //auto obj = currentTau; 
+
 
                //   std::cout << cands.size() << std::endl;
                 //if (isMC && isRight) // In case of MC we keep it if it is genmatched 
@@ -4036,8 +4054,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
     }
 
+    fillTauVariables(tauAndB); 
+
   //    std::cout << "step1" << std::endl;
 
+
+    // Filling the tau candidates 
     for(int ic=0; ic < (int)cands.size(); ic++) //or ic < 1
     {
   		Int_t _idx1 = cands[ic].cand_tau_id1;

@@ -1173,6 +1173,7 @@ public:
   std::vector<float> gen_pi_eta; 
 
   #include "tauvariables.gcf"
+  #include "Bvariables.gcf"
 
   Int_t numGeneratedSignal; 
   Int_t DstarGenmatchedPtRank; 

@@ -1117,6 +1117,8 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
     #include "taubranches.gcf"
 
+    # include "Bbranches.gcf"
+
     tree_->Branch("BsDstarTauNu_dnn", &pfPi_dnn); 
     tree_->Branch("BsDstarTauNu_dnn_1prong", &pfPi_dnn_1prong); 
     tree_->Branch("BsDstarTauNu_dnn_otherB", &pfPi_dnn_otherB); 
@@ -2276,6 +2278,7 @@ void NtupleBranches::reset( void ){
   track_pre_multiplicity = 0; 
   track_multiplicity = 0; 
   #include "taubranchcleaning.gcf"
+  #include "Bbranchcleaning.gcf"
 
   pfPi_dnn.clear(); 
   pfPi_dnn_1prong.clear(); 
