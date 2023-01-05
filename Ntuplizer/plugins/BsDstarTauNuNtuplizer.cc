@@ -4018,7 +4018,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 //  int isRight_bS_n = 0;
 //  int isRight_aS_n = 0;
 
-    if(cands.size()==0) return false;
+    if(tauAndB.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
 
     if (verbosity >= verbosityLevel::debug) std::cout << "Dstar charge: " << Dstarcand.qsp << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
