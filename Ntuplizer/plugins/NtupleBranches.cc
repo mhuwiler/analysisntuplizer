@@ -943,10 +943,26 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
   }
 
   if (runFlags["doBsDstarTauNu"]){
+    tree_->Branch("BsDstarTauNu_PV_vx", &BsDstarTauNu_PV_vx );
+    tree_->Branch("BsDstarTauNu_PV_vy", &BsDstarTauNu_PV_vy );
+    tree_->Branch("BsDstarTauNu_PV_vz", &BsDstarTauNu_PV_vz );
 
-    tree_->Branch("IsBsDstarTauNu", &IsBsDstarTauNu );
+    tree_->Branch("BsDstarTauNu_bbPV_vx", &BsDstarTauNu_bbPV_vx );
+    tree_->Branch("BsDstarTauNu_bbPV_vy", &BsDstarTauNu_bbPV_vy );
+    tree_->Branch("BsDstarTauNu_bbPV_vz", &BsDstarTauNu_bbPV_vz );
 
-    tree_->Branch("BsDstarTauNu_nCandidates", &BsDstarTauNu_nCandidates );
+    tree_->Branch("BsDstarTauNu_bbPV_refit_vx", &BsDstarTauNu_bbPV_vx );
+    tree_->Branch("BsDstarTauNu_bbPV_refit_vy", &BsDstarTauNu_bbPV_vy );
+    tree_->Branch("BsDstarTauNu_bbPV_refit_vz", &BsDstarTauNu_bbPV_vz );
+
+    tree_->Branch("BsDstarTauNu_genPV_vx", &BsDstarTauNu_genPV_vx );
+    tree_->Branch("BsDstarTauNu_genPV_vy", &BsDstarTauNu_genPV_vy );
+    tree_->Branch("BsDstarTauNu_genPV_vz", &BsDstarTauNu_genPV_vz );
+
+    tree_->Branch("BsDstarTauNu_gen_q2", &gen_q2); 
+    tree_->Branch("BsDstarTauNu_gen_mm2", &gen_mm2); 
+    tree_->Branch("BsDstarTauNu_gen_ptmiss", &gen_ptmiss); 
+    tree_->Branch("BsDstarTauNu_gen_ptB", &gen_ptB); 
 
     tree_->Branch("BsDstarTauNu_mu1_pt", &BsDstarTauNu_mu1_pt );
     tree_->Branch("BsDstarTauNu_mu1_eta", &BsDstarTauNu_mu1_eta );
@@ -964,6 +980,79 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_mu1_vz"   , &BsDstarTauNu_mu1_vz    );
     tree_->Branch("BsDstarTauNu_mu1_iso"   , &BsDstarTauNu_mu1_iso    );
     tree_->Branch("BsDstarTauNu_mu1_dbiso"   , &BsDstarTauNu_mu1_dbiso    );
+
+    tree_->Branch("BsDstarTauNu_D0_pt", &BsDstarTauNu_D0_pt );
+    tree_->Branch("BsDstarTauNu_D0_eta", &BsDstarTauNu_D0_eta );
+    tree_->Branch("BsDstarTauNu_D0_phi", &BsDstarTauNu_D0_phi );
+    tree_->Branch("BsDstarTauNu_D0_mass", &BsDstarTauNu_D0_mass );
+    tree_->Branch("BsDstarTauNu_D0_vprob", &BsDstarTauNu_D0_vprob );
+    tree_->Branch("BsDstarTauNu_D0_lip", &BsDstarTauNu_D0_lip);
+    tree_->Branch("BsDstarTauNu_D0_lips", &BsDstarTauNu_D0_lips);
+    tree_->Branch("BsDstarTauNu_D0_pvip", &BsDstarTauNu_D0_pvip);
+    tree_->Branch("BsDstarTauNu_D0_pvips", &BsDstarTauNu_D0_pvips);
+    tree_->Branch("BsDstarTauNu_D0_fl3d", &BsDstarTauNu_D0_fl3d);
+    tree_->Branch("BsDstarTauNu_D0_fls3d", &BsDstarTauNu_D0_fls3d);
+    tree_->Branch("BsDstarTauNu_D0_alpha", &BsDstarTauNu_D0_alpha);
+    tree_->Branch("BsDstarTauNu_D0_vx", &BsDstarTauNu_D0_vx );
+    tree_->Branch("BsDstarTauNu_D0_vy", &BsDstarTauNu_D0_vy );
+    tree_->Branch("BsDstarTauNu_D0_vz", &BsDstarTauNu_D0_vz );
+    tree_->Branch("BsDstarTauNu_D0_unfit_pt", &BsDstarTauNu_D0_unfit_pt );
+    tree_->Branch("BsDstarTauNu_D0_unfit_mass", &BsDstarTauNu_D0_unfit_mass );
+    tree_->Branch("BsDstarTauNu_D0_ptfrac", &BsDstarTauNu_D0_ptfrac );
+    tree_->Branch("v_D0_match", &v_D0_match); 
+
+    tree_->Branch("BsDstarTauNu_Ds_pt", &BsDstarTauNu_Ds_pt );
+    tree_->Branch("BsDstarTauNu_Ds_eta", &BsDstarTauNu_Ds_eta );
+    tree_->Branch("BsDstarTauNu_Ds_phi", &BsDstarTauNu_Ds_phi );
+    tree_->Branch("BsDstarTauNu_Ds_mass", &BsDstarTauNu_Ds_mass );
+    tree_->Branch("BsDstarTauNu_Ds_vprob", &BsDstarTauNu_Ds_vprob );
+    tree_->Branch("BsDstarTauNu_Ds_lip", &BsDstarTauNu_Ds_lip);
+    tree_->Branch("BsDstarTauNu_Ds_lips", &BsDstarTauNu_Ds_lips);
+    tree_->Branch("BsDstarTauNu_Ds_pvip", &BsDstarTauNu_Ds_pvip);
+    tree_->Branch("BsDstarTauNu_Ds_pvips", &BsDstarTauNu_Ds_pvips);
+    tree_->Branch("BsDstarTauNu_Ds_fl3d", &BsDstarTauNu_Ds_fl3d);
+    tree_->Branch("BsDstarTauNu_Ds_fls3d", &BsDstarTauNu_Ds_fls3d);
+    tree_->Branch("BsDstarTauNu_Ds_alpha", &BsDstarTauNu_Ds_alpha);
+    tree_->Branch("BsDstarTauNu_Ds_vx", &BsDstarTauNu_Ds_vx );
+    tree_->Branch("BsDstarTauNu_Ds_vy", &BsDstarTauNu_Ds_vy );
+    tree_->Branch("BsDstarTauNu_Ds_vz", &BsDstarTauNu_Ds_vz );
+    tree_->Branch("BsDstarTauNu_Ds_unfit_pt", &BsDstarTauNu_Ds_unfit_pt );
+    tree_->Branch("BsDstarTauNu_Ds_unfit_mass", &BsDstarTauNu_Ds_unfit_mass );
+    tree_->Branch("BsDstarTauNu_Ds_ptfrac", &BsDstarTauNu_Ds_ptfrac );
+    tree_->Branch("v_Dstar_match", &v_Dstar_match); 
+
+    tree_->Branch("BsDstarTauNu_K_pt", &BsDstarTauNu_K_pt); 
+    tree_->Branch("BsDstarTauNu_K_eta", &BsDstarTauNu_K_eta); 
+    tree_->Branch("BsDstarTauNu_K_phi", &BsDstarTauNu_K_phi); 
+    tree_->Branch("BsDstarTauNu_K_mass", &BsDstarTauNu_K_mass); 
+
+    tree_->Branch("BsDstarTauNu_pi_pt", &BsDstarTauNu_pi_pt); 
+    tree_->Branch("BsDstarTauNu_pi_eta", &BsDstarTauNu_pi_eta); 
+    tree_->Branch("BsDstarTauNu_pi_phi", &BsDstarTauNu_pi_phi); 
+    tree_->Branch("BsDstarTauNu_pi_mass", &BsDstarTauNu_pi_mass); 
+
+    tree_->Branch("BsDstarTauNu_pis_pt", &BsDstarTauNu_pis_pt); 
+    tree_->Branch("BsDstarTauNu_pis_eta", &BsDstarTauNu_pis_eta); 
+    tree_->Branch("BsDstarTauNu_pis_phi", &BsDstarTauNu_pis_phi); 
+    tree_->Branch("BsDstarTauNu_pis_mass", &BsDstarTauNu_pis_mass); 
+
+    tree_->Branch("BsDstarTauNu_k_charge", &BsDstarTauNu_k_charge );
+    tree_->Branch("BsDstarTauNu_pi_charge", &BsDstarTauNu_pi_charge );
+    tree_->Branch("BsDstarTauNu_spi_charge", &BsDstarTauNu_spi_charge );
+
+    tree_->Branch("BsDstarTauNu_gen_K_pt", &BsDstarTauNu_gen_K_pt); 
+    tree_->Branch("BsDstarTauNu_gen_K_eta", &BsDstarTauNu_gen_K_eta); 
+    tree_->Branch("BsDstarTauNu_gen_K_phi", &BsDstarTauNu_gen_K_phi); 
+    tree_->Branch("BsDstarTauNu_gen_pi_pt", &BsDstarTauNu_gen_pi_pt); 
+    tree_->Branch("BsDstarTauNu_gen_pi_eta", &BsDstarTauNu_gen_pi_eta); 
+    tree_->Branch("BsDstarTauNu_gen_pi_phi", &BsDstarTauNu_gen_pi_phi); 
+    tree_->Branch("BsDstarTauNu_gen_pis_pt", &BsDstarTauNu_gen_pis_pt); 
+    tree_->Branch("BsDstarTauNu_gen_pis_eta", &BsDstarTauNu_gen_pis_eta); 
+    tree_->Branch("BsDstarTauNu_gen_pis_phi", &BsDstarTauNu_gen_pis_phi); 
+
+    tree_->Branch("IsBsDstarTauNu", &IsBsDstarTauNu );
+
+    tree_->Branch("BsDstarTauNu_nCandidates", &BsDstarTauNu_nCandidates );
 
 
     tree_->Branch("BsDstarTauNu_tau_fullfit_pt", &BsDstarTauNu_tau_fullfit_pt );
@@ -1075,6 +1164,10 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("v_tau_vtx4trkChi2Ndof", &v_tau_vtx4trkChi2Ndof); 
     tree_->Branch("v_tau_vtx4trkDeltaChi2", &v_tau_vtx4trkDeltaChi2); 
     tree_->Branch("v_tau_vtx4trkDeltaChi2Ndof", &v_tau_vtx4trkDeltaChi2Ndof); 
+    #include "taubranches.gcf"
+
+    #include "Bbranches.gcf"
+
     tree_->Branch("nPi0", &nPi0, "nPi0/I"); 
     tree_->Branch("track_doca", &track_doca); 
     tree_->Branch("track_docaerror", &track_docaerror); 
@@ -1115,9 +1208,6 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_genmatched_dzToPV", &track_genmatched_dzToPV); 
     tree_->Branch("track_isgenmatched", &track_isgenmatched); 
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
-    #include "taubranches.gcf"
-
-    # include "Bbranches.gcf"
 
     tree_->Branch("BsDstarTauNu_dnn", &pfPi_dnn); 
     tree_->Branch("BsDstarTauNu_dnn_1prong", &pfPi_dnn_1prong); 
@@ -1132,96 +1222,6 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_pre_multiplicity", &track_pre_multiplicity, "track_pre_multiplicity/I"); 
     tree_->Branch("track_multiplicity", &track_multiplicity, "track_multiplicity/I"); 
 
-
-    tree_->Branch("BsDstarTauNu_PV_vx", &BsDstarTauNu_PV_vx );
-    tree_->Branch("BsDstarTauNu_PV_vy", &BsDstarTauNu_PV_vy );
-    tree_->Branch("BsDstarTauNu_PV_vz", &BsDstarTauNu_PV_vz );
-
-    tree_->Branch("BsDstarTauNu_bbPV_vx", &BsDstarTauNu_bbPV_vx );
-    tree_->Branch("BsDstarTauNu_bbPV_vy", &BsDstarTauNu_bbPV_vy );
-    tree_->Branch("BsDstarTauNu_bbPV_vz", &BsDstarTauNu_bbPV_vz );
-
-    tree_->Branch("BsDstarTauNu_bbPV_refit_vx", &BsDstarTauNu_bbPV_vx );
-    tree_->Branch("BsDstarTauNu_bbPV_refit_vy", &BsDstarTauNu_bbPV_vy );
-    tree_->Branch("BsDstarTauNu_bbPV_refit_vz", &BsDstarTauNu_bbPV_vz );
-
-    tree_->Branch("BsDstarTauNu_genPV_vx", &BsDstarTauNu_genPV_vx );
-    tree_->Branch("BsDstarTauNu_genPV_vy", &BsDstarTauNu_genPV_vy );
-    tree_->Branch("BsDstarTauNu_genPV_vz", &BsDstarTauNu_genPV_vz );
-
-    tree_->Branch("BsDstarTauNu_gen_q2", &gen_q2); 
-    tree_->Branch("BsDstarTauNu_gen_mm2", &gen_mm2); 
-    tree_->Branch("BsDstarTauNu_gen_ptmiss", &gen_ptmiss); 
-    tree_->Branch("BsDstarTauNu_gen_ptB", &gen_ptB); 
-
-    tree_->Branch("BsDstarTauNu_Ds_pt", &BsDstarTauNu_Ds_pt );
-    tree_->Branch("BsDstarTauNu_Ds_eta", &BsDstarTauNu_Ds_eta );
-    tree_->Branch("BsDstarTauNu_Ds_phi", &BsDstarTauNu_Ds_phi );
-    tree_->Branch("BsDstarTauNu_Ds_mass", &BsDstarTauNu_Ds_mass );
-    tree_->Branch("BsDstarTauNu_Ds_vprob", &BsDstarTauNu_Ds_vprob );
-    tree_->Branch("BsDstarTauNu_Ds_lip", &BsDstarTauNu_Ds_lip);
-    tree_->Branch("BsDstarTauNu_Ds_lips", &BsDstarTauNu_Ds_lips);
-    tree_->Branch("BsDstarTauNu_Ds_pvip", &BsDstarTauNu_Ds_pvip);
-    tree_->Branch("BsDstarTauNu_Ds_pvips", &BsDstarTauNu_Ds_pvips);
-    tree_->Branch("BsDstarTauNu_Ds_fl3d", &BsDstarTauNu_Ds_fl3d);
-    tree_->Branch("BsDstarTauNu_Ds_fls3d", &BsDstarTauNu_Ds_fls3d);
-    tree_->Branch("BsDstarTauNu_Ds_alpha", &BsDstarTauNu_Ds_alpha);
-    tree_->Branch("BsDstarTauNu_Ds_vx", &BsDstarTauNu_Ds_vx );
-    tree_->Branch("BsDstarTauNu_Ds_vy", &BsDstarTauNu_Ds_vy );
-    tree_->Branch("BsDstarTauNu_Ds_vz", &BsDstarTauNu_Ds_vz );
-    tree_->Branch("BsDstarTauNu_Ds_unfit_pt", &BsDstarTauNu_Ds_unfit_pt );
-    tree_->Branch("BsDstarTauNu_Ds_unfit_mass", &BsDstarTauNu_Ds_unfit_mass );
-    tree_->Branch("BsDstarTauNu_Ds_ptfrac", &BsDstarTauNu_Ds_ptfrac );
-    tree_->Branch("v_Dstar_match", &v_Dstar_match); 
-
-    tree_->Branch("BsDstarTauNu_D0_pt", &BsDstarTauNu_D0_pt );
-    tree_->Branch("BsDstarTauNu_D0_eta", &BsDstarTauNu_D0_eta );
-    tree_->Branch("BsDstarTauNu_D0_phi", &BsDstarTauNu_D0_phi );
-    tree_->Branch("BsDstarTauNu_D0_mass", &BsDstarTauNu_D0_mass );
-    tree_->Branch("BsDstarTauNu_D0_vprob", &BsDstarTauNu_D0_vprob );
-    tree_->Branch("BsDstarTauNu_D0_lip", &BsDstarTauNu_D0_lip);
-    tree_->Branch("BsDstarTauNu_D0_lips", &BsDstarTauNu_D0_lips);
-    tree_->Branch("BsDstarTauNu_D0_pvip", &BsDstarTauNu_D0_pvip);
-    tree_->Branch("BsDstarTauNu_D0_pvips", &BsDstarTauNu_D0_pvips);
-    tree_->Branch("BsDstarTauNu_D0_fl3d", &BsDstarTauNu_D0_fl3d);
-    tree_->Branch("BsDstarTauNu_D0_fls3d", &BsDstarTauNu_D0_fls3d);
-    tree_->Branch("BsDstarTauNu_D0_alpha", &BsDstarTauNu_D0_alpha);
-    tree_->Branch("BsDstarTauNu_D0_vx", &BsDstarTauNu_D0_vx );
-    tree_->Branch("BsDstarTauNu_D0_vy", &BsDstarTauNu_D0_vy );
-    tree_->Branch("BsDstarTauNu_D0_vz", &BsDstarTauNu_D0_vz );
-    tree_->Branch("BsDstarTauNu_D0_unfit_pt", &BsDstarTauNu_D0_unfit_pt );
-    tree_->Branch("BsDstarTauNu_D0_unfit_mass", &BsDstarTauNu_D0_unfit_mass );
-    tree_->Branch("BsDstarTauNu_D0_ptfrac", &BsDstarTauNu_D0_ptfrac );
-    tree_->Branch("v_D0_match", &v_D0_match); 
-
-    tree_->Branch("BsDstarTauNu_K_pt", &BsDstarTauNu_K_pt); 
-    tree_->Branch("BsDstarTauNu_K_eta", &BsDstarTauNu_K_eta); 
-    tree_->Branch("BsDstarTauNu_K_phi", &BsDstarTauNu_K_phi); 
-    tree_->Branch("BsDstarTauNu_K_mass", &BsDstarTauNu_K_mass); 
-
-    tree_->Branch("BsDstarTauNu_pi_pt", &BsDstarTauNu_pi_pt); 
-    tree_->Branch("BsDstarTauNu_pi_eta", &BsDstarTauNu_pi_eta); 
-    tree_->Branch("BsDstarTauNu_pi_phi", &BsDstarTauNu_pi_phi); 
-    tree_->Branch("BsDstarTauNu_pi_mass", &BsDstarTauNu_pi_mass); 
-
-    tree_->Branch("BsDstarTauNu_pis_pt", &BsDstarTauNu_pis_pt); 
-    tree_->Branch("BsDstarTauNu_pis_eta", &BsDstarTauNu_pis_eta); 
-    tree_->Branch("BsDstarTauNu_pis_phi", &BsDstarTauNu_pis_phi); 
-    tree_->Branch("BsDstarTauNu_pis_mass", &BsDstarTauNu_pis_mass); 
-
-    tree_->Branch("BsDstarTauNu_k_charge", &BsDstarTauNu_k_charge );
-    tree_->Branch("BsDstarTauNu_pi_charge", &BsDstarTauNu_pi_charge );
-    tree_->Branch("BsDstarTauNu_spi_charge", &BsDstarTauNu_spi_charge );
-
-    tree_->Branch("BsDstarTauNu_gen_K_pt", &BsDstarTauNu_gen_K_pt); 
-    tree_->Branch("BsDstarTauNu_gen_K_eta", &BsDstarTauNu_gen_K_eta); 
-    tree_->Branch("BsDstarTauNu_gen_K_phi", &BsDstarTauNu_gen_K_phi); 
-    tree_->Branch("BsDstarTauNu_gen_pi_pt", &BsDstarTauNu_gen_pi_pt); 
-    tree_->Branch("BsDstarTauNu_gen_pi_eta", &BsDstarTauNu_gen_pi_eta); 
-    tree_->Branch("BsDstarTauNu_gen_pi_phi", &BsDstarTauNu_gen_pi_phi); 
-    tree_->Branch("BsDstarTauNu_gen_pis_pt", &BsDstarTauNu_gen_pis_pt); 
-    tree_->Branch("BsDstarTauNu_gen_pis_eta", &BsDstarTauNu_gen_pis_eta); 
-    tree_->Branch("BsDstarTauNu_gen_pis_phi", &BsDstarTauNu_gen_pis_phi); 
 
     tree_->Branch("BsDstarTauNu_B_pt", &BsDstarTauNu_B_pt );
     tree_->Branch("BsDstarTauNu_B_eta", &BsDstarTauNu_B_eta );
