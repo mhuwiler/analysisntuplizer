@@ -192,6 +192,7 @@ public:
     TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
     void atomicDbg(const std::string& message);
     void finaliseTau(TauCandidate&); 
+    void finaliseBCandidate(BCandidate&, const DstarCandidate&, const TauCandidate&); 
     void fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates, NtupleBranches&); 
     void fillTauVariables(const TauCandidate&, NtupleBranches&); 
     void fillBVariables(const BCandidate&, NtupleBranches&); 

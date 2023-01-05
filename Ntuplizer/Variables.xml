@@ -86,5 +86,11 @@
     <Variable name="vx" type="f" />
     <Variable name="vy" type="f" />
     <Variable name="vz" type="f" />
+    <Variable name="q2" type="f" /> 
+    <Variable name="mm2" type="f" /> 
+    <Variable name="mcorr_pt" type="f" /> 
+    <Variable name="mcorr_eta" type="f" /> 
+    <Variable name="mcorr_phi" type="f" /> 
+    <Variable name="proper_tau_E" type="f" /> 
 </Object>
 </Candidates>

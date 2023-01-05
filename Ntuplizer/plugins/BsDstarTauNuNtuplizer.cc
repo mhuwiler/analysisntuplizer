@@ -1253,6 +1253,42 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
 }
 
 
+void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCandidate& Dstarcand, const TauCandidate& tauCand) 
+{
+    TLorentzVector B;
+    TLorentzVector Dstar;
+    TLorentzVector tau;
+
+    B.SetPtEtaPhiM(theB.pt, theB.eta, theB.phi, theB.m);
+
+    Dstar.SetPtEtaPhiM(Dstarcand.particle->currentState().globalMomentum().perp(),
+        Dstarcand.particle->currentState().globalMomentum().eta(),
+        Dstarcand.particle->currentState().globalMomentum().phi(),
+        Dstarcand.particle->currentState().mass());
+
+
+    tau.SetPtEtaPhiM(tauCand.pt, tauCand.eta, tauCand.phi, tauCand.m);
+
+
+    // Correcting B0 mass 
+    B *= (mass_B0/B.M()); 
+    theB.mcorr_pt = B.Pt();
+    theB.mcorr_eta = B.Eta(); 
+    theB.mcorr_phi = B.Phi(); 
+
+    theB.q2 = (B - Dstar).M2();
+    theB.mm2 = (B - Dstar - tau).M2();
+    //    std::cout << "check:" << (B - Dstar - tau).M() << " " << mm2 << std::endl;
+
+    //    std::cout << "before:" << tau.Px() << " " << tau.Py() << " " << tau.Pz() << " " << tau.M() << " " << tau.E() << std::endl;
+    tau.Boost(-B.BoostVector());
+    //    std::cout << "after:" << tau.Px() << " " << tau.Py() << " " << tau.Pz() << " " << tau.M() << " " << tau.E()<< std::endl;
+
+    theB.proper_tau_E = tau.E();
+    
+}
+
+
 std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
 {
     // Constructing the D0 candidate
@@ -3034,6 +3070,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 }
 
                 finaliseTau(currentTau); 
+
+                finaliseBCandidate(myBCandidate, DstarCand, currentTau); 
 
                 taus.push_back(std::make_pair(currentTau, myBCandidate)); 
 
