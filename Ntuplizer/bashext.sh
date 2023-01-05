@@ -10,8 +10,9 @@ push()
 
 build() 
 {
+	NCORES=${1:-"4"}
 	python GenerateCode.py
-	scram b -j4
+	scram b -j ${NCORES}
 }
 
 export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
