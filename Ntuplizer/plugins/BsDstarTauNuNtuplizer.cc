@@ -1191,9 +1191,81 @@ bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const T
 }
 
 
-void finaliseTau(TauCandidate& tau) 
+void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau, const PFtrackCollection& trackscollection) 
 {
     // Compute rhomasses
+    std::vector<double> rhomasses;
+    // We need to access the pf because we need the charge
+    const pat::PackedCandidate *pf1 = trackscollection.at(tau.idx1).first.get(); // No! Use the fit mass
+    const pat::PackedCandidate *pf2 = trackscollection.at(tau.idx2).first.get();
+    const pat::PackedCandidate *pf3 = trackscollection.at(tau.idx3).first.get();
+
+    TLorentzVector pi1;
+    TLorentzVector pi2;
+    TLorentzVector pi3;
+
+    pi1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, tau.pi1m); // TODO: use method to get P4
+    pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
+    pi3.SetPtEtaPhiM(tau.pi3pt, tau.pi3eta, tau.pi3phi, tau.pi3m);
+
+    assert(pf1->pt() == tau.pi1pt); // TODO: remove
+    assert(pf1->eta() == tau.pi1eta); 
+    assert(pf1->phi() == tau.pi1phi); 
+    assert(pf1->mass() == tau.pi1m); 
+    assert(pf2->pt() == tau.pi2pt); 
+    assert(pf2->eta() == tau.pi2eta); 
+    assert(pf2->phi() == tau.pi2phi); 
+    assert(pf2->mass() == tau.pi2m);
+    assert(pf3->pt() == tau.pi3pt); 
+    assert(pf3->eta() == tau.pi3eta); 
+    assert(pf3->phi() == tau.pi3phi); 
+    assert(pf3->mass() == tau.pi3m);
+
+    bool oppositeCharge = false; 
+
+    if(pf1->charge()*pf2->charge() == -1)
+    {
+        TLorentzVector rho = pi1 + pi2;
+        rhomasses.push_back(rho.M());
+        oppositeCharge = true; 
+    }
+
+    if(pf1->charge()*pf3->charge() == -1)
+    {
+        TLorentzVector rho = pi1 + pi3;
+        rhomasses.push_back(rho.M());
+        oppositeCharge = true; 
+    }
+
+    if(pf2->charge()*pf3->charge() == -1)
+    {
+        TLorentzVector rho = pi2 + pi3;
+        rhomasses.push_back(rho.M());
+        oppositeCharge = true; 
+    }
+    std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
+
+    if (!oppositeCharge) // All charges are the same, tau WS sample
+    {
+        rhomasses.reserve(3);
+        rhomasses.push_back((pi1 + pi2).M());
+        rhomasses.push_back((pi2 + pi3).M());
+        rhomasses.push_back((pi1 + pi3).M());
+        std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
+        for (auto element : rhomasses) 
+        {
+            std::cout << "Rhomasses in tau finaliseTau: " << element << std::endl; 
+        }
+        rhomasses.erase(rhomasses.end()-1); 
+        std::cout << rhomasses.size() << std::endl; 
+        //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
+    } 
+    assert(rhomasses.size()==2); 
+    if (oppositeCharge) assert(abs(tau.q) == 1); // TODO: remove
+    else assert(abs(tau.q) == 3); 
+    tau.rhomass1 = rhomasses[0]; 
+    tau.rhomass2 = rhomasses[1]; 
+
     tau.match = (tau.match1 && tau.match2 && tau.match3); 
 }
 
@@ -2975,6 +3047,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
                 }
 
+                finaliseTau(currentTau, *trackscoll); 
+
                 taus.push_back(std::make_pair(currentTau, myBCandidate)); 
 
 
@@ -3990,6 +4064,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<bool> matched(trackscollection.size(), false); 
 
 
+    trackscoll = &trackscollection; 
     std::vector<taucand> cands; 
     auto tauAndB = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0), cands); 
     const size_t numOfch = static_cast<size_t>(trackscollection.size()); 
@@ -4154,7 +4229,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         MatchCheck genMatchStatus; 
 
-        if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3, genMatchStatus)); 
+        if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3, genMatchStatus)); // TODO: fix 
 
 
         bool oppositeCharge = false; 
