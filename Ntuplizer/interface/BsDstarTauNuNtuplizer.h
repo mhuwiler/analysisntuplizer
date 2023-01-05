@@ -193,6 +193,8 @@ public:
     void atomicDbg(const std::string& message);
     void finaliseTau(TauCandidate&); 
     void fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates); 
+    void fillTauVariables(const TauCandidate&, NtupleBranches&); 
+    void fillBVariables(const BCandidate&, NtupleBranches&); 
     //TLorentzVector getKinematics(const pat::Candidate* cand, double mass = -1.);
     // TODO: implement methods for: prefilter tracks for D0, Dstar, tau. 
     void resetVectors(); 

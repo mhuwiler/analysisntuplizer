@@ -395,6 +395,18 @@ void BsDstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCand
     }
 }
 
+void BsDstarTauNuNtuplizer::fillTauVariables(const TauCandidate& obj, NtupleBranches& branches) 
+{
+    auto nBranches_ = &branches; 
+    #include "taufilling.gcf"
+}
+
+void BsDstarTauNuNtuplizer::fillBVariables(const BCandidate& obj, NtupleBranches& branches) 
+{
+    auto nBranches_ = &branches; 
+    #include "Bfilling.gcf"
+}
+
 bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
 {
     bool isTriggered = false;
@@ -4055,6 +4067,33 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
 
     fillTauVariables(tauAndB); 
+
+    struct 
+    {
+        bool operator()(const std::pair<TauCandidate, BCandidate>& element1, const std::pair<TauCandidate, BCandidate>& element2) const 
+        { 
+            return  measure(element1) > measure(element2); 
+        }   
+
+        float measure(const std::pair<TauCandidate, BCandidate>& element) const 
+        {
+            return element.first.pt; 
+        }   
+
+    } SortCandidates; 
+
+    std::sort(tauAndB.begin(), tauAndB.end(), SortCandidates); 
+
+    for (auto cand : tauAndB) 
+    {
+        std::cout << "Tau pT: " << cand.first.pt << std::endl; 
+    }
+
+    TauCandidate& highestPtTau = tauAndB.at(0).first; 
+    BCandidate & BhighestPtTau = tauAndB.at(0).second; 
+
+    fillTauVariables(highestPtTau, *nBranches_); 
+    fillBVariables(BhighestPtTau, *nBranches_); 
 
   //    std::cout << "step1" << std::endl;
 
