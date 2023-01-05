@@ -81,6 +81,7 @@ if __name__ == "__main__":
 										assert(name), "Variable has no field \"name\""
 										vartype = var.getAttribute("type")
 										assert(vartype), "Variable {} no field \"type\"".format(name)
+										vartype = vartype.lower()
 										assert(vartype in defaultvalues), "Variable {} has unsupported type: {}".format(name)
 										branch = var.getAttribute("branch")
 										if (not branch): 
@@ -138,7 +139,7 @@ if __name__ == "__main__":
 
 									for line in lines: 
 										bracnhassignement.write(line)
-									
+
 
 	print("\nSucessfully generated object variables!\n\n")
 
