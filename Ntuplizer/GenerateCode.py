@@ -74,6 +74,7 @@ if __name__ == "__main__":
 								with open("./plugins/{}vfilling.gcf".format(candidate), "w") as vfilling: 
 
 									objectvars = element.getElementsByTagName("Variable")
+									lines = []
 									for var in objectvars: 
 										if (options.debug): print("Attributes: name={} type={}".format(var.getAttribute("name"), var.getAttribute("type")))
 										name = var.getAttribute("name")
@@ -129,11 +130,15 @@ if __name__ == "__main__":
 										branchinclude.write("{} {};\n".format(branchtype, branch))
 										branchinclude.write("std::vector<{}> {};\n".format(branchtype, vbranch))
 
-										bracnhassignement.write("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
+										lines.append("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
 										bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
 
 										branchcleaning.write("{}.clear();\n".format(vbranch))
 										branchcleaning.write("{} = {};\n".format(branch, default)) # Some variables need to be reset
+
+									for line in lines: 
+										bracnhassignement.write(line)
+									
 
 	print("\nSucessfully generated object variables!\n\n")
 
