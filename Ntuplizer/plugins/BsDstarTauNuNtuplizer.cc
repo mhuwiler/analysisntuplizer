@@ -376,7 +376,7 @@ void atomicDbg(const std::string& message)
     std::cout << "DBG: " << message << std::endl; 
 }
 
-void BsDstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates) 
+void BsDstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates, NtupleBranches& branches) 
 {
     for (auto candidate : candidates) 
     {
@@ -397,13 +397,11 @@ void BsDstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCand
 
 void BsDstarTauNuNtuplizer::fillTauVariables(const TauCandidate& obj, NtupleBranches& branches) 
 {
-    auto nBranches_ = &branches; 
     #include "taufilling.gcf"
 }
 
 void BsDstarTauNuNtuplizer::fillBVariables(const BCandidate& obj, NtupleBranches& branches) 
 {
-    auto nBranches_ = &branches; 
     #include "Bfilling.gcf"
 }
 
@@ -4066,28 +4064,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
     }
 
-    fillTauVariables(tauAndB); 
-
-    struct 
-    {
-        bool operator()(const std::pair<TauCandidate, BCandidate>& element1, const std::pair<TauCandidate, BCandidate>& element2) const 
-        { 
-            return  measure(element1) > measure(element2); 
-        }   
-
-        float measure(const std::pair<TauCandidate, BCandidate>& element) const 
-        {
-            return element.first.pt; 
-        }   
-
-    } SortCandidates; 
+    fillTauVariables(tauAndB, *nBranches_); 
 
     std::sort(tauAndB.begin(), tauAndB.end(), SortCandidates); 
-
-    for (auto cand : tauAndB) 
-    {
-        std::cout << "Tau pT: " << cand.first.pt << std::endl; 
-    }
 
     TauCandidate& highestPtTau = tauAndB.at(0).first; 
     BCandidate & BhighestPtTau = tauAndB.at(0).second; 

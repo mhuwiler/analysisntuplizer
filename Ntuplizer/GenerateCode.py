@@ -119,12 +119,12 @@ if __name__ == "__main__":
 										objectfile.write("{} {} = {};\n".format(cpptype, name, default))
 
 										if (branchtype == ""): 
-											filling.write("nBranches_->{} = obj.{};\n".format(branch, name))
-											vfilling.write("nBranches_->{}.push_back(obj.{});\n".format(vbranch, name))
+											filling.write("branches.{} = obj.{};\n".format(branch, name))
+											vfilling.write("branches.{}.push_back(obj.{});\n".format(vbranch, name))
 											branchtype = cpptype
 										else:
-											filling.write("nBranches_->{} = static_cast<{}>(obj.{});\n".format(branch, branchtype, name))
-											vfilling.write("nBranches_->{}.push_back(static_cast<{}>(obj.{}));\n".format(vbranch, branchtype, name))
+											filling.write("branches.{} = static_cast<{}>(obj.{});\n".format(branch, branchtype, name))
+											vfilling.write("branches.{}.push_back(static_cast<{}>(obj.{}));\n".format(vbranch, branchtype, name))
 
 										branchinclude.write("{} {};\n".format(branchtype, branch))
 										branchinclude.write("std::vector<{}> {};\n".format(branchtype, vbranch))

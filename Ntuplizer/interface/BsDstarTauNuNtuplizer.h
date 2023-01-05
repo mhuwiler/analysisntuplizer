@@ -192,7 +192,7 @@ public:
     TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
     void atomicDbg(const std::string& message);
     void finaliseTau(TauCandidate&); 
-    void fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates); 
+    void fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates, NtupleBranches&); 
     void fillTauVariables(const TauCandidate&, NtupleBranches&); 
     void fillBVariables(const BCandidate&, NtupleBranches&); 
     //TLorentzVector getKinematics(const pat::Candidate* cand, double mass = -1.);
@@ -202,6 +202,20 @@ public:
     void resetGenDecay(); 
   
 private:
+    // For tau and B collection sorting 
+    struct 
+    {
+        bool operator()(const std::pair<TauCandidate, BCandidate>& element1, const std::pair<TauCandidate, BCandidate>& element2) const 
+        { 
+            return  measure(element1) > measure(element2); 
+        }   
+
+        float measure(const std::pair<TauCandidate, BCandidate>& element) const 
+        {
+            return element.first.pt; 
+        }   
+
+    } SortCandidates; 
     edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
     edm::EDGetTokenT<reco::VertexCollection> verticeToken_; 
     edm::EDGetTokenT<reco::BeamSpot> bsToken_; 
