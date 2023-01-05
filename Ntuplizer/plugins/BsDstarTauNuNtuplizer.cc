@@ -1191,14 +1191,10 @@ bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const T
 }
 
 
-void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau, const PFtrackCollection& trackscollection) 
+void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau) 
 {
     // Compute rhomasses
     std::vector<double> rhomasses;
-    // We need to access the pf because we need the charge
-    const pat::PackedCandidate *pf1 = trackscollection.at(tau.idx1).first.get(); // No! Use the fit mass
-    const pat::PackedCandidate *pf2 = trackscollection.at(tau.idx2).first.get();
-    const pat::PackedCandidate *pf3 = trackscollection.at(tau.idx3).first.get();
 
     TLorentzVector pi1;
     TLorentzVector pi2;
@@ -1208,36 +1204,23 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau, const PFtrackCollecti
     pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
     pi3.SetPtEtaPhiM(tau.pi3pt, tau.pi3eta, tau.pi3phi, tau.pi3m);
 
-    assert(pf1->pt() == tau.pi1pt); // TODO: remove
-    assert(pf1->eta() == tau.pi1eta); 
-    assert(pf1->phi() == tau.pi1phi); 
-    assert(pf1->mass() == tau.pi1m); 
-    assert(pf2->pt() == tau.pi2pt); 
-    assert(pf2->eta() == tau.pi2eta); 
-    assert(pf2->phi() == tau.pi2phi); 
-    assert(pf2->mass() == tau.pi2m);
-    assert(pf3->pt() == tau.pi3pt); 
-    assert(pf3->eta() == tau.pi3eta); 
-    assert(pf3->phi() == tau.pi3phi); 
-    assert(pf3->mass() == tau.pi3m);
-
     bool oppositeCharge = false; 
 
-    if(pf1->charge()*pf2->charge() == -1)
+    if(tau.pi1q*tau.pi2q == -1)
     {
         TLorentzVector rho = pi1 + pi2;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
     }
 
-    if(pf1->charge()*pf3->charge() == -1)
+    if(tau.pi1q*tau.pi3q == -1)
     {
         TLorentzVector rho = pi1 + pi3;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
     }
 
-    if(pf2->charge()*pf3->charge() == -1)
+    if(tau.pi2q*tau.pi3q == -1)
     {
         TLorentzVector rho = pi2 + pi3;
         rhomasses.push_back(rho.M());
@@ -2748,16 +2731,19 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 currentTau.pi1eta = tau1_fit.Eta(); 
                 currentTau.pi1phi = tau1_fit.Phi(); 
                 currentTau.pi1m = tau1_fit.M(); 
+                currentTau.pi1q = pf1.charge(); 
 
                 currentTau.pi2pt = tau2_fit.Pt(); 
                 currentTau.pi2eta = tau2_fit.Eta(); 
                 currentTau.pi2phi = tau2_fit.Phi(); 
                 currentTau.pi2m = tau2_fit.M(); 
+                currentTau.pi2q = pf2.charge(); 
 
                 currentTau.pi3pt = tau3_fit.Pt(); 
                 currentTau.pi3eta = tau3_fit.Eta(); 
                 currentTau.pi3phi = tau3_fit.Phi(); 
                 currentTau.pi3m = tau3_fit.M(); 
+                currentTau.pi3q = pf3.charge(); 
 
 
             //
@@ -3047,7 +3033,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
                 }
 
-                finaliseTau(currentTau, *trackscoll); 
+                finaliseTau(currentTau); 
 
                 taus.push_back(std::make_pair(currentTau, myBCandidate)); 
 
@@ -4064,7 +4050,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<bool> matched(trackscollection.size(), false); 
 
 
-    trackscoll = &trackscollection; 
     std::vector<taucand> cands; 
     auto tauAndB = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0), cands); 
     const size_t numOfch = static_cast<size_t>(trackscollection.size()); 

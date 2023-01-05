@@ -191,7 +191,7 @@ public:
     bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);
     TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
     void atomicDbg(const std::string& message);
-    void finaliseTau(TauCandidate&, const PFtrackCollection&); 
+    void finaliseTau(TauCandidate&); 
     void fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates, NtupleBranches&); 
     void fillTauVariables(const TauCandidate&, NtupleBranches&); 
     void fillBVariables(const BCandidate&, NtupleBranches&); 
@@ -244,8 +244,6 @@ private:
 
     KinematicParticleFactoryFromTransientTrack pFactory;
     KinematicParticleVertexFitter kpvFitter;
-
-    PFtrackCollection *trackscoll; 
 
     //AnalyticalImpactPointExtrapolator extrapolator;
 

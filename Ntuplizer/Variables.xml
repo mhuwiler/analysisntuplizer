@@ -43,6 +43,9 @@
     <Variable name="pi1m" type="f" /> 
     <Variable name="pi2m" type="f" /> 
     <Variable name="pi3m" type="f" />  
+    <Variable name="pi1q" type="f" /> 
+    <Variable name="pi2q" type="f" /> 
+    <Variable name="pi3q" type="f" />  
     <Variable name="rhomass1" type="f" /> 
     <Variable name="rhomass2" type="f" /> 
     <Variable name="match1" type="b" /> 
