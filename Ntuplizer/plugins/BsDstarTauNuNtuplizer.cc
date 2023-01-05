@@ -2699,9 +2699,21 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
 
                 nBranches_->Taucutflow->Increment("B state valid"); 
 
+                BCandidate myBCandidate; 
+
                 auto Bvertex = bd_vertex->vertexState().position(); 
 
                 float Bvprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
+
+                myBCandidate.pt = bd_part->currentState().globalMomentum().perp();
+                myBCandidate.eta = bd_part->currentState().globalMomentum().eta();
+                myBCandidate.phi = bd_part->currentState().globalMomentum().phi();
+                myBCandidate.m = bd_part->currentState().mass();
+
+                myBCandidate.vx = Bvertex.x(); 
+                myBCandidate.vy = Bvertex.y(); 
+                myBCandidate.vz = Bvertex.z(); 
+
 
                //     if(TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()) <=0.1) continue;
 
@@ -2709,8 +2721,7 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                //     const auto& Taucand = Bchildren.at(0);
                //     const auto& JPcand = Bchildren.at(1);
 
-                Candidate Bcand;
-                Bcand = helper::calculateIPvariables(extrapolator, bd_part, bd_vertex, muonVertex);
+                helper::calculateIPvariables(extrapolator, bd_part, bd_vertex, muonVertex, myBCandidate);
 
 
                 std::vector< RefCountedKinematicParticle > Bchildren = bdTree->finalStateParticles();
@@ -2982,17 +2993,17 @@ std::vector<taucand> BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event c
                     (Float_t) Bvertex.x(),
                     (Float_t) Bvertex.y(),
                     (Float_t) Bvertex.z(),
-                    (Float_t) bd_part->currentState().globalMomentum().perp(),
-                    (Float_t) bd_part->currentState().globalMomentum().eta(),
-                    (Float_t) bd_part->currentState().globalMomentum().phi(),
-                    (Float_t) bd_part->currentState().mass(),
-                    (Float_t) Bcand.lip,
-                    (Float_t) Bcand.lips,
-                    (Float_t) Bcand.pvip,
-                    (Float_t) Bcand.pvips,
-                    (Float_t) Bcand.fl3d,
-                    (Float_t) Bcand.fls3d,
-                    (Float_t) Bcand.alpha,
+                    (Float_t) myBCandidate.pt,
+                    (Float_t) myBCandidate.eta,
+                    (Float_t) myBCandidate.phi,
+                    (Float_t) myBCandidate.m,
+                    (Float_t) myBCandidate.lip,
+                    (Float_t) myBCandidate.lipsig,
+                    (Float_t) myBCandidate.pvip,
+                    (Float_t) myBCandidate.pvipsig,
+                    (Float_t) myBCandidate.fl,
+                    (Float_t) myBCandidate.fsig,
+                    (Float_t) myBCandidate.alpha,
                     (Float_t) iso,
                     (Float_t) ntracks,
                     (Float_t) iso_mindoca, 
