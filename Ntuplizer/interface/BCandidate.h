@@ -1,3 +1,5 @@
+#ifndef BCandidate_H
+#define BCandidate_H
 //#include "TObject.h"
 
 class BCandidate 
@@ -14,4 +16,6 @@ class BCandidate
 
 };
 
+
+#endif // BCandidate_H
 

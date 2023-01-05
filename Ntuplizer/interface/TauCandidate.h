@@ -1,3 +1,5 @@
+#ifndef TauCandidate_H
+#define TauCandidate_H
 //#include "TObject.h"
 
 class TauCandidate 
@@ -13,5 +15,8 @@ class TauCandidate
     virtual ~TauCandidate() = default; 
 
 };
+
+
+#endif // TauCandidate_H
 
 
