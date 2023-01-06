@@ -1055,59 +1055,6 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_nCandidates", &BsDstarTauNu_nCandidates );
 
 
-    tree_->Branch("BsDstarTauNu_tau_fullfit_pt", &BsDstarTauNu_tau_fullfit_pt );
-    tree_->Branch("BsDstarTauNu_tau_fullfit_eta", &BsDstarTauNu_tau_fullfit_eta );
-    tree_->Branch("BsDstarTauNu_tau_fullfit_phi", &BsDstarTauNu_tau_fullfit_phi );
-    tree_->Branch("BsDstarTauNu_tau_fullfit_mass", &BsDstarTauNu_tau_fullfit_mass );
-    tree_->Branch("BsDstarTauNu_tau_pt", &BsDstarTauNu_tau_pt );
-    tree_->Branch("BsDstarTauNu_tau_eta", &BsDstarTauNu_tau_eta );
-    tree_->Branch("BsDstarTauNu_tau_phi", &BsDstarTauNu_tau_phi );
-    tree_->Branch("BsDstarTauNu_tau_mass", &BsDstarTauNu_tau_mass );
-    tree_->Branch("BsDstarTauNu_tau_rhomass1", &BsDstarTauNu_tau_rhomass1 );
-    tree_->Branch("BsDstarTauNu_tau_rhomass2", &BsDstarTauNu_tau_rhomass2 );
-    tree_->Branch("BsDstarTauNu_tau_q", &BsDstarTauNu_tau_q );
-    tree_->Branch("BsDstarTauNu_tau_vx"   , &BsDstarTauNu_tau_vx    );
-    tree_->Branch("BsDstarTauNu_tau_vy"   , &BsDstarTauNu_tau_vy    );
-    tree_->Branch("BsDstarTauNu_tau_vz"   , &BsDstarTauNu_tau_vz    );
-
-    tree_->Branch("BsDstarTauNu_tau_max_dr_3prong", &BsDstarTauNu_tau_max_dr_3prong);
-    tree_->Branch("BsDstarTauNu_tau_lip", &BsDstarTauNu_tau_lip);
-    tree_->Branch("BsDstarTauNu_tau_lips", &BsDstarTauNu_tau_lips);
-    tree_->Branch("BsDstarTauNu_tau_pvip", &BsDstarTauNu_tau_pvip);
-    tree_->Branch("BsDstarTauNu_tau_pvips", &BsDstarTauNu_tau_pvips);
-    tree_->Branch("BsDstarTauNu_tau_fl3d", &BsDstarTauNu_tau_fl3d);
-    tree_->Branch("BsDstarTauNu_tau_fls3d", &BsDstarTauNu_tau_fls3d);
-    tree_->Branch("BsDstarTauNu_tau_alpha", &BsDstarTauNu_tau_alpha);
-    tree_->Branch("BsDstarTauNu_tau_vprob", &BsDstarTauNu_tau_vprob);
-    tree_->Branch("BsDstarTauNu_tau_isRight", &BsDstarTauNu_tau_isRight);
-    tree_->Branch("BsDstarTauNu_tau_matched_ppdgId", &BsDstarTauNu_tau_matched_ppdgId);
-    tree_->Branch("BsDstarTauNu_tau_matched_gentaupt", &BsDstarTauNu_tau_matched_gentaupt);
-    //    tree_->Branch("BsDstarTauNu_tau_gentaupt", &BsDstarTauNu_tau_gentaupt);
-    tree_->Branch("BsDstarTauNu_tau_sumofdnn", &BsDstarTauNu_tau_sumofdnn);
-    tree_->Branch("BsDstarTauNu_tau_pfidx1", &BsDstarTauNu_tau_pfidx1);
-    tree_->Branch("BsDstarTauNu_tau_pfidx2", &BsDstarTauNu_tau_pfidx2);
-    tree_->Branch("BsDstarTauNu_tau_pfidx3", &BsDstarTauNu_tau_pfidx3);
-    tree_->Branch("BsDstarTauNu_tau_pi1_dnn", &BsDstarTauNu_tau_pi1_dnn); 
-    tree_->Branch("BsDstarTauNu_tau_pi2_dnn", &BsDstarTauNu_tau_pi2_dnn); 
-    tree_->Branch("BsDstarTauNu_tau_pi3_dnn", &BsDstarTauNu_tau_pi3_dnn); 
-
-    tree_->Branch("BsDstarTauNu_tau_pi1_pt", &BsDstarTauNu_tau_pi1_pt );
-    tree_->Branch("BsDstarTauNu_tau_pi1_eta", &BsDstarTauNu_tau_pi1_eta );
-    tree_->Branch("BsDstarTauNu_tau_pi1_phi", &BsDstarTauNu_tau_pi1_phi );
-    tree_->Branch("BsDstarTauNu_tau_pi1_mass", &BsDstarTauNu_tau_pi1_mass );
-    tree_->Branch("BsDstarTauNu_tau_pi1_charge", &BsDstarTauNu_tau_pi1_charge); 
-
-    tree_->Branch("BsDstarTauNu_tau_pi2_pt", &BsDstarTauNu_tau_pi2_pt );
-    tree_->Branch("BsDstarTauNu_tau_pi2_eta", &BsDstarTauNu_tau_pi2_eta );
-    tree_->Branch("BsDstarTauNu_tau_pi2_phi", &BsDstarTauNu_tau_pi2_phi );
-    tree_->Branch("BsDstarTauNu_tau_pi2_mass", &BsDstarTauNu_tau_pi2_mass );
-    tree_->Branch("BsDstarTauNu_tau_pi2_charge", &BsDstarTauNu_tau_pi2_charge); 
-
-    tree_->Branch("BsDstarTauNu_tau_pi3_pt", &BsDstarTauNu_tau_pi3_pt );
-    tree_->Branch("BsDstarTauNu_tau_pi3_eta", &BsDstarTauNu_tau_pi3_eta );
-    tree_->Branch("BsDstarTauNu_tau_pi3_phi", &BsDstarTauNu_tau_pi3_phi );
-    tree_->Branch("BsDstarTauNu_tau_pi3_mass", &BsDstarTauNu_tau_pi3_mass );
-    tree_->Branch("BsDstarTauNu_tau_pi3_charge", &BsDstarTauNu_tau_pi3_charge); 
     tree_->Branch("tau_pt", &tau_pt, "tau_pt/F"); 
     tree_->Branch("tau_eta", &tau_eta, "tau_eta/F"); 
     tree_->Branch("tau_phi", &tau_phi, "tau_phi/F"); 
@@ -2174,41 +2121,6 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_mu1_iso.clear();
   BsDstarTauNu_mu1_dbiso.clear();
 
-  BsDstarTauNu_tau_fullfit_pt.clear();
-  BsDstarTauNu_tau_fullfit_eta.clear();
-  BsDstarTauNu_tau_fullfit_phi.clear();
-  BsDstarTauNu_tau_fullfit_mass.clear();
-  BsDstarTauNu_tau_pt.clear();
-  BsDstarTauNu_tau_eta.clear();
-  BsDstarTauNu_tau_phi.clear();
-  BsDstarTauNu_tau_mass.clear();
-  BsDstarTauNu_tau_rhomass1.clear();
-  BsDstarTauNu_tau_rhomass2.clear();
-  BsDstarTauNu_tau_q.clear();
-  BsDstarTauNu_tau_vx.clear();
-  BsDstarTauNu_tau_vy.clear();
-  BsDstarTauNu_tau_vz.clear();
-
-
-  BsDstarTauNu_tau_max_dr_3prong.clear();
-  BsDstarTauNu_tau_lip.clear();
-  BsDstarTauNu_tau_lips.clear();
-  BsDstarTauNu_tau_pvip.clear();
-  BsDstarTauNu_tau_pvips.clear();
-  BsDstarTauNu_tau_fl3d.clear();
-  BsDstarTauNu_tau_fls3d.clear();
-  BsDstarTauNu_tau_alpha.clear();
-  BsDstarTauNu_tau_vprob.clear();
-  BsDstarTauNu_tau_isRight.clear();
-  BsDstarTauNu_tau_matched_ppdgId.clear();
-  BsDstarTauNu_tau_matched_gentaupt.clear();
-  BsDstarTauNu_tau_sumofdnn.clear();
-  BsDstarTauNu_tau_pfidx1.clear();
-  BsDstarTauNu_tau_pfidx2.clear();
-  BsDstarTauNu_tau_pfidx3.clear();
-  BsDstarTauNu_tau_pi1_dnn.clear(); 
-  BsDstarTauNu_tau_pi2_dnn.clear(); 
-  BsDstarTauNu_tau_pi3_dnn.clear(); 
   v_tau_match1.clear(); 
   v_tau_match2.clear(); 
   v_tau_match3.clear(); 
@@ -2218,21 +2130,6 @@ void NtupleBranches::reset( void ){
   v_tau_vtx4trkDeltaChi2.clear();
   v_tau_vtx4trkDeltaChi2Ndof.clear();
 
-  BsDstarTauNu_tau_pi1_pt.clear();
-  BsDstarTauNu_tau_pi1_eta.clear();
-  BsDstarTauNu_tau_pi1_phi.clear();
-  BsDstarTauNu_tau_pi1_mass.clear();
-  BsDstarTauNu_tau_pi2_pt.clear();
-  BsDstarTauNu_tau_pi2_eta.clear();
-  BsDstarTauNu_tau_pi2_phi.clear();
-  BsDstarTauNu_tau_pi2_mass.clear();
-  BsDstarTauNu_tau_pi3_pt.clear();
-  BsDstarTauNu_tau_pi3_eta.clear();
-  BsDstarTauNu_tau_pi3_phi.clear();
-  BsDstarTauNu_tau_pi3_mass.clear();
-  BsDstarTauNu_tau_pi1_charge.clear(); 
-  BsDstarTauNu_tau_pi2_charge.clear(); 
-  BsDstarTauNu_tau_pi3_charge.clear(); 
   track_doca.clear(); 
   track_docaerror.clear(); 
   track_docasigma.clear(); 

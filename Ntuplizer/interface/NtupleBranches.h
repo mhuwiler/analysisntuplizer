@@ -1031,57 +1031,8 @@ public:
   std::vector<float>                BsDstarTauNu_mu1_vz       ;
   std::vector<float>                BsDstarTauNu_mu1_iso       ;
   std::vector<float>                BsDstarTauNu_mu1_dbiso       ;
+  
 
-  std::vector<float>                BsDstarTauNu_tau_fullfit_pt      ;
-  std::vector<float>                BsDstarTauNu_tau_fullfit_eta     ;
-  std::vector<float>                BsDstarTauNu_tau_fullfit_phi     ;
-  std::vector<float>                BsDstarTauNu_tau_fullfit_mass     ;
-  std::vector<float>                BsDstarTauNu_tau_pt      ;
-  std::vector<float>                BsDstarTauNu_tau_eta     ;
-  std::vector<float>                BsDstarTauNu_tau_phi     ;
-  std::vector<float>                BsDstarTauNu_tau_mass     ;
-  std::vector<float>                BsDstarTauNu_tau_rhomass1    ;
-  std::vector<float>                BsDstarTauNu_tau_rhomass2     ;
-  std::vector<int  >                BsDstarTauNu_tau_q   ;   
-  std::vector<float>                BsDstarTauNu_tau_vx       ;
-  std::vector<float>                BsDstarTauNu_tau_vy       ;
-  std::vector<float>                BsDstarTauNu_tau_vz       ;
-
-  std::vector<float>       BsDstarTauNu_tau_pi1_pt;
-  std::vector<float>       BsDstarTauNu_tau_pi1_eta;
-  std::vector<float>       BsDstarTauNu_tau_pi1_phi;
-  std::vector<float>       BsDstarTauNu_tau_pi1_mass;
-  std::vector<float> 	   BsDstarTauNu_tau_pi1_charge; 
-  std::vector<float>       BsDstarTauNu_tau_pi2_pt;
-  std::vector<float>       BsDstarTauNu_tau_pi2_eta;
-  std::vector<float>       BsDstarTauNu_tau_pi2_phi;
-  std::vector<float>       BsDstarTauNu_tau_pi2_mass;
-  std::vector<float>	   BsDstarTauNu_tau_pi2_charge; 
-  std::vector<float>       BsDstarTauNu_tau_pi3_pt;
-  std::vector<float>       BsDstarTauNu_tau_pi3_eta;
-  std::vector<float>       BsDstarTauNu_tau_pi3_phi;
-  std::vector<float>       BsDstarTauNu_tau_pi3_mass;
-  std::vector<float> 	   BsDstarTauNu_tau_pi3_charge; 
-
-  std::vector<float>       BsDstarTauNu_tau_max_dr_3prong;
-  std::vector<float>       BsDstarTauNu_tau_lip;
-  std::vector<float>       BsDstarTauNu_tau_lips;
-  std::vector<float>       BsDstarTauNu_tau_pvip;
-  std::vector<float>       BsDstarTauNu_tau_pvips;
-  std::vector<float>       BsDstarTauNu_tau_fl3d;
-  std::vector<float>       BsDstarTauNu_tau_fls3d;
-  std::vector<float>       BsDstarTauNu_tau_alpha;
-  std::vector<float>       BsDstarTauNu_tau_vprob;
-  std::vector<bool>        BsDstarTauNu_tau_isRight;
-  std::vector<int>         BsDstarTauNu_tau_matched_ppdgId;
-  std::vector<float>       BsDstarTauNu_tau_matched_gentaupt;
-  std::vector<float>       BsDstarTauNu_tau_sumofdnn; 
-  std::vector<int>       BsDstarTauNu_tau_pfidx1;
-  std::vector<int>       BsDstarTauNu_tau_pfidx2;
-  std::vector<int>       BsDstarTauNu_tau_pfidx3;
-  std::vector<float> BsDstarTauNu_tau_pi1_dnn; 
-  std::vector<float> BsDstarTauNu_tau_pi2_dnn; 
-  std::vector<float> BsDstarTauNu_tau_pi3_dnn; 
   std::vector<int> v_tau_match1; 
   std::vector<int> v_tau_match2; 
   std::vector<int> v_tau_match3; 
