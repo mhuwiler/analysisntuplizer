@@ -2825,7 +2825,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 auto Bvertex = bd_vertex->vertexState().position(); 
 
-                float Bvprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
+                myBCandidate.vprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
 
                 myBCandidate.pt = bd_part->currentState().globalMomentum().perp();
                 myBCandidate.eta = bd_part->currentState().globalMomentum().eta();
@@ -3117,7 +3117,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     (Float_t) dnn1, //mydnn[iii],
                     (Float_t) dnn2, //mydnn[jjj],
                     (Float_t) dnn3, //mydnn[kkk],
-                    (Float_t) Bvprob,
+                    (Float_t) myBCandidate.vprob,
                     (Float_t) Bvertex.x(),
                     (Float_t) Bvertex.y(),
                     (Float_t) Bvertex.z(),
