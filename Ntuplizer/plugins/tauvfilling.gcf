@@ -61,3 +61,7 @@ branches.v_t_tau_npi0.push_back(obj.npi0);
 branches.v_t_tau_ngamma.push_back(obj.ngamma);
 branches.v_t_tau_vtx4trkDeltaChi2.push_back(obj.vtx4trkDeltaChi2);
 branches.v_t_tau_vtx4trkDeltaChi2Ndof.push_back(obj.vtx4trkDeltaChi2Ndof);
+branches.v_t_tau_drFit.push_back(obj.drFit);
+branches.v_t_tau_drFitB.push_back(obj.drFitB);
+branches.v_t_tau_deltaPtFit.push_back(obj.deltaPtFit);
+branches.v_t_tau_deltaPtFitB.push_back(obj.deltaPtFitB);

@@ -1253,6 +1253,11 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
 
     tau.vtx4trkDeltaChi2 = (tau.vtx4trkChi2 - tau.vChi2); 
     tau.vtx4trkDeltaChi2Ndof = tau.vtx4trkChi2ndof - tau.vChi2Ndof; 
+
+    tau.drFit = reco::deltaR(tau.prefit_eta, tau.prefit_phi, tau.eta, tau.phi); 
+    tau.drFitB = reco::deltaR(tau.prefit_eta, tau.prefit_phi, tau.fitB_eta, tau.fitB_phi); 
+    tau.deltaPtFit = tau.pt - tau.prefit_pt; 
+    tau.deltaPtFitB = tau.fitB_pt - tau.prefit_pt; 
 }
 
 

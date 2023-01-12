@@ -61,3 +61,7 @@ int npi0 = 0;
 int ngamma = 0;
 float vtx4trkDeltaChi2 = 9999.;
 float vtx4trkDeltaChi2Ndof = 9999.;
+float drFit = -999.;
+float drFitB = -999.;
+float deltaPtFit = -999.;
+float deltaPtFitB = -999.;

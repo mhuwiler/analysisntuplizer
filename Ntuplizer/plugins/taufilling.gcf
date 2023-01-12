@@ -61,3 +61,7 @@ branches.t_tau_npi0 = obj.npi0;
 branches.t_tau_ngamma = obj.ngamma;
 branches.t_tau_vtx4trkDeltaChi2 = obj.vtx4trkDeltaChi2;
 branches.t_tau_vtx4trkDeltaChi2Ndof = obj.vtx4trkDeltaChi2Ndof;
+branches.t_tau_drFit = obj.drFit;
+branches.t_tau_drFitB = obj.drFitB;
+branches.t_tau_deltaPtFit = obj.deltaPtFit;
+branches.t_tau_deltaPtFitB = obj.deltaPtFitB;
