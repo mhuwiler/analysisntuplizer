@@ -2911,16 +2911,12 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     if(!vertex4tracks->vertexIsValid()) continue; 
                     double chi2 = vertex4tracks->chiSquared(); 
                     double newVprob = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
-                    if (newVprob > currentTau.vprob) 
+                    if (newVprob > currentTau.vtx4trkProb) 
                     {
                         currentTau.vtx4trkChi2 = chi2; 
                         currentTau.vtx4trkProb = newVprob; 
                         currentTau.vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
                     }
-                }
-
-                if (currentTau.vtx4trkProb > currentTau.vprob) 
-                {
                     assert(currentTau.vtx4trkProb > -1.); 
                 }
 
