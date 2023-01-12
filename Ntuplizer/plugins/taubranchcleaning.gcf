@@ -132,3 +132,5 @@ v_t_tau_deltaPtFit.clear();
 t_tau_deltaPtFit = -999.;
 v_t_tau_deltaPtFitB.clear();
 t_tau_deltaPtFitB = -999.;
+v_t_tau_mu_alpha.clear();
+t_tau_mu_alpha = -999.;

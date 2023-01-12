@@ -65,3 +65,4 @@ branches.t_tau_drFit = obj.drFit;
 branches.t_tau_drFitB = obj.drFitB;
 branches.t_tau_deltaPtFit = obj.deltaPtFit;
 branches.t_tau_deltaPtFitB = obj.deltaPtFitB;
+branches.t_tau_mu_alpha = obj.mu_alpha;

@@ -73,6 +73,7 @@
     <Variable name="drFitB" type="f" /> 
     <Variable name="deltaPtFit" type="f" /> 
     <Variable name="deltaPtFitB" type="f" /> 
+    <Variable name="mu_alpha" type="f" /> 
 </Object>
 <Object name="B">
     <Variable name="pt" type="f" /> 

@@ -65,3 +65,4 @@ float drFit = -999.;
 float drFitB = -999.;
 float deltaPtFit = -999.;
 float deltaPtFitB = -999.;
+float mu_alpha = -999.;

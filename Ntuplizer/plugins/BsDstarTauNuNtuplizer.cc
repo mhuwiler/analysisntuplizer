@@ -2875,7 +2875,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 //if(tlv_tau_fit.Pt() < 3.) continue;
 
                 // Calculate the delta R between B flight direction and muon 
-                myBCandidate.mu_alpha = reco::deltaR(bd_part->currentState().globalMomentum().eta(), bd_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
+                myBCandidate.mu_alpha = reco::deltaR(myBCandidate.eta, myBCandidate.phi, triggerMuon.eta(), triggerMuon.phi()); 
+
+                currentTau.mu_alpha = reco::deltaR(currentTau.eta, currentTau.phi, triggerMuon.eta(), triggerMuon.phi()); 
 
 
                 Float_t iso = 0;

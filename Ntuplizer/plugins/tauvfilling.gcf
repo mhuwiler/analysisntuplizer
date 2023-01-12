@@ -65,3 +65,4 @@ branches.v_t_tau_drFit.push_back(obj.drFit);
 branches.v_t_tau_drFitB.push_back(obj.drFitB);
 branches.v_t_tau_deltaPtFit.push_back(obj.deltaPtFit);
 branches.v_t_tau_deltaPtFitB.push_back(obj.deltaPtFitB);
+branches.v_t_tau_mu_alpha.push_back(obj.mu_alpha);

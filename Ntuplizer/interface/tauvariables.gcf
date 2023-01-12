@@ -132,3 +132,5 @@ float t_tau_deltaPtFit;
 std::vector<float> v_t_tau_deltaPtFit;
 float t_tau_deltaPtFitB;
 std::vector<float> v_t_tau_deltaPtFitB;
+float t_tau_mu_alpha;
+std::vector<float> v_t_tau_mu_alpha;
