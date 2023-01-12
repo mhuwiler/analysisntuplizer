@@ -15,6 +15,14 @@ build()
 	scram b -j ${NCORES}
 }
 
+lsprod()
+{
+	DIR="$T2STORE/store/user/mhuwiler/production/Analysis/$1"
+	echo "Listing directory: $DIR"
+	COMMAND="LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $COMMAND"
+	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $DIR
+}
+
 export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
 export Ana=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/scripts/Ana
 
