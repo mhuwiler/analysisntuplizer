@@ -109,6 +109,11 @@ import MCprod.BkgDstarDsEtaRhoMH1 as BkgDstarDsEtaRhoMH1
 
 BackgroundDstarDsEtaRho = BkgDstarDsEtaRhoMH1.FILES
 
+import MCprod.PrivateProdDstarDsEtaPiPrelimLargeMH as BkgDstarDsEtaRhoNoMuFilterPrelimLarge
+import MCprod.PrivateProdDstarDsEtaPiPrelimSmallGroupedMH as BkgDstarDsEtaRhoNoMuFilterPrelimSmall
+
+BackgroundDstarDsEtaRhoNoMuFilter = BkgDstarDsEtaRhoNoMuFilterPrelimLarge.FILES + BkgDstarDsEtaRhoNoMuFilterPrelimSmall.FILES
+
 
 # DstarDsstarIncl
 import MCprod.PrivateProdDstarDsstarInclMH1 as DstarDsstar1
@@ -131,6 +136,7 @@ samples = {
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 50, "BkgDstarDsstar"), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "BkgDstar3pi"), 
 	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 50, "BkgDstarDs"), 
+	"BkgDstarDsEtaRhoNoMuFilter": Sample(BackgroundDstarDsEtaRho, 15, "BkgDstarDs"), 
 	"data": Sample(rps1.FILES, 5, "data"),  
 	"SigOld": Sample(SignalOfficialProd50M, 15, "Sig"),  
 	"SigOldPart": Sample(SignalOfficialProd50M, 5, "data"),
