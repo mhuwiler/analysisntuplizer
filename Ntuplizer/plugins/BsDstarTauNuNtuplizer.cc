@@ -1584,7 +1584,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 //    if(Taucand.fls3d < 3) continue;
 
-                if (((kp == 0) && oneIsK) || ((kp == 1) && twoIsK) && (verbosity >= verbosityLevel::debug)) std::cout << "D0 flsig: " << D0cand.fls3d << std::endl; 
+                if ((((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) && (verbosity >= verbosityLevel::debug)) std::cout << "D0 flsig: " << D0cand.fls3d << std::endl; 
 
                 nBranches_->histoD0Flsig->Fill(D0cand.fls3d); 
 
@@ -2871,7 +2871,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 // Calculate the delta R between B flight direction and muon 
                 myBCandidate.mu_alpha = reco::deltaR(bd_part->currentState().globalMomentum().eta(), bd_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
-                std::cout << "DeltaR B mu: " << myBCandidate.mu_alpha << std::endl; // TODO: add as variable 
 
 
                 Float_t iso = 0;
@@ -2915,7 +2914,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     if (newVprob > currentTau.vprob) 
                     {
                         currentTau.vtx4trkChi2 = chi2; 
-                        std::cout << "Chi2: " << chi2 << std::endl; 
                         currentTau.vtx4trkProb = newVprob; 
                         currentTau.vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
                     }
@@ -2943,7 +2941,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     //std::cout << "Pdgid of pf: " << pf.pdgId() << std::endl; 
                     if (pf.pdgId() == 130) 
                     { // It is a pi0 
-                        std::cout << "Found pi0 with pdgid " << pf.pdgId() << std::endl; 
                         if (reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
@@ -2953,7 +2950,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     }
                     else if (pf.pdgId() == 22) 
                     { // It is a pi0 
-                        std::cout << "Found photon with pdgid " << pf.pdgId() << std::endl; 
                         if (reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
@@ -2962,8 +2958,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     
                     }
                 }
-                std::cout << "Number of pi0: " << currentTau.npi0 << std::endl; 
-                std::cout << "Number of photons: " << currentTau.ngamma << std::endl; 
 
 
                 //  std::cout << "\t tau1 (pt, eta, phi) = "  << tau1_fit.Pt()  << "  " << tau1_fit.Eta() <<  " " << tau1_fit.Phi() << std::endl;
