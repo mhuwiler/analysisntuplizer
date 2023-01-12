@@ -26,3 +26,4 @@ branches.v_t_B_mcorr_pt.push_back(obj.mcorr_pt);
 branches.v_t_B_mcorr_eta.push_back(obj.mcorr_eta);
 branches.v_t_B_mcorr_phi.push_back(obj.mcorr_phi);
 branches.v_t_B_proper_tau_E.push_back(obj.proper_tau_E);
+branches.v_t_B_mu_alpha.push_back(obj.mu_alpha);

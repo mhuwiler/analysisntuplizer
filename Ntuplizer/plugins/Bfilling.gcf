@@ -26,3 +26,4 @@ branches.t_B_mcorr_pt = obj.mcorr_pt;
 branches.t_B_mcorr_eta = obj.mcorr_eta;
 branches.t_B_mcorr_phi = obj.mcorr_phi;
 branches.t_B_proper_tau_E = obj.proper_tau_E;
+branches.t_B_mu_alpha = obj.mu_alpha;

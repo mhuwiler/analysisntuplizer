@@ -54,3 +54,5 @@ v_t_B_mcorr_phi.clear();
 t_B_mcorr_phi = -999.;
 v_t_B_proper_tau_E.clear();
 t_B_proper_tau_E = -999.;
+v_t_B_mu_alpha.clear();
+t_B_mu_alpha = -999.;

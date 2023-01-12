@@ -54,3 +54,5 @@ float t_B_mcorr_phi;
 std::vector<float> v_t_B_mcorr_phi;
 float t_B_proper_tau_E;
 std::vector<float> v_t_B_proper_tau_E;
+float t_B_mu_alpha;
+std::vector<float> v_t_B_mu_alpha;

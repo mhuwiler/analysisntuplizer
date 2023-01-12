@@ -62,6 +62,13 @@
     <Variable name="fitB_pt" type="f" />
     <Variable name="fitB_eta" type="f" />
     <Variable name="fitB_phi" type="f" />
+    <Variable name="vtx4trkProb" type="f" />
+    <Variable name="vtx4trkChi2" type="f" default="9999." />
+    <Variable name="vtx4trkChi2ndof" type="f" default="9999." />
+    <Variable name="npi0" type="i" default="0" />
+    <Variable name="ngamma" type="i" default="0" />
+    <Variable name="vtx4trkDeltaChi2" type="f" default="9999." />
+    <Variable name="vtx4trkDeltaChi2Ndof" type="f" default="9999." />
 </Object>
 <Object name="B">
     <Variable name="pt" type="f" /> 
@@ -92,5 +99,6 @@
     <Variable name="mcorr_eta" type="f" /> 
     <Variable name="mcorr_phi" type="f" /> 
     <Variable name="proper_tau_E" type="f" /> 
+    <Variable name="mu_alpha" type="f" /> 
 </Object>
 </Candidates>

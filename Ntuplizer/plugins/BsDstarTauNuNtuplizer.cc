@@ -1250,6 +1250,9 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     tau.rhomass2 = rhomasses[1]; 
 
     tau.match = (tau.match1 && tau.match2 && tau.match3); 
+
+    tau.vtx4trkDeltaChi2 = (tau.vtx4trkChi2 - tau.vChi2); 
+    tau.vtx4trkDeltaChi2Ndof = tau.vtx4trkChi2ndof - tau.vChi2Ndof; 
 }
 
 
@@ -2867,18 +2870,14 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 //if(tlv_tau_fit.Pt() < 3.) continue;
 
                 // Calculate the delta R between B flight direction and muon 
-                double deltaRBMu = reco::deltaR(bd_part->currentState().globalMomentum().eta(), bd_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
-                std::cout << "DeltaR B mu: " << deltaRBMu << std::endl; // TODO: add as variable 
+                myBCandidate.mu_alpha = reco::deltaR(bd_part->currentState().globalMomentum().eta(), bd_part->currentState().globalMomentum().phi(), triggerMuon.eta(), triggerMuon.phi()); 
+                std::cout << "DeltaR B mu: " << myBCandidate.mu_alpha << std::endl; // TODO: add as variable 
 
 
                 Float_t iso = 0;
                 Int_t ntracks = 0;
                 Float_t iso_mindoca = 999;
 
-
-                double vtx4trkProb = 0.;
-                double vtx4trkChi2 = 9999.; 
-                double vtx4trkChi2ndof = 9999.; 
                 for(int itrk = 0; itrk < numOfch;  itrk++)
                 {
                     if(itrk==iii || itrk==jjj || itrk==kkk) continue;
@@ -2915,14 +2914,17 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     double newVprob = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
                     if (newVprob > currentTau.vprob) 
                     {
-                        vtx4trkChi2 = chi2; 
+                        currentTau.vtx4trkChi2 = chi2; 
                         std::cout << "Chi2: " << chi2 << std::endl; 
-                        vtx4trkProb = newVprob; 
-                        vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
+                        currentTau.vtx4trkProb = newVprob; 
+                        currentTau.vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
                     }
                 }
 
-                assert(vtx4trkProb > -1.); 
+                if (currentTau.vtx4trkProb > currentTau.vprob) 
+                {
+                    assert(currentTau.vtx4trkProb > -1.); 
+                }
 
 
 
@@ -2935,8 +2937,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
 
                 // Now check how many pi0 and photons are inside the cone of the tau
-                int npi0 = 0; 
-                int ngamma = 0; 
                 for (unsigned int i=0; i < packedpfcandidates_->size(); i++) 
                 {
                     auto& pf = packedpfcandidates_->at(i); 
@@ -2947,7 +2947,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                         if (reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
-                            npi0++; 
+                            currentTau.npi0++; 
                         }
                     
                     }
@@ -2957,13 +2957,13 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                         if (reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()) < currentTau.r) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
-                            ngamma++; 
+                            currentTau.ngamma++; 
                         }
                     
                     }
                 }
-                std::cout << "Number of pi0: " << npi0 << std::endl; 
-                std::cout << "Number of photons: " << ngamma << std::endl; 
+                std::cout << "Number of pi0: " << currentTau.npi0 << std::endl; 
+                std::cout << "Number of photons: " << currentTau.ngamma << std::endl; 
 
 
                 //  std::cout << "\t tau1 (pt, eta, phi) = "  << tau1_fit.Pt()  << "  " << tau1_fit.Eta() <<  " " << tau1_fit.Phi() << std::endl;
@@ -3139,11 +3139,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     //(Float_t) doca3de, 
                     //(Float_t) doca3ds, 
                     //(Float_t) dRDstarPiTrack, 
-                    (Float_t) vtx4trkChi2, 
-                    (Float_t) vtx4trkProb, 
-                    (Float_t) vtx4trkChi2ndof, 
-                    (float_t) (vtx4trkChi2 - currentTau.vChi2),
-                    (Float_t) (vtx4trkChi2ndof - currentTau.vChi2Ndof),
+                    (Float_t) currentTau.vtx4trkChi2, 
+                    (Float_t) currentTau.vtx4trkProb, 
+                    (Float_t) currentTau.vtx4trkChi2ndof, 
+                    (float_t) currentTau.vtx4trkDeltaChi2,
+                    (Float_t) currentTau.vtx4trkDeltaChi2Ndof,
                 };
 
                 //auto obj = currentTau; 
