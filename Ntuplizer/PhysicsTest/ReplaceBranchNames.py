@@ -39,7 +39,7 @@ conversionDict = {"BsDstarTauNu_tau_pt": "v_t_tau_pt",
 		"BsDstarTauNu_B_lip": "v_t_B_lip", 
 		"BsDstarTauNu_B_lips": "v_t_B_lipsig", 
 		"BsDstarTauNu_B_pvip": "v_t_B_pvip", 
-		"BsDstarTauNu_B_pvipsig": "v_t_B_pvipsig", 
+		"BsDstarTauNu_B_pvips": "v_t_B_pvipsig", 
 		"BsDstarTauNu_B_alpha": "v_t_B_alpha", 
 		}
 
