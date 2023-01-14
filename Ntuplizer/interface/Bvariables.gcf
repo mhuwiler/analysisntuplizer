@@ -56,3 +56,7 @@ float t_B_proper_tau_E;
 std::vector<float> v_t_B_proper_tau_E;
 float t_B_mu_alpha;
 std::vector<float> v_t_B_mu_alpha;
+float t_B_proper_dr_tau_mu;
+std::vector<float> v_t_B_proper_dr_tau_mu;
+float t_B_proper_alpha_tau_mu;
+std::vector<float> v_t_B_proper_alpha_tau_mu;

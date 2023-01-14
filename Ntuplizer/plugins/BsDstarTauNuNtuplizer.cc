@@ -2877,7 +2877,22 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 // Calculate the delta R between B flight direction and muon 
                 myBCandidate.mu_alpha = reco::deltaR(myBCandidate.eta, myBCandidate.phi, triggerMuon.eta(), triggerMuon.phi()); 
 
-                currentTau.mu_alpha = reco::deltaR(currentTau.eta, currentTau.phi, triggerMuon.eta(), triggerMuon.phi()); 
+                currentTau.mu_alpha = reco::deltaR(currentTau.eta, currentTau.phi, triggerMuon.eta(), triggerMuon.phi()); // TODO: Add in B rest frame too
+
+                TLorentzVector Bvector; 
+                Bvector.SetPtEtaPhiM(myBCandidate.pt, myBCandidate.eta, myBCandidate.phi, myBCandidate.m); 
+                TLorentzVector tauVector; 
+                tauVector.SetPtEtaPhiM(currentTau.pt, currentTau.eta, currentTau.phi, currentTau.m); 
+                tauVector.Boost(-Bvector.BoostVector());
+                TLorentzVector trigMuVector; 
+                trigMuVector.SetPtEtaPhiM(triggerMuon.pt(), triggerMuon.eta(), triggerMuon.phi(), triggerMuon.mass()); 
+                trigMuVector.Boost(-Bvector.BoostVector()); 
+
+                myBCandidate.proper_dr_tau_mu = reco::deltaR(tauVector.Eta(), tauVector.Phi(), trigMuVector.Eta(), trigMuVector.Phi()); 
+                if(trigMuVector.Vect().Mag() != 0. && tauVector.Vect().Mag()!=0)
+                {
+                    myBCandidate.proper_alpha_tau_mu = trigMuVector.Vect().Dot(tauVector.Vect())/(trigMuVector.Vect().Mag()*tauVector.Vect().Mag()); 
+                }
 
 
                 Float_t iso = 0;

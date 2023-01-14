@@ -162,6 +162,8 @@ class helper{
   void printout(const RefCountedKinematicTree& myTree);
 
   static void printPoints(std::string, const TrajectoryStateOnSurface&, const RefCountedKinematicVertex&); 
+
+  static TLorentzVector momentumVector(const pat::PackedCandidate&); 
   
 
   // calculate IP related variables

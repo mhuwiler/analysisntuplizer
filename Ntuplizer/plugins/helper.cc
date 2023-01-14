@@ -204,6 +204,14 @@ bool helper::isDescendantOf(const reco::GenParticleRef& particle, const reco::Ge
 }
 
 
+TLorentzVector helper::momentumVector(const pat::PackedCandidate& pf) 
+{
+    TLorentzVector result; 
+    result.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), pf.mass()); 
+    return result; 
+}
+
+
 Candidate helper::calculateIPvariables(
 					   AnalyticalImpactPointExtrapolator extrapolator,
 					   RefCountedKinematicParticle particle,
