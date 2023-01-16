@@ -23,6 +23,11 @@ lsprod()
 	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $DIR
 }
 
+haddall()
+{
+	hadd all.root flatTuple*
+}
+
 export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
 export Ana=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/scripts/Ana
 
