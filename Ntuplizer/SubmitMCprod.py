@@ -69,6 +69,9 @@ if __name__ == "__main__":
 
 	print chunksize
 
+	with open("/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production{}/RootFile.txt".format(prodname), "w") as namefile: # TODO: Fix as this filename is also defined in submitMCprod.sh and needs to match 
+		namefile.write(options.sample)
+
 	currentmax = 0
 
 	if options.fast: 
