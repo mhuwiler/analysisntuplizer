@@ -999,6 +999,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_D0_unfit_pt", &BsDstarTauNu_D0_unfit_pt );
     tree_->Branch("BsDstarTauNu_D0_unfit_mass", &BsDstarTauNu_D0_unfit_mass );
     tree_->Branch("BsDstarTauNu_D0_ptfrac", &BsDstarTauNu_D0_ptfrac );
+    tree_->Branch("v_D0_mu_alpha", &v_D0_mu_alpha); 
     tree_->Branch("v_D0_match", &v_D0_match); 
 
     tree_->Branch("BsDstarTauNu_Ds_pt", &BsDstarTauNu_Ds_pt );
@@ -1019,6 +1020,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_Ds_unfit_pt", &BsDstarTauNu_Ds_unfit_pt );
     tree_->Branch("BsDstarTauNu_Ds_unfit_mass", &BsDstarTauNu_Ds_unfit_mass );
     tree_->Branch("BsDstarTauNu_Ds_ptfrac", &BsDstarTauNu_Ds_ptfrac );
+    tree_->Branch("v_Dstar_mu_alpha", &v_Dstar_mu_alpha); 
     tree_->Branch("v_Dstar_match", &v_Dstar_match); 
 
     tree_->Branch("BsDstarTauNu_K_pt", &BsDstarTauNu_K_pt); 
@@ -2128,6 +2130,7 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_Ds_unfit_pt.clear();
   BsDstarTauNu_Ds_unfit_mass.clear();
   BsDstarTauNu_Ds_ptfrac.clear();
+  v_Dstar_mu_alpha.clear(); 
   v_Dstar_match.clear();
 
   BsDstarTauNu_K_pt.clear(); 
@@ -2177,6 +2180,7 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_D0_unfit_pt.clear();
   BsDstarTauNu_D0_unfit_mass.clear();
   BsDstarTauNu_D0_ptfrac.clear();
+  v_D0_mu_alpha.clear(); 
   v_D0_match.clear();
 
   BsDstarTauNu_ngenmuons.clear();

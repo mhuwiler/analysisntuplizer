@@ -1297,7 +1297,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 }
 
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
+std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched,  const pat::Muon& muon) 
 {
     // Constructing the D0 candidate
 
@@ -1602,6 +1602,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 D0cand.pt = D0cand.particle->currentState().globalMomentum().perp();
 
+                D0cand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi()); 
+
 
 
                 //  std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
@@ -1740,7 +1742,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 }
 
 
-std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
+std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched, const pat::Muon& muon) 
 {
     DstarCandidate myCand; 
     std::vector<DstarCandidate> cands;
@@ -1941,6 +1943,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             countFlightsig = true; 
 
             Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();  
+
+            Dstarcand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), Dstarcand.particle->currentState().globalMomentum().eta(), Dstarcand.particle->currentState().globalMomentum().phi()); 
     
 
             //    std::vector< RefCountedKinematicParticle > children = DsTree->finalStateParticles();  
@@ -3861,7 +3865,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::unordered_map<std::string, TLorentzVector> genVectorsMatched; 
 
     std::vector<D0Candidate> D0cands; 
-    if (!tauonly) D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched); 
+    if (!tauonly) D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched, muoncollection.at(0)); 
     else D0cands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
 
     //std::vector<D0Candidate> D0gencands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
@@ -3891,7 +3895,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<DstarCandidate> Dstarcands; 
     if (!tauonly) 
     {
-        Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator, genVectorsMatched); 
+        Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator, genVectorsMatched, muoncollection.at(0)); 
     }
     else 
     {
@@ -4232,6 +4236,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->BsDstarTauNu_D0_unfit_pt.push_back(Dstarcand.D0.vector.Pt());
     nBranches_->BsDstarTauNu_D0_unfit_mass.push_back(Dstarcand.D0.vector.M());
     nBranches_->BsDstarTauNu_D0_ptfrac.push_back(Dstarcand.D0.particle->currentState().globalMomentum().perp()/ptsum);
+    nBranches_->v_D0_mu_alpha.push_back(Dstarcand.D0.mu_alpha); 
     nBranches_->v_D0_match.push_back(Dstarcand.D0.genmatched); 
 
     nBranches_->BsDstarTauNu_Ds_pt.push_back(Dstarcand.particle->currentState().globalMomentum().perp());
@@ -4252,6 +4257,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->BsDstarTauNu_Ds_unfit_pt.push_back(Dstarcand.vector.Pt());
     nBranches_->BsDstarTauNu_Ds_unfit_mass.push_back(Dstarcand.vector.M());
     nBranches_->BsDstarTauNu_Ds_ptfrac.push_back(Dstarcand.particle->currentState().globalMomentum().perp()/ptsum);
+    nBranches_->v_Dstar_mu_alpha.push_back(Dstarcand.mu_alpha); 
     nBranches_->v_Dstar_match.push_back(Dstarcand.genmatched); 
 
     nBranches_->BsDstarTauNu_K_pt.push_back(Dstarcand.D0.Kaon->pt()); 

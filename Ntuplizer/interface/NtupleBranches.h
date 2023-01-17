@@ -1031,7 +1031,7 @@ public:
   std::vector<float>                BsDstarTauNu_mu1_vz       ;
   std::vector<float>                BsDstarTauNu_mu1_iso       ;
   std::vector<float>                BsDstarTauNu_mu1_dbiso       ;
-  
+
   int nPi0; 
   std::vector<float> track_doca; 
   std::vector<float> track_docaerror; 
@@ -1119,6 +1119,7 @@ public:
   std::vector<float>                BsDstarTauNu_Ds_unfit_pt      ;
   std::vector<float>                BsDstarTauNu_Ds_unfit_mass       ;
   std::vector<float>                BsDstarTauNu_Ds_ptfrac       ;
+  std::vector<float> v_Dstar_mu_alpha; 
 
   std::vector<float>                BsDstarTauNu_k_charge;
   std::vector<float>                BsDstarTauNu_pi_charge;
@@ -1168,6 +1169,7 @@ public:
   std::vector<float>                BsDstarTauNu_D0_unfit_pt      ;
   std::vector<float>                BsDstarTauNu_D0_unfit_mass       ;
   std::vector<float>                BsDstarTauNu_D0_ptfrac       ;
+  std::vector<float> v_D0_mu_alpha; 
   std::vector<int> v_D0_match; 
 
   std::vector<float>                BsDstarTauNu_genPV_vx       ;

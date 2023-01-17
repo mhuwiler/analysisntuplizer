@@ -73,6 +73,8 @@ public:
   
   // opening angle
   Float_t alpha;
+
+  double mu_alpha = -9999.; 
   
 }; 
 
