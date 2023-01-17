@@ -22,6 +22,7 @@ RETRY=3
 echo Starting job
 
 mkdir -p ${FOLDER}
+echo ${4} > ${FOLDER}/SampleFileName.txt
 
 #mkdir -p ${DESTINATION}
 xrdfs t3dcachedb03.psi.ch mkdir -p /${DESTINATION}/

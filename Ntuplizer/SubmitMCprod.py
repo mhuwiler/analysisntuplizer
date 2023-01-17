@@ -50,6 +50,7 @@ if __name__ == "__main__":
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
 	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
+	parser.add_argument("--fast", dest="fast", action="store_true", default=False, help="Use the fast queue")
 	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
 
 	options = parser.parse_args()
@@ -70,12 +71,21 @@ if __name__ == "__main__":
 
 	currentmax = 0
 
+	if options.fast: 
+		chunksize = max(1, chunksize/5)
+		submitscript = "submitMCprodFast.sh"
+	else: 
+		submitscript = "submitMCprod.sh"
+
 	while (currentmax < numfiles): 
 		minnumber = currentmax
 		currentmax = minnumber+chunksize
 
 		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, prodname)
-		os.system("sbatch submitMCprod.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match)) # TODO: implement matching option downstream
+		if options.fast:
+			os.system("sbatch submitMCprodFast.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
+		else: 
+			os.system("sbatch submitMCprod.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match)) # TODO: implement matching option downstream
 
 	if (options.debug): HoldUntilKeyPress()
 
