@@ -16,7 +16,7 @@ branches.v_t_B_lipsig.push_back(obj.lipsig);
 branches.v_t_B_pvip.push_back(obj.pvip);
 branches.v_t_B_pvipsig.push_back(obj.pvipsig);
 branches.v_t_B_alpha.push_back(obj.alpha);
-branches.v_t_B_match.push_back(obj.match);
+branches.v_t_B_match.push_back(static_cast<int>(obj.match));
 branches.v_t_B_vx.push_back(obj.vx);
 branches.v_t_B_vy.push_back(obj.vy);
 branches.v_t_B_vz.push_back(obj.vz);

@@ -109,6 +109,7 @@ if __name__ == "__main__":
 										elif (vartype == "b"): 
 											cpptype = "bool"
 											branchtypesuffix = "/I" # Use here O for bool branches (if int branch OK, implicit conversion: https://stackoverflow.com/questions/5369770/bool-to-int-conversion)
+											branchtype = "int"
 										elif (vartype == "d"):
 											cpptype = "double"
 											branchtypesuffix = "/F" # If really want to store double put D here 
