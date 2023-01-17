@@ -4308,7 +4308,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
 
     // Getting the tau candidate
-    taucand pickedCand = cands.at(0); 
+    //taucand pickedCand = cands.at(0); 
     //if (isMC) 
     //{
     //    // We take the genmatched one //TODO: decide if we really want this behaviour
@@ -4321,132 +4321,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         pickedCand = cands.at(0); 
     }*/
-
-    nBranches_->tau_pt = pickedCand.cand_tau_pt;
-    nBranches_->tau_eta = pickedCand.cand_tau_eta;
-    nBranches_->tau_phi = pickedCand.cand_tau_phi;
-    nBranches_->tau_mass = pickedCand.cand_tau_mass;
-
-    std::vector<Float_t> rhomass;
-    const pat::PackedCandidate *pf1 = &(*pickedCand.pf1->pf());
-    const pat::PackedCandidate *pf2 = &(*pickedCand.pf2->pf());
-    const pat::PackedCandidate *pf3 = &(*pickedCand.pf3->pf());
-
-    TLorentzVector tlv_pion1;
-    TLorentzVector tlv_pion2;
-    TLorentzVector tlv_pion3;
-
-    tlv_pion1.SetPtEtaPhiM(pf1->pt(), pf1->eta(), pf1->phi(), pf1->mass()); // TODO: use method to get P4
-    tlv_pion2.SetPtEtaPhiM(pf2->pt(), pf2->eta(), pf2->phi(), pf2->mass());
-    tlv_pion3.SetPtEtaPhiM(pf3->pt(), pf3->eta(), pf3->phi(), pf3->mass());
-
-    Int_t charge_pion1 = pf1->charge(); 
-    Int_t charge_pion2 = pf2->charge(); 
-    Int_t charge_pion3 = pf3->charge(); 
-
-    MatchCheck genMatchStatus; 
-
-    if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, pickedCand, pf1, pf2, pf3, genMatchStatus)); 
-
-
-    bool oppositeCharge = false; 
-    // TODO: change logic to sort by largest
-    if(pf1->charge()*pf2->charge() == -1)
-    {
-        //  std::cout << "this is 1" << std::endl;
-        TLorentzVector tlv_rho = tlv_pion1 + tlv_pion2;
-        rhomass.push_back(tlv_rho.M());
-        oppositeCharge = true; 
-    }
-
-    if(pf1->charge()*pf3->charge() == -1)
-    {
-        //  std::cout << "this is 2" << std::endl;
-        TLorentzVector tlv_rho = tlv_pion1 + tlv_pion3;
-        rhomass.push_back(tlv_rho.M());
-        oppositeCharge = true;
-    }
-
-    if(pf2->charge()*pf3->charge() == -1)
-    {
-        //  std::cout << "this is 3" << std::endl;
-        TLorentzVector tlv_rho = tlv_pion2 + tlv_pion3;
-        rhomass.push_back(tlv_rho.M());
-        oppositeCharge = true;
-    }
-    if (!oppositeCharge) // All charges are the same, tau WS sample
-	{
-		std::vector<double> localRhoMasses; 
-		localRhoMasses.reserve(3);
-		localRhoMasses.push_back((tlv_pion1 + tlv_pion2).M());
-		localRhoMasses.push_back((tlv_pion2 + tlv_pion3).M());
-		localRhoMasses.push_back((tlv_pion1 + tlv_pion3).M());
-		std::sort(localRhoMasses.begin(), localRhoMasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
-		for (auto element : localRhoMasses) 
-		{
-			std::cout << element << std::endl; 
-		}
-		localRhoMasses.erase(localRhoMasses.end()-1); 
-		std::cout << localRhoMasses.size() << std::endl; 
-		//std::transform(localRhoMasses.begin(), localRhoMasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
-		for (auto element : localRhoMasses)
-		{
-			rhomass.push_back(static_cast<double>(element)); 
-		}
-	} // TODO: do a similar treatement for opposite sign
-
-    //      std::cout << "rho masses size = " << rhomass.size() << " "  << rhomass.at(0) << " " << rhomass.at(1) << std::endl;
-
-    nBranches_->tau_rhomass1 = rhomass.at(0);
-    nBranches_->tau_rhomass2 = rhomass.at(1);
-
-
-    //      nBranches_->BsDstarTauNu_tau_rhomass1.push_back(-1);
-    //      nBranches_->BsDstarTauNu_tau_rhomass2.push_back(-1);
-
-    nBranches_->tau_q = pickedCand.cand_tau_charge;
-    nBranches_->tau_vx = pickedCand.cand_tau_vx;
-    nBranches_->tau_vy = pickedCand.cand_tau_vy;
-    nBranches_->tau_vz = pickedCand.cand_tau_vz;
-
-    nBranches_->tau_max_dr_3prong = pickedCand.cand_tau_max_dr_3prong;
-    nBranches_->tau_lip = pickedCand.cand_tau_lip;
-    nBranches_->tau_lips = pickedCand.cand_tau_lips;
-    nBranches_->tau_pvip = pickedCand.cand_tau_pvip;
-    nBranches_->tau_pvips = pickedCand.cand_tau_pvips;
-    nBranches_->tau_fl3d = pickedCand.cand_tau_fl3d;
-    nBranches_->tau_fls3d = pickedCand.cand_tau_fls3d;
-    nBranches_->tau_alpha = pickedCand.cand_tau_alpha;
-    nBranches_->tau_vprob = pickedCand.cand_tau_vprob;
-    nBranches_->tau_isRight = pickedCand.cand_tau_isRight;
-    nBranches_->tau_matched_ppdgId = pickedCand.cand_tau_matched_ppdgId;
-    nBranches_->tau_matched_gentaupt = pickedCand.cand_tau_matched_gentaupt;
-    nBranches_->tau_sumofdnn = pickedCand.cand_tau_sumofdnn;
-    nBranches_->tau_pfidx1 = pickedCand.cand_tau_id1;
-    nBranches_->tau_pfidx2 = pickedCand.cand_tau_id2;
-    nBranches_->tau_pfidx3 = pickedCand.cand_tau_id3;
-
-
-    nBranches_->tau_pi1_pt = tlv_pion1.Pt();
-    nBranches_->tau_pi1_eta = tlv_pion1.Eta();
-    nBranches_->tau_pi1_phi = tlv_pion1.Phi();
-    nBranches_->tau_pi1_mass = tlv_pion1.M();
-    nBranches_->tau_pi1_charge = charge_pion1; 
-    nBranches_->tau_pi1_dnn = pickedCand.cand_tau_pi1_dnn; 
-
-    nBranches_->tau_pi2_pt = tlv_pion2.Pt();
-    nBranches_->tau_pi2_eta = tlv_pion2.Eta();
-    nBranches_->tau_pi2_phi = tlv_pion2.Phi();
-    nBranches_->tau_pi2_mass = tlv_pion2.M();
-    nBranches_->tau_pi2_charge = charge_pion2; 
-    nBranches_->tau_pi2_dnn = pickedCand.cand_tau_pi2_dnn; 
-
-    nBranches_->tau_pi3_pt = tlv_pion3.Pt();
-    nBranches_->tau_pi3_eta = tlv_pion3.Eta();
-    nBranches_->tau_pi3_phi = tlv_pion3.Phi();
-    nBranches_->tau_pi3_mass = tlv_pion3.M();
-    nBranches_->tau_pi3_charge = charge_pion3; 
-    nBranches_->tau_pi3_dnn = pickedCand.cand_tau_pi3_dnn; 
 
 
     /*nBranches_->B_pt.push_back(pickedCand.cand_b_pt);

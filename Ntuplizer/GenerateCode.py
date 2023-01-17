@@ -85,7 +85,7 @@ if __name__ == "__main__":
 										assert(vartype in defaultvalues), "Variable {} has unsupported type: {}".format(name)
 										branch = var.getAttribute("branch")
 										if (not branch): 
-											branch = "t_{}_{}".format(candidate, name)
+											branch = "{}_{}".format(candidate, name)
 											if (options.debug): print("Using variable name as branch name: {}".format(branch))
 										vbranch = var.getAttribute("vbranch")
 										if (not vbranch): 
