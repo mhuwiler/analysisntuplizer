@@ -4,8 +4,17 @@ push()
 	if [ ! -d /eos/home-m/mhuwiler/ ]; then
         mounteos
 	fi
+	FILE=all.root
+	DESTNAME=${2}
+	PRODNAME=$(cat "./RootFile.txt")
+	if [ ! -z $PRODNAME ]; then
+		FILE=${PRODNAME}.root
+		DESTNAME=$FILE
+	fi
 
-	cp all.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/${1}
+	echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
+
+	cp $FILE /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${1}/$DESTNAME
 }
 
 build() 
