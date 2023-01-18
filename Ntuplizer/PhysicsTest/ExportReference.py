@@ -8,6 +8,7 @@ import parse
 from argparse import ArgumentParser
 import ROOT
 import numpy as np
+from collections import OrderedDict
 import json
 
 
@@ -84,7 +85,7 @@ if __name__ == "__main__":
 
 	frame = ROOT.RDataFrame(tree)
 
-	checks = {}
+	checks = OrderedDict()
 
 	for item in variables: 
 		element = GetReference(frame, item)
@@ -93,7 +94,7 @@ if __name__ == "__main__":
 	print checks
 
 	with open("monitoring.json", "w") as monitoringfile: 
-		json.dump(checks, monitoringfile, ensure_ascii=False, encoding="utf8")
+		json.dump(checks, monitoringfile, ensure_ascii=False, encoding="utf8", sort_keys=False)
 
 
 	#HoldUntilKeyPress()
