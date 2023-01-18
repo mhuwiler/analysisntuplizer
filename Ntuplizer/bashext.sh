@@ -25,7 +25,12 @@ lsprod()
 
 haddall()
 {
-	hadd all.root flatTuple*
+	NAME=all.root
+	PRODNAME=$(cat "./RootFile.txt")
+	if [ ! -z $PRODNAME ]; then
+		NAME=${PRODNAME}.root
+	fi
+	hadd $NAME flatTuple*
 }
 
 export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
