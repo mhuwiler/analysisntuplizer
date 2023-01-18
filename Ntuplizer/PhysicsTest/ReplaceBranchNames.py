@@ -64,6 +64,7 @@ conversionDict = {"BsDstarTauNu_tau_pt": "v_t_tau_pt",
 		"tau_fl3d": "tau_fl",
 		"tau_pvips": "tau_pvipsig",
 		"tau_lips": "tau_lipsig",
+		"tau_max_dr_3prong":"tau_legacyMaxdr",
 		}
 
 
