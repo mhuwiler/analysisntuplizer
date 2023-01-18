@@ -60,6 +60,10 @@ conversionDict = {"BsDstarTauNu_tau_pt": "v_t_tau_pt",
 		"tau_pfidx1": "tau_idx1",
 		"tau_pfidx2": "tau_idx2",
 		"tau_pfidx3": "tau_idx3",
+		"tau_fls3d": "tau_fsig", 
+		"tau_fl3d": "tau_fl",
+		"tau_pvips": "tau_pvipsig",
+		"tau_lips": "tau_lipsig",
 		}
 
 
