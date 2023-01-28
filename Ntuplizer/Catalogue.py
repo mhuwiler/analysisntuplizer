@@ -128,6 +128,14 @@ import MCprod.PrivateProdDstar3piNonresMH1 as Dstar3pi1
 BackgroundDstar3piNonres = Dstar3pi1.FILES
 
 
+# Dstara1
+import MCprod.PrivateProdDstara1PrelimSmall as Dstara1small 
+import MCprod.PrivateProdDstara1PrelimSmall2 as Dstara1small2 
+import MCprod.PrivateProdDstara1PrelimLarge as Dstara1large 
+
+BackgroundDstara1 = Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES
+
+
 samples = {
 	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
@@ -142,6 +150,7 @@ samples = {
 	"data": Sample(rps1.FILES, 5, "data"),  
 	"SigOld": Sample(SignalOfficialProd50M, 15, "Sig"),  
 	"SigOldPart": Sample(SignalOfficialProd50M, 5, "data"),
+	"BkgDstarA1": Sample(BackgroundDstara1, 50, "data"), 
 }
 
 
