@@ -808,7 +808,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         }
         else if (sample == "BkgDstarDs") 
         {
-            findDescendents(particle, taus, 2, 432);
+            findDescendents(particle, taus, 2, 431);
         }
         else if (sample == "BkgDstarDsstar") 
         {
