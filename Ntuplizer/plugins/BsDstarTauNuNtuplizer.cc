@@ -2732,7 +2732,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 nBranches_->Taucutflow->Increment("tau pt");
 
-                if (tau_part->currentState().mass() > 1.7) continue; //TODO: remove 
+                //if (tau_part->currentState().mass() > 1.7) continue; //TODO: remove 
 
                 nBranches_->Taucutflow->Increment("Mass cut"); 
 
