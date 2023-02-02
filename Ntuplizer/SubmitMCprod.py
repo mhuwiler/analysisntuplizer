@@ -57,7 +57,7 @@ if __name__ == "__main__":
 
 	assert(not (("data" in options.sample) and (options.match))), "Error: genmatching is not available for data: {}".format(options.sample)
 
-	prodname = options.name #"TauCutflowNoCuts"
+	prodname = options.sample+options.name #"TauCutflowNoCuts"
 
 	thisSample = Catalogue.samples[options.sample] # Get the sample from the catalogue 
 	allfiles = thisSample.FILES #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
