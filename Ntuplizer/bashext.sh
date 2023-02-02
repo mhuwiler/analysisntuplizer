@@ -19,6 +19,20 @@ push()
 	cp $FILE /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${1}/$DESTNAME
 }
 
+pushcustom() 
+{
+	if [ ! -d /eos/home-m/mhuwiler/ ]; then
+        mounteos
+	fi
+	FILE=${1}
+	#DESTNAME=${2}
+	
+
+	echo "Copying file '${FILE}' to eos with version ${2}"
+
+	cp $FILE /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/
+}
+
 build() 
 {
 	NCORES=${1:-"4"}
