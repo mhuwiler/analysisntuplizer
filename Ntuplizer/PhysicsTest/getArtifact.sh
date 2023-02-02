@@ -39,9 +39,9 @@ for i in $(eval echo {$START..$STOP}); do # there are 3 jobs per pipeline so the
 		COMMIT=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines?per_page=100" | jq -r "[.[] | select(.status==\"success\")] | .[${i}] | .sha")
 	fi
 
-	JOB_ID=$(curl -s --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines/$LAST_PIPELINE_ID/jobs | jq '.[] | select(.name=="run_code") | .id')
+	JOB_ID=$(curl -s --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/pipelines/$LAST_PIPELINE_ID/jobs | jq '.[] | select(.name=="run_code") | .id')
 
-	curl -L -f --header "PRIVATE-TOKEN: glpat-CTEZEUmavbjRJxk_RQYk" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/jobs/${JOB_ID}/artifacts" --output artifacts.zip
+	curl -L -f --header "PRIVATE-TOKEN: $(echo $CITOKEN | base64 -d )" "https://gitlab.cern.ch/api/v4/projects/mhuwiler%2FEXOVVNtuplizerRunII/jobs/${JOB_ID}/artifacts" --output artifacts.zip
 
 	if [ $? -eq 0 ]; then
 		DATE=$(date +"%Y_%m_%d__%H_%M_%S")
