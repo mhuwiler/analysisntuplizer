@@ -57,7 +57,7 @@ if __name__ == "__main__":
 
 	assert(not (("data" in options.sample) and (options.match))), "Error: genmatching is not available for data: {}".format(options.sample)
 
-	prodname = options.sample+options.name #"TauCutflowNoCuts"
+	prodname = "/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production{}/".format(options.sample+options.name) #"TauCutflowNoCuts"
 
 	thisSample = Catalogue.samples[options.sample] # Get the sample from the catalogue 
 	allfiles = thisSample.FILES #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
@@ -69,9 +69,8 @@ if __name__ == "__main__":
 
 	print chunksize
 
-	filedir = "/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production{}/".format(prodname)
-	os.system("mkdir -p "+filedir)
-	with open(filedir+"RootFile.txt", "w") as namefile: # TODO: Fix as this filename is also defined in submitMCprod.sh and needs to match 
+	os.system("mkdir -p "+prodname)
+	with open(prodname+"RootFile.txt", "w") as namefile: # TODO: Fix as this filename is also defined in submitMCprod.sh and needs to match 
 		namefile.write(options.sample)
 
 	currentmax = 0
