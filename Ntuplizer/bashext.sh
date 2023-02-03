@@ -5,6 +5,7 @@ push()
 {
 	if [ ! -d /eos/home-m/mhuwiler/ ]; then
         mounteos
+        sleep 1s
 	fi
 	FILE=all.root
 	DESTNAME=${2}
@@ -23,6 +24,7 @@ pushcustom()
 {
 	if [ ! -d /eos/home-m/mhuwiler/ ]; then
         mounteos
+        sleep 1s
 	fi
 	FILE=${1}
 	#DESTNAME=${2}
