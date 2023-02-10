@@ -1226,15 +1226,15 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
     }
-    std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
+    //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
 
     if (!oppositeCharge) // All charges are the same, tau WS sample
     {
         rhomasses.reserve(3);
         rhomasses.push_back((pi1 + pi2).M());
-        rhomasses.push_back((pi2 + pi3).M());
         rhomasses.push_back((pi1 + pi3).M());
-        std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
+        rhomasses.push_back((pi2 + pi3).M());
+        //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
         for (auto element : rhomasses) 
         {
             std::cout << "Rhomasses in tau finaliseTau: " << element << std::endl; 
