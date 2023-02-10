@@ -1644,7 +1644,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     }
 
                     //if (genmatched or !isMC) myCands.push_back(D0cand); 
-                    if (D0cand.mu_alpha < 1.) myCands.push_back(D0cand); 
+                    if (D0cand.mu_alpha > 1.) myCands.push_back(D0cand); 
                 //}
 
                 delete D0_constraint; 
@@ -1991,7 +1991,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
                     //myCand = Dstarcand; 
 
-            if (Dstarcand.mu_alpha < 1.) cands.push_back(Dstarcand); // Fill all candidates
+            if (Dstarcand.mu_alpha > 1.) cands.push_back(Dstarcand); // Fill all candidates
         }
 
     }
