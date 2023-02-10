@@ -142,15 +142,16 @@ samples = {
 	"SigPart": Sample(SignalOfficialProdSample, 5, "data"),
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
 	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 250, "data"), 
-	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "BkgDstarDs"), 
+	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "BkgDstarDsstar"), 
 	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "data"), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "data"), 
-	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 50, "BkgDstarDs"), 
-	"BkgDstarDsEtaRhoNoMuFilter": Sample(BackgroundDstarDsEtaRho, 15, "BkgDstarDs"), 
+	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 250, "BkgDstarDs"), 
+	"BkgDstarDsEtaRhoNoMuFilter": Sample(BackgroundDstarDsEtaRho, 250, "BkgDstarDs"), 
 	"data": Sample(rps1.FILES, 5, "data"),  
 	"SigOld": Sample(SignalOfficialProd50M, 15, "Sig"),  
 	"SigOldPart": Sample(SignalOfficialProd50M, 5, "data"),
-	"BkgDstarA1": Sample(BackgroundDstara1, 50, "data"), 
+	"BkgDstara1": Sample(BackgroundDstara1, 250, "BkgDstara1"), 
+	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "data"), 
 }
 
 
