@@ -132,8 +132,11 @@ BackgroundDstar3piNonres = Dstar3pi1.FILES
 import MCprod.PrivateProdDstara1PrelimSmall as Dstara1small 
 import MCprod.PrivateProdDstara1PrelimSmall2 as Dstara1small2 
 import MCprod.PrivateProdDstara1PrelimLarge as Dstara1large 
+import MCprod.PrivateProdDstara1PrelimLarge2 as Dstara1large2 
+import MCprod.PrivateProdDstara1PrelimLarge3 as Dstara1large3 
+import MCprod.PrivateProdDstara1PrelimLarge4 as Dstara1large4 
 
-BackgroundDstara1 = Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES
+BackgroundDstara1 = Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES + Dstara1large2.FILES + Dstara1large3.FILES + Dstara1large4.FILES
 
 
 samples = {
