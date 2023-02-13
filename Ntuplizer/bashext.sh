@@ -15,9 +15,12 @@ push()
 		DESTNAME=$FILE
 	fi
 
+	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${1}
+	mkdir -p $DESTINATION
+
 	echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
 
-	cp $FILE /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${1}/$DESTNAME
+	cp $FILE $DESTINATION/$DESTNAME
 }
 
 pushcustom() 
@@ -27,12 +30,13 @@ pushcustom()
         sleep 1s
 	fi
 	FILE=${1}
-	#DESTNAME=${2}
 	
+	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/
+	mkdir -p $DESTINATION
 
 	echo "Copying file '${FILE}' to eos with version ${2}"
 
-	cp $FILE /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/
+	cp $FILE $DESTINATION
 }
 
 build() 
