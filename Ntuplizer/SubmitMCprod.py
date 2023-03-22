@@ -52,6 +52,7 @@ if __name__ == "__main__":
 	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
 	parser.add_argument("--fast", dest="fast", action="store_true", default=False, help="Use the fast queue")
 	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
+	parser.add_argument("--max", dest="max", action="store", type=int, default=-1, help="Max number of files to process")
 
 	options = parser.parse_args()
 
@@ -62,6 +63,8 @@ if __name__ == "__main__":
 	thisSample = Catalogue.samples[options.sample] # Get the sample from the catalogue 
 	allfiles = thisSample.FILES #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
 	numfiles = len(allfiles)
+	if (options.max > 0): 
+		numfiles = options.max
 
 	#chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
 
