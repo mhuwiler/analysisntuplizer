@@ -68,10 +68,15 @@ import MCprod.SignalOfficialMCTopUp as officialTopUp100M
 SignalOfficialProd100M = officialTopUp100M.FILES # This is the top up of 100M without neutrino eta restriction
 
 # What we actually want to do is use half of it together with the first prod (eta rerstricted) for training and half of it for validation 
-import MCprod.SignalOfficialMCTopUp_part1 as officialTopUppart1
+import MCprod.SignalOfficialMCTopUp_part1 as officialTopUppart1 # divided into the following two subsets
 import MCprod.SignalOfficialMCTopUp_part2 as officialTopUppart2
+import MCprod.SignalOfficialMCTopUp_part1_train as officialTopUppart1train
+import MCprod.SignalOfficialMCTopUp_part1_test as officialTopUppart1test
+import MCprod.ProdOfficialMC50M_train as official50Mtrain
+import MCprod.ProdOfficialMC50M_test as official50Mtest
 
-SignalOfficialProdTrain = official50M.FILES + officialTopUppart1.FILES
+SignalOfficialProdTrain = official50Mtrain.FILES + officialTopUppart1train.FILES #official50M.FILES + officialTopUppart1.FILES
+SignalOfficialProdTest = official50Mtest.FILES + officialTopUppart1test.FILES
 SignalOfficialProdSample = officialTopUppart2.FILES
 
 
@@ -139,8 +144,28 @@ import MCprod.PrivateProdDstara1PrelimLarge4 as Dstara1large4
 BackgroundDstara1 = Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES + Dstara1large2.FILES + Dstara1large3.FILES + Dstara1large4.FILES
 
 
+# DstarDs0star
+import MCprod.PrivateProdDstarDs0starIncl as DstarDs0star1
+
+BackgroundDstarDs0star = DstarDs0star1.FILES
+
+
+# Inclusive backgrounds 
+
+import MCprod.PrivateProdFullInclusive as FullIncl1
+
+BackgroundFullInclusive = FullIncl1.FILES
+
+
+# data 
+import ParkingBPH1Run2018DUL as PakringULD1
+
+dataD1 = PakringULD1.FILES
+
+
 samples = {
 	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),
+	"SigTest": Sample(SignalOfficialProdTrain, 15, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "data"),
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
@@ -155,6 +180,9 @@ samples = {
 	"SigOldPart": Sample(SignalOfficialProd50M, 5, "data"),
 	"BkgDstara1": Sample(BackgroundDstara1, 250, "BkgDstara1"), 
 	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "data"), 
+	"dataD1": Sample(dataD1, 1, "data"), 
+	"BkgDstarDs0star": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
+	"FullIncl": Sample(BackgroundFullInclusive, 250, "data"), 
 }
 
 
