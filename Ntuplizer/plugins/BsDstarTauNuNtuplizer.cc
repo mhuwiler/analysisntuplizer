@@ -2803,7 +2803,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 myBCandidate.vprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
 
 
-                helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau); // For this we need the B0 decay vertex 
+                reco::Vertex Bvtx = *bd_vertex; 
+                helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, Bvtx, currentTau); // For this we need the B0 decay vertex 
 
                 if(currentTau.fsig < flightSigThresTau) continue;
 
