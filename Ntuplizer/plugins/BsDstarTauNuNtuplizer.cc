@@ -2754,48 +2754,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 currentTau.vz = tauVertex.z(); 
 
 
-                helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau);
-
                //     if(Taucand.fls3d < 3) continue;
-
-                if(currentTau.fsig < flightSigThresTau) continue;
-
-                nBranches_->Taucutflow->Increment("Flight significance"); 
-
-
-
-                std::vector< RefCountedKinematicParticle > tau_children = tauTree->finalStateParticles();
-
-                math::PtEtaPhiMLorentzVector tau1_fit = daughter_p4(tau_children, 0);
-                math::PtEtaPhiMLorentzVector tau2_fit = daughter_p4(tau_children, 1);
-                math::PtEtaPhiMLorentzVector tau3_fit = daughter_p4(tau_children, 2);
-                // math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
-
-                double testR1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlv_pion1.Eta(), tlv_pion1.Phi()); // TODO: write this into a branch 
-                double testR2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlv_pion2.Eta(), tlv_pion2.Phi());
-                double testR3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlv_pion3.Eta(), tlv_pion3.Phi());
-                //std::cout << "Radii: " << testR1 << " " << testR2 << " " << testR3 << std::endl; 
-                //assert(testR1 < fGenMatchDrThres);
-                //assert(testR2 < fGenMatchDrThres);
-                //assert(testR3 < fGenMatchDrThres);
-
-                currentTau.pi1pt = tau1_fit.Pt(); 
-                currentTau.pi1eta = tau1_fit.Eta(); 
-                currentTau.pi1phi = tau1_fit.Phi(); 
-                currentTau.pi1m = tau1_fit.M(); 
-                currentTau.pi1q = pf1.charge(); 
-
-                currentTau.pi2pt = tau2_fit.Pt(); 
-                currentTau.pi2eta = tau2_fit.Eta(); 
-                currentTau.pi2phi = tau2_fit.Phi(); 
-                currentTau.pi2m = tau2_fit.M(); 
-                currentTau.pi2q = pf2.charge(); 
-
-                currentTau.pi3pt = tau3_fit.Pt(); 
-                currentTau.pi3eta = tau3_fit.Eta(); 
-                currentTau.pi3phi = tau3_fit.Phi(); 
-                currentTau.pi3m = tau3_fit.M(); 
-                currentTau.pi3q = pf3.charge(); 
 
 
             //
@@ -2843,6 +2802,50 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 myBCandidate.vprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
 
+
+                helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex, currentTau); // For this we need the B0 decay vertex 
+
+                if(currentTau.fsig < flightSigThresTau) continue;
+
+                nBranches_->Taucutflow->Increment("Flight significance"); 
+
+
+                // Filling some tau stuff
+                std::vector< RefCountedKinematicParticle > tau_children = tauTree->finalStateParticles();
+
+                math::PtEtaPhiMLorentzVector tau1_fit = daughter_p4(tau_children, 0);
+                math::PtEtaPhiMLorentzVector tau2_fit = daughter_p4(tau_children, 1);
+                math::PtEtaPhiMLorentzVector tau3_fit = daughter_p4(tau_children, 2);
+                // math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
+
+                double testR1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlv_pion1.Eta(), tlv_pion1.Phi()); // TODO: write this into a branch 
+                double testR2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlv_pion2.Eta(), tlv_pion2.Phi());
+                double testR3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlv_pion3.Eta(), tlv_pion3.Phi());
+                //std::cout << "Radii: " << testR1 << " " << testR2 << " " << testR3 << std::endl; 
+                //assert(testR1 < fGenMatchDrThres);
+                //assert(testR2 < fGenMatchDrThres);
+                //assert(testR3 < fGenMatchDrThres);
+
+                currentTau.pi1pt = tau1_fit.Pt(); 
+                currentTau.pi1eta = tau1_fit.Eta(); 
+                currentTau.pi1phi = tau1_fit.Phi(); 
+                currentTau.pi1m = tau1_fit.M(); 
+                currentTau.pi1q = pf1.charge(); 
+
+                currentTau.pi2pt = tau2_fit.Pt(); 
+                currentTau.pi2eta = tau2_fit.Eta(); 
+                currentTau.pi2phi = tau2_fit.Phi(); 
+                currentTau.pi2m = tau2_fit.M(); 
+                currentTau.pi2q = pf2.charge(); 
+
+                currentTau.pi3pt = tau3_fit.Pt(); 
+                currentTau.pi3eta = tau3_fit.Eta(); 
+                currentTau.pi3phi = tau3_fit.Phi(); 
+                currentTau.pi3m = tau3_fit.M(); 
+                currentTau.pi3q = pf3.charge(); 
+
+
+                // Filling some B stuff 
                 myBCandidate.pt = bd_part->currentState().globalMomentum().perp();
                 myBCandidate.eta = bd_part->currentState().globalMomentum().eta();
                 myBCandidate.phi = bd_part->currentState().globalMomentum().phi();
