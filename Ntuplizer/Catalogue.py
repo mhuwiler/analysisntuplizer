@@ -150,11 +150,19 @@ import MCprod.PrivateProdDstarDs0starIncl as DstarDs0star1
 BackgroundDstarDs0star = DstarDs0star1.FILES
 
 
+# DstarDsX 
+import MCprod.PrivateProdDstarDsXIncl1 as DstarDsX1
+
+BackgroundDstarDsXIncl = DstarDsX1.FILES
+
+
 # Inclusive backgrounds 
 
 import MCprod.PrivateProdFullInclusive as FullIncl1
+import MCprod.PrivateProdFullInclusiveTight as FullInclTight
 
 BackgroundFullInclusive = FullIncl1.FILES
+BackgroundFullInclusiveTight = FullInclTight.FILES
 
 
 # data 
@@ -182,7 +190,8 @@ samples = {
 	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "data"), 
 	"dataD1": Sample(dataD1, 1, "data"), 
 	"BkgDstarDs0star": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
-	"FullIncl": Sample(BackgroundFullInclusive, 250, "data"), 
+	"BkgDstarDsX": Sample(BackgroundDstarDsXIncl, 250, "BkgDstarDs"), 
+	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "data"), 
 }
 
 
