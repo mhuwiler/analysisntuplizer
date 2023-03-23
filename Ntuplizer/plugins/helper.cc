@@ -225,26 +225,28 @@ Candidate helper::calculateIPvariables(
 
     VertexDistance3D a3d;  
 
-    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex);
-    std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
+    // Computing the longitudinal IP to PV (or reference vertex)
+    std::pair<bool,Measurement1D> longIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // OK 
+    std::pair<bool,Measurement1D> PVIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d); // Check difference between doca and IP3D
   
     // flight length
-    Float_t fl3d = a3d.distance(wrtVertex, vertex->vertexState()).value();
-    Float_t fl3de = a3d.distance(wrtVertex, vertex->vertexState()).error();
+    auto flightLength = a3d.distance(wrtVertex, vertex->vertexState()); // OK 
+    Float_t fl3d = flightLength.value();
+    Float_t fl3de = flightLength.error();
     Float_t fls3d = -1;
 
     if(fl3de!=0) fls3d = fl3d/fl3de;
 
     // longitudinal impact parameters
-    Float_t lip = currentIp.second.value();
-    Float_t lipe = currentIp.second.error();
+    Float_t lip = longIp.second.value();
+    Float_t lipe = longIp.second.error();
     Float_t lips = -1;
   
     if(lipe!=0) lips = lip/lipe;
 
     // impact parameter to the PV
-    Float_t pvip = cur3DIP.second.value();
-    Float_t pvipe = cur3DIP.second.error();
+    Float_t pvip = PVIP.second.value();
+    Float_t pvipe = PVIP.second.error();
     Float_t pvips = -1;
   
     if(pvipe!=0) pvips = pvip/pvipe;
@@ -261,8 +263,9 @@ Candidate helper::calculateIPvariables(
 
     Float_t alpha = -1;
 
-    if(plab.Mag() != 0. && tv3diff.Mag()!=0){
-        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag());
+    if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+    {
+        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()); // OK 
     }
 
     Candidate cand = {

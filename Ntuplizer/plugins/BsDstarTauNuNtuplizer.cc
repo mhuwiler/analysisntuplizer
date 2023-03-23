@@ -2805,6 +2805,13 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, *bd_vertex, currentTau); // For this we need the B0 decay vertex 
 
+                Candidate fromPV = helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, muonVertex); 
+
+                // TODO: correct this hack
+                currentTau.pvip = fromPV.pvip; 
+                currentTau.pvipsig = fromPV.pvips; 
+                // maybe also compute tip 
+
                 if(currentTau.fsig < flightSigThresTau) continue;
 
                 nBranches_->Taucutflow->Increment("Flight significance"); 
