@@ -56,7 +56,7 @@ public:
   int                               EVENT_lumiBlock        ;
 
   // Define variables here 
-
+  std::vector<float> Pt, Eta, Phi, PID;
   
 private:
   TTree* tree_;

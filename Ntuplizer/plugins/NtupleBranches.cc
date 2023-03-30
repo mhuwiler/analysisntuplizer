@@ -23,6 +23,11 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags )
 
   // Define branches here
 
+  tree_->Branch("PT_Vector", &Pt);
+  tree_->Branch("Eta_Vector", &Eta);
+  tree_->Branch("Phi_Vector", &Phi);
+  tree_->Branch("PID_Vector", &PID);
+
 }
 
 //=================================================================================================================== 
@@ -33,7 +38,7 @@ void NtupleBranches::reset( void )
   EVENT_event = 0;
   EVENT_run = 0;
   EVENT_lumiBlock = 0;
-  
+
   // Clean vector branches e.g. 
   //BsDstarTauNu_gentaudm.clear();
 

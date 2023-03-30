@@ -106,11 +106,18 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
           // check if it is genmatched to the jec consituent
           if (isGenMatch(genFinalState, jetConstituent))
           {
-            std::cout << "Final state particle of type " << genparticle.pdgId() << " matched to jet constituent with status " << item->status() << std::endl; 
+            std::cout << "Final state particle of type " << genparticle.pdgId() << " matched to jet constituent with status " << item->status() << std::endl;
+            std::cout << "Hello" << std::endl;
           }
         }
       }
+      nBranches_->Pt.push_back(item->pt());
+      nBranches_->Eta.push_back(item->eta());
+      nBranches_->Phi.push_back(item->phi());
+      nBranches_->PID.push_back(item->pdgId());
+
     }
+
 
   }
 
