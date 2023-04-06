@@ -60,14 +60,14 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
   event.getByToken(packedgentoken_, packedGenParticles_);
 
-  std::cout << "Size of jet collection: " << jets_->size() << std::endl; 
+  //std::cout << "Size of jet collection: " << jets_->size() << std::endl; 
     
   for (unsigned int i=0; i<jets_->size(); i++) 
   {
     const auto jet = jets_->at(i); 
-    std::cout << "Jet pt: " << jet.pt() << std::endl; 
+    //std::cout << "Jet pt: " << jet.pt() << std::endl; 
 
-    std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
+    //std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
     assert(jet.nConstituents() == static_cast<int>(jet.numberOfDaughters())); 
 
     /*for (int j=0; j < jet.nConstituents(); j++) 
@@ -88,7 +88,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       //std::cout << "Type of jet constituent: " << typeid(item).name() << std::endl; 
       //if (item->status() == 1) // Final state particles
       {
-        std::cout << "\tConstituent pid: " << item->pdgId() << ", status: " << item->status() << std::endl; 
+        //std::cout << "\tConstituent pid: " << item->pdgId() << std::endl; 
       }
 
       // Loop over the gen particles and find the matching one 
@@ -104,17 +104,22 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
           TLorentzVector genFinalState; 
           genFinalState.SetPtEtaPhiM(genparticle.pt(), genparticle.eta(), genparticle.phi(), genparticle.mass()); 
           // check if it is genmatched to the jec consituent
+          int nMatch = 0; 
           if (isGenMatch(genFinalState, jetConstituent))
           {
-            std::cout << "Final state particle of type " << genparticle.pdgId() << " matched to jet constituent with status " << item->status() << std::endl;
-            std::cout << "Hello" << std::endl;
+            //std::cout << "Final state particle of type " << genparticle.pdgId() << " matched to jet constituent with status " << item->status() << std::endl;
+            nBranches_->Pt.push_back(item->pt());
+            nBranches_->Eta.push_back(item->eta());
+            nBranches_->Phi.push_back(item->phi());
+            nBranches_->PID.push_back(genparticle.pdgId());
+            nBranches_->recoPID.push_back(item->pdgId());
+            nBranches_->nMatches.push_back(nMatch++); 
           }
         }
       }
-      nBranches_->Pt.push_back(item->pt());
-      nBranches_->Eta.push_back(item->eta());
-      nBranches_->Phi.push_back(item->phi());
-      nBranches_->PID.push_back(item->pdgId());
+      
+
+      std::cout << "The size of the pt vector is : "<< nBranches_->Pt.size() << std::endl;
 
     }
 

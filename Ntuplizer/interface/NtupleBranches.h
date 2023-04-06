@@ -57,6 +57,8 @@ public:
 
   // Define variables here 
   std::vector<float> Pt, Eta, Phi, PID;
+  std::vector<float> recoPID;
+  std::vector<int> nMatches;
   
 private:
   TTree* tree_;
