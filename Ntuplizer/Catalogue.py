@@ -105,6 +105,9 @@ import MCprod.PrivateProdDstarDsInclMH1 as DstarDs1
 import MCprod.PrivateProdDstarDsInclSL1 as DstarDs2
 import MCprod.PrivateProdDstarDsInclMH2 as DstarDs3
 import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
+# With updated Br and FF from Belle II DEC file 
+#import MCprod.PrivateProdDstarDsInclBelle1 as DstarDsNew1
+
 
 BackgroundDstarDsIncl = DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
 
@@ -123,8 +126,11 @@ BackgroundDstarDsEtaRhoNoMuFilter = BkgDstarDsEtaRhoNoMuFilterPrelimLarge.FILES 
 # DstarDsstarIncl
 import MCprod.PrivateProdDstarDsstarInclMH1 as DstarDsstar1
 import MCprod.PrivateProdDstarDsstarInclBJK1 as DstarDsstar2
+# With updated Br and FF from Belle II DEC file 
+import MCprod.PrivateProdDstarDsstarInclBelle1 as DstarDsstarNew1
+import MCprod.PrivateProdDstarDsstarInclBelle2 as DstarDsstarNew2
 
-BackgroundDstarDsstarIncl = DstarDsstar1.FILES + DstarDsstar2.FILES
+BackgroundDstarDsstarIncl = DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #DstarDsstar1.FILES + DstarDsstar2.FILES
 
 
 # Dstar3piNonres
