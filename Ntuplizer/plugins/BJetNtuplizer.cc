@@ -69,6 +69,9 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
     //std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
     assert(jet.nConstituents() == static_cast<int>(jet.numberOfDaughters())); 
+    nBranches_->JetPt.push_back(jet.pt());
+    nBranches_->JetEta.push_back(jet.eta());
+    nBranches_->JetPhi.push_back(jet.phi());
 
     /*for (int j=0; j < jet.nConstituents(); j++) 
     {
@@ -114,6 +117,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             nBranches_->PID.push_back(genparticle.pdgId());
             nBranches_->recoPID.push_back(item->pdgId());
             nBranches_->nMatches.push_back(nMatch++); 
+            
           }
         }
       }

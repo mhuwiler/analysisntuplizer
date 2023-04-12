@@ -29,6 +29,9 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags )
   tree_->Branch("PID_Vector", &PID);  //gen particle PID
   tree_->Branch("RecoPID", &recoPID); //reco PID
   tree_->Branch("NMatches", &nMatches); //number of matches in the pid, that concern the same particle but with different matches of genpid
+  tree_->Branch("PT_Jet", &JetPt);
+  tree_->Branch("Eta_Jet", &JetEta);
+  tree_->Branch("Phi_Jet", &JetPhi);
 
 }
 
@@ -48,6 +51,9 @@ void NtupleBranches::reset( void )
   PID.clear();
   recoPID.clear();
   nMatches.clear();
+  JetPt.clear();
+  JetEta.clear();
+  JetPhi.clear();
 
 
   ////////////////////////

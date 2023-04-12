@@ -59,6 +59,7 @@ public:
   std::vector<float> Pt, Eta, Phi, PID;
   std::vector<float> recoPID;
   std::vector<int> nMatches;
+  std::vector<float> JetPt, JetEta, JetPhi;
   
 private:
   TTree* tree_;
