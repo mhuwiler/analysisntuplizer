@@ -48,7 +48,19 @@ build()
 
 lsprod()
 {
-	DIR="$T2STORE/store/user/mhuwiler/production/Analysis/$1"
+	USERNAME=""
+	while [[ "$1" =~ "--" ]]; do # Looping over all arguments, see shift
+		if [[ $1 =~ "--user" ]]; then # If the argument contains 'config='
+			shift
+			USERNAME=$1
+			shift # Shifting down all command line arguments by 1 entry
+		fi
+	done
+	echo ${USERNAME}
+	if [ -z "$USERNAME" ]; then
+		USERNAME=${USER}
+	fi
+	DIR="$T2STORE/store/user/${USERNAME}/production/Analysis/$1"
 	echo "Listing directory: $DIR"
 	COMMAND="LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $COMMAND"
 	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $DIR
