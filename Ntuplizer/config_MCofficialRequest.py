@@ -14,6 +14,8 @@ process = cms.Process("Ntuple")
 process.load("Configuration.StandardSequences.MagneticField_cff")
 process.load('Configuration.Geometry.GeometryRecoDB_cff')
 
+process.load("SimGeneral.HepPDTESSource.pythiapdt_cfi")
+
 
 ####### Config parser ##########
 

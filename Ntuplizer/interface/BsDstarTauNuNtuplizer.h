@@ -136,6 +136,7 @@ public:
 		edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject, 
 		edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
 		edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
+        edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_,
 		std::map< std::string, bool >& runFlags, 
 		std::map< std::string, double >& runValues, 
 		std::map< std::string, std::string >& runStrings, 
@@ -226,6 +227,7 @@ private:
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerObjects_; 
     edm::EDGetTokenT<reco::GenParticleCollection> genParticlesToken_; 
     edm::EDGetTokenT<std::vector<reco::GenJet>> genTauToken_; 
+    edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> particleDataToken; 
 
     edm::Handle<pat::MuonCollection> muons_; 
     edm::Handle<reco::VertexCollection> vertices_; 
@@ -338,6 +340,8 @@ private:
    	const int numberofDNN = 20; //50
 
     const int batchsize = 10; 
+
+    helper::genInfo* myGenInfo; 
 
     tensorflow::MetaGraphDef* graphDef; 
     tensorflow::Session* session; 

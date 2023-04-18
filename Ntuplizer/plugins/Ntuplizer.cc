@@ -56,7 +56,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
         HBHENoiseFilterLooseResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseFilterLoose"))),
         HBHENoiseFilterTightResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseFilterTight"))),
 	HBHENoiseIsoFilterResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseIsoFilter"))),
-	 ecalBadCalibFilterUpdateToken_(consumes< bool >(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_ecalBadCalibReducedMINIAODFilter")))
+	 ecalBadCalibFilterUpdateToken_(consumes< bool >(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_ecalBadCalibReducedMINIAODFilter"))),
+   pdtToken_(esConsumes<ParticleDataTable, edm::DefaultRecord>())
 
 {
 
@@ -281,6 +282,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 							 triggerObjects_,
 							 genparticleToken_,
 							 gentauToken_,
+               pdtToken_,
 							 runFlags,
 							 runValues,
 							 runStrings,

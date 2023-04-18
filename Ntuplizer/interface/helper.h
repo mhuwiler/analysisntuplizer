@@ -79,6 +79,9 @@
 
 
 #include "CommonTools/Statistics/interface/ChiSquaredProbability.h"
+#include "SimGeneral/HepPDTRecord/interface/ParticleDataTable.h"
+#include "DataFormats/HepMCCandidate/interface/GenParticle.h"
+#include "DataFormats/Common/interface/View.h"
 
 #include "PhysicsTools/JetMCUtils/interface/JetMCTag.h"
 
@@ -288,6 +291,28 @@ class helper{
 			  std::vector<float> &pphi,
 			  bool verbose
 			  );
+
+  class genInfo 
+  {
+    public: 
+      genInfo() = default; 
+      std::string getGeneratedDecay(const edm::Handle<reco::GenParticleCollection > particles, const edm::ESHandle<ParticleDataTable> particleDataHandle);
+    private:
+      std::string decay(const reco::Candidate &, std::list<const reco::Candidate *> &, const edm::ESHandle<ParticleDataTable> particleDataHandle) const;
+      edm::ESHandle<ParticleDataTable> pdt_;
+      //edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_;
+      /// print parameters
+      bool printP4_, printPtEtaPhi_, printVertex_;
+      /// print 4 momenta
+      std::string printP4(const reco::Candidate &) const;
+      /// accept candidate
+      bool accept(const reco::Candidate &, const std::list<const reco::Candidate *> &) const;
+      /// select candidate
+      bool select(const reco::Candidate &) const;
+      /// has valid daughters in the chain
+      bool hasValidDaughters(const reco::Candidate &) const;
+
+  };
   
 
 

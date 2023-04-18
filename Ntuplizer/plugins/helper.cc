@@ -4,6 +4,7 @@
 #include "PhysicsTools/HepMCCandAlgos/interface/GenParticlesHelper.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticleFwd.h"
+#include <sstream>
 
 bool DEBUG = false; 
 
@@ -726,6 +727,123 @@ std::tuple<Bool_t, RefCountedKinematicParticle, RefCountedKinematicVertex, RefCo
   
   return std::forward_as_tuple(false, part, vertex, tree);
 
+}
+
+
+bool helper::genInfo::accept(const reco::Candidate &c, const list<const reco::Candidate *> &skip) const {
+  if (find(skip.begin(), skip.end(), &c) != skip.end())
+    return false;
+  return select(c);
+}
+
+bool helper::genInfo::select(const reco::Candidate &c) const { return c.status() == 3; }
+
+bool helper::genInfo::hasValidDaughters(const reco::Candidate &c) const {
+  size_t ndau = c.numberOfDaughters();
+  for (size_t i = 0; i < ndau; ++i)
+    if (select(*c.daughter(i)))
+      return true;
+  return false;
+}
+
+
+std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenParticleCollection > particles, const edm::ESHandle<ParticleDataTable> particleDataHandle) {
+  std::stringstream outstream;
+  //pdt_ = particleDataHandle;
+  list<const reco::Candidate *> skip;
+  vector<const reco::Candidate *> nodes, moms;
+  for (reco::GenParticleCollection::const_iterator p = particles->begin(); p != particles->end(); ++p) {
+    if (p->numberOfMothers() > 2) {
+      if (select(*p)) {
+        skip.push_back(&*p);
+        nodes.push_back(&*p);
+        for (size_t j = 0; j < p->numberOfMothers(); ++j) {
+          const reco::Candidate *mom = p->mother(j);
+          const reco::Candidate *grandMom;
+          while ((grandMom = mom->mother()) != nullptr)
+            mom = grandMom;
+          if (select(*mom)) {
+            moms.push_back(mom);
+          }
+        }
+      }
+    }
+  }
+  //outstream << "-- decay: --" << std::endl;
+  if (!moms.empty()) {
+    if (moms.size() > 1)
+      for (size_t m = 0; m < moms.size(); ++m) {
+        std::string dec = decay(*moms[m], skip, particleDataHandle);
+        if (!dec.empty())
+          outstream << "{ " << dec << " } ";
+      }
+    else
+      outstream << decay(*moms[0], skip, particleDataHandle);
+  }
+  if (!nodes.empty()) {
+    outstream << "-> ";
+    if (nodes.size() > 1) {
+      for (size_t n = 0; n < nodes.size(); ++n) {
+        skip.remove(nodes[n]);
+        std::string dec = decay(*nodes[n], skip, particleDataHandle);
+        if (!dec.empty()) {
+          if (dec.find("->", 0) != std::string::npos)
+            outstream << " ( " << dec << " )";
+          else
+            outstream << " " << dec;
+        }
+      }
+    } else {
+      skip.remove(nodes[0]);
+      outstream << decay(*nodes[0], skip, particleDataHandle);
+    }
+  }
+
+  return outstream.str(); 
+}
+
+std::string helper::genInfo::printP4(const reco::Candidate &c) const {
+  std::stringstream cout;
+  if (printP4_)
+    cout << " (" << c.px() << ", " << c.py() << ", " << c.pz() << "; " << c.energy() << ")";
+  if (printPtEtaPhi_)
+    cout << " [" << c.pt() << ": " << c.eta() << ", " << c.phi() << "]";
+  if (printVertex_)
+    cout << " {" << c.vx() << ", " << c.vy() << ", " << c.vz() << "}";
+  return cout.str();
+}
+
+std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Candidate *> &skip, const edm::ESHandle<ParticleDataTable> particleDataHandle) const {
+  std::string out;
+  if (find(skip.begin(), skip.end(), &c) != skip.end())
+    return out;
+  skip.push_back(&c);
+
+  int id = c.pdgId();
+  const ParticleData *pd = pdt_->particle(id);
+  assert(pd != nullptr);
+  out += (pd->name() + printP4(c));
+
+  size_t validDau = 0, ndau = c.numberOfDaughters();
+  for (size_t i = 0; i < ndau; ++i)
+    if (accept(*c.daughter(i), skip))
+      ++validDau;
+  if (validDau == 0)
+    return out;
+
+  out += " ->";
+
+  for (size_t i = 0; i < ndau; ++i) {
+    const reco::Candidate *d = c.daughter(i);
+    if (accept(*d, skip)) {
+      string dec = decay(*d, skip, particleDataHandle);
+      if (dec.find("->", 0) != string::npos)
+        out += (" ( " + dec + " )");
+      else
+        out += (" " + dec);
+    }
+  }
+  return out;
 }
 
 
