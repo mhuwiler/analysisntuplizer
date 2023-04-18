@@ -107,9 +107,11 @@ import MCprod.PrivateProdDstarDsInclMH2 as DstarDs3
 import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
 # With updated Br and FF from Belle II DEC file 
 #import MCprod.PrivateProdDstarDsInclBelle1 as DstarDsNew1
+import MCprod.PrivateProdDstarDsInclBelle1 as DstarDsNew1
+import MCprod.PrivateProdDstarDsInclBelle2 as DstarDsNew2
+import MCprod.PrivateProdDstarDsInclBelle3 as DstarDsNew3
 
-
-BackgroundDstarDsIncl = DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
+BackgroundDstarDsIncl = DstarDsNew2.FILES #DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
 
 
 # DstarDsEtaPi
@@ -164,8 +166,10 @@ BackgroundDstarDsXIncl = DstarDsX1.FILES
 
 # BsDstarX 
 import MCprod.PrivateProdBsIncl as BsIncl
+import MCprod.PrivateProdBsInclNoLep as BsInclNoLep
+import MCprod.PrivateProdBsDDMix as BsDDIncl
 
-BackgroundBsIncl = BsIncl.FILES
+BackgroundBsIncl = BsDDIncl.FILES
 
 
 # Inclusive backgrounds 
@@ -204,6 +208,7 @@ samples = {
 	"BkgDstarDs0star": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
 	"BkgDstarDsX": Sample(BackgroundDstarDsXIncl, 250, "BkgDstarDs"), 
 	"BkgBsIncl": Sample(BackgroundBsIncl, 250, "data"), 
+	"BkgBsDD": Sample(BackgroundBsIncl, 100, "data"), 
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "data"), 
 }
 
