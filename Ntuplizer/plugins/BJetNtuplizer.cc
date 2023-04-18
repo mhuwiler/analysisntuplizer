@@ -98,6 +98,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       TLorentzVector jetConstituent; 
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
       //std::cout << "Size of gen collection: " << genParticles_->size() << std::endl; 
+      int nMatch = 0; 
       for (unsigned int i=0; i<packedGenParticles_->size(); i++) 
       {
         //std::cout << "Gen particle: " << i << std::endl; 
@@ -107,7 +108,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
           TLorentzVector genFinalState; 
           genFinalState.SetPtEtaPhiM(genparticle.pt(), genparticle.eta(), genparticle.phi(), genparticle.mass()); 
           // check if it is genmatched to the jec consituent
-          int nMatch = 0; 
           if (isGenMatch(genFinalState, jetConstituent))
           {
             //std::cout << "Final state particle of type " << genparticle.pdgId() << " matched to jet constituent with status " << item->status() << std::endl;
