@@ -778,8 +778,8 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
     //(std::cout << getParticleName(p->pdgId(), particleDataHandle) << std::endl; ; 
     if (accept(*p)) {
       if (p->mother() == nullptr) {
-        cout << "-- decay tree: --" << endl;
-        printDecay(*p, "", particleDataHandle);
+        std::cout << "-- decay tree: --" << endl;
+        std::cout << printDecay(*p, "", particleDataHandle);
       }
     }
     
@@ -938,17 +938,18 @@ std::string helper::genInfo::getParticleName(int id, const edm::ESHandle<Particl
 }
 
 
-void helper::genInfo::printDecay(const reco::Candidate &c, const std::string &pre, const edm::ESHandle<ParticleDataTable> particleDataHandle) const {
-  std::cout << getParticleName(c.pdgId(), particleDataHandle);
+std::string helper::genInfo::printDecay(const reco::Candidate &c, const std::string &pre, const edm::ESHandle<ParticleDataTable> particleDataHandle) const {
+  std::stringstream outstream;
+  outstream << getParticleName(c.pdgId(), particleDataHandle);
   //printInfo(c);
-  std::cout << endl;
+  outstream << std::endl;
 
   size_t ndau = c.numberOfDaughters(), validDau = 0;
   for (size_t i = 0; i < ndau; ++i)
     if (accept(*c.daughter(i)))
       ++validDau;
   if (validDau == 0)
-    return;
+    return outstream.str();
 
   bool lastLevel = true;
   for (size_t i = 0; i < ndau; ++i) {
@@ -959,35 +960,36 @@ void helper::genInfo::printDecay(const reco::Candidate &c, const std::string &pr
   }
 
   if (lastLevel) {
-    std::cout << pre << "+-> ";
+    outstream << pre << "+-> ";
     size_t vd = 0;
     for (size_t i = 0; i < ndau; ++i) {
       const reco::Candidate *d = c.daughter(i);
       if (accept(*d)) {
-        std::cout << getParticleName(d->pdgId(), particleDataHandle);
+        outstream << getParticleName(d->pdgId(), particleDataHandle);
         //printInfo(*d);
         if (vd != validDau - 1)
-          std::cout << " ";
+          outstream << " ";
         vd++;
       }
     }
-    std::cout << endl;
-    return;
+    outstream << endl;
+    return outstream.str();
   }
 
   for (size_t i = 0; i < ndau; ++i) {
     const reco::Candidate *d = c.daughter(i);
     assert(d != nullptr);
     if (accept(*d)) {
-      cout << pre << "+-> ";
+      outstream << pre << "+-> ";
       std::string prepre(pre);
       if (i == ndau - 1)
         prepre += "    ";
       else
         prepre += "|   ";
-      printDecay(*d, prepre, particleDataHandle);
+      outstream << printDecay(*d, prepre, particleDataHandle);
     }
   }
+  return outstream.str(); 
 }
 
 
