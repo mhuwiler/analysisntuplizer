@@ -299,14 +299,19 @@ class helper{
       std::string getGeneratedDecay(const edm::Handle<reco::GenParticleCollection > particles, const edm::ESHandle<ParticleDataTable> particleDataHandle);
     private:
       std::string decay(const reco::Candidate &, std::list<const reco::Candidate *> &, const edm::ESHandle<ParticleDataTable> particleDataHandle) const;
+      void printDecayRecursive(const reco::Candidate* p);
+      void printDecay(const reco::Candidate &c, const std::string &pre, const edm::ESHandle<ParticleDataTable> particleDataHandle) const;
+      std::string getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) const; 
+      void printInfo(const reco::Candidate &c) const; 
       edm::ESHandle<ParticleDataTable> pdt_;
       //edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_;
       /// print parameters
-      bool printP4_, printPtEtaPhi_, printVertex_;
+      bool printP4_ = false, printPtEtaPhi_ = false, printVertex_ = false, printStatus_ = false, printIndex_ = false;
       /// print 4 momenta
       std::string printP4(const reco::Candidate &) const;
       /// accept candidate
       bool accept(const reco::Candidate &, const std::list<const reco::Candidate *> &) const;
+      bool accept(const reco::Candidate &c /*, std::vector<int>&*/) const;
       /// select candidate
       bool select(const reco::Candidate &) const;
       /// has valid daughters in the chain

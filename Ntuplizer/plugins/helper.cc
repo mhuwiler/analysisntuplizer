@@ -736,7 +736,16 @@ bool helper::genInfo::accept(const reco::Candidate &c, const list<const reco::Ca
   return select(c);
 }
 
-bool helper::genInfo::select(const reco::Candidate &c) const { return c.status() == 3; }
+
+bool helper::genInfo::accept(const reco::Candidate &c /*, std::vector<int>& status_*/) const {
+  std::vector<int> status_ = {1, 2, 4, 71, 72, 73, 74}; 
+  if (status_.empty())
+    return true;
+  return find(status_.begin(), status_.end(), c.status()) != status_.end();
+}
+
+
+bool helper::genInfo::select(const reco::Candidate &c) const { return true; /*((c.status() > 70) && (c.status() < 90)); /*true; /*c.status() == 3;*/ }
 
 bool helper::genInfo::hasValidDaughters(const reco::Candidate &c) const {
   size_t ndau = c.numberOfDaughters();
@@ -746,6 +755,16 @@ bool helper::genInfo::hasValidDaughters(const reco::Candidate &c) const {
   return false;
 }
 
+void helper::genInfo::printDecayRecursive(const reco::Candidate* p) 
+{
+  for (unsigned int i=0; i<p->numberOfDaughters(); i++) 
+  {
+    std::cout << p->daughter(i)->pdgId() << " (" << p->daughter(i)->status() << ") {";
+    printDecayRecursive(p->daughter(i)); 
+    std::cout << "} ";  
+  }
+}
+
 
 std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenParticleCollection > particles, const edm::ESHandle<ParticleDataTable> particleDataHandle) {
   std::stringstream outstream;
@@ -753,12 +772,45 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
   list<const reco::Candidate *> skip;
   vector<const reco::Candidate *> nodes, moms;
   for (reco::GenParticleCollection::const_iterator p = particles->begin(); p != particles->end(); ++p) {
-    if (p->numberOfMothers() > 2) {
+    //std::cout << p->pdgId() << " (" << p->status() << ")" << " "; 
+    //std::cout << "{" << p->numberOfMothers() << "} "; 
+
+    //(std::cout << getParticleName(p->pdgId(), particleDataHandle) << std::endl; ; 
+    if (accept(*p)) {
+      if (p->mother() == nullptr) {
+        cout << "-- decay tree: --" << endl;
+        printDecay(*p, "", particleDataHandle);
+      }
+    }
+    
+    /*if (p->status()==73) 
+    {
+      std::cout << p->numberOfMothers() << " ("; 
+      for (unsigned int i=0; i<p->numberOfMothers(); i++) {
+        std::cout << p->mother(i)->pdgId() << ", " << p->mother(i)->status() << " "; 
+      }
+      std::cout << " ) "; 
+      printDecayRecursive(&*p); 
+    }
+    skip.push_back(&*p);
+    nodes.push_back(&*p);
+    if (p->status()==4) 
+    { 
+      moms.push_back(&*p);
+      
+    }*/
+
+    /*if (p->numberOfMothers() > 1) {
+      std::cout << p->pdgId() << " (" << p->status() << ")" << " "; 
+      //std::cout << p->numberOfMothers() << std::endl; 
       if (select(*p)) {
+        std::cout << "() "; 
         skip.push_back(&*p);
         nodes.push_back(&*p);
         for (size_t j = 0; j < p->numberOfMothers(); ++j) {
+          std::cout << "{" << p->numberOfMothers() << "} "; 
           const reco::Candidate *mom = p->mother(j);
+          assert(mom); 
           const reco::Candidate *grandMom;
           while ((grandMom = mom->mother()) != nullptr)
             mom = grandMom;
@@ -767,8 +819,12 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
           }
         }
       }
-    }
+    }*/
   }
+  /*std::cout << moms.size() << std::endl; 
+  Checkpoint("1"); 
+  decay(*moms[0], skip, particleDataHandle); 
+  Checkpoint("2"); 
   //outstream << "-- decay: --" << std::endl;
   if (!moms.empty()) {
     if (moms.size() > 1)
@@ -780,6 +836,8 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
     else
       outstream << decay(*moms[0], skip, particleDataHandle);
   }
+  std::cout << outstream.str() << std::endl; 
+  std::cout << moms.size() << std::endl; 
   if (!nodes.empty()) {
     outstream << "-> ";
     if (nodes.size() > 1) {
@@ -798,6 +856,7 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
       outstream << decay(*nodes[0], skip, particleDataHandle);
     }
   }
+  outstream << std::endl;*/
 
   return outstream.str(); 
 }
@@ -813,6 +872,26 @@ std::string helper::genInfo::printP4(const reco::Candidate &c) const {
   return cout.str();
 }
 
+
+void helper::genInfo::printInfo(const reco::Candidate &c) const { // not working
+  if (printP4_)
+    cout << " (" << c.px() << ", " << c.py() << ", " << c.pz() << "; " << c.energy() << ")";
+  if (printPtEtaPhi_)
+    cout << " [" << c.pt() << ": " << c.eta() << ", " << c.phi() << "]";
+  if (printVertex_)
+    cout << " {" << c.vx() << ", " << c.vy() << ", " << c.vz() << "}";
+  if (printStatus_)
+    cout << "{status: " << c.status() << "}";
+  /*if (printIndex_) {
+    int idx = -1;
+    vector<const reco::Candidate *>::const_iterator found = find(cands_.begin(), cands_.end(), &c);
+    if (found != cands_.end()) {
+      idx = found - cands_.begin();
+      cout << " <idx: " << idx << ">";
+    }
+  }*/
+}
+
 std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Candidate *> &skip, const edm::ESHandle<ParticleDataTable> particleDataHandle) const {
   std::string out;
   if (find(skip.begin(), skip.end(), &c) != skip.end())
@@ -820,7 +899,7 @@ std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Ca
   skip.push_back(&c);
 
   int id = c.pdgId();
-  const ParticleData *pd = pdt_->particle(id);
+  const ParticleData *pd = particleDataHandle->particle(id);
   assert(pd != nullptr);
   out += (pd->name() + printP4(c));
 
@@ -843,7 +922,72 @@ std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Ca
         out += (" " + dec);
     }
   }
+  std::cout << out << std::endl; 
   return out;
+}
+
+
+std::string helper::genInfo::getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) const { // Works
+  const ParticleData *pd = particleDataHandle->particle(id);
+  if (!pd) {
+    std::ostringstream ss;
+    ss << "P" << id;
+    return ss.str();
+  } else
+    return pd->name();
+}
+
+
+void helper::genInfo::printDecay(const reco::Candidate &c, const std::string &pre, const edm::ESHandle<ParticleDataTable> particleDataHandle) const {
+  std::cout << getParticleName(c.pdgId(), particleDataHandle);
+  //printInfo(c);
+  std::cout << endl;
+
+  size_t ndau = c.numberOfDaughters(), validDau = 0;
+  for (size_t i = 0; i < ndau; ++i)
+    if (accept(*c.daughter(i)))
+      ++validDau;
+  if (validDau == 0)
+    return;
+
+  bool lastLevel = true;
+  for (size_t i = 0; i < ndau; ++i) {
+    if (hasValidDaughters(*c.daughter(i))) {
+      lastLevel = false;
+      break;
+    }
+  }
+
+  if (lastLevel) {
+    std::cout << pre << "+-> ";
+    size_t vd = 0;
+    for (size_t i = 0; i < ndau; ++i) {
+      const reco::Candidate *d = c.daughter(i);
+      if (accept(*d)) {
+        std::cout << getParticleName(d->pdgId(), particleDataHandle);
+        //printInfo(*d);
+        if (vd != validDau - 1)
+          std::cout << " ";
+        vd++;
+      }
+    }
+    std::cout << endl;
+    return;
+  }
+
+  for (size_t i = 0; i < ndau; ++i) {
+    const reco::Candidate *d = c.daughter(i);
+    assert(d != nullptr);
+    if (accept(*d)) {
+      cout << pre << "+-> ";
+      std::string prepre(pre);
+      if (i == ndau - 1)
+        prepre += "    ";
+      else
+        prepre += "|   ";
+      printDecay(*d, prepre, particleDataHandle);
+    }
+  }
 }
 
 
