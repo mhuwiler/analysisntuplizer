@@ -795,7 +795,7 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
       }
     }
 
-    if (p->numberOfMothers() > 1) {
+    /*if (p->numberOfMothers() > 1) {
       //if (p->status()==4) 
       {
         skip.push_back(&*p);
@@ -812,7 +812,7 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
           }
         }
       }
-    }
+    }*/
     
     /*if (p->status()==73) 
     {
@@ -867,7 +867,7 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
   //   }
   // }
   //outstream << "-- decay: --" << std::endl;
-  if (!moms.empty()) {
+  /*if (!moms.empty()) {
     if (moms.size() > 1)
       for (size_t m = 0; m < moms.size(); ++m) {
         std::string dec = decay(*moms[m], skip, particleDataHandle);
@@ -897,10 +897,10 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
       outstream << decay(*nodes[0], skip, particleDataHandle);
     }
   }
-  outstream << std::endl;
+  outstream << std::endl;*/
 
   assert(decaystrings.size()==2); 
-  std::cout << decaystrings.at(0) << std::endl << decaystrings.at(1) << std::endl; 
+  //std::cout << decaystrings.at(0) << std::endl << decaystrings.at(1) << std::endl; 
   std::string finalstring; 
   if ((decaystrings.at(0).find(decaystrings.at(1)) != std::string::npos)) // The second string is contained in the first one 
   {
@@ -914,10 +914,10 @@ std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenPartic
   {
     finalstring = decaystrings.at(0)+"\n"+decaystrings.at(1)+"\n"; 
   }
-  std::cout << (decaystrings.at(0).empty() && decaystrings.at(1).empty()) << (decaystrings.at(0).find(decaystrings.at(1)) != std::string::npos) << (decaystrings.at(1).find(decaystrings.at(0)) != std::string::npos); 
+  //std::cout << (decaystrings.at(0).empty() && decaystrings.at(1).empty()) << (decaystrings.at(0).find(decaystrings.at(1)) != std::string::npos) << (decaystrings.at(1).find(decaystrings.at(0)) != std::string::npos); 
   //assert((decaystrings.at(0).empty() && decaystrings.at(1).empty()) || (decaystrings.at(0).find(decaystrings.at(1)) != std::string::npos) || (decaystrings.at(1).find(decaystrings.at(0)) != std::string::npos)); 
 
-  return outstream.str(); 
+  return finalstring; //outstream.str()
 }
 
 std::string helper::genInfo::printP4(const reco::Candidate &c) const { // not working 
