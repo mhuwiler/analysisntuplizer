@@ -3039,9 +3039,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                             //    tau1_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
                             //    tau1_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)
                             //{
-                            if(reco::deltaR(pf1.eta(), pf1.phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi()) < fGenMatchDrThres &&
-                                pf1.pt()/tlvs.at(iPion)->pt() > fGenMatchPtRmin &&
-                                pf1.pt()/tlvs.at(iPion)->pt() < fGenMatchPtRmax)
+                            if(reco::deltaR(tau1_fit.eta(), tau1_fit.phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi()) < fGenMatchDrThres &&
+                                tau1_fit.pt()/tlvs.at(iPion)->pt() > fGenMatchPtRmin &&
+                                tau1_fit.pt()/tlvs.at(iPion)->pt() < fGenMatchPtRmax)
                             {
                                 isRight1 = true;
                                 dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi());
