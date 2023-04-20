@@ -32,6 +32,9 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags )
   tree_->Branch("PT_Jet", &JetPt);
   tree_->Branch("Eta_Jet", &JetEta);
   tree_->Branch("Phi_Jet", &JetPhi);
+  tree_->Branch("nJet", &nJet);
+  tree_->Branch("ConstOfJet", &COJ);
+  tree_->Branch("ConstPerJet", &nConstPerJet);
 
 }
 
@@ -54,6 +57,9 @@ void NtupleBranches::reset( void )
   JetPt.clear();
   JetEta.clear();
   JetPhi.clear();
+  nJet.clear();
+  COJ.clear();
+  nConstPerJet.clear();
 
 
   ////////////////////////

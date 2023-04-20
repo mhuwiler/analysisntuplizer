@@ -64,6 +64,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     
   for (unsigned int i=0; i<jets_->size(); i++) 
   {
+    std::cout << "!!! Number of Jet: " << i << std::endl;
     const auto jet = jets_->at(i); 
     //std::cout << "Jet pt: " << jet.pt() << std::endl; 
 
@@ -72,6 +73,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     nBranches_->JetPt.push_back(jet.pt());
     nBranches_->JetEta.push_back(jet.eta());
     nBranches_->JetPhi.push_back(jet.phi());
+    nBranches_->nJet.push_back(i);
+    nBranches_->nConstPerJet.push_back(jet.nConstituents());
 
     /*for (int j=0; j < jet.nConstituents(); j++) 
     {
@@ -99,10 +102,10 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
       //std::cout << "Size of gen collection: " << genParticles_->size() << std::endl; 
       int nMatch = 0; 
-      for (unsigned int i=0; i<packedGenParticles_->size(); i++) 
+      for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
       {
-        //std::cout << "Gen particle: " << i << std::endl; 
-        auto genparticle = packedGenParticles_->at(i); 
+        //std::cout << "Gen particle: " << j << std::endl; 
+        auto genparticle = packedGenParticles_->at(j); 
         if (genparticle.status() == 1) // if it is a final state particle 
         {
           TLorentzVector genFinalState; 
@@ -116,7 +119,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             nBranches_->Phi.push_back(item->phi());
             nBranches_->PID.push_back(genparticle.pdgId());
             nBranches_->recoPID.push_back(item->pdgId());
-            nBranches_->nMatches.push_back(nMatch++); 
+            nBranches_->nMatches.push_back(nMatch++);
+            nBranches_->COJ.push_back(i);
             
           }
         }

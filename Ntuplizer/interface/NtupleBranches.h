@@ -55,12 +55,16 @@ public:
   int                               EVENT_run              ;
   int                               EVENT_lumiBlock        ;
 
-  // Define variables here 
-  std::vector<float> Pt, Eta, Phi, PID;
-  std::vector<float> recoPID;
-  std::vector<int> nMatches;
-  std::vector<float> JetPt, JetEta, JetPhi;
+  // Define variables for Constituents here 
+  std::vector<float> Pt, Eta, Phi, PID, recoPID;
+  std::vector<int> nMatches, COJ;
   
+  //Define variables for Jets here
+  std::vector<float> JetPt, JetEta, JetPhi;
+  std::vector<int> nConstPerJet, nJet;
+  
+  
+
 private:
   TTree* tree_;
 
