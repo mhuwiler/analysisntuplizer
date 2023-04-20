@@ -62,6 +62,9 @@ public:
   //Define variables for Jets here
   std::vector<float> JetPt, JetEta, JetPhi;
   std::vector<int> nConstPerJet, nJet;
+
+  //Define other variables here
+  std::vector<int> MatchCounter;
   
   
 

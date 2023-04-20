@@ -75,6 +75,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     nBranches_->JetPhi.push_back(jet.phi());
     nBranches_->nJet.push_back(i);
     nBranches_->nConstPerJet.push_back(jet.nConstituents());
+    int MatchCount = 0;
 
     /*for (int j=0; j < jet.nConstituents(); j++) 
     {
@@ -122,6 +123,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             nBranches_->nMatches.push_back(nMatch++);
             nBranches_->COJ.push_back(i);
             
+            MatchCount++;
           }
         }
       }
@@ -131,6 +133,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
     }
 
+    nBranches_->MatchCounter.push_back(MatchCount);
 
   }
 
