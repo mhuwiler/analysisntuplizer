@@ -1075,6 +1075,7 @@ public:
   Int_t TauGenmatchedPtRank; 
   Int_t track_pre_multiplicity; 
   Int_t track_multiplicity; 
+  std::string genstring; 
 
   std::vector<float> pfPi_dnn; 
   std::vector<float> pfPi_dnn_1prong; 

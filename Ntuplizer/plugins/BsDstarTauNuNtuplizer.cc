@@ -3676,10 +3676,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         genMatchTracks(losttrack_); 
 
-        edm::ESHandle<ParticleDataTable> particleDataHandle;
-        particleDataHandle = iSetup.getHandle(particleDataToken);
+        //edm::ESHandle<ParticleDataTable> particleDataHandle;
+        //particleDataHandle = iSetup.getHandle(particleDataToken);
 
-        std::cout << myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle) << std::endl; 
+        //std::cout << myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle) << std::endl; 
 
         if (verbosity >= verbosityLevel::info) std::cout << "MC gen gollection content (B0, Dstar, D0, K, pi, pis, tau, taupi, pi0, nubar, nu): " << genB0.size() << ", " << genDstar.size() << ", " << genD0.size() << ", " << genK.size() << ", " << genPi.size() << ", " << genPis.size() << ", " 
                                                                                                             << genTau.size() << ", " << genTauPis.size() << ", " << genTauPi0.size() << ", " << genNu.size() << ", " << genNuBar.size() << std::endl; 
@@ -4567,7 +4567,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         edm::ESHandle<ParticleDataTable> particleDataHandle;
         particleDataHandle = iSetup.getHandle(particleDataToken);
 
-        std::string gendecaydescriptor = myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle); 
+        nBranches_->genstring = myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle); 
     }
 
 	return true;
