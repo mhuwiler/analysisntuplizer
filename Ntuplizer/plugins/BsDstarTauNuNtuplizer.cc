@@ -3110,8 +3110,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                              auto currentNode = currentGen; 
                              while(currentNode->mother() != nullptr) 
                              {
-                                currentTau.gen1str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen1str; 
-                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother());
+                                currentTau.gen1str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen1str;  
                              }
                                 
                         }
@@ -3121,11 +3121,12 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                             tau2_fit.Pt()/currentGen->pt() < fGenMatchPtRmax)
                         {
                             match2++;
+                            currentTau.gen2str = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
                             auto currentNode = currentGen; 
                              while(currentNode->mother() != nullptr) 
                              {
-                                currentTau.gen2str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen2str; 
                                 currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                                currentTau.gen2str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen2str; 
                              }
                         }
 
@@ -3134,11 +3135,12 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                             tau3_fit.Pt()/currentGen->pt() < fGenMatchPtRmax)
                         {
                             match3++;
+                            currentTau.gen3str = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
                             auto currentNode = currentGen; 
                              while(currentNode->mother() != nullptr) 
                              {
-                                currentTau.gen3str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen3str; 
                                 currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                                currentTau.gen3str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen3str; 
                              }
                         }
 
@@ -4616,7 +4618,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         //edm::ESHandle<ParticleDataTable> particleDataHandle;
         //particleDataHandle = iSetup.getHandle(particleDataToken);
-        
+
+        std::cout << myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle) << std::endl; 
         nBranches_->genstring = myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle); 
     }
 
