@@ -3709,7 +3709,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::vector<PiTrackCandidate> trackscandcollection; 
 
-    particleDataHandle = iSetup.getHandle(particleDataToken);
+    if (isMC) particleDataHandle = iSetup.getHandle(particleDataToken);
 
     // TODO: why different collections? 
 
