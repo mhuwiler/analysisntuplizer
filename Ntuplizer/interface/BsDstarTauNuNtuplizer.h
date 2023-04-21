@@ -238,6 +238,7 @@ private:
     edm::Handle<pat::TriggerObjectStandAloneCollection> triggerObjects; 
     edm::Handle<reco::GenParticleCollection> genParticles_; 
     edm::Handle<std::vector<reco::GenJet>> genTaus_; 
+    edm::ESHandle<ParticleDataTable> particleDataHandle;
 
     edm::ESHandle<TransientTrackBuilder> builder; 
 

@@ -51,7 +51,7 @@ if __name__ == "__main__":
 	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
 	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
 
-	defaultvalues = {"f": "-999.", "i": "-999", "b": "false", "d": "-999." } # since code generation given as string
+	defaultvalues = {"f": "-999.", "i": "-999", "b": "false", "d": "-999.", "s": "\"\"" } # since code generation given as string
 
 	candidates = ["tau", "B"]
 
@@ -115,10 +115,13 @@ if __name__ == "__main__":
 											cpptype = "double"
 											branchtypesuffix = "/F" # If really want to store double put D here 
 											branchtype = "float"
+										elif (vartype == "s"):
+											cpptype = "std::string"
+											branchtypesuffix = "" 
 										else: 
 											raise AttributeError, "No known type: {}".format(vartype)
 										assert(cpptype)
-										assert(branchtypesuffix)
+										#assert(branchtypesuffix)
 
 										objectfile.write("{} {} = {};\n".format(cpptype, name, default))
 
@@ -133,7 +136,10 @@ if __name__ == "__main__":
 										branchinclude.write("{} {};\n".format(branchtype, branch))
 										branchinclude.write("std::vector<{}> {};\n".format(branchtype, vbranch))
 
-										lines.append("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
+										if (branchtypesuffix): 
+											lines.append("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
+										else:
+											lines.append("tree_->Branch(\"{}\", &{});\n".format(branch, branch))
 										bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
 
 										branchcleaning.write("{}.clear();\n".format(vbranch))

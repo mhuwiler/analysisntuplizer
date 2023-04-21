@@ -297,11 +297,11 @@ class helper{
     public: 
       genInfo() = default; 
       std::string getGeneratedDecay(const edm::Handle<reco::GenParticleCollection > particles, const edm::ESHandle<ParticleDataTable> particleDataHandle);
+      static std::string getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle); 
     private:
       std::string decay(const reco::Candidate &, std::list<const reco::Candidate *> &, const edm::ESHandle<ParticleDataTable> particleDataHandle) const;
       void printDecayRecursive(const reco::Candidate* p);
       std::string printDecay(const reco::Candidate &c, const std::string &pre, const edm::ESHandle<ParticleDataTable> particleDataHandle) const;
-      std::string getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) const; 
       void printInfo(const reco::Candidate &c) const; 
       edm::ESHandle<ParticleDataTable> pdt_;
       //edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_;

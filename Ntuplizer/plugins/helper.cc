@@ -984,7 +984,7 @@ std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Ca
 }
 
 
-std::string helper::genInfo::getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) const { // Works
+std::string helper::genInfo::getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) { // Works
   const ParticleData *pd = particleDataHandle->particle(id);
   if (!pd) {
     std::ostringstream ss;
