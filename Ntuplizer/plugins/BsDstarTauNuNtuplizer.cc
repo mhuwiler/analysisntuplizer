@@ -1129,6 +1129,8 @@ bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, c
 {
     bool allmatched = false; 
 
+    if (genB0.size()<1) return allmatched; 
+
     const auto pis = (&(*Dstarcand.sPion)); 
     auto K = Dstarcand.D0.Kaon; 
     auto pi = Dstarcand.D0.Pion; 
@@ -1328,7 +1330,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
     {
         if ((genPi.size() > 0) || (genK.size() > 0)) 
         {
-            assert((genPi.size() == 1) && (genK.size()==1)); 
+            //assert((genPi.size() == 1) && (genK.size()==1)); 
             for (size_t m=0; m<genPi.size(); m++) // TODO: fix this, we do not want to mix decays 
             {
                 const reco::GenParticle* genparticle = genPi.at(m); 
@@ -1367,7 +1369,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     validGenP4 = -9999; 
                 }
             }
-            assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
+            //assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
         }   
 
         if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch gen D0 kaon (pt, eta, phi): " << genKP4.Pt() << ", " << genKP4.Eta() << ", " << genKP4.Phi() << std::endl; 
@@ -1398,7 +1400,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch \tmatched track 1 to pion (pt, eta, phi): " << pf1.pt() << ", " << pf1.eta() << ", " << pf1.phi() << std::endl; 
                 oneIsPi = true; 
             }
-            if (!(oneIsK || oneIsPi)) continue;     
+            //if (!(oneIsK || oneIsPi)) continue;     
 
             assert(!(oneIsK && oneIsPi));
         }
@@ -1775,7 +1777,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
                 std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
                 validGenP4 = -9999; 
             }
-            assert(validGenP4 == 10); 
+            //assert(validGenP4 == 10); 
         }
     }
 
@@ -3746,10 +3748,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
          )
         {
             nBranches_->GenMatchCutflow->Increment("Gen signal");
+            GenVertexB = genB0.at(0)->vertex(); 
         }
         else 
         {
-            return false; 
+            //return false; 
         }
     
 
@@ -3760,7 +3763,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         int validGenP4 = 0; 
         if ((genPi.size() > 0) && (genK.size() > 0)) 
         {
-            assert((genPi.size() == 1) && (genK.size()==1)); 
+            //assert((genPi.size() == 1) && (genK.size()==1)); 
             for (size_t m=0; m<genPi.size(); m++) 
             {
                 const reco::GenParticle* genparticle = genPi.at(m); 
@@ -3799,11 +3802,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                     validGenP4 = -9999; 
                 }
             }
-            assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
+            //assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
         }
-        else return false; 
+        //else return false; 
 
-        GenVertexB = genB0.at(0)->vertex(); 
     }
 
     
@@ -3825,7 +3827,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //  irstGoodVertex = vtx;
         //  reak;
         //}
-        double diff = (vtx->position() - GenVertexB).Mag2(); 
+        double diff = 9999.; 
+        if (genB0.size()>=1) diff= (vtx->position() - GenVertexB).Mag2(); 
         //TMath::Abs(vtx->position().z() - GenVertexB.z()); 
 
 
@@ -3875,7 +3878,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         TLorentzVector cand; 
         cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_kaon);
         
-        if (isMC) 
+        if (isMC && !(genB0.size()<1)) 
         {
             bool isMatchedK = false, isMatchedPi = false; 
             if ((cand.DeltaR(genKP4) < fGenMatchDrThres) && (cand.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (cand.Pt()/genKP4.Pt() > fGenMatchPtRmin)) isMatchedK = true; 
@@ -4140,7 +4143,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         piVec.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass); 
 
         int match = 0; 
-        if (isMC) 
+        if (isMC && !(genTauPis.size()<1)) 
         {
             for (auto genPi : genTauPis.at(0)) 
             {
@@ -4374,7 +4377,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     nBranches_->BsDstarTauNu_nCandidates.push_back(tauAndB.size()); // TODO: rename
 
-    if (isMC) assert(genB0.size() == 1); 
+    //if (isMC) assert(genB0.size() == 1); 
 
     for (unsigned int i=0; i<genB0.size(); i++) 
     {
@@ -4619,7 +4622,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //edm::ESHandle<ParticleDataTable> particleDataHandle;
         //particleDataHandle = iSetup.getHandle(particleDataToken);
 
-        std::cout << myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle) << std::endl; 
         nBranches_->genstring = myGenInfo->getGeneratedDecay(genParticles_, particleDataHandle); 
     }
 
