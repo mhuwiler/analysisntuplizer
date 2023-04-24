@@ -211,16 +211,16 @@ samples = {
 	"BkgDstarDsEtaRhoNoMuFilter": Sample(BackgroundDstarDsEtaRho, 250, "BkgDstarDs"), 
 	"data": Sample(rps1.FILES, 5, "data"),  
 	"SigOld": Sample(SignalOfficialProd50M, 15, "Sig"),  
-	"SigOldPart": Sample(SignalOfficialProd50M, 5, "data"),
+	"SigOldPart": Sample(SignalOfficialProd50M, 5, "mcpart"),
 	"BkgDstara1": Sample(BackgroundDstara1, 250, "BkgDstara1"), 
-	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "data"), 
+	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "mcpart"), 
 	"dataD1": Sample(dataD1, 1, "data"), 
 	"BkgDstarDs0star": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
 	"BkgDstarDsX": Sample(BackgroundDstarDsXIncl, 250, "BkgDstarDs"), 
-	"BkgBsIncl": Sample(BackgroundBsIncl, 250, "data"), 
-	"BkgBsDD": Sample(BackgroundBsIncl, 100, "data"), 
-	"BkgBuDXc": Sample(BackgroundBuDXcIncl, 100, "data"), 
-	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "data"), 
+	"BkgBsIncl": Sample(BackgroundBsIncl, 250, "mcpart"), 
+	"BkgBsDD": Sample(BackgroundBsIncl, 100, "mcpart"), 
+	"BkgBuDXc": Sample(BackgroundBuDXcIncl, 100, "mcpart"), 
+	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 }
 
 
