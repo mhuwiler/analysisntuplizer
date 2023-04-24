@@ -168,8 +168,16 @@ BackgroundDstarDsXIncl = DstarDsX1.FILES
 import MCprod.PrivateProdBsIncl as BsIncl
 import MCprod.PrivateProdBsInclNoLep as BsInclNoLep
 import MCprod.PrivateProdBsDDMix as BsDDIncl
+import MCprod.PrivateProdBsDDMix2 as BsDDIncl2
 
-BackgroundBsIncl = BsDDIncl.FILES
+BackgroundBsIncl = BsDDIncl.FILES + BsDDIncl2.FILES
+
+
+# BuDstarXc 
+import MCprod.PrivateProdBuDXcIncl as BuDXc1
+import MCprod.PrivateProdBuDXcIncl2 as BuDXc2
+
+BackgroundBuDXcIncl = BuDXc1.FILES + BuDXc2.FILES
 
 
 # Inclusive backgrounds 
@@ -191,12 +199,12 @@ samples = {
 	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),
 	"SigTest": Sample(SignalOfficialProdTrain, 15, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
-	"SigPart": Sample(SignalOfficialProdSample, 5, "data"),
+	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart"),
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
-	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 250, "data"), 
+	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 250, "mcpart"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "BkgDstarDsstar"), 
-	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "data"), 
-	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "data"), 
+	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "mcpart"), 
+	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "mcpart"), 
 	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 250, "BkgDstarDs"), 
 	"BkgDstarDsEtaRhoNoMuFilter": Sample(BackgroundDstarDsEtaRho, 250, "BkgDstarDs"), 
 	"data": Sample(rps1.FILES, 5, "data"),  
@@ -209,6 +217,7 @@ samples = {
 	"BkgDstarDsX": Sample(BackgroundDstarDsXIncl, 250, "BkgDstarDs"), 
 	"BkgBsIncl": Sample(BackgroundBsIncl, 250, "data"), 
 	"BkgBsDD": Sample(BackgroundBsIncl, 100, "data"), 
+	"BkgBuDXc": Sample(BackgroundBuDXcIncl, 100, "data"), 
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "data"), 
 }
 
