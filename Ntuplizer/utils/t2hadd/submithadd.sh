@@ -8,12 +8,14 @@
 
 # now start our executable
 RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
+PATTERN=""
 
 PRODNAME=${1}
 LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/runhadd$PRODNAME.log
 FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
 FILENAME=${PRODNAME}.root
 DESTINATION=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
+PATTERN=${3}
 NEVENTS=100000
 
 # Usage: 
@@ -25,7 +27,11 @@ mkdir -p $FOLDER
 
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
-python t2hadd.py ${2} --name ${FOLDER}$FILENAME -b --debug --force 2>&1 | tee $LOGFILE
+if [ -z "$PATTERN" ]; then
+	python t2hadd.py ${2} --name ${FOLDER}$FILENAME -b --debug --force 2>&1 | tee $LOGFILE
+else 
+	python t2hadd.py ${2} --name ${FOLDER}$FILENAME -b --debug --force --pattern "${PATTERN}" 2>&1 | tee $LOGFILE
+fi
 
 echo "Working node: "$(hostname) >> $LOGFILE
 ENDTIME=$(date +%s.%N)
