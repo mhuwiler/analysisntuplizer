@@ -1589,8 +1589,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 countVertex = true; 
 
-                //if(TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()) <= 0.1) continue;
                 D0cand.vtxProb = TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()); 
+                if(D0cand.vtxProb < 0.1) continue;
 
                 nBranches_->D0cutflow->Increment("D0 verteex probability"); 
 
@@ -1914,8 +1914,8 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             nBranches_->Dstarcutflow->Increment("Dstar valid vertex "); 
 
-            //if(TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom()) <= 0.1) continue; 
             Dstarcand.vtxProb = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
+            if(Dstarcand.vtxProb < 0.1) continue; 
 
             nBranches_->histoDstarVProb->Fill(Dstarcand.vtxProb); 
 
