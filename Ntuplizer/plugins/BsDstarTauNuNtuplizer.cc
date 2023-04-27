@@ -1690,7 +1690,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     D0cand.kq = (kp==0 ? pf1.charge() : pf2.charge());
                     D0cand.piq = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) D0cand.match = true; 
+                    if ((tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) D0cand.matchk = true; 
+                    if ((tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) D0cand.matchpi = true; 
+                    D0cand.match = (validGenP4 && D0cand.matchk && D0cand.matchpi); 
 
                     if (D0cand.match) // Filling the vector of matched gen particles 
                     {
