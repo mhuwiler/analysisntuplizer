@@ -1684,9 +1684,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 //    if(Taucand.fls3d < 3) continue;
 
-                if ((((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) && (verbosity >= verbosityLevel::debug)) std::cout << "D0 flsig: " << D0cand.fls3d << std::endl; 
+                if ((((kp == 0) && oneIsK) || ((kp == 1) && twoIsK)) && (verbosity >= verbosityLevel::debug)) std::cout << "D0 flsig: " << D0cand.fsig << std::endl; 
 
-                nBranches_->histoD0Flsig->Fill(D0cand.fls3d); 
+                nBranches_->histoD0Flsig->Fill(D0cand.fsig); 
 
                 // 6.1.2020 commented out
                 if(D0cand.fsig < 2) continue;
@@ -2015,32 +2015,33 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             countVertex = true; 
 
-            bool vertexFitError = Dstarcand.calculateIPvariables(extrapolator, muonVertex, nBranches_->vertexFitStats); //calculateIPvariables(Dstarcand, extrapolator, muonVertex);   
-            if (vertexFitError) 
-            {
-                // Fill some histograms
-                nBranches_->histDstarVtxPisPt->Fill(pf->pt()); // TODO: make these quantities a branch 
-                nBranches_->histDstarVtxPisEta->Fill(pf->eta()); 
-                nBranches_->histDstarVtxPisPhi->Fill(pf->phi()); 
-                nBranches_->histDstarVtxPisDz->Fill(precut_dz); 
-                nBranches_->histDstarVtxDstarFl->Fill(Dstarcand.fl3d); 
-                nBranches_->histDstarVtxKaonPt->Fill(D0cand.Kaon->pt()); 
-                nBranches_->histDstarVtxKaonEta->Fill(D0cand.Kaon->eta()); 
-                nBranches_->histDstarVtxKaonPhi->Fill(D0cand.Kaon->phi()); 
-                nBranches_->histDstarVtxKaonDz->Fill(D0cand.Kaon->vz() - muonVertex.position().z()); 
-                nBranches_->histDstarVtxD0Fl->Fill(D0cand.fl3d); 
-                nBranches_->histDstarVtxPionPt->Fill(D0cand.Pion->pt()); 
-                nBranches_->histDstarVtxPionEta->Fill(D0cand.Pion->eta()); 
-                nBranches_->histDstarVtxPionPhi->Fill(D0cand.Pion->phi()); 
-                nBranches_->histDstarVtxPionDz->Fill(D0cand.Pion->vz() - muonVertex.position().z()); 
-            }
+            //bool vertexFitError = Dstarcand.calculateIPvariables(extrapolator, muonVertex, nBranches_->vertexFitStats); //calculateIPvariables(Dstarcand, extrapolator, muonVertex); 
+            helper::calculateIPvariables(extrapolator, Dstarcand.particle, Dstarcand.vertex, muonVertex, Dstarcand);
+            // if (vertexFitError) 
+            // {
+            //     // Fill some histograms
+            //     nBranches_->histDstarVtxPisPt->Fill(pf->pt()); // TODO: make these quantities a branch 
+            //     nBranches_->histDstarVtxPisEta->Fill(pf->eta()); 
+            //     nBranches_->histDstarVtxPisPhi->Fill(pf->phi()); 
+            //     nBranches_->histDstarVtxPisDz->Fill(precut_dz); 
+            //     nBranches_->histDstarVtxDstarFl->Fill(Dstarcand.fl3d); 
+            //     nBranches_->histDstarVtxKaonPt->Fill(D0cand.Kaon->pt()); 
+            //     nBranches_->histDstarVtxKaonEta->Fill(D0cand.Kaon->eta()); 
+            //     nBranches_->histDstarVtxKaonPhi->Fill(D0cand.Kaon->phi()); 
+            //     nBranches_->histDstarVtxKaonDz->Fill(D0cand.Kaon->vz() - muonVertex.position().z()); 
+            //     nBranches_->histDstarVtxD0Fl->Fill(D0cand.fl3d); 
+            //     nBranches_->histDstarVtxPionPt->Fill(D0cand.Pion->pt()); 
+            //     nBranches_->histDstarVtxPionEta->Fill(D0cand.Pion->eta()); 
+            //     nBranches_->histDstarVtxPionPhi->Fill(D0cand.Pion->phi()); 
+            //     nBranches_->histDstarVtxPionDz->Fill(D0cand.Pion->vz() - muonVertex.position().z()); 
+            // }
 
-            nBranches_->histoDstarFlsig->Fill(Dstarcand.fls3d);  
+            nBranches_->histoDstarFlsig->Fill(Dstarcand.fsig);  
 
             //    if(Taucand.fls3d < 3) continue;   
 
             // 6.1.2020 commented out
-            if(Dstarcand.fls3d < 2) continue;   
+            if(Dstarcand.fsig < 2) continue;   
 
             nBranches_->Dstarcutflow->Increment("Dstar flight significance"); 
 
@@ -2049,6 +2050,20 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();  
 
             Dstarcand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), Dstarcand.particle->currentState().globalMomentum().eta(), Dstarcand.particle->currentState().globalMomentum().phi()); 
+
+
+            std::vector< RefCountedKinematicParticle > children = DsTree->finalStateParticles();
+
+            assert(children.size() == 2);
+            math::PtEtaPhiMLorentzVector finalState1 = daughter_p4(children, 0); // Here it has only 2 candidates
+            math::PtEtaPhiMLorentzVector finalState2 = daughter_p4(children, 1);
+            //math::PtEtaPhiMLorentzVector finalState3 = daughter_p4(children, 2);
+
+            Dstarcand.legacyMaxdr = reco::deltaR(finalState1.eta(), finalState1.phi(), finalState2.eta(), finalState2.phi()); // We fill this here, as we don't want to have one refit value per B candidate 
+            //double dR_13 = reco::deltaR(finalState1.eta(), finalState1.phi(), finalState3.eta(), finalState3.phi()); 
+            //double dR_23 = reco::deltaR(finalState2.eta(), finalState2.phi(), finalState3.eta(), finalState3.phi()); 
+
+            Dstarcand.r = max(reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), finalState1.Eta(), finalState1.Phi()), reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), finalState2.Eta(), finalState2.Phi()));
     
 
             //    std::vector< RefCountedKinematicParticle > children = DsTree->finalStateParticles();  
@@ -2926,7 +2941,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 // math::PtEtaPhiMLorentzVector tlv_tau = tau1_fit + tau2_fit + tau3_fit;
 
                 double testR1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlv_pion1.Eta(), tlv_pion1.Phi()); // TODO: write this into a branch 
-                double testR2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlv_pion2.Eta(), tlv_pion2.Phi());
+                double testR2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlv_pion2.Eta(), tlv_pion2.Phi()); // TODO: delete! 
                 double testR3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), tlv_pion3.Eta(), tlv_pion3.Phi());
                 //std::cout << "Radii: " << testR1 << " " << testR2 << " " << testR3 << std::endl; 
                 //assert(testR1 < fGenMatchDrThres);
