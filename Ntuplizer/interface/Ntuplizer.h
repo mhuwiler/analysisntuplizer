@@ -94,6 +94,7 @@ private:
   edm::EDGetTokenT<double> 	    		            metSigToken_		;
   edm::EDGetTokenT<math::Error<2>::type> 	     	    metCovToken_		;
   edm::EDGetTokenT<pat::JetCollection>                      jetForMetCorrToken_ ;
+  edm::EDGetTokenT<reco::GenJetCollection>                      genJetToken_ ;
   
   edm::EDGetTokenT<edm::TriggerResults>                     triggerToken_       ;
   edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection>  triggerObjects_     ;

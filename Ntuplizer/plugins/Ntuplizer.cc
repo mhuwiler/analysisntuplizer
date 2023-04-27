@@ -44,6 +44,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 	//metCovToken_	      	    (consumes<math::Error<2>::type>(edm::InputTag("METSignificance","METCovariance"))),
 
 	jetForMetCorrToken_   	    (consumes<pat::JetCollection>(iConfig.getParameter<edm::InputTag>("jetsForMetCorr"))),
+  genJetToken_   	    (consumes<reco::GenJetCollection>(iConfig.getParameter<edm::InputTag>("genJets"))),
 
 	triggerToken_	      	    (consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("HLT"))),
 	triggerObjects_	      	    (consumes<pat::TriggerObjectStandAloneCollection>(iConfig.getParameter<edm::InputTag>("triggerobjects"))),
@@ -125,6 +126,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
                vtxToken_   , 
                beamToken_ ,
                jetForMetCorrToken_, 
+               genJetToken_, 
                packedpfcandidatesToken_,
                losttrackToken_,
                triggerToken_,

@@ -10,6 +10,7 @@ BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::MuonCollection> muonToken,
         edm::EDGetTokenT<reco::VertexCollection> verticeToken, 
         edm::EDGetTokenT<reco::BeamSpot> bsToken, 
         edm::EDGetTokenT<pat::JetCollection>       jettoken    ,
+        edm::EDGetTokenT<reco::GenJetCollection>       genjettoken    ,
         edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken, 
         edm::EDGetTokenT<pat::PackedCandidateCollection> losttrackToken, 
         edm::EDGetTokenT<edm::TriggerResults> triggertoken, 
@@ -26,6 +27,7 @@ BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::MuonCollection> muonToken,
     , verticeToken_(verticeToken)
     , bsToken_(bsToken)
     , jetInputToken_     ( jettoken     )
+    , genJetInputToken_     ( genjettoken     )
     , packedpfcandidatesToken_(packedpfcandidatesToken)
     , losttrackToken_(losttrackToken)
     , HLTtriggersToken_(triggertoken)
@@ -44,9 +46,9 @@ BJetNtuplizer::~BJetNtuplizer( void )
 	
 }
 
-bool BJetNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector) 
+bool BJetNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector, double threshold) 
 {
-    return ((candVector.DeltaR(genVector) < fGenMatchDrThres) );  // && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin)
+    return ((candVector.DeltaR(genVector) < threshold) );  // && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin)
 }
 
 //===================================================================================================================
@@ -55,6 +57,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
   event.getByToken(jetInputToken_, jets_);
   event.getByToken(packedpfcandidatesToken_, packedpfcandidates_);
 
+
+  event.getByToken(genJetInputToken_, genjets_); 
 
   event.getByToken(genParticlesToken_, genParticles_);
 
@@ -68,6 +72,34 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     const auto jet = jets_->at(i); 
     //std::cout << "Jet pt: " << jet.pt() << std::endl; 
 
+    TLorentzVector recojet;
+    recojet.SetPtEtaPhiM(jet.pt(), jet.eta(), jet.phi(), jet.mass());
+    bool a = false;
+    int JetMatchCount = 0;
+
+    for (unsigned int k=0; k<genjets_->size(); k++) 
+      {
+        auto genjetparams = genjets_->at(k);
+        TLorentzVector genjet;
+        genjet.SetPtEtaPhiM(genjetparams.pt(), genjetparams.eta(), genjetparams.phi(), genjetparams.mass());
+
+        //bool HasBeenGenMatched = false;
+      
+
+        if (isGenMatch(genjet, recojet, fGenMatchDrThres))
+          {
+            //std::cout << "!!! Something has been genmatched:" << HasBeenGenMatched;
+            std::cout << "!!! Something has been genmatched" << a << std::endl;
+            a = true;
+            JetMatchCount++;
+          }
+      }
+    // continue here, if none of the gen jets matched
+    if (a == false)
+      {
+        continue;
+      }
+    
     //std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
     assert(jet.nConstituents() == static_cast<int>(jet.numberOfDaughters())); 
     nBranches_->JetPt.push_back(jet.pt());
@@ -111,8 +143,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         {
           TLorentzVector genFinalState; 
           genFinalState.SetPtEtaPhiM(genparticle.pt(), genparticle.eta(), genparticle.phi(), genparticle.mass()); 
-          // check if it is genmatched to the jec consituent
-          if (isGenMatch(genFinalState, jetConstituent))
+          // check if it is genmatched to the jet consituent
+          if (isGenMatch(genFinalState, jetConstituent, fGenMatchDrThres))
           {
             //std::cout << "Final state particle of type " << genparticle.pdgId() << " matched to jet constituent with status " << item->status() << std::endl;
             nBranches_->Pt.push_back(item->pt());

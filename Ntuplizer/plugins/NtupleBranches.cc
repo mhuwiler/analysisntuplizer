@@ -36,6 +36,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags )
   tree_->Branch("ConstOfJet", &COJ);
   tree_->Branch("ConstPerJet", &nConstPerJet);
   tree_->Branch("MatchCounter", &MatchCounter);
+  tree_->Branch("JetMatchCount", &JetMatchCount);
 
 }
 
@@ -62,6 +63,7 @@ void NtupleBranches::reset( void )
   COJ.clear();
   nConstPerJet.clear();
   MatchCounter.clear();
+  JetMatchCount.clear();
 
 
   ////////////////////////

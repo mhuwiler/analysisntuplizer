@@ -13,6 +13,7 @@ public:
         edm::EDGetTokenT<reco::VertexCollection> verticeToken, 
         edm::EDGetTokenT<reco::BeamSpot> bsToken, 
         edm::EDGetTokenT<pat::JetCollection>       jettoken    ,
+        edm::EDGetTokenT<reco::GenJetCollection>       genjettoken    ,
         edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken, 
         edm::EDGetTokenT<pat::PackedCandidateCollection> losttrackToken, 
         edm::EDGetTokenT<edm::TriggerResults> triggertoken, 
@@ -30,13 +31,14 @@ public:
    
    bool 	fillBranches      ( edm::Event const & event, const edm::EventSetup& iSetup );
 
-   bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);  
+   bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector, double threshold = 0.1);  
    
    private:
      edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
      edm::EDGetTokenT<reco::VertexCollection> verticeToken_; 
      edm::EDGetTokenT<reco::BeamSpot> bsToken_; 
      edm::EDGetTokenT<pat::JetCollection>     jetInputToken_  ; 
+     edm::EDGetTokenT<reco::GenJetCollection>     genJetInputToken_  ; 
      edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken_; 
      edm::EDGetTokenT<pat::PackedCandidateCollection> losttrackToken_; 
      edm::EDGetTokenT<edm::TriggerResults> HLTtriggersToken_; 
@@ -49,6 +51,7 @@ public:
      edm::Handle<reco::VertexCollection> vertices_; 
      edm::Handle<reco::BeamSpot> beamspot_; 
      edm::Handle<pat::JetCollection>      jets_       ;
+     edm::Handle<reco::GenJetCollection>      genjets_       ;
      edm::Handle<std::vector<pat::PackedCandidate>> packedpfcandidates_; 
      edm::Handle<std::vector<pat::PackedCandidate>> losttrack_; 
      edm::Handle<edm::TriggerResults> HLTtriggers_; 
