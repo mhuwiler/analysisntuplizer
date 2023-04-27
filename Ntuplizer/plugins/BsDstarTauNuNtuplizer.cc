@@ -1355,8 +1355,38 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
 }
 
 
-void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar) {
+void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar) 
+{
+    finaliseD0Candidate(Dstar.D0); 
 
+    Dstar.pt = Dstar.particle->currentState().globalMomentum().perp(); 
+    Dstar.eta = Dstar.particle->currentState().globalMomentum().eta(); 
+    Dstar.phi = Dstar.particle->currentState().globalMomentum().phi();
+    Dstar.m = Dstar.particle->currentState().mass();
+    assert(Dstar.D0.q == 0); 
+    Dstar.q = Dstar.pisq; 
+
+    Dstar.prefit_pispt = Dstar.sPion->pt(); 
+    Dstar.prefit_piseta = Dstar.sPion->eta(); 
+    Dstar.prefit_pisphi = Dstar.sPion->phi(); 
+    Dstar.prefit_pism = Dstar.sPion->mass(); 
+
+    Dstar.prefit_pt = Dstar.vector.Pt();
+    Dstar.prefit_eta = Dstar.vector.Eta();
+    Dstar.prefit_phi = Dstar.vector.Phi();
+    Dstar.prefit_m = Dstar.vector.M();
+    //Dstar.ptfrac = Dstar.pt/ptsum;
+
+    Dstar.vx = Dstar.vertex->vertexState().position().x();
+    Dstar.vy = Dstar.vertex->vertexState().position().y();
+    Dstar.vz = Dstar.vertex->vertexState().position().z();
+
+    Dstar.vChi2 = Dstar.vertex->chiSquared(); 
+    Dstar.vChi2Ndof = Dstar.vChi2/Dstar.vertex->degreesOfFreedom(); 
+
+
+    Dstar.drFit = reco::deltaR(Dstar.prefit_eta, Dstar.prefit_phi, Dstar.eta, Dstar.phi); 
+    Dstar.deltaPtFit = Dstar.pt - Dstar.prefit_pt; 
 }
 
 
@@ -1974,10 +2004,10 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             nBranches_->Dstarcutflow->Increment("Dstar valid vertex "); 
 
-            Dstarcand.vtxProb = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
-            if(Dstarcand.vtxProb < 0.1) continue; 
+            Dstarcand.vprob = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
+            if(Dstarcand.vprob < 0.1) continue; 
 
-            nBranches_->histoDstarVProb->Fill(Dstarcand.vtxProb); 
+            nBranches_->histoDstarVProb->Fill(Dstarcand.vprob); 
 
             nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
@@ -4425,8 +4455,9 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     // Filling the D0 and Dstar variables
 
-    finaliseD0Candidate(Dstarcand.D0); 
+    finaliseDstarCandidate(Dstarcand); 
     fillD0Variables(Dstarcand.D0, *nBranches_); 
+    fillDstarVariables(Dstarcand, *nBranches_); 
 
 
     // Filling the tau candidates 
