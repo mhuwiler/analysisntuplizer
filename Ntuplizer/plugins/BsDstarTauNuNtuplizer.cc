@@ -418,6 +418,8 @@ void BsDstarTauNuNtuplizer::fillD0Variables(const D0Candidate& obj, NtupleBranch
 
 void BsDstarTauNuNtuplizer::fillDstarVariables(const DstarCandidate& obj, NtupleBranches& branches) 
 {
+    fillD0Variables(obj.D0, branches); 
+
     #include "Dstarfilling.gcf"
 }
 
@@ -4456,7 +4458,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // Filling the D0 and Dstar variables
 
     finaliseDstarCandidate(Dstarcand); 
-    fillD0Variables(Dstarcand.D0, *nBranches_); 
     fillDstarVariables(Dstarcand, *nBranches_); 
 
 
