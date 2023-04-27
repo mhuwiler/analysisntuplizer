@@ -2096,9 +2096,9 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             Dstarcand.D0 = D0cand;  
             Dstarcand.spidx = kkk; 
             Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
-            Dstarcand.genmatched = (D0cand.match && genmatched); 
+            Dstarcand.match = (D0cand.match && genmatched); 
 
-            if (Dstarcand.genmatched) 
+            if (Dstarcand.match) 
             {
                 genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
                 countGenmatched = true; 
@@ -4619,7 +4619,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->BsDstarTauNu_B_ptback.push_back(ptback);*/
 
 
-    if (Dstarcand.genmatched) 
+    if (Dstarcand.match) 
     {
         for (unsigned int i=0; i<1; i++) // TODO: hack, as of now genmatched get overwritten by last if more than one 
         {
