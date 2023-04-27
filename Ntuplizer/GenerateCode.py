@@ -53,7 +53,7 @@ if __name__ == "__main__":
 
 	defaultvalues = {"f": "-999.", "i": "-999", "b": "false", "d": "-999.", "s": "\"\"" } # since code generation given as string
 
-	candidates = ["tau", "B"]
+	candidates = ["tau", "B", "D0"]
 
 	
 	options = parser.parse_args()

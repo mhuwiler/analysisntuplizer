@@ -1066,6 +1066,7 @@ public:
   std::vector<int> track_isgenmatched; 
   std::vector<float> gen_pi_eta; 
 
+  #include "D0variables.gcf"
   #include "tauvariables.gcf"
   #include "Bvariables.gcf"
 
@@ -1170,8 +1171,8 @@ public:
   std::vector<float>                BsDstarTauNu_D0_unfit_pt      ;
   std::vector<float>                BsDstarTauNu_D0_unfit_mass       ;
   std::vector<float>                BsDstarTauNu_D0_ptfrac       ;
-  std::vector<float> v_D0_mu_alpha; 
-  std::vector<int> v_D0_match; 
+  //std::vector<float> v_D0_mu_alpha; 
+  //std::vector<int> v_D0_match; 
 
   std::vector<float>                BsDstarTauNu_genPV_vx       ;
   std::vector<float>                BsDstarTauNu_genPV_vy       ;

@@ -182,15 +182,11 @@ public:
 class D0Candidate : public Candidate
 {
 public: 
-    D0Candidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t kidx, Int_t pidx, Int_t chargek, Int_t chargep)
-      : Candidate(cand), kidx(kidx), pidx(pidx), qk(chargek), qp(chargep) {}; 
-
     D0Candidate() = default; 
 
-    Int_t kidx = -1;  // Index of pat::PackedCandidate inside collection std::vector 
-    Int_t pidx = -1;
-    Int_t qk = -9999;
-    Int_t qp = -9999;
+    // Variables written out to file 
+    #include "D0objectcontent.gcf"
+
     edm::Ref<pat::PackedCandidateCollection> Kaon; 
     edm::Ref<pat::PackedCandidateCollection> Pion; 
 }; 

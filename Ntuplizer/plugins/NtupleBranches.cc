@@ -999,8 +999,8 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_D0_unfit_pt", &BsDstarTauNu_D0_unfit_pt );
     tree_->Branch("BsDstarTauNu_D0_unfit_mass", &BsDstarTauNu_D0_unfit_mass );
     tree_->Branch("BsDstarTauNu_D0_ptfrac", &BsDstarTauNu_D0_ptfrac );
-    tree_->Branch("v_D0_mu_alpha", &v_D0_mu_alpha); 
-    tree_->Branch("v_D0_match", &v_D0_match); 
+    //tree_->Branch("v_D0_mu_alpha", &v_D0_mu_alpha); 
+    //tree_->Branch("v_D0_match", &v_D0_match); 
 
     tree_->Branch("BsDstarTauNu_Ds_pt", &BsDstarTauNu_Ds_pt );
     tree_->Branch("BsDstarTauNu_Ds_eta", &BsDstarTauNu_Ds_eta );
@@ -1055,6 +1055,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("IsBsDstarTauNu", &IsBsDstarTauNu );
 
     tree_->Branch("BsDstarTauNu_nCandidates", &BsDstarTauNu_nCandidates );
+    #include "D0branches.gcf"
     #include "taubranches.gcf"
 
     #include "Bbranches.gcf"
@@ -2085,6 +2086,7 @@ void NtupleBranches::reset( void ){
   track_pre_multiplicity = 0; 
   track_multiplicity = 0; 
   genstring = ""; 
+  #include "D0branchcleaning.gcf"
   #include "taubranchcleaning.gcf"
   #include "Bbranchcleaning.gcf"
 
@@ -2182,8 +2184,8 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_D0_unfit_pt.clear();
   BsDstarTauNu_D0_unfit_mass.clear();
   BsDstarTauNu_D0_ptfrac.clear();
-  v_D0_mu_alpha.clear(); 
-  v_D0_match.clear();
+  //v_D0_mu_alpha.clear(); 
+  //v_D0_match.clear();
 
   BsDstarTauNu_ngenmuons.clear();
 

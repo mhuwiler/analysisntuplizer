@@ -411,6 +411,11 @@ void BsDstarTauNuNtuplizer::fillBVariables(const BCandidate& obj, NtupleBranches
     #include "Bfilling.gcf"
 }
 
+void BsDstarTauNuNtuplizer::fillD0Variables(const D0Candidate& obj, NtupleBranches& branches) 
+{
+    #include "D0vfilling.gcf"
+}
+
 bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
 {
     bool isTriggered = false;
@@ -1309,6 +1314,41 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 }
 
 
+void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Dstar fit 
+{
+    D0.pt = D0.particle->currentState().globalMomentum().perp(); 
+    D0.eta = D0.particle->currentState().globalMomentum().eta(); 
+    D0.phi = D0.particle->currentState().globalMomentum().phi();
+    D0.m = D0.particle->currentState().mass();
+
+    D0.prefit_pt = D0.vector.Pt();
+    D0.prefit_eta = D0.vector.Eta();
+    D0.prefit_phi = D0.vector.Phi();
+    D0.prefit_m = D0.vector.M();
+    //D0.ptfrac = D0.pt/ptsum;
+    
+    // TODO: delete 
+    D0.lipsig = D0.lips;
+    D0.pvipsig = D0.pvips;
+    D0.fl = D0.fl3d;
+    D0.fsig = D0.fls3d;
+
+    D0.vx = D0.vertex->vertexState().position().x();
+    D0.vy = D0.vertex->vertexState().position().y();
+    D0.vz = D0.vertex->vertexState().position().z();
+
+    D0.vChi2 = D0.vertex->chiSquared(); 
+    D0.vChi2Ndof = D0.vChi2/D0.vertex->degreesOfFreedom(); 
+
+    
+}
+
+
+void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar) {
+
+}
+
+
 std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched,  const pat::Muon& muon) 
 {
     // Constructing the D0 candidate
@@ -1589,8 +1629,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 countVertex = true; 
 
-                D0cand.vtxProb = TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()); 
-                if(D0cand.vtxProb < 0.1) continue;
+                D0cand.vprob = TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()); 
+                if(D0cand.vprob < 0.1) continue;
 
                 nBranches_->D0cutflow->Increment("D0 verteex probability"); 
 
@@ -1616,6 +1656,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 D0cand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi()); 
 
+                D0cand.q = charge; 
+
 
 
                 //  std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
@@ -1634,12 +1676,12 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     D0cand.Kaon = (kp==0 ? tracksprefiltered.at(iii).first : tracksprefiltered.at(jjj).first); 
                     D0cand.Pion = (kp==0 ? tracksprefiltered.at(jjj).first : tracksprefiltered.at(iii).first); 
                     //      D0_vprob_highest = TMath::Prob(D0_vertex->chiSquared(), D0_vertex->degreesOfFreedom());
-                    D0cand.qk = (kp==0 ? pf1.charge() : pf2.charge());
-                    D0cand.qp = (kp==0 ? pf2.charge() : pf1.charge());
+                    D0cand.kq = (kp==0 ? pf1.charge() : pf2.charge());
+                    D0cand.piq = (kp==0 ? pf2.charge() : pf1.charge());
 
-                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) D0cand.genmatched = true; 
+                    if (validGenP4 && (tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) D0cand.match = true; 
 
-                    if (D0cand.genmatched) // Filling the vector of matched gen particles 
+                    if (D0cand.match) // Filling the vector of matched gen particles 
                     {
                         genVectorsMatched.insert(std::make_pair("K", genKP4)); 
                         genVectorsMatched.insert(std::make_pair("pi", genPiP4)); 
@@ -1647,7 +1689,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
 
                     if (isMC) {
-                        matchtable.push_back(std::pair<double, bool>(D0cand.pt, D0cand.genmatched)); 
+                        matchtable.push_back(std::pair<double, bool>(D0cand.pt, D0cand.match)); 
                         //D0cand.genmatched = genmatched; 
                     }
 
@@ -1848,7 +1890,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
 
-            if(pf->charge()!=D0cand.qp) continue;    
+            if(pf->charge()!=D0cand.piq) continue;    
 
             nBranches_->Dstarcutflow->Increment("Dstar charge"); 
 
@@ -1970,7 +2012,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres) && (tlv_spion.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (tlv_spion.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
 
-            if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, D0cand.genmatched && genmatched)); 
+            if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, D0cand.match && genmatched)); 
 
             //if(isMC) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
             //{
@@ -1989,7 +2031,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             Dstarcand.D0 = D0cand;  
             Dstarcand.spidx = kkk; 
             Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
-            Dstarcand.genmatched = (D0cand.genmatched && genmatched); 
+            Dstarcand.genmatched = (D0cand.match && genmatched); 
 
             if (Dstarcand.genmatched) 
             {
@@ -3412,8 +3454,8 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
 
         D0cand.vector = genKP4 + genPiP4;
                     
-        D0cand.qk = K->charge();
-        D0cand.qp = pi->charge(); 
+        D0cand.kq = K->charge();
+        D0cand.piq = pi->charge(); 
 
         D0cand.genmatched = true; 
 
@@ -4031,7 +4073,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 //        mytracks = mytracks_pre; 
 //    }
 
-    // Find closest vertex to Dstar extrapolated flight distance
+    // Find closest vertex to Dstar extrapolated flight distance // TODO: extrapolate? possibly wrong
     Float_t dzToClosestVtxThres = 999.;
     reco::Vertex closestVertex;                
     for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
@@ -4319,8 +4361,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->BsDstarTauNu_D0_unfit_pt.push_back(Dstarcand.D0.vector.Pt());
     nBranches_->BsDstarTauNu_D0_unfit_mass.push_back(Dstarcand.D0.vector.M());
     nBranches_->BsDstarTauNu_D0_ptfrac.push_back(Dstarcand.D0.particle->currentState().globalMomentum().perp()/ptsum);
-    nBranches_->v_D0_mu_alpha.push_back(Dstarcand.D0.mu_alpha); 
-    nBranches_->v_D0_match.push_back(Dstarcand.D0.genmatched); 
+    //nBranches_->v_D0_mu_alpha.push_back(Dstarcand.D0.mu_alpha); 
+    //nBranches_->v_D0_match.push_back(Dstarcand.D0.match); 
 
     nBranches_->BsDstarTauNu_Ds_pt.push_back(Dstarcand.particle->currentState().globalMomentum().perp());
     nBranches_->BsDstarTauNu_Ds_eta.push_back(Dstarcand.particle->currentState().globalMomentum().eta());
@@ -4358,9 +4400,15 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     nBranches_->BsDstarTauNu_pis_phi.push_back(Dstarcand.sPion->phi()); 
     nBranches_->BsDstarTauNu_pis_mass.push_back(Dstarcand.sPion->mass()); 
 
-    nBranches_->BsDstarTauNu_k_charge.push_back(Dstarcand.D0.qk);
-    nBranches_->BsDstarTauNu_pi_charge.push_back(Dstarcand.D0.qp);
+    nBranches_->BsDstarTauNu_k_charge.push_back(Dstarcand.D0.kq);
+    nBranches_->BsDstarTauNu_pi_charge.push_back(Dstarcand.D0.piq);
     nBranches_->BsDstarTauNu_spi_charge.push_back(Dstarcand.qsp);
+
+
+    // Filling the D0 and Dstar variables
+
+    finaliseD0Candidate(Dstarcand.D0); 
+    fillD0Variables(Dstarcand.D0, *nBranches_); 
 
 
     // Filling the tau candidates 
