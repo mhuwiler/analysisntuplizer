@@ -1321,17 +1321,20 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
     D0.phi = D0.particle->currentState().globalMomentum().phi();
     D0.m = D0.particle->currentState().mass();
 
+    D0.prefit_kpt = D0.Kaon->pt(); 
+    D0.prefit_keta = D0.Kaon->eta(); 
+    D0.prefit_kphi = D0.Kaon->phi(); 
+    D0.prefit_km = D0.Kaon->mass(); 
+    D0.prefit_pipt = D0.Pion->pt(); 
+    D0.prefit_pieta = D0.Pion->eta(); 
+    D0.prefit_piphi = D0.Pion->phi(); 
+    D0.prefit_pim = D0.Pion->mass(); 
+
     D0.prefit_pt = D0.vector.Pt();
     D0.prefit_eta = D0.vector.Eta();
     D0.prefit_phi = D0.vector.Phi();
     D0.prefit_m = D0.vector.M();
     //D0.ptfrac = D0.pt/ptsum;
-    
-    // TODO: delete 
-    D0.lipsig = D0.lips;
-    D0.pvipsig = D0.pvips;
-    D0.fl = D0.fl3d;
-    D0.fsig = D0.fls3d;
 
     D0.vx = D0.vertex->vertexState().position().x();
     D0.vy = D0.vertex->vertexState().position().y();
@@ -1340,6 +1343,9 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
     D0.vChi2 = D0.vertex->chiSquared(); 
     D0.vChi2Ndof = D0.vChi2/D0.vertex->degreesOfFreedom(); 
 
+
+    D0.drFit = reco::deltaR(D0.prefit_eta, D0.prefit_phi, D0.eta, D0.phi); 
+    D0.deltaPtFit = D0.pt - D0.prefit_pt; 
     
 }
 
@@ -1637,7 +1643,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 //nBranches_->D0cutflowGenmatch->Increment("Vertex prob"); 
 
                 
-                D0cand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(D0cand, extrapolator, muonVertex); 
+                helper::calculateIPvariables(extrapolator, D0cand.particle, D0cand.vertex, muonVertex, D0cand); //D0cand.calculateIPvariables(extrapolator, muonVertex); //calculateIPvariables(D0cand, extrapolator, muonVertex); 
 
                 //    if(Taucand.fls3d < 3) continue;
 
@@ -1646,7 +1652,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 nBranches_->histoD0Flsig->Fill(D0cand.fls3d); 
 
                 // 6.1.2020 commented out
-                if(D0cand.fls3d < 2) continue;
+                if(D0cand.fsig < 2) continue;
 
                 nBranches_->D0cutflow->Increment("D0 flight significance"); 
 
@@ -1657,6 +1663,11 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 D0cand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi()); 
 
                 D0cand.q = charge; 
+
+
+                D0cand.legacyMaxdr = reco::deltaR(tlv_kaon.Eta(), tlv_kaon.Phi(), tlv_pion.Eta(), tlv_pion.Phi()); 
+
+                D0cand.r = max(reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), tlv_kaon.Eta(), tlv_kaon.Phi()), reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), tlv_pion.Eta(), tlv_pion.Phi()));
 
 
 
