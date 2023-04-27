@@ -53,7 +53,7 @@ if __name__ == "__main__":
 
 	defaultvalues = {"f": "-999.", "i": "-999", "b": "false", "d": "-999.", "s": "\"\"" } # since code generation given as string
 
-	candidates = ["tau", "B", "D0"]
+	candidates = {"tau" : True, "B" : True, "D0" : False}
 
 	
 	options = parser.parse_args()
@@ -63,7 +63,7 @@ if __name__ == "__main__":
 
 		print(document.encoding)
 
-		for candidate in candidates: 
+		for candidate, both in candidates.items(): 
 			element = document.getElementById(candidate)
 
 			with open(os.path.expandvars("$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/interface/{}objectcontent.gcf".format(candidate)), "w") as objectfile: 
@@ -127,22 +127,26 @@ if __name__ == "__main__":
 
 										if (branchtype == ""): 
 											filling.write("branches.{} = obj.{};\n".format(branch, name))
-											vfilling.write("branches.{}.push_back(obj.{});\n".format(vbranch, name))
+											if (both): 
+												vfilling.write("branches.{}.push_back(obj.{});\n".format(vbranch, name))
 											branchtype = cpptype
 										else:
 											filling.write("branches.{} = static_cast<{}>(obj.{});\n".format(branch, branchtype, name))
-											vfilling.write("branches.{}.push_back(static_cast<{}>(obj.{}));\n".format(vbranch, branchtype, name))
+											if (both): 
+												vfilling.write("branches.{}.push_back(static_cast<{}>(obj.{}));\n".format(vbranch, branchtype, name))
 
 										branchinclude.write("{} {};\n".format(branchtype, branch))
-										branchinclude.write("std::vector<{}> {};\n".format(branchtype, vbranch))
+										if (both): branchinclude.write("std::vector<{}> {};\n".format(branchtype, vbranch))
 
 										if (branchtypesuffix): 
 											lines.append("tree_->Branch(\"{}\", &{}, \"{}\");\n".format(branch, branch, branch+branchtypesuffix))
 										else:
 											lines.append("tree_->Branch(\"{}\", &{});\n".format(branch, branch))
-										bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
+										if (both): 
+											bracnhassignement.write("tree_->Branch(\"{}\", &{});\n".format(vbranch, vbranch))
 
-										branchcleaning.write("{}.clear();\n".format(vbranch))
+										if (both): 
+											branchcleaning.write("{}.clear();\n".format(vbranch))
 										branchcleaning.write("{} = {};\n".format(branch, default)) # Some variables need to be reset
 
 									for line in lines: 

@@ -413,7 +413,7 @@ void BsDstarTauNuNtuplizer::fillBVariables(const BCandidate& obj, NtupleBranches
 
 void BsDstarTauNuNtuplizer::fillD0Variables(const D0Candidate& obj, NtupleBranches& branches) 
 {
-    #include "D0vfilling.gcf"
+    #include "D0filling.gcf"
 }
 
 bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
