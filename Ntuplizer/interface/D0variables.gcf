@@ -29,7 +29,7 @@ int D0_piq;
 int D0_kidx;
 int D0_pidx;
 std::string D0_genkstr;
-std::string D0_genppistr;
+std::string D0_genpistr;
 int D0_matchk;
 int D0_matchpi;
 int D0_match;

@@ -37,7 +37,7 @@
     <Variable name="kidx" type="i" /> 
     <Variable name="pidx" type="i" /> 
     <Variable name="genkstr" type="s" />  
-    <Variable name="genppistr" type="s" />  
+    <Variable name="genpistr" type="s" />  
     <Variable name="matchk" type="b" /> 
     <Variable name="matchpi" type="b" /> 
     <Variable name="match" type="b" /> 

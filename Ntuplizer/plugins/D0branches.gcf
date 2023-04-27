@@ -29,7 +29,7 @@ tree_->Branch("D0_piq", &D0_piq, "D0_piq/I");
 tree_->Branch("D0_kidx", &D0_kidx, "D0_kidx/I");
 tree_->Branch("D0_pidx", &D0_pidx, "D0_pidx/I");
 tree_->Branch("D0_genkstr", &D0_genkstr);
-tree_->Branch("D0_genppistr", &D0_genppistr);
+tree_->Branch("D0_genpistr", &D0_genpistr);
 tree_->Branch("D0_matchk", &D0_matchk, "D0_matchk/I");
 tree_->Branch("D0_matchpi", &D0_matchpi, "D0_matchpi/I");
 tree_->Branch("D0_match", &D0_match, "D0_match/I");

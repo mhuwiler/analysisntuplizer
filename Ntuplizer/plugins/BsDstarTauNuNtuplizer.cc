@@ -1706,6 +1706,44 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 D0cand.r = max(reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), tlv_kaon.Eta(), tlv_kaon.Phi()), reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), tlv_pion.Eta(), tlv_pion.Phi()));
 
+                if (isMC) 
+                {
+                    int matchK = 0, matchpi = 0; 
+                    for(unsigned int i=0; i < genParticles_->size(); i++)
+                    {
+                        const reco::GenParticle* currentGen = &(genParticles_->at(i)); 
+    
+                        if(reco::deltaR(tlv_kaon.Eta(), tlv_kaon.Phi(), currentGen->eta(), currentGen->phi()) < fGenMatchDrThres &&
+                            tlv_kaon.Pt()/currentGen->pt() > fGenMatchPtRmin &&
+                            tlv_kaon.Pt()/currentGen->pt() < fGenMatchPtRmax)
+                        {
+                             matchK++;
+                             D0cand.genkstr = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
+                             auto currentNode = currentGen; 
+                             while(currentNode->mother() != nullptr) 
+                             {
+                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother());
+                                D0cand.genkstr = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + D0cand.genkstr;  
+                             }
+                                
+                        }
+
+                        if(reco::deltaR(tlv_pion.Eta(), tlv_pion.Phi(), currentGen->eta(), currentGen->phi()) < fGenMatchDrThres &&
+                            tlv_pion.Pt()/currentGen->pt() > fGenMatchPtRmin &&
+                            tlv_pion.Pt()/currentGen->pt() < fGenMatchPtRmax)
+                        {
+                            matchpi++;
+                            D0cand.genpistr = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
+                            auto currentNode = currentGen; 
+                             while(currentNode->mother() != nullptr) 
+                             {
+                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                                D0cand.genpistr = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + D0cand.genpistr; 
+                             }
+                        }
+                    }
+                }
+
 
 
                 //  std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
@@ -2077,7 +2115,30 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres) && (tlv_spion.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (tlv_spion.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
 
-            if (isMC) matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, D0cand.match && genmatched)); 
+            if (isMC) 
+            {
+                matchtable.push_back(std::pair<double, bool>(Dstarcand.pt, D0cand.match && genmatched)); 
+
+                int matchpi = 0; 
+                for(unsigned int i=0; i < genParticles_->size(); i++)
+                {
+                    const reco::GenParticle* currentGen = &(genParticles_->at(i)); 
+
+                    if(reco::deltaR(tlv_spion.Eta(), tlv_spion.Phi(), currentGen->eta(), currentGen->phi()) < fGenMatchDrThres &&
+                        tlv_spion.Pt()/currentGen->pt() > fGenMatchPtRmin &&
+                        tlv_spion.Pt()/currentGen->pt() < fGenMatchPtRmax)
+                    {
+                        matchpi++;
+                        Dstarcand.genpistr = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
+                        auto currentNode = currentGen; 
+                         while(currentNode->mother() != nullptr) 
+                         {
+                            currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                            Dstarcand.genpistr = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + Dstarcand.genpistr; 
+                         }
+                    }
+                }
+            }
 
             //if(isMC) // myCand.pt < Dstarcand.pt // TODO: see what to do in case of signal 
             //{
