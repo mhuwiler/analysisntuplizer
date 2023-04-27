@@ -1067,6 +1067,7 @@ public:
   std::vector<float> gen_pi_eta; 
 
   #include "D0variables.gcf"
+  #include "Dstarvariables.gcf"
   #include "tauvariables.gcf"
   #include "Bvariables.gcf"
 

@@ -194,14 +194,11 @@ public:
 class DstarCandidate : public Candidate
 {
 public: 
-    DstarCandidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t idx, Int_t charge, const D0Candidate& refD0)
-      : Candidate(cand), D0(refD0), spidx(idx), qsp(charge) {}; 
-
     DstarCandidate() = default; 
 
+    #include "Dstarobjectcontent.gcf"
+
     D0Candidate D0; 
-    Int_t spidx; 
-    Int_t qsp; 
     edm::Ref<pat::PackedCandidateCollection> sPion; 
 
 }; 

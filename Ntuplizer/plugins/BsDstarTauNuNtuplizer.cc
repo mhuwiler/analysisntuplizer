@@ -416,6 +416,11 @@ void BsDstarTauNuNtuplizer::fillD0Variables(const D0Candidate& obj, NtupleBranch
     #include "D0filling.gcf"
 }
 
+void BsDstarTauNuNtuplizer::fillDstarVariables(const DstarCandidate& obj, NtupleBranches& branches) 
+{
+    #include "Dstarfilling.gcf"
+}
+
 bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
 {
     bool isTriggered = false;
@@ -2040,7 +2045,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             //    }
             //}
             //else 
-            Dstarcand.qsp = pf->charge(); 
+            Dstarcand.pisq = pf->charge(); 
             Dstarcand.D0 = D0cand;  
             Dstarcand.spidx = kkk; 
             Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
@@ -2125,7 +2130,7 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
       data.tensor<float, 3>()(0, 0, 0) = DstarCand.particle->currentState().globalMomentum().eta();
       data.tensor<float, 3>()(0, 0, 1) = DstarCand.particle->currentState().globalMomentum().phi();
       data.tensor<float, 3>()(0, 0, 2) = TMath::Log(DstarCand.particle->currentState().globalMomentum().perp());
-      data.tensor<float, 3>()(0, 0, 3) = DstarCand.qsp;
+      data.tensor<float, 3>()(0, 0, 3) = DstarCand.pisq;
       data.tensor<float, 3>()(0, 0, 4) = 0;
       data.tensor<float, 3>()(0, 0, 5) = 0;
       data.tensor<float, 3>()(0, 0, 6) = 0;
@@ -3576,7 +3581,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
 
         //if (myCand.pt < Dstarcand.pt) 
         {
-            Dstarcand.qsp = pi->charge(); 
+            Dstarcand.pisq = pi->charge(); 
             Dstarcand.D0 = D0cands.at(0);  
             Dstarcand.spidx = pidx; 
             Dstarcand.sPion = edm::Ref(packedpfcandidates_, pidx); 
@@ -4283,14 +4288,14 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(tauAndB.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
 
-    if (verbosity >= verbosityLevel::debug) std::cout << "Dstar charge: " << Dstarcand.qsp << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
+    if (verbosity >= verbosityLevel::debug) std::cout << "Dstar charge: " << Dstarcand.pisq << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
 
-    if (wrongSign && (Dstarcand.qsp*cands.at(0).cand_tau_charge < 0)) 
+    if (wrongSign && (Dstarcand.pisq*cands.at(0).cand_tau_charge < 0)) 
     {
         assert(!isMC); 
         return false; 
     }
-    else if (!wrongSign && (Dstarcand.qsp*cands.at(0).cand_tau_charge > 0)) 
+    else if (!wrongSign && (Dstarcand.pisq*cands.at(0).cand_tau_charge > 0)) 
     {
         return false; 
     }
@@ -4415,7 +4420,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     nBranches_->BsDstarTauNu_k_charge.push_back(Dstarcand.D0.kq);
     nBranches_->BsDstarTauNu_pi_charge.push_back(Dstarcand.D0.piq);
-    nBranches_->BsDstarTauNu_spi_charge.push_back(Dstarcand.qsp);
+    nBranches_->BsDstarTauNu_spi_charge.push_back(Dstarcand.pisq);
 
 
     // Filling the D0 and Dstar variables

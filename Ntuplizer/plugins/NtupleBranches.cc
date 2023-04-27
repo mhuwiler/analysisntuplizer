@@ -1056,6 +1056,7 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
 
     tree_->Branch("BsDstarTauNu_nCandidates", &BsDstarTauNu_nCandidates );
     #include "D0branches.gcf"
+    #include "Dstarbranches.gcf"
     #include "taubranches.gcf"
 
     #include "Bbranches.gcf"
@@ -2087,6 +2088,7 @@ void NtupleBranches::reset( void ){
   track_multiplicity = 0; 
   genstring = ""; 
   #include "D0branchcleaning.gcf"
+  #include "Dstarbranchcleaning.gcf"
   #include "taubranchcleaning.gcf"
   #include "Bbranchcleaning.gcf"
 
