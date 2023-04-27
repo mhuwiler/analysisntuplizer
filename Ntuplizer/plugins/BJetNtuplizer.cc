@@ -114,7 +114,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       TLorentzVector jetConstituent; 
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
       int nMatch = 0; 
-      auto genparticles = // get them from the gen jet //packedGenParticles_
       for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
       {
         //std::cout << "Gen particle: " << j << std::endl; 
