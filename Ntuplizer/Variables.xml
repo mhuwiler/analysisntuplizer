@@ -24,14 +24,14 @@
     <Variable name="pvip" type="f" /> 
     <Variable name="pvipsig" type="f" /> 
     <Variable name="dr" type="f" /> 
-    <Variable name="kpt" type="f" /> 
-    <Variable name="pipt" type="f" /> 
-    <Variable name="keta" type="f" /> 
-    <Variable name="pieta" type="f" /> 
-    <Variable name="kphi" type="f" /> 
-    <Variable name="piphi" type="f" /> 
-    <Variable name="km" type="f" /> 
-    <Variable name="pim" type="f" /> 
+    <Variable name="prefit_kpt" type="f" /> 
+    <Variable name="prefit_pipt" type="f" /> 
+    <Variable name="prefit_keta" type="f" /> 
+    <Variable name="prefit_pieta" type="f" /> 
+    <Variable name="prefit_kphi" type="f" /> 
+    <Variable name="prefit_piphi" type="f" /> 
+    <Variable name="prefit_km" type="f" /> 
+    <Variable name="prefit_pim" type="f" /> 
     <Variable name="kq" type="i" /> 
     <Variable name="piq" type="i" /> 
     <Variable name="kidx" type="i" /> 

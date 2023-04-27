@@ -91,7 +91,8 @@ if __name__ == "__main__":
 										if (not vbranch): 
 											vbranch = "v_"+branch
 											if (options.debug): print("Using variable default name as vbranch name: {}".format(vbranch))
-										branch = "pttau_"+branch # Adding a prefix to the max tau pt branches
+										if (both): 
+											branch = "pttau_"+branch # Adding a prefix to the max tau pt branches
 										default = var.getAttribute("default")
 										if (not default): 
 											default = defaultvalues[vartype]
