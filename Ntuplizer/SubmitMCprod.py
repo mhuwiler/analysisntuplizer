@@ -51,6 +51,7 @@ if __name__ == "__main__":
 	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
 	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
 	parser.add_argument("--fast", dest="fast", action="store_true", default=False, help="Use the fast queue")
+	parser.add_argument("--long", dest="long", action="store_true", default=False, help="Use the long queue")
 	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=-1, help="Max number of files to process")
 
@@ -90,7 +91,11 @@ if __name__ == "__main__":
 
 		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, prodname)
 		if options.fast:
+			assert(not options.long), "ERROR: The options '--fast' and '--long' are exclusive."
 			os.system("sbatch submitMCprodFast.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
+		elif options.long: 
+			assert(not options.fast), "ERROR: The options '--fast' and '--long' are exclusive."
+			os.system("sbatch submitMCprodLong.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
 		else: 
 			os.system("sbatch submitMCprod.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match)) # TODO: implement matching option downstream
 
