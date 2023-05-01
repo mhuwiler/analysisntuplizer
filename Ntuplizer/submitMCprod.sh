@@ -30,7 +30,7 @@ xrdfs t3dcachedb03.psi.ch mkdir -p /${DESTINATION}logs/
 
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
-cmsRun config_MCofficialRequest.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} sample=${4} nThreads=4 &> $LOGFILE
+cmsRun config_MCofficialRequest.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} sample=${4} genmatch=${5} nThreads=4 &> $LOGFILE
 
 ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
