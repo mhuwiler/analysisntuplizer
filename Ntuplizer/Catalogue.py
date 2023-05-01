@@ -160,8 +160,9 @@ BackgroundDstara1 = Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILE
 
 # DstarDs0star
 import MCprod.PrivateProdDstarDs0starIncl as DstarDs0star1
+import MCprod.PrivateProdDstarDs0starIncl2 as DstarDs0star2
 
-BackgroundDstarDs0star = DstarDs0star1.FILES
+BackgroundDstarDs0star = DstarDs0star2.FILES #DstarDs0star1.FILES
 
 
 # DstarDsX 
