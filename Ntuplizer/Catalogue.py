@@ -171,8 +171,11 @@ import MCprod.PrivateProdBsDDMix as BsDDIncl
 import MCprod.PrivateProdBsDDMix2 as BsDDIncl2
 import MCprod.PrivateProdBsDDMix3 as BsDDIncl3
 import MCprod.PrivateProdBsDDMix4 as BsDDIncl4
+import MCprod.PrivateProdBsDDMix5 as BsDDIncl5
+import MCprod.PrivateProdBsDDMix6 as BsDDIncl6
+import MCprod.PrivateProdBsDDMix7 as BsDDIncl7
 
-BackgroundBsIncl = BsDDIncl3.FILES + BsDDIncl4.FILES #BsDDIncl.FILES + BsDDIncl2.FILES
+BackgroundBsIncl = BsDDIncl3.FILES + BsDDIncl4.FILES + BsDDIncl5.FILES + BsDDIncl6.FILES + BsDDIncl7.FILES #BsDDIncl.FILES + BsDDIncl2.FILES
 
 
 # BuDstarXc 
@@ -202,7 +205,7 @@ samples = {
 	"SigTest": Sample(SignalOfficialProdTrain, 15, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart"),
-	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 250, "BkgDstarDs"), 
+	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 1000, "BkgDstarDs"), 
 	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 250, "mcpart"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "BkgDstarDsstar"), 
 	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "mcpart"), 
