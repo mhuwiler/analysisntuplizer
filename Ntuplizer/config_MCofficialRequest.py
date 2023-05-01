@@ -64,8 +64,9 @@ config["USEDNN"] = False
 config["useGenDstar"] = False
 config["wrongSign"] = False
 
-isMC = int(options.genmatch) #False #(not ("data" in config["SAMPLE"]))
+isMC = bool(options.genmatch) #False #(not ("data" in config["SAMPLE"]))
 config["USEJSON"] = False # Otherwise no MC event gets processed 
+print "Flag isMC: {}".format(isMC)
 
 # change from its original value
 #config["DZCUT"] = 0.25

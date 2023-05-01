@@ -27,6 +27,8 @@ mkdir -p ${FOLDER}
 xrdfs t3dcachedb03.psi.ch mkdir -p /${DESTINATION}/
 xrdfs t3dcachedb03.psi.ch mkdir -p /${DESTINATION}logs/
 
+echo ${5}
+
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
 cmsRun config_MCofficialRequest.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} sample=${4} genmatch=${5} nThreads=4 &> $LOGFILE

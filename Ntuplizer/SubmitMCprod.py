@@ -92,12 +92,12 @@ if __name__ == "__main__":
 		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, prodname)
 		if options.fast:
 			assert(not options.long), "ERROR: The options '--fast' and '--long' are exclusive."
-			os.system("sbatch submitMCprodFast.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
+			os.system("sbatch submitMCprodFast.sh {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
 		elif options.long: 
 			assert(not options.fast), "ERROR: The options '--fast' and '--long' are exclusive."
-			os.system("sbatch submitMCprodLong.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
+			os.system("sbatch submitMCprodLong.sh {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
 		else: 
-			os.system("sbatch submitMCprod.sh {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match)) # TODO: implement matching option downstream
+			os.system("sbatch submitMCprod.sh {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match)) # TODO: implement matching option downstream
 
 	if (options.debug): HoldUntilKeyPress()
 
