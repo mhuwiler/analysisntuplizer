@@ -135,6 +135,12 @@ import MCprod.PrivateProdDstarDsstarInclBelle2 as DstarDsstarNew2
 BackgroundDstarDsstarIncl = DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #DstarDsstar1.FILES + DstarDsstar2.FILES
 
 
+# DstarDs1Incl
+import MCprod.PrivateProdDstarDs1Incl as DstarDs1
+
+BackgroundDstarDs1Incl = DstarDs1.FILES
+
+
 # Dstar3piNonres
 import MCprod.PrivateProdDstar3piNonresMH1 as Dstar3pi1
 
@@ -209,6 +215,8 @@ samples = {
 	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 250, "mcpart"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "BkgDstarDsstar"), 
 	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "mcpart"), 
+	"BkgDstarDs1": Sample(BackgroundDstarDs1Incl, 1000, "BkgDstarDs"), 
+	"BkgDstarDs1Part": Sample(BackgroundDstarDs1Incl, 1000, "mcpart"), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "mcpart"), 
 	"BkgDstarDsEtaRho": Sample(BackgroundDstarDsEtaRho, 250, "BkgDstarDs"), 
 	"BkgDstarDsEtaRhoNoMuFilter": Sample(BackgroundDstarDsEtaRho, 250, "BkgDstarDs"), 
