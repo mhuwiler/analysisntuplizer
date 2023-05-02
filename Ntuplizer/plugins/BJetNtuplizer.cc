@@ -73,7 +73,9 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     TLorentzVector recojet;
     recojet.SetPtEtaPhiM(jet.pt(), jet.eta(), jet.phi(), jet.mass());
     bool a = false;
+    //const reco::GenJet *matchedJet = nullptr; 
     int DoubleMatchCheck = 0;
+    int const_of_genjet = -999; 
     
     for (unsigned int k=0; k<genjets_->size(); k++) 
       {
@@ -85,6 +87,9 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
           {
             std::cout << "!!! Something has been genmatched" << std::endl;
             a = true;
+            //matchedJet = &(genjets_->at(k)); 
+            const_of_genjet = genjets_->size();
+            std::cout << "!!! constituents of genjet:" << const_of_genjet << std::endl;
             DoubleMatchCheck++;
             JetMatchCount++;
           }
@@ -142,6 +147,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       std::cout << "The size of the pt vector is : "<< nBranches_->Pt.size() << std::endl;
 
     }
+
+    std::cout << "Delta match: " << (const_of_genjet - MatchCount) << std::endl; 
 
     nBranches_->MatchCounter.push_back(MatchCount);
 
