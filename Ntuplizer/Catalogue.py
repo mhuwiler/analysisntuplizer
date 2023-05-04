@@ -167,8 +167,9 @@ BackgroundDstarDs0star = DstarDs0star2.FILES #DstarDs0star1.FILES
 
 # DstarDsX 
 import MCprod.PrivateProdDstarDsXIncl1 as DstarDsX1
+import MCprod.PrivateProdBtoDstarXcIncl as DstarXc
 
-BackgroundDstarDsXIncl = DstarDsX1.FILES
+BackgroundDstarDsXIncl = DstarXc.FILES #DstarDsX1.FILES
 
 
 # BsDstarX 
@@ -188,8 +189,11 @@ BackgroundBsIncl = BsDDIncl3.FILES + BsDDIncl4.FILES + BsDDIncl5.FILES + BsDDInc
 # BuDstarXc 
 import MCprod.PrivateProdBuDXcIncl as BuDXc1
 import MCprod.PrivateProdBuDXcIncl2 as BuDXc2
+import MCprod.PrivateProdBuDXcIncl3 as BuDXc3
+import MCprod.PrivateProdBuDXcIncl4 as BuDXc4
 
-BackgroundBuDXcIncl = BuDXc1.FILES + BuDXc2.FILES
+
+BackgroundBuDXcIncl = BuDXc3.FILES + BuDXc4.FILES #uDXc1.FILES + BuDXc2.FILES
 
 
 # Inclusive backgrounds 
@@ -208,12 +212,12 @@ dataD1 = PakringULD1.FILES
 
 
 samples = {
-	"Sig": Sample(SignalOfficialProdSample, 15, "Sig"),
-	"SigTest": Sample(SignalOfficialProdTrain, 15, "Sig"),
-	"SigTrain": Sample(SignalOfficialProdTrain, 15, "Sig"),  
+	"Sig": Sample(SignalOfficialProdSample, 10, "Sig"),
+	"SigTest": Sample(SignalOfficialProdTrain, 10, "Sig"),
+	"SigTrain": Sample(SignalOfficialProdTrain, 10, "Sig"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart"),
 	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 1000, "BkgDstarDs"), 
-	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 250, "mcpart"), 
+	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 1000, "mcpart"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "BkgDstarDsstar"), 
 	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "mcpart"), 
 	"BkgDstarDs1": Sample(BackgroundDstarDs1Incl, 1000, "BkgDstarDs"), 
