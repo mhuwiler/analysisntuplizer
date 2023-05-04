@@ -3901,7 +3901,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }
     
 
-        if (genB0.size() > 0 && (verbosity >= verbosityLevel::debug)) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl;   
+        /*if (genB0.size() > 0 && (verbosity >= verbosityLevel::debug)) std::cout << "Gen matched B0 pdgid: " << genB0.at(0)->pdgId() << " as expected, 511 for B0. " << std::endl;   
 
         if (verbosity >= verbosityLevel::info) std::cout << "New event" << std::endl; 
         // Unpacking the gen particles
@@ -3948,7 +3948,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 }
             }
             //assert(validGenP4 == 11); // TODO: Do we not accept KK as final state for the D0? 
-        }
+        }*/
         //else return false; 
 
     }
@@ -4013,14 +4013,14 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     // Filter pat::PackedCandidates 
 
-    bool KaonMatched = false, PionMatched = false; 
+    //bool KaonMatched = false, PionMatched = false; 
 
     for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
     {
 
         const pat::PackedCandidate* const pf = &(packedpfcandidates_)->at(ii);
 
-        TLorentzVector cand; 
+        /*TLorentzVector cand; 
         cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_kaon);
         
         if (isMC && !(genB0.size()<1)) 
@@ -4045,7 +4045,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 << pf->pdgId() << ") " 
                 << "matched to (K, pi): (" << isMatchedK << ", " << isMatchedPi << ")" << std::endl; 
             }
-        }
+        }*/
 
         // Quality cuts 
         // if(pf->pt() < 0.5) continue; 
@@ -4076,7 +4076,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     }
 
-    if (verbosity >= verbosityLevel::debug) std::cout << "Matching: (K, pi, both): (" << KaonMatched << ", " << PionMatched << ", " << (KaonMatched && PionMatched) << ")" << std::endl; 
+    //if (verbosity >= verbosityLevel::debug) std::cout << "Matching: (K, pi, both): (" << KaonMatched << ", " << PionMatched << ", " << (KaonMatched && PionMatched) << ")" << std::endl; 
 
     //    for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii ){
     //
