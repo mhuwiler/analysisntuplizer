@@ -1353,6 +1353,12 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
 
     D0.drFit = reco::deltaR(D0.prefit_eta, D0.prefit_phi, D0.eta, D0.phi); 
     D0.deltaPtFit = D0.pt - D0.prefit_pt; 
+
+    if (genD0.size() > 0) 
+    {
+        D0.gen_pt = genD0.at(0)->pt(); 
+        D0.gen_eta = genD0.at(0)->eta(); 
+    }
     
 }
 
@@ -1389,6 +1395,13 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
 
     Dstar.drFit = reco::deltaR(Dstar.prefit_eta, Dstar.prefit_phi, Dstar.eta, Dstar.phi); 
     Dstar.deltaPtFit = Dstar.pt - Dstar.prefit_pt; 
+
+    if (genDstar.size()>0) 
+    {
+        Dstar.gen_pt = genDstar.at(0)->pt(); 
+        Dstar.gen_eta = genDstar.at(0)->eta(); 
+    }
+    
 }
 
 

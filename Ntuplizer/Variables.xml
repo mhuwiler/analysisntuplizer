@@ -38,6 +38,8 @@
     <Variable name="pidx" type="i" /> 
     <Variable name="genkstr" type="s" />  
     <Variable name="genpistr" type="s" />  
+    <Variable name="gen_pt" type="f" />  
+    <Variable name="gen_eta" type="f" />  
     <Variable name="matchk" type="b" /> 
     <Variable name="matchpi" type="b" /> 
     <Variable name="match" type="b" /> 
@@ -80,6 +82,8 @@
     <Variable name="pisq" type="i" /> 
     <Variable name="spidx" type="i" /> 
     <Variable name="genpistr" type="s" />  
+    <Variable name="gen_pt" type="f" />  
+    <Variable name="gen_eta" type="f" />  
     <Variable name="matchpis" type="b" /> 
     <Variable name="match" type="b" /> 
     <Variable name="vChi2" type="f" />

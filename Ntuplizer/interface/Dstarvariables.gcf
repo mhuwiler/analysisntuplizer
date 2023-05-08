@@ -23,6 +23,8 @@ float Dstar_prefit_pism;
 int Dstar_pisq;
 int Dstar_spidx;
 std::string Dstar_genpistr;
+float Dstar_gen_pt;
+float Dstar_gen_eta;
 int Dstar_matchpis;
 int Dstar_match;
 float Dstar_vChi2;

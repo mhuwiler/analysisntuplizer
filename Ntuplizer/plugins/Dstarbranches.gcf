@@ -23,6 +23,8 @@ tree_->Branch("Dstar_prefit_pism", &Dstar_prefit_pism, "Dstar_prefit_pism/F");
 tree_->Branch("Dstar_pisq", &Dstar_pisq, "Dstar_pisq/I");
 tree_->Branch("Dstar_spidx", &Dstar_spidx, "Dstar_spidx/I");
 tree_->Branch("Dstar_genpistr", &Dstar_genpistr);
+tree_->Branch("Dstar_gen_pt", &Dstar_gen_pt, "Dstar_gen_pt/F");
+tree_->Branch("Dstar_gen_eta", &Dstar_gen_eta, "Dstar_gen_eta/F");
 tree_->Branch("Dstar_matchpis", &Dstar_matchpis, "Dstar_matchpis/I");
 tree_->Branch("Dstar_match", &Dstar_match, "Dstar_match/I");
 tree_->Branch("Dstar_vChi2", &Dstar_vChi2, "Dstar_vChi2/F");

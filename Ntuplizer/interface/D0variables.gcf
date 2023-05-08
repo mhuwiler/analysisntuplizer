@@ -30,6 +30,8 @@ int D0_kidx;
 int D0_pidx;
 std::string D0_genkstr;
 std::string D0_genpistr;
+float D0_gen_pt;
+float D0_gen_eta;
 int D0_matchk;
 int D0_matchpi;
 int D0_match;
