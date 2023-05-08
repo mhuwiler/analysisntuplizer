@@ -1401,7 +1401,7 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
         Dstar.gen_pt = genDstar.at(0)->pt(); 
         Dstar.gen_eta = genDstar.at(0)->eta(); 
     }
-    
+
 }
 
 
@@ -3883,6 +3883,36 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //doGenMatching(event); 
         alternativeGenUnpacking(event, sample); 
         if (verbosity >= verbosityLevel::debug) std::cout << "After GenMatching. " << std::endl; 
+
+        if (genCuts) // We apply gen level cuts at the selection level 
+        {
+            if ((genD0.size()>0) && (genDstar.size()>0) && (genK.size()>0) && (genPi.size()>0) && (genPis.size()>0)) 
+            {
+                // All relevant gen particles are unpacked 
+                auto theGenK = genK.at(0); 
+                auto theGenPi = genPi.at(0); 
+                auto theGenPis = genPis.at(0); 
+                auto theGenD0 = genD0.at(0); 
+                auto theGenDstar = genDstar.at(0); 
+
+                if (theGenD0->pt() < 4.) return false; 
+                if (abs(theGenD0->eta()) > 2.5) return false; 
+                if (theGenDstar->pt() < 4.5) return false; 
+                if (abs(theGenDstar->eta()) > 2.5) return false; 
+
+                if (theGenK->pt() < 0.5) return false; 
+                if (abs(theGenK->eta()) > 2.6) return false; 
+                if (theGenPi->pt() < 0.5) return false; 
+                if (abs(theGenPi->eta()) > 2.6) return false; 
+                if (theGenPis->pt() < 0.3) return false; 
+                if (abs(theGenPis->eta()) > 2.6) return false; 
+
+            }
+            else 
+            {
+                return false; 
+            }
+        }
 
         genMatchTracks(packedpfcandidates_); 
 
