@@ -935,7 +935,7 @@ bool BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             bool valid = false; 
             for (auto muon : Muons) 
             {
-                if ((muon->pt() > 8.) && abs(muon->eta() < 1.6))  valid = true; 
+                if ((muon->pt() > 8.) && (abs(muon->eta()) < 1.6))  valid = true; 
             }
             if (!valid) return false; 
             //assert(genDstar.size()>0);
@@ -968,7 +968,8 @@ bool BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             nBranches_->cutflow->Increment("Gen filter");
         }
 
-        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() == 1) && (localPis.size()  == 1) && ((localTauPis.size() == 3) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        //if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() == 1) && (localPis.size()  == 1) && ((localTauPis.size() == 3) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        if (localD0Set && localKSet && (localPi.size() == 1) && (localPis.size()  == 1)) 
         { 
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
