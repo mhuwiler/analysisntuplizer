@@ -772,24 +772,16 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
     resetGenDecay(); 
 
-    assert(trigMuon); 
     if (trigMuon != nullptr) // If a trigger muon is provided 
     {
         reco::GenParticleRefVector Muons;  
-        findParticles(*genParticles_, Muons, 13, 1);
+        findParticles(*genParticles_, Muons, 13, 2);
         double prevPt = -999; 
         for (auto muon : Muons) 
         {
             if (reco::deltaR(muon->eta(), muon->phi(), trigMuon->eta(), trigMuon->phi())< 0.1) 
             {
-                if (muon->pt() > prevPt) {
-                    genMuon = &(*muon); 
-                    std::cout << "Gen muon matched" << std::endl; 
-                }
-                else 
-                {
-                    std::cout << "Gen muon not matched " << std::endl; 
-                }
+                if (muon->pt() > prevPt) genMuon = &*muon; 
             }
         }
     }
@@ -950,8 +942,8 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
         }
 
-        if (localD0Set && localKSet && (localPi.size() == 1) && (localPis.size()  == 1) && (!(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
-        { // (localTauPis.size() >= 3) && (localTauPis.size() == 3) || 
+        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() == 1) && (localPis.size()  == 1) && ((localTauPis.size() == 3) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
         
@@ -3904,14 +3896,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         if (verbosity >= verbosityLevel::debug) std::cout << "Before GenMatching. " << std::endl; 
         //doGenMatching(event); 
-        reco::Candidate* trigMu = static_cast<reco::Candidate*>(&muoncollection.at(0)); 
-        assert(trigMu); 
-        alternativeGenUnpacking(event, sample, trigMu); 
+        alternativeGenUnpacking(event, sample, static_cast<reco::Candidate*>(&muoncollection.at(0))); 
         if (verbosity >= verbosityLevel::debug) std::cout << "After GenMatching. " << std::endl; 
 
         if (genCuts) // We apply gen level cuts at the selection level 
         {
-            //assert(genDstar.size()>0);
             if ((genD0.size()>0) && (genDstar.size()>0) && (genK.size()>0) && (genPi.size()>0) && (genPis.size()>0)) 
             {
                 // All relevant gen particles are unpacked 
@@ -3933,17 +3922,14 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 if (theGenPis->pt() < 0.3) return false; 
                 if (abs(theGenPis->eta()) > 2.6) return false; 
 
-                //assert(genMuon); 
                 if (genMuon == nullptr) return false; 
                 if (genMuon->pt() < 8.) return false; 
-                if (abs(genMuon->eta()) > 1.6) return false; 
+                if (abs(genMuon->eta()) < 1.6) return false; 
             }
             else 
             {
                 return false; 
             }
-            nBranches_->cutflow->Increment("Gen filter"); 
-            genB0.clear(); 
         }
 
         genMatchTracks(packedpfcandidates_); 
