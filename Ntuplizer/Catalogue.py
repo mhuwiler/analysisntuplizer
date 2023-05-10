@@ -101,7 +101,7 @@ BackgroundDsDstar = ProductionDstarDsFirstSample.FILES
 ## Background samples 
 
 # DstarDsIncl
-import MCprod.PrivateProdDstarDsInclMH1 as DstarDs1
+import MCprod.PrivateProdDstarDsInclMH1 as DstarDs1f
 import MCprod.PrivateProdDstarDsInclSL1 as DstarDs2
 import MCprod.PrivateProdDstarDsInclMH2 as DstarDs3
 import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
@@ -110,8 +110,9 @@ import MCprod.PrivateProdDstarDsInclSL2 as DstarDs4
 import MCprod.PrivateProdDstarDsInclBelle1 as DstarDsNew1
 import MCprod.PrivateProdDstarDsInclBelle2 as DstarDsNew2
 import MCprod.PrivateProdDstarDsInclBelle3 as DstarDsNew3
+import MCprod.PrivateProdDstarDsInclNewFilter as DstarDsFilter
 
-BackgroundDstarDsIncl = DstarDsNew2.FILES #DstarDs1.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
+BackgroundDstarDsIncl = DstarDsFilter.FILES #DstarDsNew2.FILES #DstarDs1f.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
 
 
 # DstarDsEtaPi
@@ -137,8 +138,10 @@ BackgroundDstarDsstarIncl = DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #Dstar
 
 # DstarDs1Incl
 import MCprod.PrivateProdDstarDs1Incl as DstarDs1
+import MCprod.PrivateProdDstarDs1InclNewFilter as DstarDs1NewFilter1
+import MCprod.PrivateProdDstarDs1InclNewFilter2 as DstarDs1NewFilter2
 
-BackgroundDstarDs1Incl = DstarDs1.FILES
+BackgroundDstarDs1Incl = DstarDs1NewFilter1.FILES + DstarDs1NewFilter2.FILES #DstarDs1.FILES
 
 
 # Dstar3piNonres
@@ -191,9 +194,10 @@ import MCprod.PrivateProdBuDXcIncl as BuDXc1
 import MCprod.PrivateProdBuDXcIncl2 as BuDXc2
 import MCprod.PrivateProdBuDXcIncl3 as BuDXc3
 import MCprod.PrivateProdBuDXcIncl4 as BuDXc4
+import MCprod.PrivateProdBuDXcInclNewFilter as BuDXcFilter1
 
 
-BackgroundBuDXcIncl = BuDXc3.FILES + BuDXc4.FILES #uDXc1.FILES + BuDXc2.FILES
+BackgroundBuDXcIncl = BuDXcFilter1.FILES #BuDXc3.FILES + BuDXc4.FILES #uDXc1.FILES + BuDXc2.FILES
 
 
 # Inclusive backgrounds 
@@ -216,7 +220,7 @@ samples = {
 	"SigTest": Sample(SignalOfficialProdTrain, 10, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 10, "Sig"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart"),
-	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 1000, "BkgDstarDs"), 
+	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 500, "BkgDstarDs"), 
 	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 1000, "mcpart"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "BkgDstarDsstar"), 
 	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "mcpart"), 
