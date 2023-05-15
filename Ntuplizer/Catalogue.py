@@ -133,8 +133,9 @@ import MCprod.PrivateProdDstarDsstarInclBJK1 as DstarDsstar2
 # With updated Br and FF from Belle II DEC file 
 import MCprod.PrivateProdDstarDsstarInclBelle1 as DstarDsstarNew1
 import MCprod.PrivateProdDstarDsstarInclBelle2 as DstarDsstarNew2
+import MCprod.PrivateProdDstarDsstarInclNewFilter as DstarDsstarFilter
 
-BackgroundDstarDsstarIncl = DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #DstarDsstar1.FILES + DstarDsstar2.FILES
+BackgroundDstarDsstarIncl = DstarDsstarFilter.FILES #DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #DstarDsstar1.FILES + DstarDsstar2.FILES
 
 
 # DstarDs1Incl
