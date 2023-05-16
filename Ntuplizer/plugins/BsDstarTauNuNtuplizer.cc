@@ -477,7 +477,6 @@ void BsDstarTauNuNtuplizer::resetGenDecay()
     genTauPi0.clear(); 
     genNu.clear(); 
     genNuBar.clear(); 
-    genMuon = nullptr; 
 }
 
 
@@ -763,7 +762,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 }
 
 
-void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, const TString& sample, const reco::Candidate* trigMuon) 
+void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, const TString& sample) 
 {
     event.getByToken(genParticlesToken_ , genParticles_);   
     //event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
@@ -771,20 +770,6 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
     using namespace GenParticlesHelper;
 
     resetGenDecay(); 
-
-    if (trigMuon != nullptr) // If a trigger muon is provided 
-    {
-        reco::GenParticleRefVector Muons;  
-        findParticles(*genParticles_, Muons, 13, 2);
-        double prevPt = -999; 
-        for (auto muon : Muons) 
-        {
-            if (reco::deltaR(muon->eta(), muon->phi(), trigMuon->eta(), trigMuon->phi())< 0.1) 
-            {
-                if (muon->pt() > prevPt) genMuon = &*muon; 
-            }
-        }
-    }
 
     // Find the B 
     reco::GenParticleRefVector B0s;  
@@ -3896,7 +3881,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         if (verbosity >= verbosityLevel::debug) std::cout << "Before GenMatching. " << std::endl; 
         //doGenMatching(event); 
-        alternativeGenUnpacking(event, sample, static_cast<reco::Candidate*>(&muoncollection.at(0))); 
+        alternativeGenUnpacking(event, sample); 
         if (verbosity >= verbosityLevel::debug) std::cout << "After GenMatching. " << std::endl; 
 
         if (genCuts) // We apply gen level cuts at the selection level 
@@ -3922,9 +3907,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 if (theGenPis->pt() < 0.3) return false; 
                 if (abs(theGenPis->eta()) > 2.6) return false; 
 
-                if (genMuon == nullptr) return false; 
-                if (genMuon->pt() < 8.) return false; 
-                if (abs(genMuon->eta()) < 1.6) return false; 
             }
             else 
             {
