@@ -4,6 +4,10 @@
 #include <TFormula.h>
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include <typeinfo>
+#include "TrackingTools/TransientTrack/interface/TransientTrack.h"            
+#include "TrackingTools/TransientTrack/interface/TransientTrackBuilder.h"
+#include "TrackingTools/Records/interface/TransientTrackRecord.h"
+#include "../interface/helper.h"
 
 //===================================================================================================================        
 BJetNtuplizer::BJetNtuplizer( 	edm::EDGetTokenT<pat::MuonCollection> muonToken, 
@@ -66,6 +70,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
   event.getByToken(packedgentoken_, packedGenParticles_);
   int JetMatchCount = 0;
+  edm::ESHandle<TransientTrackBuilder> builder; 
+  iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder);
 
   for (unsigned int i=0; i<jets_->size(); i++) 
   {
@@ -118,6 +124,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     auto VY_Jet = jet.vy();
     auto VZ_Jet = jet.vz();
     auto constituents = jet.getJetConstituents(); 
+    reco::Vertex JetVtx(jet.vertex(), reco::Vertex::Error(0., 0., 0.));
 
     for (auto item: constituents) 
     {
@@ -137,8 +144,10 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
           // check if it is genmatched to the jet consituent
           if (isGenMatch(genFinalState, jetConstituent, fGenMatchDrThres))
           {
+            
+            reco::TransientTrack  const_track = (*builder).build(item->bestTrack());
             auto VX_Const = item->vx();
-            auto VY_Const = item->vy();
+            auto VY_Const = item->vy(); 
             auto VZ_Const = item->vz();
             nBranches_->Pt.push_back(item->pt());
             nBranches_->Eta.push_back(item->eta());
@@ -152,6 +161,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             nBranches_->nMatches.push_back(nMatch++);
             nBranches_->COJ.push_back(i);
             nBranches_->Mass.push_back(item->mass());
+
+            IPvariables IPvars = helper::computeDoca(const_track, JetVtx);
             
             MatchCount++;
 

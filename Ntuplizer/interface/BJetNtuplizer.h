@@ -4,6 +4,7 @@
 #include "../interface/CandidateNtuplizer.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "DataFormats/PatCandidates/interface/PackedGenParticle.h"
+#include "MyStruct.h"
 class TFormula;
 
 class BJetNtuplizer : public CandidateNtuplizer {
