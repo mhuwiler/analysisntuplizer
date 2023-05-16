@@ -56,16 +56,17 @@ public:
   int                               EVENT_lumiBlock        ;
 
   // Define variables for Constituents here 
-  std::vector<float> Pt, Eta, Phi, PID, recoPID;
-  std::vector<int> nMatches, COJ;
+  std::vector<float> Pt, Eta, Phi, recoPID, DZ, Charge, DeltaRXY, DeltaRJetConst, NearDZ, Mass;
+  std::vector<int> nMatches, COJ, PvAssoQuality, PID;
   
   //Define variables for Jets here
   std::vector<float> JetPt, JetEta, JetPhi;
-  std::vector<int> nConstPerJet, nJet, JetMatchCounter;
+  std::vector<int> nConstPerJet, nJet, JetMatchCounter, Const_Per_Genjet;
 
   //Define other variables here
   std::vector<int> MatchCounter;
   std::vector<int> JetDoubleMatch;
+  
   
   
 

@@ -47,7 +47,7 @@ public:
      edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgentoken_; 
      edm::EDGetTokenT<std::vector<reco::GenJet>> genTauToken_; 
 
-     edm::Handle<pat::MuonCollection> muons_; 
+     edm::Handle<pat::MuonCollection> muons_;  
      edm::Handle<reco::VertexCollection> vertices_; 
      edm::Handle<reco::BeamSpot> beamspot_; 
      edm::Handle<pat::JetCollection>      jets_       ;

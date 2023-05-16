@@ -60,6 +60,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
   event.getByToken(genJetInputToken_, genjets_); 
 
+  event.getByToken(verticeToken_, vertices_);
+
   event.getByToken(genParticlesToken_, genParticles_);
 
   event.getByToken(packedgentoken_, packedGenParticles_);
@@ -96,6 +98,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       }
     nBranches_->JetDoubleMatch.push_back(DoubleMatchCheck);
     nBranches_->JetMatchCounter.push_back(JetMatchCount);
+    nBranches_->Const_Per_Genjet.push_back(const_of_genjet);
     // continue here, if none of the gen jets matched
     if (a == false)
       {
@@ -111,6 +114,9 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     nBranches_->nConstPerJet.push_back(jet.nConstituents());
     int MatchCount = 0;
 
+    auto VX_Jet = jet.vx();
+    auto VY_Jet = jet.vy();
+    auto VZ_Jet = jet.vz();
     auto constituents = jet.getJetConstituents(); 
 
     for (auto item: constituents) 
@@ -118,6 +124,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       // Loop over the gen particles and find the matching one 
       TLorentzVector jetConstituent; 
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
+      nBranches_->DeltaRJetConst.push_back(jetConstituent.DeltaR(recojet));
       int nMatch = 0; 
       for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
       {
@@ -130,15 +137,36 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
           // check if it is genmatched to the jet consituent
           if (isGenMatch(genFinalState, jetConstituent, fGenMatchDrThres))
           {
+            auto VX_Const = item->vx();
+            auto VY_Const = item->vy();
+            auto VZ_Const = item->vz();
             nBranches_->Pt.push_back(item->pt());
             nBranches_->Eta.push_back(item->eta());
             nBranches_->Phi.push_back(item->phi());
+            nBranches_->Charge.push_back(item->charge());
+            nBranches_->PvAssoQuality.push_back(static_cast<const pat::PackedCandidate*>(item.get())->pvAssociationQuality()); 
+            nBranches_->DZ.push_back(abs(VZ_Const-VZ_Jet));
+            nBranches_->DeltaRXY.push_back(sqrt(pow(VX_Jet - VX_Const, 2) + pow(VY_Jet - VY_Const, 2)));
             nBranches_->PID.push_back(genparticle.pdgId());
             nBranches_->recoPID.push_back(item->pdgId());
             nBranches_->nMatches.push_back(nMatch++);
             nBranches_->COJ.push_back(i);
+            nBranches_->Mass.push_back(item->mass());
             
             MatchCount++;
+
+            float neardz = 9999.;
+            for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
+            {
+              float localDz = TMath::Abs(vtx->position().z() - VZ_Const);
+              
+              if (localDz < neardz)
+              {
+                neardz = localDz;
+              }
+            }
+            nBranches_->NearDZ.push_back(neardz);
+
           }
         }
       }
