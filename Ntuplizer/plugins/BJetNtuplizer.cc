@@ -124,7 +124,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     auto VY_Jet = jet.vy();
     auto VZ_Jet = jet.vz();
     auto constituents = jet.getJetConstituents(); 
-    reco::Vertex JetVtx(jet.vertex(), jet.vertexCovariance());
+    reco::Vertex JetVtx(jet.vertex(), reco::Vertex::Error());
 
     for (auto item: constituents) 
     {
@@ -133,6 +133,8 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
       nBranches_->DeltaRJetConst.push_back(jetConstituent.DeltaR(recojet));
       int nMatch = 0; 
+      //if (abs(item->pdgId()) != 211) continue; 
+      if(!static_cast<const pat::PackedCandidate*>(&*item)->hasTrackDetails()) continue; 
       for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
       {
         //std::cout << "Gen particle: " << j << std::endl; 
