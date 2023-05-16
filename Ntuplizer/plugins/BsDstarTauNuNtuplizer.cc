@@ -4214,7 +4214,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         // Computing the IP to the Dstar vertex 
         reco::TransientTrack& track = tracksprefiltered.at(i).second; //  _track = (*builder).build(pf.pseudoTrack());
-        TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(track.impactPointState(), DstarVertex->position()); 
+        TrajectoryStateOnSurface _tsos_pf = extrapolator.extrapolate(track.impactPointState(), DstarVertex->position()); // TODO: remove? 
         std::pair<bool, Measurement1D> _cur3DIP_pf = helper::signedImpactParameter3D(_tsos_pf, DstarVertex, muonVertex);
         //VertexDistance3D distanceComputer;
         std::pair<bool, Measurement1D> ip2D = helper::signedTransverseImpactParameter(_tsos_pf, DstarVertex, muonVertex);

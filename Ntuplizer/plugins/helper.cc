@@ -352,6 +352,22 @@ void helper::calculateIPvariables(
 }
 
 
+IPvariables helper::computeDoca(reco::TransientTrack& track, const reco::Vertex& vertex, const reco::Vertex& refVertex, const MagneticField *fMagneticField) 
+{
+    AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
+
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(track.impactPointState(), RecoVertex::convertPos(vertex.position())); 
+    std::pair<bool, Measurement1D> doca = IPTools::absoluteImpactParameter3D(track, vertex);
+    //VertexDistance3D distanceComputer;
+    std::pair<bool, Measurement1D> doca2D = IPTools::absoluteTransverseImpactParameter(track, vertex);
+
+    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(track, GlobalVector(0,0,1), vertex); // TODO: check if this really makes sense
+
+    IPvariables IPvars(doca, doca2D, currentIp); 
+    return IPvars; 
+}
+
+
 
 
 std::pair<float, float> helper::calculateIPvariables(
