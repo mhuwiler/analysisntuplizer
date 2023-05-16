@@ -56,7 +56,7 @@ public:
   int                               EVENT_lumiBlock        ;
 
   // Define variables for Constituents here 
-  std::vector<float> Pt, Eta, Phi, recoPID, DZ, Charge, DeltaRXY, DeltaRJetConst, NearDZ, Mass;
+  std::vector<float> Pt, Eta, Phi, recoPID, DZ, Charge, DeltaRXY, DeltaRJetConst, NearDZ, Mass, Doca, Docae, Doca2d, Doca2de;
   std::vector<int> nMatches, COJ, PvAssoQuality, PID;
   
   //Define variables for Jets here

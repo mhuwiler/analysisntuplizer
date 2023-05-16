@@ -165,6 +165,10 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             nBranches_->Mass.push_back(item->mass());
 
             IPvariables IPvars = helper::computeDoca(const_track, JetVtx);
+            nBranches_->Doca.push_back(IPvars.doca());
+            nBranches_->Docae.push_back(IPvars.docaError());
+            nBranches_->Doca2d.push_back(IPvars.doca2D());
+            nBranches_->Doca2de.push_back(IPvars.doca2DError());
             
             MatchCount++;
 

@@ -46,6 +46,10 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags )
   tree_->Branch("DeltaRJetConst", &DeltaRJetConst);
   tree_->Branch("NearDZ", &NearDZ);
   tree_->Branch("Mass_Vector", &Mass);
+  tree_->Branch("DOCA", &Doca);
+  tree_->Branch("DOCAE", &Docae);
+  tree_->Branch("DOCA2D", &Doca2d);
+  tree_->Branch("DOCA2DE", &Doca2de);
 
 }
 
@@ -82,6 +86,11 @@ void NtupleBranches::reset( void )
   DeltaRJetConst.clear();
   NearDZ.clear();
   Mass.clear();
+  Doca.clear();
+  Docae.clear();
+  Doca2d.clear();
+  Doca2de.clear();
+
 
 
   ////////////////////////
