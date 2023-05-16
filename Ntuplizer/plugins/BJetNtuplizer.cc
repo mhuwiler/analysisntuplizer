@@ -124,7 +124,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     auto VY_Jet = jet.vy();
     auto VZ_Jet = jet.vz();
     auto constituents = jet.getJetConstituents(); 
-    reco::Vertex JetVtx(jet.vertex(), reco::Vertex::Error(0., 0., 0.));
+    reco::Vertex JetVtx(jet.vertex(), jet.vertexCovariance());
 
     for (auto item: constituents) 
     {
