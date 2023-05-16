@@ -244,7 +244,7 @@ class helper{
 
   }
 
-  static IPvariables computeDoca(reco::TransientTrack& track, const reco::Vertex& vertex, const reco::Vertex& refVertex, const MagneticField*); 
+  static IPvariables computeDoca(reco::TransientTrack& track, const reco::Vertex& vertex); 
 
   std::pair<float, float> calculateIPvariables(RefCountedKinematicVertex tauVertex,
 					       RefCountedKinematicVertex jpsiVertex,
