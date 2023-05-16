@@ -170,12 +170,6 @@ class helper{
 				     RefCountedKinematicVertex vertex,
 				     reco::Vertex wrtVertex);
 
-  static void calculateIPvariables(AnalyticalImpactPointExtrapolator extrapolator,
-             RefCountedKinematicParticle particle,
-             RefCountedKinematicVertex vertex,
-             reco::Vertex wrtVertex, 
-             TauCandidate& tau);
-
   template <typename T>
   static void calculateIPvariables(   // TODO: fix this hack!
              AnalyticalImpactPointExtrapolator extrapolator, 
