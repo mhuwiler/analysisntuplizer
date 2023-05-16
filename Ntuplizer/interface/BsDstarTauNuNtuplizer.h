@@ -274,7 +274,6 @@ private:
     bool useDNN_; 
     bool tauonly;  // Flag to specify if owe want to genmatch only the taun candidate (for efficiency in DNN training input)
     bool wrongSign; 
-    bool genCuts = true; 
 
     std::string dnnfile_; 
 
