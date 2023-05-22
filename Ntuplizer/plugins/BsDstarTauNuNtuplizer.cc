@@ -4294,14 +4294,16 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
         trackscollection.push_back(tracksprefiltered.at(i)); 
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 
-        IPvariables IPvarsPV = computeDoca(track, DstarVertex, muonVertex, extrapolator);
+        KinematicVertex kinVtx(VertexState(RecoVertex::convertPos(muonVertex.position()), RecoVertex::convertError(muonVertex.error())), muonVertex.chi2(), muonVertex.ndof()); 
+        RefCountedKinematicVertex muKinVtx(&kinVtx); 
+        IPvariables IPvarsPV = computeDoca(track, muKinVtx, *DstarVertex, extrapolator);
         trackCandidate.IPvars["PV"] = IPvarsPV; 
         // GenMatch traccks to tau pions 
         TLorentzVector piVec; 
         piVec.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass); 
 
         int match = 0; 
-        if (isMC && !(genTauPis.size()<1)) 
+        if (isMC && !(genTauPis.size()<1) && TString(sample).Contains("Sig")) 
         {
             for (auto genPi : genTauPis.at(0)) 
             {
@@ -4314,11 +4316,11 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         if (match == 1) trackCandidate.matched = true; 
         trackscandcollection.push_back(trackCandidate); 
 
-        nBranches_->track_PV_doca.push_back(IPvarsPV.doca()); 
-        nBranches_->track_PV_docaerror.push_back(IPvarsPV.docaError()); 
+        nBranches_->track_PV_doca.push_back(-IPvarsPV.doca()); 
+        nBranches_->track_PV_docaerror.push_back(-IPvarsPV.docaError()); 
         nBranches_->track_PV_docasigma.push_back(IPvarsPV.docaSigma()); 
-        nBranches_->track_PV_doca2D.push_back(IPvarsPV.doca2D()); 
-        nBranches_->track_PV_doca2Derror.push_back(IPvarsPV.doca2DError()); 
+        nBranches_->track_PV_doca2D.push_back(-IPvarsPV.doca2D()); 
+        nBranches_->track_PV_doca2Derror.push_back(-IPvarsPV.doca2DError()); 
         nBranches_->track_PV_doca2Dsigma.push_back(IPvarsPV.doca2DSigma()); 
 
         assert(trackCandidate.IPvars["Dstarvtx"].doca() == doca3d); 
