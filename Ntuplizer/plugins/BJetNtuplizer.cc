@@ -131,10 +131,10 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       // Loop over the gen particles and find the matching one 
       TLorentzVector jetConstituent; 
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
-      nBranches_->DeltaRJetConst.push_back(jetConstituent.DeltaR(recojet));
       int nMatch = 0; 
       //if (abs(item->pdgId()) != 211) continue; 
       if(!static_cast<const pat::PackedCandidate*>(&*item)->hasTrackDetails()) continue; 
+      nBranches_->DeltaRJetConst.push_back(jetConstituent.DeltaR(recojet));
       for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
       {
         //std::cout << "Gen particle: " << j << std::endl; 
