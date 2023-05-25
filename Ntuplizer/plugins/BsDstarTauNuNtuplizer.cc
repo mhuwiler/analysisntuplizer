@@ -4294,8 +4294,8 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         trackCandidate.pvAssociationQuality = pf->pvAssociationQuality(); // TODO: remove, use directly pf quantity 
         trackscollection.push_back(tracksprefiltered.at(i)); 
         trackCandidate.IPvars["Dstarvtx"] = IPvars; 
-        KinematicVertex kinVtx(VertexState(RecoVertex::convertPos(muonVertex.position()), RecoVertex::convertError(muonVertex.error())), muonVertex.chi2(), muonVertex.ndof()); 
-        RefCountedKinematicVertex muKinVtx(&kinVtx); 
+        KinematicVertexFactory vtxFactory; 
+        RefCountedKinematicVertex muKinVtx = vtxFactory.vertex(VertexState(RecoVertex::convertPos(muonVertex.position()), RecoVertex::convertError(muonVertex.error())), muonVertex.chi2(), muonVertex.ndof()); 
         IPvariables IPvarsPV = computeDoca(track, muKinVtx, *DstarVertex, extrapolator);
         trackCandidate.IPvars["PV"] = IPvarsPV; 
         // GenMatch traccks to tau pions 
