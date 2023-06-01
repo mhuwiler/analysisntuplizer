@@ -272,16 +272,14 @@ Candidate helper::calculateIPvariables(
 }
 
 
-IPvariables helper::computeDoca(reco::TransientTrack& track, const reco::Vertex& vertex) 
+IPvariables helper::computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
-    //AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
-
-    //TrajectoryStateOnSurface tsos = extrapolator.extrapolate(track.impactPointState(), RecoVertex::convertPos(vertex.position())); 
-    std::pair<bool, Measurement1D> doca = IPTools::absoluteImpactParameter3D(track, vertex);
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(track.impactPointState(), vertex->position()); 
+    std::pair<bool, Measurement1D> doca = helper::signedImpactParameter3D(tsos, vertex, refVertex);
     //VertexDistance3D distanceComputer;
-    std::pair<bool, Measurement1D> doca2D = IPTools::absoluteTransverseImpactParameter(track, vertex);
+    std::pair<bool, Measurement1D> doca2D = helper::signedTransverseImpactParameter(tsos, vertex, refVertex);
 
-    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(track, GlobalVector(0,0,1), vertex); // TODO: check if this really makes sense
+    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), refVertex); // TODO: check if this really makes sense
 
     IPvariables IPvars(doca, doca2D, currentIp); 
     return IPvars; 

@@ -73,6 +73,13 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
   edm::ESHandle<TransientTrackBuilder> builder; 
   iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder);
 
+  edm::ESHandle<MagneticField> fieldHandle;
+  const MagneticField *fMagneticField; 
+  iSetup.get<IdealMagneticFieldRecord>().get(fieldHandle);    // TODO: put this at top 
+  fMagneticField = fieldHandle.product();
+
+  AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
+
   for (unsigned int i=0; i<jets_->size(); i++) 
   {
     std::cout << "!!! Number of Jet: " << i << std::endl;
@@ -93,7 +100,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
         if (isGenMatch(genjet, recojet, fGenMatchDrThres))
           {
-            std::cout << "!!! Something has been genmatched" << std::endl;
             a = true;
             //matchedJet = &(genjets_->at(k)); 
             const_of_genjet = genjets_->size();
@@ -124,7 +130,11 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     auto VY_Jet = jet.vy();
     auto VZ_Jet = jet.vz();
     auto constituents = jet.getJetConstituents(); 
+
     reco::Vertex JetVtx(jet.vertex(), reco::Vertex::Error());
+    KinematicVertexFactory vtxFactory; 
+        RefCountedKinematicVertex muKinVtx = vtxFactory.vertex(VertexState(RecoVertex::convertPos(JetVtx.position()), RecoVertex::convertError(JetVtx.error())), JetVtx.chi2(), JetVtx.ndof()); 
+    
 
     for (auto item: constituents) 
     {
@@ -163,16 +173,11 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             nBranches_->nMatches.push_back(nMatch++);
             nBranches_->COJ.push_back(i);
             nBranches_->Mass.push_back(item->mass());
-
-            IPvariables IPvars = helper::computeDoca(const_track, JetVtx);
-            nBranches_->Doca.push_back(IPvars.doca());
-            nBranches_->Docae.push_back(IPvars.docaError());
-            nBranches_->Doca2d.push_back(IPvars.doca2D());
-            nBranches_->Doca2de.push_back(IPvars.doca2DError());
             
             MatchCount++;
 
             float neardz = 9999.;
+            reco::Vertex docaVertex;  //docaVertex can point to a reco::Vertex. Adress is the nullptr adress.
             for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
             {
               float localDz = TMath::Abs(vtx->position().z() - VZ_Const);
@@ -180,9 +185,18 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
               if (localDz < neardz)
               {
                 neardz = localDz;
+                docaVertex = *vtx; //stores the value(!) of vtr at the adress of the pointer docaVertex
               }
             }
             nBranches_->NearDZ.push_back(neardz);
+
+            IPvariables IPvars = helper::computeDoca(const_track, muKinVtx, docaVertex, extrapolator);
+            nBranches_->Doca.push_back(IPvars.doca());
+            nBranches_->Docae.push_back(IPvars.docaError());
+            nBranches_->Doca2d.push_back(IPvars.doca2D());
+            nBranches_->Doca2de.push_back(IPvars.doca2DError());
+            
+
 
           }
         }
