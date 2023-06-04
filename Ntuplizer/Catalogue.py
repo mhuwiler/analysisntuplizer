@@ -115,8 +115,11 @@ import MCprod.PrivateProdDstarDsInclNewFilter2 as DstarDsFilter2
 import MCprod.PrivateProdDstarDsInclNewFragOldFilter as DstarDsLegacy
 import MCprod.PrivateProdDstarDsInclNewFragOldFilter2 as DstarDsLegacy2
 import MCprod.PrivateProdDstarDsInclNewFilter3 as DstarDsFilter3
+import MCprod.PrivateProdDstarDsInclNewFilter4 as DstarDsFilter4
+import MCprod.PrivateProdDstarDsInclNewFilter5 as DstarDsFilter5
+import MCprod.PrivateProdDstarDsInclNewFilter6 as DstarDsFilter6
 
-BackgroundDstarDsIncl = DstarDsFilter2.FILES #DstarDsFilter2.FILES + DstarDsFilter.FILES #DstarDsNew2.FILES #DstarDs1f.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
+BackgroundDstarDsIncl = DstarDsFilter4.FILES + DstarDsFilter5.FILES + DstarDsFilter6.FILES #DstarDsFilter2.FILES + DstarDsFilter.FILES #DstarDsNew2.FILES #DstarDs1f.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
 
 
 # DstarDsEtaPi
