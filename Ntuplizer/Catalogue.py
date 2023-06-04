@@ -165,8 +165,9 @@ import MCprod.PrivateProdDstara1PrelimLarge as Dstara1large
 import MCprod.PrivateProdDstara1PrelimLarge2 as Dstara1large2 
 import MCprod.PrivateProdDstara1PrelimLarge3 as Dstara1large3 
 import MCprod.PrivateProdDstara1PrelimLarge4 as Dstara1large4 
+import MCprod.PrivateProdDstara1NewFilter as Dstara1Filter1
 
-BackgroundDstara1 = Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES + Dstara1large2.FILES + Dstara1large3.FILES + Dstara1large4.FILES
+BackgroundDstara1 = Dstara1Filter1.FILES #Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES + Dstara1large2.FILES + Dstara1large3.FILES + Dstara1large4.FILES
 
 
 # DstarDs0star
