@@ -209,6 +209,11 @@ import MCprod.PrivateProdBuDXcInclNewFilter as BuDXcFilter1
 BackgroundBuDXcIncl = BuDXcFilter1.FILES #BuDXc3.FILES + BuDXc4.FILES #uDXc1.FILES + BuDXc2.FILES
 
 
+import MCprod.PrivateProdB0DDXIncl as B0DD
+
+BackgroundB0DD = B0DD.FILES
+
+
 # Inclusive backgrounds 
 
 import MCprod.PrivateProdFullInclusive as FullIncl1
@@ -254,6 +259,7 @@ samples = {
 	"BkgBsIncl": Sample(BackgroundBsIncl, 250, "mcpart"), 
 	"BkgBsDD": Sample(BackgroundBsIncl, 1000, "mcpart"), 
 	"BkgBuDXc": Sample(BackgroundBuDXcIncl, 100, "mcpart"), 
+	"BkgB0DD": Sample(BackgroundB0DD, 100, "mcpart"), 
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), 
 }
