@@ -39,6 +39,25 @@ pushcustom()
 	cp $FILE $DESTINATION
 }
 
+getgenlog() 
+{
+	MAXNUM=200
+	USERNAME=${USER}
+	if [[ $# -ge 2 ]]; then
+		MAXNUM=${2}
+	fi
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+	
+	list=$(eval echo $T2STORE/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
+	
+	for file in $list; do 
+		echo $file 
+		gfal-copy $file . ; 
+	done
+}
+
 build() 
 {
 	NCORES=${1:-"4"}
