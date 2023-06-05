@@ -54,7 +54,7 @@ getgenlog()
 
 	for file in $list; do 
 		echo $file 
-		gfal-copy $file . ; 
+		gfal-copy -t 20 $file . ; 
 	done
 
 	cat gensim_* | grep "Filter efficiency (taking into account weights)" > summaryfiltereffs.txt
