@@ -51,11 +51,13 @@ getgenlog()
 	fi
 	
 	list=$(eval echo $T2STORE/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
-	
+
 	for file in $list; do 
 		echo $file 
 		gfal-copy $file . ; 
 	done
+
+	cat gensim_* | grep "Filter efficiency (taking into account weights)" > summaryfiltereffs.txt
 }
 
 build() 
