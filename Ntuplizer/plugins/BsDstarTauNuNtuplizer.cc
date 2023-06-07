@@ -1218,15 +1218,22 @@ bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const T
 void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau) 
 {
     // Compute rhomasses
-    std::vector<double> rhomasses;
+    std::vector<double> rhomasses, phimasses;
 
     TLorentzVector pi1;
     TLorentzVector pi2;
     TLorentzVector pi3;
+    TLorentzVector Kaon1;
+    TLorentzVector Kaon2;
+    TLorentzVector Kaon3;
 
     pi1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, tau.pi1m); // TODO: use method to get P4
     pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
     pi3.SetPtEtaPhiM(tau.pi3pt, tau.pi3eta, tau.pi3phi, tau.pi3m);
+
+    Kaon1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, kaon_mass); // TODO: use method to get P4
+    Kaon2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, kaon_mass);
+    Kaon3.SetPtEtaPhiM(tau.pi3pt, tau.pi3eta, tau.pi3phi, kaon_mass);
 
     bool oppositeCharge = false; 
 
@@ -1235,6 +1242,8 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         TLorentzVector rho = pi1 + pi2;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
+        TLorentzVector phi = Kaon1 + Kaon2; 
+        phimasses.push_back(phi.M()); 
     }
 
     if(tau.pi1q*tau.pi3q == -1)
@@ -1242,6 +1251,8 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         TLorentzVector rho = pi1 + pi3;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
+        TLorentzVector phi = Kaon1 + Kaon3; 
+        phimasses.push_back(phi.M()); 
     }
 
     if(tau.pi2q*tau.pi3q == -1)
@@ -1249,6 +1260,8 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         TLorentzVector rho = pi2 + pi3;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
+        TLorentzVector phi = Kaon2 + Kaon3; 
+        phimasses.push_back(phi.M()); 
     }
     //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
 
@@ -1268,10 +1281,14 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
     } 
     assert(rhomasses.size()==2); 
+    assert(phimasses.size()==2); 
     if (oppositeCharge) assert(abs(tau.q) == 1); // TODO: remove
     else assert(abs(tau.q) == 3); 
     tau.rhomass1 = rhomasses[0]; 
     tau.rhomass2 = rhomasses[1]; 
+
+    tau.phimass1 = phimasses[0]; 
+    tau.phimass2 = phimasses[1]; 
 
     tau.match = (tau.match1 && tau.match2 && tau.match3); 
 
