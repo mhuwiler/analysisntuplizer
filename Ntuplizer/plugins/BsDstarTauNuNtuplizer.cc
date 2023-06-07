@@ -1220,12 +1220,17 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     // Compute rhomasses
     std::vector<double> rhomasses, phimasses;
 
+    rhomasses.reserve(2); 
+    phimasses.reserve(2); 
+    
     TLorentzVector pi1;
     TLorentzVector pi2;
     TLorentzVector pi3;
     TLorentzVector Kaon1;
     TLorentzVector Kaon2;
     TLorentzVector Kaon3;
+
+    TLorentzVector rho, phi; 
 
     pi1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, tau.pi1m); // TODO: use method to get P4
     pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
@@ -1239,28 +1244,28 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
 
     if(tau.pi1q*tau.pi2q == -1)
     {
-        TLorentzVector rho = pi1 + pi2;
+        rho = pi1 + pi2;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
-        TLorentzVector phi = Kaon1 + Kaon2; 
+        phi = Kaon1 + Kaon2; 
         phimasses.push_back(phi.M()); 
     }
 
     if(tau.pi1q*tau.pi3q == -1)
     {
-        TLorentzVector rho = pi1 + pi3;
+        rho = pi1 + pi3;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
-        TLorentzVector phi = Kaon1 + Kaon3; 
+        phi = Kaon1 + Kaon3; 
         phimasses.push_back(phi.M()); 
     }
 
     if(tau.pi2q*tau.pi3q == -1)
     {
-        TLorentzVector rho = pi2 + pi3;
+        rho = pi2 + pi3;
         rhomasses.push_back(rho.M());
         oppositeCharge = true; 
-        TLorentzVector phi = Kaon2 + Kaon3; 
+        phi = Kaon2 + Kaon3; 
         phimasses.push_back(phi.M()); 
     }
     //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
