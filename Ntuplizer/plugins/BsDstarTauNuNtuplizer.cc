@@ -1250,7 +1250,7 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         oppositeCharge = true; 
         phi = Kaon1 + Kaon2; 
         phimasses.push_back(phi.M()); 
-        KKpitau = phi + pi2; 
+        KKpitau = phi + pi3; 
         KKpimasses.push_back(KKpitau.M()); 
     }
 
