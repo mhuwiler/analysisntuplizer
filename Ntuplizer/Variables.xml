@@ -147,6 +147,8 @@
     <Variable name="rhomass2" type="f" /> 
     <Variable name="phimass1" type="f" /> 
     <Variable name="phimass2" type="f" /> 
+    <Variable name="m_KKpi1" type="f" /> 
+    <Variable name="m_KKpi2" type="f" /> 
     <Variable name="match1" type="b" /> 
     <Variable name="match2" type="b" /> 
     <Variable name="match3" type="b" /> 

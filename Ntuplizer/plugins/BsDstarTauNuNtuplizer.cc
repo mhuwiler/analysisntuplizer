@@ -1218,11 +1218,12 @@ bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const T
 void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau) 
 {
     // Compute rhomasses
-    std::vector<double> rhomasses, phimasses;
+    std::vector<double> rhomasses, phimasses, KKpimass;
 
     rhomasses.reserve(2); 
     phimasses.reserve(2); 
-    
+    KKpimass.reserve(2); 
+
     TLorentzVector pi1;
     TLorentzVector pi2;
     TLorentzVector pi3;
@@ -1230,7 +1231,7 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     TLorentzVector Kaon2;
     TLorentzVector Kaon3;
 
-    TLorentzVector rho, phi; 
+    TLorentzVector rho, phi, KKpitau; 
 
     pi1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, tau.pi1m); // TODO: use method to get P4
     pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
@@ -1249,6 +1250,8 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         oppositeCharge = true; 
         phi = Kaon1 + Kaon2; 
         phimasses.push_back(phi.M()); 
+        KKpitau = phi + pi2; 
+        KKpimass.push_back(KKpitau.M()); 
     }
 
     if(tau.pi1q*tau.pi3q == -1)
@@ -1258,6 +1261,8 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         oppositeCharge = true; 
         phi = Kaon1 + Kaon3; 
         phimasses.push_back(phi.M()); 
+        KKpitau = phi + pi2; 
+        KKpimass.push_back(KKpitau.M()); 
     }
 
     if(tau.pi2q*tau.pi3q == -1)
@@ -1267,6 +1272,8 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         oppositeCharge = true; 
         phi = Kaon2 + Kaon3; 
         phimasses.push_back(phi.M()); 
+        KKpitau = phi + pi1; 
+        KKpimass.push_back(KKpitau.M()); 
     }
     //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
 
@@ -1294,6 +1301,9 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
 
     tau.phimass1 = phimasses[0]; 
     tau.phimass2 = phimasses[1]; 
+
+    tau.m_KKpi1 = KKpimass[0]; 
+    tau.m_KKpi2 = KKpimass[1]; 
 
     tau.match = (tau.match1 && tau.match2 && tau.match3); 
 

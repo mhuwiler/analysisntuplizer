@@ -45,6 +45,8 @@ branches.v_tau_rhomass1.push_back(obj.rhomass1);
 branches.v_tau_rhomass2.push_back(obj.rhomass2);
 branches.v_tau_phimass1.push_back(obj.phimass1);
 branches.v_tau_phimass2.push_back(obj.phimass2);
+branches.v_tau_m_KKpi1.push_back(obj.m_KKpi1);
+branches.v_tau_m_KKpi2.push_back(obj.m_KKpi2);
 branches.v_tau_match1.push_back(static_cast<int>(obj.match1));
 branches.v_tau_match2.push_back(static_cast<int>(obj.match2));
 branches.v_tau_match3.push_back(static_cast<int>(obj.match3));
