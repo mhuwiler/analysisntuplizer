@@ -46,49 +46,63 @@ tracksize = numpoints-candlesize
 data_tracks = np.zeros((numevents, tracksize, numvariables))
 data_muon = np.zeros((numevents, candlesize, numvariables))
 label = np.zeros((numevents, tracksize))
-label_muon = 2*np.ones((numevents, candlesize))
+label_muon = 1*np.ones((numevents, candlesize))
 
-
+#for every event
 for i in range(numEvents):
   print("-----------------", i, "-------------------")
-  print(np.asarray(data["ConstOfJet"][i]))
+  
+  #print(np.asarray(data["ConstOfJet"][i]))
+  # filter the constituents: only keep the constituents of the 0th jet
   Jet_0 = (np.asarray(data["ConstOfJet"][i]) == 0)*1
   Jet_0_Size = (Jet_0[Jet_0 != 0]).size
   print("!!! Jet_0", Jet_0)
   print("!!! Jet_0_Size", Jet_0_Size)
-  print("!!!Try this", Jet_0[0:Jet_0_Size])
+  print("!!!Try this", Jet_0[0:Jet_0_Size])'''
+  #for every characteristic and only for 0th jet constituents
   for key in dictionary: 
+    '''
     print("!!! key", key)
     print("!!! Dictionary[key][0]", dictionary[key][0])
     print("!!! Dictionary[key][1]", dictionary[key][1])
-    print("!!! Data trackpt i = ", np.asarray(data[dictionary[key][0]][i])[:10])
+    print("!!! Data trackpt i = ", np.asarray(data[dictionary[key][0]][i])[:10])'''
     key_array = np.asarray(data[dictionary[key][0]][i])[0:Jet_0_Size]
-    print("!!! key array = ", key_array.shape)
-    print("!!! tracksize = ", tracksize)
     size = min(key_array.size, tracksize)
+    #take the log of the "pt value" which would otherwise be e^pt
     if (dictionary[key][1] == 'pt'):
       data_tracks[i, 0:size, 2] = np.log(np.asarray(key_array, "f"))[0:size]
     else:
-      data_tracks[i, 0:size, key ] = np.asarray(key_array, "f")[0:size]
-      
-    print ("finished ordering constituents")
+      data_tracks[i, 0:size, key ] = np.asarray(key_array, "f")[0:size]   
+    #print ("finished ordering constituents")
     
-  truth_label = np.asarray(data["PID_Vector"][i])
-  boolean = (abs(truth_label) == 211)*1
-  label[i, 0:size] = boolean[0:size]
-  print("label", label)
+  # add the truth information to the array
+  truth_label = np.asarray(data["PID_Vector"][i])[0:size]
+  number = -1
+  for j in truth_label:
+    number = number+1
+    #print ("number = ", number)
+    if (abs(j) == 211):
+      label[i, number] = 2
+    elif (abs(j) == 321):
+      label[i, number] = 3
+    elif (abs(j) == 2212):
+      label[i, number] = 4
+    else:
+      label[i, number] = 0
+      print ("Different Particle: ", j)
+  #print("label", label)
 
   if (i%100 == 0): print ("Processing entry {}".format(i))
-
-  #sizecandle = min(candlePt.size(), tracksize)
-
-  #label[i, 0:size] = np.asarray(trackGenmatched, "f")[0:size]
-
-
+  '''
+  truth_label = np.asarray(data["PID_Vector"][i])[0:size]
+  boolean = (abs(truth_label) == 211)*1
+  label[i, 0:size] = boolean
+  print("label", label)
+'''
 print("!!!finished the numEvents")
 finaldata = np.concatenate((data_muon,data_tracks),axis=1).tolist()
 finallabel = np.concatenate((label_muon,label),axis=1).tolist()
-print (finallabel)
+#print (finallabel)
 
 if np.any(np.isnan(finaldata)): 
 	print ("Warning! data contains NaN.")
@@ -96,7 +110,7 @@ if np.any(np.isnan(finaldata)):
 
 
 
-# Now wwrite it to an h5 file 
+# Now write it to an h5 file 
 with h5py.File(options.outfile, "w") as f: 
 	f.create_dataset('data', data=finaldata)
 	f.create_dataset('label', data=finallabel)
