@@ -70,6 +70,34 @@ getgenlog()
 	cat gensim_* | grep "Filter efficiency (taking into account weights)" > summaryfiltereffs.txt
 }
 
+pushgenlog() 
+{
+	name=""
+	if [[ $# -ge 1 ]]; then
+		MAXNUM=${1}
+	else
+		result=${PWD##*/}          # to assign to a variable
+		result=${result:-/}
+		NAME=${result}
+	fi
+
+	smartmounteos	
+
+	FILENAME=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/normalisation/${NAME}.txt
+	if [ -f "$FILENAME" ]; then
+    	echo "$FILENAME exists."
+    	read -p "Do you want to proceed? (y/n) " yn
+    	if [ $yn == y ]; then
+    		:
+    	else 
+    		echo "Aborting."
+    		return 1
+    	fi
+	fi
+
+	cp ./summaryfiltereffs.txt $FILENAME
+}
+
 build() 
 {
 	NCORES=${1:-"4"}
