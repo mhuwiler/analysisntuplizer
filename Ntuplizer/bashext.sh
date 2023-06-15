@@ -1,6 +1,16 @@
 #!/bin/bash
 
 
+T2LOCATION=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/ #${T2STORE}
+
+smartmounteos() 
+{
+	if [ ! -d /eos/home-m/mhuwiler/ ]; then
+        mounteos
+        sleep 2s
+	fi
+}
+
 push() 
 {
 	if [ ! -d /eos/home-m/mhuwiler/ ]; then
@@ -50,8 +60,7 @@ getgenlog()
 		USERNAME=${3}
 	fi
 	
-	T2STOREALTERNATIVE=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/
-	list=$(eval echo $T2STOREALTERNATIVE/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
+	list=$(eval echo $T2LOCATION/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
 
 	for file in $list; do 
 		echo $file 
@@ -82,7 +91,7 @@ lsprod()
 	if [ -z "$USERNAME" ]; then
 		USERNAME=${USER}
 	fi
-	DIR="$T2STORE/store/user/${USERNAME}/production/Analysis/$1"
+	DIR="$T2LOCATION/store/user/${USERNAME}/production/Analysis/$1"
 	echo "Listing directory: $DIR"
 	COMMAND="LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $COMMAND"
 	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $DIR
