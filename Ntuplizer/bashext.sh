@@ -50,7 +50,8 @@ getgenlog()
 		USERNAME=${3}
 	fi
 	
-	list=$(eval echo $T2STORE/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
+	T2STOREALTERNATIVE=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/
+	list=$(eval echo $T2STOREALTERNATIVE/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
 
 	for file in $list; do 
 		echo $file 
