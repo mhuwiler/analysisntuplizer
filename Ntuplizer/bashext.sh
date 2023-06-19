@@ -152,7 +152,7 @@ getprod()
 	NAME="${tokens[0]}" # Setting CONFIGFILE as the second element of the array
 	IFS=" "
 
-	FILENAME=$FOLDERPrivateProd${NAME}${PRODSUFFIX}.py
+	FILENAME=${FOLDER}PrivateProd${NAME}${PRODSUFFIX}.py
 	if [ -f "$FILENAME" ]; then
     	echo "$FILENAME exists."
     	read -p "Do you want to proceed? (y/n) " yn
