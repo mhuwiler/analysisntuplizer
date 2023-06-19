@@ -118,8 +118,15 @@ import MCprod.PrivateProdDstarDsInclNewFilter3 as DstarDsFilter3
 import MCprod.PrivateProdDstarDsInclNewFilter4 as DstarDsFilter4
 import MCprod.PrivateProdDstarDsInclNewFilter5 as DstarDsFilter5
 import MCprod.PrivateProdDstarDsInclNewFilter6 as DstarDsFilter6
+import MCprod.PrivateProdDstarDsInclOldFrag as DstarDsFrag
+import MCprod.PrivateProdDstarDsInclOldFragNewFilter as DstarDsFragFilter
+import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
 
-BackgroundDstarDsIncl = DstarDsFilter4.FILES + DstarDsFilter5.FILES + DstarDsFilter6.FILES #DstarDsFilter2.FILES + DstarDsFilter.FILES #DstarDsNew2.FILES #DstarDs1f.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
+import MCprod.PrivateProdB0DstarDsDalitz as B0DstarDsDalitz
+
+BackgroundDstarDsIncl = B0DstarDsIncl.FILES #DstarDsFragFilter.FILES #DstarDsFilter4.FILES + DstarDsFilter5.FILES + DstarDsFilter6.FILES #DstarDsFilter2.FILES + DstarDsFilter.FILES #DstarDsNew2.FILES #DstarDs1f.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
+
+BackgroundDstarDsDalitz = B0DstarDsDalitz.FILES
 
 
 # DstarDsEtaPi
@@ -140,8 +147,9 @@ import MCprod.PrivateProdDstarDsstarInclBJK1 as DstarDsstar2
 import MCprod.PrivateProdDstarDsstarInclBelle1 as DstarDsstarNew1
 import MCprod.PrivateProdDstarDsstarInclBelle2 as DstarDsstarNew2
 import MCprod.PrivateProdDstarDsstarInclNewFilter as DstarDsstarFilter
+import MCprod.PrivateProdB0DstarDsstarInclEffCalc as B0DstarDsstarIncl
 
-BackgroundDstarDsstarIncl = DstarDsstarFilter.FILES #DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #DstarDsstar1.FILES + DstarDsstar2.FILES
+BackgroundDstarDsstarIncl = B0DstarDsstarIncl.FILES #DstarDsstarFilter.FILES #DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #DstarDsstar1.FILES + DstarDsstar2.FILES
 
 
 # DstarDs1Incl
@@ -227,6 +235,22 @@ import InclusiveMuMCfiles as InclusiveMu
 
 BackgroundInclusive = InclusiveMu.FILES
 
+# ---- New campaign ------
+
+import MCprod.PrivateProdB0toDstarDsX as B0toDstarDsX1
+
+BackgroundB0toDstarDsX = B0toDstarDsX1.FILES
+
+
+import MCprod.PrivateProdBstoDDMixInclusiveLatestFilter as BstoDDMix1
+
+BackgroundBstoDDMix = BstoDDMix1.FILES
+
+
+import MCprod.PrivateProdButoDstarXcIncl as ButoDstarXc1
+
+BackgroundButoDstarXc = ButoDstarXc1.FILES
+
 
 # data 
 import ParkingBPH1Run2018DUL as PakringULD1
@@ -260,8 +284,13 @@ samples = {
 	"BkgBsDD": Sample(BackgroundBsIncl, 1000, "mcpart"), 
 	"BkgBuDXc": Sample(BackgroundBuDXcIncl, 100, "mcpart"), 
 	"BkgB0DD": Sample(BackgroundB0DD, 100, "mcpart"), 
+	"BkgDstarDsDalitz": Sample(BackgroundDstarDsDalitz, 100, "BkgDstarDs"), 
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), 
+	# ---- New campaign ---- 
+	"B0toDstarDsX": Sample(BackgroundB0toDstarDsX, 100, "BkgDstarDs"),
+	"BstoDD": Sample(BackgroundBstoDDMix, 200, "mcpart"),
+	"ButoDstarXc": Sample(BackgroundButoDstarXc, 200, "mcpart"),
 }
 
 
