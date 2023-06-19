@@ -152,7 +152,7 @@ getprod()
 	NAME="${tokens[0]}" # Setting CONFIGFILE as the second element of the array
 	IFS=" "
 
-	FILENAME=PrivateProd${NAME}${PRODSUFFIX}.py
+	FILENAME=$FOLDERPrivateProd${NAME}${PRODSUFFIX}.py
 	if [ -f "$FILENAME" ]; then
     	echo "$FILENAME exists."
     	read -p "Do you want to proceed? (y/n) " yn
@@ -168,8 +168,10 @@ getprod()
 	echo $FILENAME
 
 	sed "s#{production}#${PRODUCTION}#" $FOLDER/PrivateProdExample.py > $FOLDER/intermediate.py # here using # as separator for sed command
-	sed "s/{username}/${USERNAME}/" $FOLDER/intermediate.py > $FOLDER/$FILENAME
+	sed "s/{username}/${USERNAME}/" $FOLDER/intermediate.py > $FILENAME
 	rm $FOLDER/intermediate.py
+
+	testprod PrivateProd$NAME$PRODSUFFIX
 	
 }
 
