@@ -173,6 +173,18 @@ getprod()
 	
 }
 
+testprod() 
+{
+	FOLDER="$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/MCprod/"
+	line=$(head -n 1 $FOLDER/$1.py) 
+	filename=`echo "$line" | cut -d'"' -f 2`
+	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $T2LOCATION/$filename
+	if [ $? -ne 0 ]; then
+		echo "ERROR: File not existing.  "
+		return $?
+	fi
+}
+
 haddall()
 {
 	NAME=all.root
