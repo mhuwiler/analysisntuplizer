@@ -824,19 +824,19 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             findDescendents(particle, taus, 2, 15);
             if (!(taus.size() > 0)) continue; // For signal case we want a strict matching
         }
-        else if (sample == "BkgDstarDs") 
+        else if (sample == "B0toDstarDs") 
         {
             findDescendents(particle, taus, 2, 431);
         }
-        else if (sample == "BkgDstarDsstar") // TODO: add also 435? 
+        else if (sample == "B0toDstarDsstar") // TODO: add also 435? 
         {
             findDescendents(particle, taus, 2, 433); 
         }
-        else if (sample == "BkgDstara1")
+        else if (sample == "B0toDstara1")
         {
             findDescendents(particle, taus, 2, 20213); 
         }
-        else if (sample == "BkgDstar3pi") 
+        else if (sample == "B0toDstar3pi") 
         {
             taus.push_back(particle); 
         }
