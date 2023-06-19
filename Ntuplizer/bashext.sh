@@ -125,6 +125,54 @@ lsprod()
 	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $DIR
 }
 
+getprod()
+{
+	FOLDER="$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/MCprod/"
+	USERNAME=""
+	while [[ "$1" =~ "--" ]]; do # Looping over all arguments, see shift
+		if [[ $1 =~ "--user" ]]; then # If the argument contains 'config='
+			shift
+			USERNAME=$1
+			shift # Shifting down all command line arguments by 1 entry
+		fi
+	done
+	echo ${USERNAME}
+	if [ -z "$USERNAME" ]; then
+		USERNAME=${USER}
+	fi
+	PRODUCTION="$1"
+	PRODSUFFIX="$2"
+
+	PRODSTRING=$PRODUCTION
+	IFS='/' tokens=( $PRODSTRING ) # Separate the string according to '/' 
+	if [[ ${#tokens[@]} -ne 3 ]]; then # If the array does not contain 2 elements 
+		echo "ERROR: Incomplete production path. "
+		#exit 1
+	fi
+	NAME="${tokens[0]}" # Setting CONFIGFILE as the second element of the array
+	IFS=" "
+
+	FILENAME=${NAME}${PRODSUFFIX}.py
+	if [ -f "$FILENAME" ]; then
+    	echo "$FILENAME exists."
+    	read -p "Do you want to proceed? (y/n) " yn
+    	if [ $yn == y ]; then
+    		:
+    	else 
+    		echo "Aborting."
+    		return 1
+    	fi
+	fi
+	echo $PRODUCTION
+	echo $USERNAME
+	echo $FILENAME
+
+	sed "s#{production}#${PRODUCTION}#" $FOLDER/PrivateProdExample.py > $FOLDER/intermediate.py # here using # as separator for sed command
+	sed "s/{username}/${USERNAME}/" $FOLDER/intermediate.py > $FOLDER/$FILENAME
+	rm $FOLDER/intermediate.py
+	
+}
+
 haddall()
 {
 	NAME=all.root
