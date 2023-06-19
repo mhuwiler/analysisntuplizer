@@ -907,7 +907,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
             else if (helper::isDescendantOf(K, tau))
             {
-                localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
+                if (sample!="Sig") localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
             }
         }
 
