@@ -969,9 +969,9 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genB0.push_back(&(*particle)); 
             genD0.push_back(&(*localD0)); 
             genK.push_back(&(*localK)); 
-            genPi.push_back(localPi.at(0)); 
+            genPi.insert(genPi.end(), localPi.begin(), localPi.end()); 
             genDstar.push_back(&(*Dstar)); 
-            genPis.push_back(localPis.at(0)); 
+            genPis.insert(genPis.end(), localPis.begin(), localPis.end()); 
             genTau.push_back(&(*tau)); 
             genTauPis.push_back(localTauPis); 
         }
@@ -1954,16 +1954,18 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     std::vector<DstarCandidate> cands;
 
     // Unpacking the gen particles
-    TLorentzVector genPisP4; 
+    std::vector<TLorentzVector> genPisP4; 
     int validGenP4 = 0; 
     if (isMC) {
         if (genPis.size() > 0) 
         {
-            const reco::GenParticle* genparticle = genPis.at(0); 
+            for (auto genparticle : genPis) 
+            {
+            //const reco::GenParticle* genparticle = genPis.at(0); 
             assert(genparticle != nullptr); 
             if (TMath::Abs(genparticle->pdgId()) == 211) 
             {
-                genPisP4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass()); 
+                genPisP4.push_back(TLorentzVector(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass())); 
                 validGenP4 +=10; 
             }
             else 
@@ -1972,6 +1974,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
                 validGenP4 = -9999; 
             }
             //assert(validGenP4 == 10); 
+            }
         }
     }
 
@@ -1980,7 +1983,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     bool countGenmatched = false, countMasswindow = false, countVertex = false, countFlightsig = false, countDstarcharge = false; 
     bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
 
-    if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch gen slowPion (pt, eta, phi): " << genPisP4.Pt() << ", " << genPisP4.Eta() << ", " << genPisP4.Phi() << std::endl; 
+    //if (verbosity >= verbosityLevel::debug) std::cout << "Genmatch gen slowPion (pt, eta, phi): " << genPisP4.Pt() << ", " << genPisP4.Eta() << ", " << genPisP4.Phi() << std::endl; 
 
     if (verbosity >= verbosityLevel::info) std::cout << "Num D0 candidates: " << D0cands.size() << std::endl; 
     //assert(D0cands.size() == 1); 
@@ -2177,7 +2180,15 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             //    math::PtEtaPhiMLorentzVector tlv_Ds = part1 + part2;  
 
-            if (validGenP4 && (tlv_spion.DeltaR(genPisP4) < fGenMatchDrThres) && (tlv_spion.Pt()/genPisP4.Pt() < fGenMatchPtRmax) && (tlv_spion.Pt()/genPisP4.Pt() > fGenMatchPtRmin)) genmatched = true; 
+            TLorentzVector matchedP4; 
+            for (auto genP4 : genPisP4) 
+            {
+                if (validGenP4 && (tlv_spion.DeltaR(genP4) < fGenMatchDrThres) && (tlv_spion.Pt()/genP4.Pt() < fGenMatchPtRmax) && (tlv_spion.Pt()/genP4.Pt() > fGenMatchPtRmin)) 
+                {
+                    genmatched = true; 
+                    matchedP4 = genP4; 
+                }
+            }
 
             if (isMC) 
             {
@@ -2225,7 +2236,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             if (Dstarcand.match) 
             {
-                genVectorsMatched.insert(std::make_pair("pis", genPisP4)); 
+                genVectorsMatched.insert(std::make_pair("pis", matchedP4)); 
                 countGenmatched = true; 
             }
 
