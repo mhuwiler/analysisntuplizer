@@ -1497,15 +1497,19 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
     bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
 
     // Unpacking the gen particles
-    TLorentzVector genKP4, genPiP4; 
+    TLorentzVector genKP4; 
+    std::vector<TLorentzVector> genPiP4; 
     bool validGenP4 = 0; 
     if (isMC) 
     {
         if ((genPi.size() > 0) && (genK.size() > 0)) 
         {
-            const reco::GenParticle* localGenPi = genPi.at(0); 
-            assert(TMath::Abs(localGenPi->pdgId()) == 211); 
-            genPiP4.SetPtEtaPhiM(localGenPi->pt(), localGenPi->eta(), localGenPi->phi(), localGenPi->mass()); 
+            for (auto localGenPi : genPi) 
+            {
+            //const reco::GenParticle* localGenPi = genPi.at(0); 
+                assert(TMath::Abs(localGenPi->pdgId()) == 211); 
+                genPiP4.push_back(TLorentzVector(localGenPi->pt(), localGenPi->eta(), localGenPi->phi(), localGenPi->mass())); 
+            }
             const reco::GenParticle* localGenK = genK.at(0); 
             assert(TMath::Abs(localGenK->pdgId()) == 321); 
             genKP4.SetPtEtaPhiM(localGenK->pt(), localGenK->eta(), localGenK->phi(), localGenK->mass()); 
@@ -1822,10 +1826,18 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 D0cand.piq = (kp==0 ? pf2.charge() : pf1.charge());
 
                 // Genmatching
+                TLorentzVector matchedPiP4; 
                 if (validGenP4) 
                 {
                     if ((tlv_kaon.DeltaR(genKP4) < fGenMatchDrThres) && (tlv_kaon.Pt()/genKP4.Pt() < fGenMatchPtRmax) && (tlv_kaon.Pt()/genKP4.Pt() > fGenMatchPtRmin)) D0cand.matchk = true; 
-                    if ((tlv_pion.DeltaR(genPiP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genPiP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genPiP4.Pt() > fGenMatchPtRmin)) D0cand.matchpi = true; 
+                    for (auto genP4 : genPiP4) 
+                    {
+                        if ((tlv_pion.DeltaR(genP4) < fGenMatchDrThres) && (tlv_pion.Pt()/genP4.Pt() < fGenMatchPtRmax) && (tlv_pion.Pt()/genP4.Pt() > fGenMatchPtRmin)) 
+                        {
+                            D0cand.matchpi = true; 
+                            matchedPiP4 = genP4; 
+                        }
+                    }
                     D0cand.match = (D0cand.matchk && D0cand.matchpi); 
                     matchtable.push_back(std::pair<double, bool>(D0cand.pt, D0cand.match)); 
                 }
@@ -1833,7 +1845,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 if (D0cand.match) // Filling the vector of matched gen particles 
                 {
                     genVectorsMatched.insert(std::make_pair("K", genKP4)); 
-                    genVectorsMatched.insert(std::make_pair("pi", genPiP4)); 
+                    genVectorsMatched.insert(std::make_pair("pi", matchedPiP4)); 
                     countGenmatched = true; 
                 }
 
@@ -1961,18 +1973,18 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
         {
             for (auto genparticle : genPis) 
             {
-            //const reco::GenParticle* genparticle = genPis.at(0); 
-            assert(genparticle != nullptr); 
-            if (TMath::Abs(genparticle->pdgId()) == 211) 
-            {
-                genPisP4.push_back(TLorentzVector(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass())); 
-                validGenP4 +=10; 
-            }
-            else 
-            {
-                std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
-                validGenP4 = -9999; 
-            }
+                //const reco::GenParticle* genparticle = genPis.at(0); 
+                assert(genparticle != nullptr); 
+                if (TMath::Abs(genparticle->pdgId()) == 211) 
+                {
+                    genPisP4.push_back(TLorentzVector(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass())); 
+                    validGenP4 +=10; 
+                }
+                else 
+                {
+                    std::cerr << "ERROR: Additional decay product of D0 with PDGID: " << genparticle->pdgId() << " remaining after filtering. " << std::endl; 
+                    validGenP4 = -9999; 
+                }
             //assert(validGenP4 == 10); 
             }
         }
