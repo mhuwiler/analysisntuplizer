@@ -771,9 +771,19 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
     resetGenDecay(); 
 
+
+    std::map<std::string, int> Bflavour = {{"Bs", 531}, {"B0", 511}, {"Bu", 521}, {"Sig", 511}}; 
+
+    auto tokens = sample.Tokenize("to"); 
+    //assert(tokens->GetSize() == 2); 
+    assert(tokens->GetSize() > 0); 
+    std::string whichB = static_cast<TObjString*>(tokens->At(0))->GetString().Data(); 
+
+    std::cout << "B species: " << whichB << ", " << Bflavour[whichB] << std::endl; 
+
     // Find the B 
     reco::GenParticleRefVector B0s;  
-    findParticles(*genParticles_, B0s, 511, 2);
+    findParticles(*genParticles_, B0s, Bflavour[whichB], 2);
 
     if (verbosity >= verbosityLevel::milestone) std::cout << "[GEN UNPACKING] Number of B0s: " << B0s.size() << std::endl; 
 
