@@ -1516,7 +1516,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             {
             //const reco::GenParticle* localGenPi = genPi.at(0); 
                 assert(TMath::Abs(localGenPi->pdgId()) == 211); 
-                genPiP4.push_back(TLorentzVector(localGenPi->pt(), localGenPi->eta(), localGenPi->phi(), localGenPi->mass())); 
+                TLorentzVector P4; 
+                P4.SetPtEtaPhiM(localGenPi->pt(), localGenPi->eta(), localGenPi->phi(), localGenPi->mass());
+                genPiP4.push_back(P4); 
             }
             const reco::GenParticle* localGenK = genK.at(0); 
             assert(TMath::Abs(localGenK->pdgId()) == 321); 
@@ -1985,7 +1987,9 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
                 assert(genparticle != nullptr); 
                 if (TMath::Abs(genparticle->pdgId()) == 211) 
                 {
-                    genPisP4.push_back(TLorentzVector(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass())); 
+                    TLorentzVector P4; 
+                    P4.SetPtEtaPhiM(genparticle->pt(), genparticle->eta(), genparticle->phi(), genparticle->mass());
+                    genPisP4.push_back(P4); 
                     validGenP4 +=10; 
                 }
                 else 
