@@ -774,14 +774,22 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
     std::map<std::string, int> Bflavour = {{"Bs", 531}, {"B0", 511}, {"Bu", 521}, {"Sig", 511}}; // TODO: check what to do in case of mcpart
 
-    auto tokens = sample.Tokenize("to"); 
+    //auto tokens = sample.Tokenize("to"); 
     //assert(tokens->GetSize() == 2); 
-    assert(tokens->GetSize() > 0); 
-    std::string whichB = static_cast<TObjString*>(tokens->At(0))->GetString().Data(); 
-    std::string decay; 
-    if (tokens->GetSize()==2) 
+    std::vector<TString> tokens; 
+    TString token; 
+    Ssiz_t position = 0;
+    while (sample.Tokenize(token, position, "to")) 
     {
-        decay = static_cast<TObjString*>(tokens->At(1))->GetString().Data();
+        cout << token << endl;
+        tokens.push_back(token); 
+    }
+    assert(tokens.size() > 0); 
+    std::string whichB = tokens.at(0).Data(); 
+    std::string decay; 
+    if (tokens.size()==2) 
+    {
+        decay = tokens.at(1).Data();
     }
 
 
