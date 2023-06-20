@@ -772,14 +772,18 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
     resetGenDecay(); 
 
 
-    std::map<std::string, int> Bflavour = {{"Bs", 531}, {"B0", 511}, {"Bu", 521}, {"Sig", 511}}; 
+    std::map<std::string, int> Bflavour = {{"Bs", 531}, {"B0", 511}, {"Bu", 521}, {"Sig", 511}}; // TODO: check what to do in case of mcpart
 
     auto tokens = sample.Tokenize("to"); 
     //assert(tokens->GetSize() == 2); 
     assert(tokens->GetSize() > 0); 
     std::string whichB = static_cast<TObjString*>(tokens->At(0))->GetString().Data(); 
+    std::string decay; 
+    if (tokens->GetSize()==2) 
+    {
+        decay = static_cast<TObjString*>(tokens->At(1))->GetString().Data();
+    }
 
-    std::cout << "B species: " << whichB << ", " << Bflavour[whichB] << std::endl; 
 
     // Find the B 
     reco::GenParticleRefVector B0s;  
@@ -788,8 +792,8 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
     if (verbosity >= verbosityLevel::milestone) std::cout << "[GEN UNPACKING] Number of B0s: " << B0s.size() << std::endl; 
 
     // Find the tau 
-    reco::GenParticleRefVector taus;  
-    findParticles(*genParticles_, taus, 15, 2);
+    //reco::GenParticleRefVector taus;  
+    //findParticles(*genParticles_, taus, 15, 2);
 
     // Find the D0 
     //reco::GenParticleRefVector D0s;  
@@ -825,6 +829,11 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         reco::GenParticleRefVector Dstars;  
         findDescendents(particle, Dstars, 2, 413);
 
+        //for (unsigned int i=0; i<particle->numberOfDaughters(); i++) 
+        //{
+        //    std::cout << "Found daughter of " << whichB << ": " << helper::genInfo::getParticleName(particle->daughter(i)->pdgId(), particleDataHandle) << " (" << particle->daughter(i)->pdgId() << ")" << std::endl; 
+        //}
+
         if (!(Dstars.size() > 0)) continue; 
 
         // Find the tau 
@@ -834,19 +843,29 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             findDescendents(particle, taus, 2, 15);
             if (!(taus.size() > 0)) continue; // For signal case we want a strict matching
         }
-        else if (sample == "B0toDstarDs") 
+        else if (decay == "DstarDs") 
         {
             findDescendents(particle, taus, 2, 431);
         }
-        else if (sample == "B0toDstarDsstar") // TODO: add also 435? 
+        else if (decay == "DstarDsstar") // TODO: add also 435? 
         {
             findDescendents(particle, taus, 2, 433); 
         }
-        else if (sample == "B0toDstara1")
+        else if (decay == "Dstara1")
         {
             findDescendents(particle, taus, 2, 20213); 
         }
-        else if (sample == "B0toDstar3pi") 
+        else if (decay == "DD") // TODO: order this from highest resonance
+        {
+            findDescendents(particle, taus, 2, 431);
+            findDescendents(particle, taus, 2, 433);
+            findDescendents(particle, taus, 2, 411);
+            findDescendents(particle, taus, 2, 20433); // D_s1+/- (2460)
+            findDescendents(particle, taus, 2, 10431); // D_s0*+/- (2317)
+            findDescendents(particle, taus, 2, 10433); // D'_s1+/- (2536)
+            findDescendents(particle, taus, 2, 415); // D_2*+/- (2460)
+        }
+        else if (decay == "Dstar3pi") 
         {
             taus.push_back(particle); 
         }
@@ -854,6 +873,11 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             continue; // TODO: do better error handling
         }
+
+        //for (auto element : taus) 
+        //{
+        //    std::cout << "Element: " << helper::genInfo::getParticleName(element->pdgId(), particleDataHandle) << std::endl; 
+        //}
 
         // Find the D0 
         reco::GenParticleRefVector D0s;  
@@ -937,7 +961,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
         }
 
-        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() == 1) && (localPis.size()  == 1) && ((localTauPis.size() == 3) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 

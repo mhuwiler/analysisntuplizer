@@ -175,7 +175,7 @@ import MCprod.PrivateProdDstara1PrelimLarge3 as Dstara1large3
 import MCprod.PrivateProdDstara1PrelimLarge4 as Dstara1large4 
 import MCprod.PrivateProdDstara1NewFilter as Dstara1Filter1
 
-BackgroundDstara1 = Dstara1Filter1.FILES #Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES + Dstara1large2.FILES + Dstara1large3.FILES + Dstara1large4.FILES
+BackgroundDstara1 = Dstara1small.FILES + Dstara1small2.FILES + Dstara1large.FILES + Dstara1large2.FILES + Dstara1large3.FILES + Dstara1large4.FILES
 
 
 # DstarDs0star
@@ -275,7 +275,7 @@ samples = {
 	"data": Sample(rps1.FILES, 5, "data"),  
 	"SigOld": Sample(SignalOfficialProd50M, 15, "Sig"),  
 	"SigOldPart": Sample(SignalOfficialProd50M, 5, "mcpart"),
-	"BkgDstara1": Sample(BackgroundDstara1, 250, "BB0toDstara1"), 
+	"BkgDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "mcpart"), 
 	"dataD1": Sample(dataD1, 1, "data"), 
 	"BkgDstarDs0star": Sample(BackgroundDstarDsIncl, 250, "B0toDstarDs"), 
@@ -288,8 +288,10 @@ samples = {
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), 
 	# ---- New campaign ---- 
+	"B0toDstarDs": Sample(BackgroundDstarDsIncl, 100, "B0toDstarDs"), 
+	"B0toDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"B0toDstarDsX": Sample(BackgroundB0toDstarDsX, 100, "B0toDstarDs"),
-	"BstoDD": Sample(BackgroundBstoDDMix, 200, "mcpart"),
+	"BstoDD": Sample(BackgroundBstoDDMix, 200, "BstoDD"),
 	"ButoDstarXc": Sample(BackgroundButoDstarXc, 200, "mcpart"),
 }
 
