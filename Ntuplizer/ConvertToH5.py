@@ -28,7 +28,7 @@ frame = ROOT.RDataFrame(tree)
 numEvents = frame.Count().GetValue()
 print(numEvents)
 
-variables = ["PT_Vector", "Eta_Vector", "Phi_Vector", "Charge", "DOCA" , "DOCA2D", "DOCAE", "DOCA2DE", "DZ", "NearDZ", "PvAssoQuality", "PID_Vector", "ConstOfJet"]
+variables = ["PT_Vector", "Eta_Vector", "Phi_Vector", "Charge", "DOCA" , "DOCA2D", "DOCAE", "DOCA2DE", "DZ", "NearDZ", "PvAssoQuality", "PID_Vector", "ConstOfJet", "Random"]
 
 dictionary = { 0: ["Eta_Vector", "eta"], 1 : ["Phi_Vector", "phi"], 2 : ["PT_Vector", "pt"], 3 : ["Charge", "charge"], 4 : ["PvAssoQuality", "PvAssoQuality"], 5 : ["DOCA", "doca"], 6 : ["DOCA2D", "doca2d"], 7 : ["DOCAE", "docae"], 8 :  ["DOCA2DE", "doca2de"], 9 : ["DZ", "dz"], 11 : ["NearDZ", "neardz"]}
 
@@ -50,49 +50,50 @@ label_muon = 1*np.ones((numevents, candlesize))
 
 #for every event
 for i in range(numEvents):
-  print("-----------------", i, "-------------------")
-  
-  #print(np.asarray(data["ConstOfJet"][i]))
+  #print("-----------------", i, "-------------------")
   # filter the constituents: only keep the constituents of the 0th jet
   Jet_0 = (np.asarray(data["ConstOfJet"][i]) == 0)*1
   Jet_0_Size = (Jet_0[Jet_0 != 0]).size
-  print("!!! Jet_0", Jet_0)
-  print("!!! Jet_0_Size", Jet_0_Size)
-  print("!!!Try this", Jet_0[0:Jet_0_Size])'''
-  #for every characteristic and only for 0th jet constituents
-  for key in dictionary: 
-    '''
-    print("!!! key", key)
-    print("!!! Dictionary[key][0]", dictionary[key][0])
-    print("!!! Dictionary[key][1]", dictionary[key][1])
-    print("!!! Data trackpt i = ", np.asarray(data[dictionary[key][0]][i])[:10])'''
-    key_array = np.asarray(data[dictionary[key][0]][i])[0:Jet_0_Size]
-    size = min(key_array.size, tracksize)
-    #take the log of the "pt value" which would otherwise be e^pt
-    if (dictionary[key][1] == 'pt'):
-      data_tracks[i, 0:size, 2] = np.log(np.asarray(key_array, "f"))[0:size]
-    else:
-      data_tracks[i, 0:size, key ] = np.asarray(key_array, "f")[0:size]   
-    #print ("finished ordering constituents")
-    
-  # add the truth information to the array
-  truth_label = np.asarray(data["PID_Vector"][i])[0:size]
-  number = -1
-  for j in truth_label:
-    number = number+1
-    #print ("number = ", number)
-    if (abs(j) == 211):
-      label[i, number] = 2
-    elif (abs(j) == 321):
-      label[i, number] = 3
-    elif (abs(j) == 2212):
-      label[i, number] = 4
-    else:
-      label[i, number] = 0
-      print ("Different Particle: ", j)
-  #print("label", label)
-
-  if (i%100 == 0): print ("Processing entry {}".format(i))
+  random = np.asarray(data["Random"][i])
+  random_size = random.size
+  if (random.size == 0):
+    continue
+  if (random[0] <8): #train = <8, test = >3, evaluation = <4 und >7
+    continue
+  else:
+    #for every characteristic and only for 0th jet constituents
+    for key in dictionary: 
+      #print("!!! key", key)
+      #print("!!! Dictionary[key][0]", dictionary[key][0])
+      #print("!!! Dictionary[key][1]", dictionary[key][1])
+      #print("!!! Data trackpt i = ", np.asarray(data[dictionary[key][0]][i])[:10])
+      key_array = np.asarray(data[dictionary[key][0]][i])[0:Jet_0_Size]
+      size = min(key_array.size, tracksize)
+      #take the log of the "pt value" which would otherwise be e^pt
+      if (dictionary[key][1] == 'pt'):
+        data_tracks[i, 0:size, 2] = np.log(np.asarray(key_array, "f"))[0:size]
+      else:
+        data_tracks[i, 0:size, key ] = np.asarray(key_array, "f")[0:size]   
+      #print ("finished ordering constituents")
+      
+    # add the truth information to the array
+    truth_label = np.asarray(data["PID_Vector"][i])[0:size]
+    number = -1
+    for j in truth_label:
+      number = number+1
+      #print ("number = ", number)
+      if (abs(j) == 211):
+        label[i, number] = 2
+      elif (abs(j) == 321):
+        label[i, number] = 3
+      elif (abs(j) == 2212):
+        label[i, number] = 4
+      else:
+        label[i, number] = 0
+        #print ("Different Particle: ", j)
+        #print ("charge = ", np.asarray(data["Charge"][i])[number])
+  
+    if (i%100 == 0): print ("Processing entry {}".format(i))
   '''
   truth_label = np.asarray(data["PID_Vector"][i])[0:size]
   boolean = (abs(truth_label) == 211)*1

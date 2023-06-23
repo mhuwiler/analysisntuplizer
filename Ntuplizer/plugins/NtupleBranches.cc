@@ -50,6 +50,9 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags )
   tree_->Branch("DOCAE", &Docae);
   tree_->Branch("DOCA2D", &Doca2d);
   tree_->Branch("DOCA2DE", &Doca2de);
+  tree_->Branch("Random", &Random);
+  tree_->Branch("Pion_Counter", &Pion_Counter);
+  tree_->Branch("DeltaRJET", &DeltaRJET);
 
 }
 
@@ -90,6 +93,9 @@ void NtupleBranches::reset( void )
   Docae.clear();
   Doca2d.clear();
   Doca2de.clear();
+  Random.clear();
+  Pion_Counter.clear();
+  DeltaRJET.clear();
 
 
 

@@ -32,7 +32,7 @@ public:
    
    bool 	fillBranches      ( edm::Event const & event, const edm::EventSetup& iSetup );
 
-   bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector, double threshold = 0.1);  
+   double isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector, double threshold = 0.1);  
    
    private:
      edm::EDGetTokenT<pat::MuonCollection> muonToken_; 
@@ -61,7 +61,7 @@ public:
      edm::Handle<pat::PackedGenParticleCollection> packedGenParticles_; 
      edm::Handle<std::vector<reco::GenJet>> genTaus_; 
 
-     Double_t fGenMatchDrThres = 0.035; 
+     Double_t fGenMatchDrThres = 0.01;  
      Double_t fGenMatchPtRmax = 1.15; 
      Double_t fGenMatchPtRmin = 0.85; 
 

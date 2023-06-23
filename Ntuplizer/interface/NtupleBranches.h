@@ -60,12 +60,12 @@ public:
   std::vector<int> nMatches, COJ, PvAssoQuality, PID;
   
   //Define variables for Jets here
-  std::vector<float> JetPt, JetEta, JetPhi;
+  std::vector<float> JetPt, JetEta, JetPhi, DeltaRJET;
   std::vector<int> nConstPerJet, nJet, JetMatchCounter, Const_Per_Genjet;
 
   //Define other variables here
-  std::vector<int> MatchCounter;
-  std::vector<int> JetDoubleMatch;
+  std::vector<int> MatchCounter, Pion_Counter;
+  std::vector<int> JetDoubleMatch, Random;
   
   
   
