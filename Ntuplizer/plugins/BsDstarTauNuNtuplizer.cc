@@ -865,13 +865,13 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         }
         else if (decay == "DD") // TODO: order this from highest resonance
         {
-            findDescendents(particle, taus, 2, 431);
-            findDescendents(particle, taus, 2, 433);
-            findDescendents(particle, taus, 2, 411);
             findDescendents(particle, taus, 2, 20433); // D_s1+/- (2460)
-            findDescendents(particle, taus, 2, 10431); // D_s0*+/- (2317)
             findDescendents(particle, taus, 2, 10433); // D'_s1+/- (2536)
+            findDescendents(particle, taus, 2, 10431); // D_s0*+/- (2317)
             findDescendents(particle, taus, 2, 415); // D_2*+/- (2460)
+            findDescendents(particle, taus, 2, 433);
+            findDescendents(particle, taus, 2, 431);
+            findDescendents(particle, taus, 2, 411);
         }
         else if (decay == "Dstar3pi") 
         {
