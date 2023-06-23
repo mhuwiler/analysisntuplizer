@@ -781,7 +781,6 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
     Ssiz_t position = 0;
     while (sample.Tokenize(token, position, "to")) 
     {
-        cout << token << endl;
         tokens.push_back(token); 
     }
     assert(tokens.size() > 0); 
