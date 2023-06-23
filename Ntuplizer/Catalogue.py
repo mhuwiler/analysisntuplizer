@@ -247,9 +247,14 @@ import MCprod.PrivateProdB0toDstarDs0starNewFrag as B0toDstarDs0star1
 BackgroundB0toDstarDs0star = B0toDstarDs0star1.FILES
 
 
-import MCprod.PrivateProdB0toDstarD0kstarNewFrag as B0toDstarD0Kstar1
+import MCprod.PrivateProdB0toDstarD0KstarNewFrag as B0toDstarD0Kstar1
 
 BackgroundB0toDstarD0Kstar = B0toDstarD0Kstar1.FILES 
+
+
+import MCprod.PrivateProdB0toDstarD0KNewFrag as B0toDstarD0K1
+
+BackgroundB0toDstarD0K = B0toDstarD0K1.FILES 
 
 
 import MCprod.PrivateProdB0toDstarDsX as B0toDstarDsX1
@@ -306,7 +311,9 @@ samples = {
 	"B0toDstarDs": Sample(BackgroundDstarDsIncl, 100, "B0toDstarDs"), 
 	"B0toDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 250, "B0toDstarDs"), 
-	"B0toDstarDs0star": Sample(BackgroundB0toDstarDs0star, 250, "B0toDstarDs"), 
+	"B0toDstarDs0star": Sample(BackgroundB0toDstarDs0star, 250, "B0toDstarD0"), 
+	"B0toDstarD0K": Sample(BackgroundB0toDstarD0K, 100, "B0toDstarDs"),
+	"B0toDstarD0Kstar": Sample(BackgroundB0toDstarD0Kstar, 100, "B0toDstarD0"),
 	"B0toDstarDsX": Sample(BackgroundB0toDstarDsX, 100, "B0toDstarDs"),
 	"BstoDD": Sample(BackgroundBstoDDMix, 200, "BstoDD"),
 	"ButoDstarXc": Sample(BackgroundButoDstarXc, 200, "mcpart"),
