@@ -310,9 +310,9 @@ samples = {
 	# ---- New campaign ---- 
 	"B0toDstarDs": Sample(BackgroundDstarDsIncl, 100, "B0toDstarDs"), 
 	"B0toDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
-	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 250, "B0toDstarDs"), 
-	"B0toDstarDs0star": Sample(BackgroundB0toDstarDs0star, 250, "B0toDstarD0"), 
-	"B0toDstarD0K": Sample(BackgroundB0toDstarD0K, 100, "B0toDstarDs"),
+	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 250, "B0toDstarDs1"), 
+	"B0toDstarDs0star": Sample(BackgroundB0toDstarDs0star, 250, "B0toDstarDs0star"), 
+	"B0toDstarD0K": Sample(BackgroundB0toDstarD0K, 100, "B0toDstarD0"),
 	"B0toDstarD0Kstar": Sample(BackgroundB0toDstarD0Kstar, 100, "B0toDstarD0"),
 	"B0toDstarDsX": Sample(BackgroundB0toDstarDsX, 100, "B0toDstarDs"),
 	"BstoDD": Sample(BackgroundBstoDDMix, 200, "BstoDD"),
