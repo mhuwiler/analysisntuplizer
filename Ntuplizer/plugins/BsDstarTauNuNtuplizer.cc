@@ -846,6 +846,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         // Find the tau 
         reco::GenParticleRefVector taus; // What plays the role of the tau 
         reco::GenParticleRefVector additionalparticles; 
+        reco::GenParticleRefVector additionalneutrals;
         if (sample == "Sig") 
         {
             findDescendents(particle, taus, 2, 15);
@@ -906,7 +907,14 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 if (static_cast<int>(abs((*daughter)->pdgId()))/500 == 1) continue; // No B meson 
                 //if (!(*daughter)->hasTrackDetails()) continue; 
 
-                additionalparticles.push_back(*daughter); 
+                if ((*daughter)->charge() ==0) 
+                {
+                    additionalneutrals.push_back(*daughter); 
+                }
+                else
+                {
+                    additionalparticles.push_back(*daughter); 
+                }
             }
 
         }
@@ -914,6 +922,9 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         std::cout << "Numberof additional particles: " << additionalparticles.size() << std::endl; 
         for (auto item : additionalparticles){
             std::cout << item->pdgId() << std::endl; 
+        }
+        for (auto item : additionalneutrals){
+            std::cout << "Neutral: " << item->pdgId() << std::endl; 
         }
 
         //for (auto element : taus) 
