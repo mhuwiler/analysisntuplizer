@@ -867,6 +867,10 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 10431);
         }
+        else if (decay == "DstarD0") 
+        {
+            findDescendents(particle, taus, 2, 421);
+        }
         else if (decay == "Dstara1")
         {
             findDescendents(particle, taus, 2, 20213); 
