@@ -845,6 +845,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         // Find the tau 
         reco::GenParticleRefVector taus; // What plays the role of the tau 
+        reco::GenParticleRefVector additionalparticles; 
         if (sample == "Sig") 
         {
             findDescendents(particle, taus, 2, 15);
@@ -887,6 +888,28 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         else 
         {
             continue; // TODO: do better error handling
+        }
+
+        const reco::GenParticleRefVector& daughterRefs = particle->daughterRefVector(); 
+        for (auto daughter = daughterRefs.begin(); daughter != daughterRefs.end(); ++daughter) 
+        {
+            if ((std::find(taus.begin(), taus.end(), *daughter) == taus.end()) && (std::find(Dstars.begin(), Dstars.end(), *daughter) == Dstars.end()))
+            {
+                if ((*daughter)->status() != 1) continue; // Final state
+                if (abs((*daughter)->pdgId()) == 16) continue; // No neutrinos
+                if (abs((*daughter)->pdgId()) == 14) continue; // No neutrinos
+                if (abs((*daughter)->pdgId()) == 12) continue; // No neutrinos
+                if (static_cast<int>(abs((*daughter)->pdgId()))/500 == 1) continue; // No B meson 
+                //if (!(*daughter)->hasTrackDetails()) continue; 
+
+                additionalparticles.push_back(*daughter); 
+            }
+
+        }
+
+        std::cout << "Numberof additional particles: " << additionalparticles.size() << std::endl; 
+        for (auto item : additionalparticles){
+            std::cout << item->pdgId() << std::endl; 
         }
 
         //for (auto element : taus) 
