@@ -966,8 +966,8 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         std::vector<const reco::GenParticle*> localTauPis; 
 
 
+        std::cout << "sizes: " << Dstars.size() << ", " << taus.size() << std::endl; 
         auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
-        auto tau = taus.at(0); // Same for tau
         // Todo: check directness of Dstar 
         int localD0Set = 0, localKSet = 0; 
 
@@ -981,9 +981,17 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 localD0 = D0; 
                 localD0Set++; 
             }
-            else 
+            //else 
+            //{
+            //    continue; // We possibly have D0 as intermediate resonance of the tau 
+            //}
+        }
+        auto tau = taus.at(0); // Same for tau
+        for (auto item : taus) {
+            if ((item != Dstar) && (item != localD0)) // Avoid overlap with the Dstar or Do in case of backgrounds
             {
-                continue; // We possibly have D0 as intermediate resonance of the tau 
+                tau = item; 
+                break; 
             }
         }
 
@@ -1016,7 +1024,9 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
         }
 
-        if (localD0Set && localKSet && (((localTauPis.size() >= 3) && !includePrompt) || ((localTauPis.size() + additionalparticles.size()) >= 3)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        std:cout << "Tau pi size: " << localTauPis.size() << std::endl; 
+
+        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + additionalparticles.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
@@ -1029,6 +1039,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genPis.insert(genPis.end(), localPis.begin(), localPis.end()); 
             genTau.push_back(&(*tau)); 
             additionals.push_back(additionalparticles); 
+            std::cout << "Local tau pis size before: " << localTauPis.size() << std::endl; 
             if (includePrompt) 
             {
                 for (auto item : additionalparticles) 
@@ -1037,6 +1048,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 }
                 //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
             }
+            std::cout << "Local tau pis size after: " << localTauPis.size() << std::endl; 
             genTauPis.push_back(localTauPis); 
             neutrals.push_back(additionalneutrals); 
         }
