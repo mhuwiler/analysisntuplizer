@@ -847,6 +847,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         reco::GenParticleRefVector taus; // What plays the role of the tau 
         reco::GenParticleRefVector additionalparticles; 
         reco::GenParticleRefVector additionalneutrals;
+        bool includePrompt = false; 
         if (sample == "Sig") 
         {
             findDescendents(particle, taus, 2, 15);
@@ -871,6 +872,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         else if (decay == "DstarD0") 
         {
             findDescendents(particle, taus, 2, 421);
+            includePrompt = true; 
         }
         else if (decay == "Dstara1")
         {
@@ -1014,7 +1016,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
         }
 
-        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        if (localD0Set && localKSet && (((localTauPis.size() >= 3) && !includePrompt) || ((localTauPis.size() + additionalparticles.size()) >= 3)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
@@ -1026,7 +1028,17 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genDstar.push_back(&(*Dstar)); 
             genPis.insert(genPis.end(), localPis.begin(), localPis.end()); 
             genTau.push_back(&(*tau)); 
+            additionals.push_back(additionalparticles); 
+            if (includePrompt) 
+            {
+                for (auto item : additionalparticles) 
+                {
+                    localTauPis.push_back(&(*item)); 
+                }
+                //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
+            }
             genTauPis.push_back(localTauPis); 
+            neutrals.push_back(additionalneutrals); 
         }
         
 

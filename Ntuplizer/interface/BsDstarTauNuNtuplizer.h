@@ -341,6 +341,8 @@ private:
     std::vector<const reco::GenParticle*> genNu;  
     std::vector<std::vector<const reco::GenParticle*> > genTauPis;  
     std::vector<std::vector<const reco::GenParticle*> > genTauPi0; 
+    std::vector<reco::GenParticleRefVector> additionals; 
+    std::vector<reco::GenParticleRefVector> neutrals; 
 
    	const int numberofDNN = 20; //50
 
