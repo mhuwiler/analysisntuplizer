@@ -47,6 +47,7 @@ branches.pttau_tau_phimass1 = obj.phimass1;
 branches.pttau_tau_phimass2 = obj.phimass2;
 branches.pttau_tau_m_KKpi1 = obj.m_KKpi1;
 branches.pttau_tau_m_KKpi2 = obj.m_KKpi2;
+branches.pttau_tau_m_Kpipi = obj.m_Kpipi;
 branches.pttau_tau_match1 = static_cast<int>(obj.match1);
 branches.pttau_tau_match2 = static_cast<int>(obj.match2);
 branches.pttau_tau_match3 = static_cast<int>(obj.match3);

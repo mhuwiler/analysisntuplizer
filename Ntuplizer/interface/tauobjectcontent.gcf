@@ -47,6 +47,7 @@ float phimass1 = -999.;
 float phimass2 = -999.;
 float m_KKpi1 = -999.;
 float m_KKpi2 = -999.;
+float m_Kpipi = -999.;
 bool match1 = false;
 bool match2 = false;
 bool match3 = false;

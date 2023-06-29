@@ -96,6 +96,8 @@ float pttau_tau_m_KKpi1;
 std::vector<float> v_tau_m_KKpi1;
 float pttau_tau_m_KKpi2;
 std::vector<float> v_tau_m_KKpi2;
+float pttau_tau_m_Kpipi;
+std::vector<float> v_tau_m_Kpipi;
 int pttau_tau_match1;
 std::vector<int> v_tau_match1;
 int pttau_tau_match2;

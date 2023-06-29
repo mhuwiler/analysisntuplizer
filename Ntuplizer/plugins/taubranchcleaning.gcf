@@ -96,6 +96,8 @@ v_tau_m_KKpi1.clear();
 pttau_tau_m_KKpi1 = -999.;
 v_tau_m_KKpi2.clear();
 pttau_tau_m_KKpi2 = -999.;
+v_tau_m_Kpipi.clear();
+pttau_tau_m_Kpipi = -999.;
 v_tau_match1.clear();
 pttau_tau_match1 = false;
 v_tau_match2.clear();
