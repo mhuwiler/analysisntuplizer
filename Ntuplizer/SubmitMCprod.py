@@ -4,7 +4,7 @@ import os
 import sys
 import time
 from datetime import datetime
-import parse
+#import parse
 from argparse import ArgumentParser
 import ROOT
 import numpy as np
@@ -12,7 +12,7 @@ import FirstProductionB0
 import math
 import SecondProductionB0
 import FirstProductionB0bar
-from config_MCofficialRequest import files as filecollection
+from config_QCDJets import files as filecollection
 
 
 def stripLine(line, pattern): 

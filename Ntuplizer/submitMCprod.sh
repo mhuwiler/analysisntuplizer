@@ -10,9 +10,9 @@
 RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
 
 LOGFILE=./runMCproduction${3}${1}-${2}.log
-FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
+FOLDER=/scratch/alorenze/bachelorthesis/production/${RANDOMSTRING}/
 FILENAME=flatTuple${3}${1}-${2}.root
-DESTINATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production${3}/ #/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/submit/production${3}/
+DESTINATION=/pnfs/psi.ch/cms/trivcat/store/user/alorenze/bachelorthesis/TAU/production${3}/ #/work/mhuwiler/software/Analysis/CMSSW_10_6_8/src/EXOVVNtuplizerRunII/Ntuplizer/submit/production${3}/
 
 LOGFILENAME=$LOGFILE
 LOGFILE=$FOLDER$LOGFILE
