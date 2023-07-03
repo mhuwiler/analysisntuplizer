@@ -30,7 +30,7 @@ print(numEvents)
 
 variables = ["PT_Vector", "Eta_Vector", "Phi_Vector", "Charge", "DOCA" , "DOCA2D", "DOCAE", "DOCA2DE", "DZ", "NearDZ", "PvAssoQuality", "PID_Vector", "ConstOfJet", "Random"]
 
-dictionary = { 0: ["Eta_Vector", "eta"], 1 : ["Phi_Vector", "phi"], 2 : ["PT_Vector", "pt"], 3 : ["Charge", "charge"], 4 : ["PvAssoQuality", "PvAssoQuality"], 5 : ["DOCA", "doca"], 6 : ["DOCA2D", "doca2d"], 7 : ["DOCAE", "docae"], 8 :  ["DOCA2DE", "doca2de"], 9 : ["DZ", "dz"], 11 : ["NearDZ", "neardz"]}
+dictionary = { 0: ["Eta_Vector", "eta"], 1 : ["Phi_Vector", "phi"], 2 : ["PT_Vector", "pt"], 3 : ["Charge", "charge"], 4 : ["PvAssoQuality", "PvAssoQuality"], 5 : ["DOCA", "doca"], 6 : ["DOCA2D", "doca2d"], 7 : ["DOCAE", "docae"], 8 :  ["DOCA2DE", "doca2de"], 9 : ["DZ", "dz"], 10 : ["NearDZ", "neardz"]}
 
 data = frame.AsNumpy(variables)
 
@@ -58,22 +58,24 @@ for i in range(numEvents):
   random_size = random.size
   if (random.size == 0):
     continue
-  if (random[0] <8): #train = <8, test = >3, evaluation = <4 und >7
+  if (random[0] < 8): #train = <8, test = >3, evaluation = <4 und >7
     continue
   else:
     #for every characteristic and only for 0th jet constituents
     for key in dictionary: 
       #print("!!! key", key)
-      #print("!!! Dictionary[key][0]", dictionary[key][0])
+      #print "Dictionary[key][0]", dictionary[key][0]
       #print("!!! Dictionary[key][1]", dictionary[key][1])
       #print("!!! Data trackpt i = ", np.asarray(data[dictionary[key][0]][i])[:10])
       key_array = np.asarray(data[dictionary[key][0]][i])[0:Jet_0_Size]
       size = min(key_array.size, tracksize)
+      #if (dictionary[key][1] == 'neardz'):
+        #print(np.asarray(key_array, "f")[0:size])
       #take the log of the "pt value" which would otherwise be e^pt
       if (dictionary[key][1] == 'pt'):
-        data_tracks[i, 0:size, 2] = np.log(np.asarray(key_array, "f"))[0:size]
+        data_tracks[i, 0:size, 2] = np.float32(np.log(np.asarray(key_array, "f"))[0:size])
       else:
-        data_tracks[i, 0:size, key ] = np.asarray(key_array, "f")[0:size]   
+        data_tracks[i, 0:size, key ] = np.float32(np.asarray(key_array, "f")[0:size])
       #print ("finished ordering constituents")
       
     # add the truth information to the array
@@ -103,13 +105,23 @@ for i in range(numEvents):
 print("!!!finished the numEvents")
 finaldata = np.concatenate((data_muon,data_tracks),axis=1).tolist()
 finallabel = np.concatenate((label_muon,label),axis=1).tolist()
-#print (finallabel)
+
 
 if np.any(np.isnan(finaldata)): 
-	print ("Warning! data contains NaN.")
-	finaldata = np.nan_to_num(finaldata)
+    print ("Warning! data contains NaN.")
+    finaldata = np.nan_to_num(finaldata)
+if np.any(np.isnan(finallabel)):
+    print("NaN in label!")
+if np.any(np.isinf(finallabel)):
+    print("infinity in label!")
+    
+finaldata = np.float32(finaldata)
+finallabel = np.float32(finallabel)
 
-
+print "There is Nan in the data",  np.any(np.isnan(finaldata))
+print "There is infinity in the data",  np.any(np.isinf(finaldata))
+print "type of finaldata", (np.finfo(finaldata[0][2][0])).dtype
+print "type of finallabel", (np.finfo(finallabel[0][2])).dtype
 
 # Now write it to an h5 file 
 with h5py.File(options.outfile, "w") as f: 
