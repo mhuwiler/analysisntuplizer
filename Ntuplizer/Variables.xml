@@ -92,6 +92,8 @@
     <Variable name="vy" type="f" />
     <Variable name="vz" type="f" />
     <Variable name="r" type="f" />
+    <Variable name="gen_numneutrals" type="i" />
+    <Variable name="gen_neutrals" type="i" />
     <Variable name="legacyMaxdr" type="f" /> 
     <Variable name="drFit" type="f" /> 
     <Variable name="drFitB" type="f" /> 

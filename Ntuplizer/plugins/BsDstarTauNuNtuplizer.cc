@@ -845,8 +845,8 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         // Find the tau 
         reco::GenParticleRefVector taus; // What plays the role of the tau 
-        reco::GenParticleRefVector additionalparticles; 
-        reco::GenParticleRefVector additionalneutrals;
+        std::vector<const reco::GenParticle*> additionalparticles; 
+        std::vector<reco::GenParticle> additionalneutrals;
         bool includePrompt = false; 
         if (sample == "Sig") 
         {
@@ -909,13 +909,15 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 if (static_cast<int>(abs((*daughter)->pdgId()))/500 == 1) continue; // No B meson 
                 //if (!(*daughter)->hasTrackDetails()) continue; 
 
+                auto element = &(*(daughter->get())); 
+
                 if ((*daughter)->charge() ==0) 
                 {
-                    additionalneutrals.push_back(*daughter); 
+                    additionalneutrals.push_back(*daughter->get()); 
                 }
                 else
                 {
-                    additionalparticles.push_back(*daughter); 
+                    additionalparticles.push_back(element); 
                 }
             }
 
@@ -926,7 +928,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             std::cout << item->pdgId() << std::endl; 
         }
         for (auto item : additionalneutrals){
-            std::cout << "Neutral: " << item->pdgId() << std::endl; 
+            std::cout << "Neutral: " << item.pdgId() << std::endl; 
         }
 
         //for (auto element : taus) 
@@ -1026,6 +1028,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         std:cout << "Tau pi size: " << localTauPis.size() << std::endl; 
 
+
         if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + additionalparticles.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
@@ -1052,6 +1055,14 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genTauPis.push_back(localTauPis); 
             neutrals.push_back(additionalneutrals); 
         }
+
+        if (neutrals.size()>0) {
+        for (auto item : neutrals.at(0)) // TODO: move this to a dedicated class
+        {
+            std::cout << "Test ID: " << item.pdgId() << std::endl; 
+        }
+        }
+
         
 
         
@@ -1570,6 +1581,13 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
 
     Dstar.drFit = reco::deltaR(Dstar.prefit_eta, Dstar.prefit_phi, Dstar.eta, Dstar.phi); 
     Dstar.deltaPtFit = Dstar.pt - Dstar.prefit_pt; 
+
+    Dstar.gen_numneutrals = neutrals.at(0).size(); 
+    for (auto item : neutrals.at(0)) // TODO: move this to a dedicated class
+    {
+	std::cout << "Neutral ID: " << item.pdgId() << std::endl; 
+        Dstar.gen_neutrals = item.pdgId(); 
+    }
 
     if (genDstar.size()>0) 
     {

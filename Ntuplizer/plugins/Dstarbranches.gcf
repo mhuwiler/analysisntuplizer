@@ -33,6 +33,8 @@ tree_->Branch("Dstar_vx", &Dstar_vx, "Dstar_vx/F");
 tree_->Branch("Dstar_vy", &Dstar_vy, "Dstar_vy/F");
 tree_->Branch("Dstar_vz", &Dstar_vz, "Dstar_vz/F");
 tree_->Branch("Dstar_r", &Dstar_r, "Dstar_r/F");
+tree_->Branch("Dstar_gen_numneutrals", &Dstar_gen_numneutrals, "Dstar_gen_numneutrals/I");
+tree_->Branch("Dstar_gen_neutrals", &Dstar_gen_neutrals, "Dstar_gen_neutrals/I");
 tree_->Branch("Dstar_legacyMaxdr", &Dstar_legacyMaxdr, "Dstar_legacyMaxdr/F");
 tree_->Branch("Dstar_drFit", &Dstar_drFit, "Dstar_drFit/F");
 tree_->Branch("Dstar_drFitB", &Dstar_drFitB, "Dstar_drFitB/F");

@@ -33,6 +33,8 @@ float Dstar_vx;
 float Dstar_vy;
 float Dstar_vz;
 float Dstar_r;
+int Dstar_gen_numneutrals;
+int Dstar_gen_neutrals;
 float Dstar_legacyMaxdr;
 float Dstar_drFit;
 float Dstar_drFitB;
