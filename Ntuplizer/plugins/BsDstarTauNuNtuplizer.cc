@@ -3363,6 +3363,10 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
 
+                auto pf1ref = trackcandidates.at(iii).pf(); 
+                auto pf2ref = trackcandidates.at(jjj).pf(); 
+                auto pf3ref = trackcandidates.at(kkk).pf();
+
                 // Now check how many pi0 and photons are inside the cone of the tau
                 for (unsigned int i=0; i < packedpfcandidates_->size(); i++) 
                 {
@@ -3388,15 +3392,18 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     }
                     else if (pf.pdgId() == 211) 
                     {
-                        double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi());
-                        if (dr < currentTau.r) 
-                        {
-                            currentTau.nh++; 
-                        }
+                        if (!((&pf == &pf1) || (&pf == &pf2) || (&pf == &pf3))) 
+                        { 
+                            double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi());
+                            if (dr < currentTau.r) 
+                            {
+                                currentTau.nh++; 
+                            }   
 
-                        if (dr < currentTau.min_dr_h) 
-                        {
-                            currentTau.min_dr_h = dr; 
+                            if (dr < currentTau.min_dr_h) 
+                            {
+                                currentTau.min_dr_h = dr; 
+                            }
                         }
                     }
                 }
