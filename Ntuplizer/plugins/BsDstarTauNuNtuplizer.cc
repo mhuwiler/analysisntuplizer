@@ -3397,6 +3397,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     {
                         currentTau.min_dr_mu = dr; 
                     }
+                    if (dr < currentTau.r) currentTau.nmu++; 
                 }
                 //currentTau.mu_dr_min = muDeltaRmin; 
 
@@ -3409,6 +3410,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     {
                         currentTau.min_dr_e = dr; 
                     }
+                    if (dr < currentTau.r) currentTau.ne++; 
                 }
 
 
