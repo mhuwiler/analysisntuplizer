@@ -65,6 +65,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     outputfile.open(genmatchoutputname);
     outputfile.close(); 
 
+    std::cout << "Wrong sign status: " << wrongSign << ", " << isMC << std::endl; 
+
     if(useDNN_)
     {
     //    std::string dnnfilepath = "EXOVVNtuplizerRunII/Ntuplizer/" + dnnfile_;
@@ -1056,13 +1058,6 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             neutrals.push_back(additionalneutrals); 
         }
 
-        if (neutrals.size()>0) {
-        for (auto item : neutrals.at(0)) // TODO: move this to a dedicated class
-        {
-            std::cout << "Test ID: " << item.pdgId() << std::endl; 
-        }
-        }
-
         
 
         
@@ -1585,7 +1580,6 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
     Dstar.gen_numneutrals = neutrals.at(0).size(); 
     for (auto item : neutrals.at(0)) // TODO: move this to a dedicated class
     {
-	std::cout << "Neutral ID: " << item.pdgId() << std::endl; 
         Dstar.gen_neutrals = item.pdgId(); 
     }
 
@@ -3046,6 +3040,19 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 float tau_charge = currentTau.q; // TODO: remove 
 
                 if (TMath::Abs(currentTau.q)!=fTauCharge) continue; 
+
+                std::cout << "Charge debugging: " << wrongSign << ", " << DstarCand.pisq << ", " << currentTau.q << std::endl; 
+
+                if (wrongSign && (DstarCand.pisq*currentTau.q < 0)) // Here the Dstar candidate is not yet finalised 
+                {
+                    continue; 
+                }
+                else if (!wrongSign && (DstarCand.pisq * currentTau.q > 0)) 
+                {
+                    continue; 
+                }
+
+                std::cout << "Charge combination kept " << std::endl; 
 
                 nBranches_->Taucutflow->Increment("Tau charge"); 
 
@@ -4609,7 +4616,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     if (wrongSign && (Dstarcand.pisq*cands.at(0).cand_tau_charge < 0)) 
     {
-        assert(!isMC); 
+        //assert(!isMC); 
         return false; 
     }
     else if (!wrongSign && (Dstarcand.pisq*cands.at(0).cand_tau_charge > 0)) 
