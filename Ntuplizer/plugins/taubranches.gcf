@@ -74,7 +74,7 @@ tree_->Branch("v_tau_min_dr_mu", &v_tau_min_dr_mu);
 tree_->Branch("v_tau_min_dr_e", &v_tau_min_dr_e);
 tree_->Branch("v_tau_min_dr_h", &v_tau_min_dr_h);
 tree_->Branch("v_tau_nh_doca3p", &v_tau_nh_doca3p);
-tree_->Branch("v_tau_iso_doca3p", &v_tau_iso_doca3p);
+tree_->Branch("v_tau_iso_mindoca", &v_tau_iso_mindoca);
 tree_->Branch("v_tau_vtx4trkDeltaChi2", &v_tau_vtx4trkDeltaChi2);
 tree_->Branch("v_tau_vtx4trkDeltaChi2Ndof", &v_tau_vtx4trkDeltaChi2Ndof);
 tree_->Branch("v_tau_drFit", &v_tau_drFit);
@@ -158,7 +158,7 @@ tree_->Branch("pttau_tau_min_dr_mu", &pttau_tau_min_dr_mu, "pttau_tau_min_dr_mu/
 tree_->Branch("pttau_tau_min_dr_e", &pttau_tau_min_dr_e, "pttau_tau_min_dr_e/F");
 tree_->Branch("pttau_tau_min_dr_h", &pttau_tau_min_dr_h, "pttau_tau_min_dr_h/F");
 tree_->Branch("pttau_tau_nh_doca3p", &pttau_tau_nh_doca3p, "pttau_tau_nh_doca3p/I");
-tree_->Branch("pttau_tau_iso_doca3p", &pttau_tau_iso_doca3p, "pttau_tau_iso_doca3p/F");
+tree_->Branch("pttau_tau_iso_mindoca", &pttau_tau_iso_mindoca, "pttau_tau_iso_mindoca/F");
 tree_->Branch("pttau_tau_vtx4trkDeltaChi2", &pttau_tau_vtx4trkDeltaChi2, "pttau_tau_vtx4trkDeltaChi2/F");
 tree_->Branch("pttau_tau_vtx4trkDeltaChi2Ndof", &pttau_tau_vtx4trkDeltaChi2Ndof, "pttau_tau_vtx4trkDeltaChi2Ndof/F");
 tree_->Branch("pttau_tau_drFit", &pttau_tau_drFit, "pttau_tau_drFit/F");

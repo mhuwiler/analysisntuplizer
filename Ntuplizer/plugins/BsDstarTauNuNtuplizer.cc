@@ -3330,7 +3330,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                     if(pvip_pf < 0.03) currentTau.nh_doca3p+=1;
 
-                    if(currentTau.iso_doca3p > pvip_pf) currentTau.iso_doca3p = pvip_pf;
+                    if(currentTau.iso_mindoca > pvip_pf) currentTau.iso_mindoca = pvip_pf;
 
                     // Check the chi2 of the tau vertex fit with a 4th track
                     KinematicParticleVertexFitter tau4trackFitter;
