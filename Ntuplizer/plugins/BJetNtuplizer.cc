@@ -81,7 +81,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
   event.getByToken(genParticlesToken_, genParticles_);
 
   event.getByToken(packedgentoken_, packedGenParticles_);
-  int JetMatchCount = 0;
+  
   edm::ESHandle<TransientTrackBuilder> builder; 
   iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder);
 
@@ -91,67 +91,13 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
   fMagneticField = fieldHandle.product();
 
   AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
-  float DRJ = 99999. ;
-  for (unsigned int i=0; i<jets_->size(); i++) 
+  
+  for (unsigned int i = 0; i<jets_->size(); i++)
   {
-    std::cout << "!!! Number of Jet: " << i << std::endl; 
-    const auto jet = jets_->at(i); 
+    const auto jet = jets_->at(i);
+    auto constituents = jet.getJetConstituents();
+    std::cout << "!!!jet constituents taken" << std::endl;
 
-    TLorentzVector recojet;
-    recojet.SetPtEtaPhiM(jet.pt(), jet.eta(), jet.phi(), jet.mass());
-    bool a = false;
-    //const reco::GenJet *matchedJet = nullptr; 
-    int DoubleMatchCheck = 0;
-    int const_of_genjet = -999; 
-    
-    for (unsigned int k=0; k<genjets_->size(); k++) 
-      {
-        auto genjetparams = genjets_->at(k);
-        TLorentzVector genjet;
-        genjet.SetPtEtaPhiM(genjetparams.pt(), genjetparams.eta(), genjetparams.phi(), genjetparams.mass());
-
-        if ((recojet.DeltaR(genjet) < 0.1) && (recojet.Pt()/genjet.Pt() > 0.85) && (recojet.Pt()/genjet.Pt() < 1.15))
-          {
-            DRJ = recojet.DeltaR(genjet);
-            a = true;
-            const_of_genjet = genjets_->size();
-            std::cout << "!!! constituents of genjet:" << const_of_genjet << std::endl; 
-            DoubleMatchCheck++;
-            JetMatchCount++;
-          }
-      }
-    nBranches_->DeltaRJET.push_back(DRJ);
-    nBranches_->JetDoubleMatch.push_back(DoubleMatchCheck);
-    nBranches_->JetMatchCounter.push_back(JetMatchCount);
-    nBranches_->Const_Per_Genjet.push_back(const_of_genjet);
-    // continue here, if none of the gen jets matched
-    if (a == false)
-      {
-
-        continue;
-      }
-    
-    //std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
-    assert(jet.nConstituents() == static_cast<int>(jet.numberOfDaughters())); 
-    nBranches_->JetPt.push_back(jet.pt());
-    nBranches_->JetEta.push_back(jet.eta());
-    nBranches_->JetPhi.push_back(jet.phi());
-    nBranches_->nJet.push_back(i);
-    nBranches_->nConstPerJet.push_back(jet.nConstituents());
-    nBranches_->Random.push_back(1+ (rand() % 10));
-    //std::cout<<"!!!Number of Jet:"<< i << endl; 
-    int MatchCount = 0;
-
-    auto VX_Jet = jet.vx();
-    auto VY_Jet = jet.vy();
-    auto VZ_Jet = jet.vz();
-    auto constituents = jet.getJetConstituents(); 
-
-    reco::Vertex JetVtx(jet.vertex(), reco::Vertex::Error());
-    KinematicVertexFactory vtxFactory; 
-        RefCountedKinematicVertex muKinVtx = vtxFactory.vertex(VertexState(RecoVertex::convertPos(JetVtx.position()), RecoVertex::convertError(JetVtx.error())), JetVtx.chi2(), JetVtx.ndof()); 
-    
-    int pion_counter = 0;
     for (auto item: constituents) 
     {
       // Loop over the gen particles and find the matching one 
@@ -159,11 +105,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
       int nMatch = 0; 
       
-      if (abs(item->pdgId()) != 211) continue; 
-      if (abs(item->pdgId()) == 211)
-      {
-        pion_counter++;
-      }
       if(!static_cast<const pat::PackedCandidate*>(&*item)->hasTrackDetails()) continue;
       //if abs(pdgid = el oder posi) continue; 
       float DRC = 999999. ;
@@ -171,17 +112,17 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       
       for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
       {
-        //std::cout << "Gen particle: " << j << std::endl; 
         auto genparticle = packedGenParticles_->at(j); 
         if (genparticle.status() == 1) // if it is a final state particle 
         {
           TLorentzVector genFinalState; 
           genFinalState.SetPtEtaPhiM(genparticle.pt(), genparticle.eta(), genparticle.phi(), genparticle.mass()); 
-          // check if it is genmatched to the jet consituent
+          // check if the jetConstituent is in the radius fGenMatchDrThres to the genparticle-candidate
           double deltaR = isGenMatch(genFinalState, jetConstituent, fGenMatchDrThres);
 
-          if (deltaR < DRC)
+          if (deltaR < DRC) //if this genparticle-candidate is closer to the jetConstituent than the previous one...
           {
+            //... match the two particles
             DRC = deltaR;
             PID = genparticle.pdgId();
           }
@@ -189,71 +130,26 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         }
       }
 
-      if (DRC < fGenMatchDrThres)
+      if (DRC < fGenMatchDrThres) //if the closest genparticle to your jetConstituent is closer than the threshold -> if the jetConstituent is matched to a genparticle
       {
+        std::cout << "Chosen!" << std::endl;
         reco::TransientTrack  const_track = (*builder).build(item->bestTrack());
-        
         nMatch++;
-        auto VX_Const = item->vx();
-        auto VY_Const = item->vy(); 
-        auto VZ_Const = item->vz();
         nBranches_->Pt.push_back(item->pt());
         nBranches_->Eta.push_back(item->eta());
         nBranches_->Phi.push_back(item->phi());
-        nBranches_->Charge.push_back(item->charge());
-        nBranches_->PvAssoQuality.push_back(static_cast<const pat::PackedCandidate*>(item.get())->pvAssociationQuality()); 
-        nBranches_->DZ.push_back(abs(VZ_Const-VZ_Jet));
-        nBranches_->DeltaRXY.push_back(sqrt(pow(VX_Jet - VX_Const, 2) + pow(VY_Jet - VY_Const, 2)));
+        nBranches_->Charge.push_back(item->charge());     
         nBranches_->PID.push_back(PID);
-        if ((abs(PID) != 211) && (abs(PID) != 321) && (abs(PID) != 2212))
-        {
-          std::cout << "!!! PID speziell: " << PID << std::endl;
-        }
         nBranches_->recoPID.push_back(item->pdgId());
-        nBranches_->COJ.push_back(i);
         nBranches_->Mass.push_back(item->mass());
-        nBranches_->DeltaRJetConst.push_back(DRC);
-        
-        MatchCount++;
-
-        float neardz = 9999.;
-        reco::Vertex docaVertex;  //docaVertex can point to a reco::Vertex. Adress is the nullptr adress.
-        for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
-        {
-          float localDz = TMath::Abs(vtx->position().z() - VZ_Const);
-          
-          if (localDz < neardz)
-          {
-            neardz = localDz;
-            docaVertex = *vtx; //stores the value(!) of vtr at the adress of the pointer docaVertex
-          }
-        }
-        
-        nBranches_->NearDZ.push_back(neardz);
-
-        IPvariables IPvars = helper::computeDoca(const_track, muKinVtx, docaVertex, extrapolator);
-        nBranches_->Doca.push_back(IPvars.doca());
-        nBranches_->Docae.push_back(IPvars.docaError());
-        nBranches_->Doca2d.push_back(IPvars.doca2D());
-        nBranches_->Doca2de.push_back(IPvars.doca2DError());
-        
-
-
+        nBranches_->DeltaRConst.push_back(DRC);
+        nBranches_->Random.push_back((rand() % 10) + 1);
       }
       
-
-      //std::cout << "The size of the pt vector is : "<< nBranches_->Pt.size() << std::endl; 
       nBranches_->nMatches.push_back(nMatch);
 
     }
-
-    //std::cout << "Delta match: " << (const_of_genjet - MatchCount) << std::endl;   
-
-    nBranches_->MatchCounter.push_back(MatchCount);
-    nBranches_->Pion_Counter.push_back(pion_counter);
-
   }
-
 
   return true;
 

@@ -48,52 +48,46 @@ data_muon = np.zeros((numevents, candlesize, numvariables))
 label = np.zeros((numevents, tracksize))
 label_muon = 1*np.ones((numevents, candlesize))
 
-#for every event
-for i in range(numEvents):
-  #print("-----------------", i, "-------------------")
-  # filter the constituents: only keep the constituents of the 0th jet
-  Jet_0 = (np.asarray(data["ConstOfJet"][i]) == 0)*1
-  Jet_0_Size = (Jet_0[Jet_0 != 0]).size
-  random = np.asarray(data["Random"][i])
-  random_size = random.size
-  if (random.size == 0):
-    continue
-  if (random[0] < 8): #train = <8, test = >3, evaluation = <4 und >7
-    continue
-  else:
-    #for every characteristic and only for 0th jet constituents
-    for key in dictionary: 
-      #print("!!! key", key)
-      #print "Dictionary[key][0]", dictionary[key][0]
-      #print("!!! Dictionary[key][1]", dictionary[key][1])
-      #print("!!! Data trackpt i = ", np.asarray(data[dictionary[key][0]][i])[:10])
-      key_array = np.asarray(data[dictionary[key][0]][i])[0:Jet_0_Size]
-      size = min(key_array.size, tracksize)
-      #if (dictionary[key][1] == 'neardz'):
-        #print(np.asarray(key_array, "f")[0:size])
-      #take the log of the "pt value" which would otherwise be e^pt
-      if (dictionary[key][1] == 'pt'):
-        data_tracks[i, 0:size, 2] = np.float32(np.log(np.asarray(key_array, "f"))[0:size])
-      else:
-        data_tracks[i, 0:size, key ] = np.float32(np.asarray(key_array, "f")[0:size])
-      #print ("finished ordering constituents")
+random = np.asarray(data["Random"][i])
+random_size = random.size
+if (random.size == 0):
+  continue
+if (random[0] < 8): #train = <8, test = >3, evaluation = <4 und >7
+  continue
+else:
+  #for every characteristic
+  for key in dictionary: 
+    #print("!!! key", key)
+    #print "Dictionary[key][0]", dictionary[key][0]
+    #print("!!! Dictionary[key][1]", dictionary[key][1])
+    
+    key_array = np.asarray(data[dictionary[key][0]])
+    print("shape of key array = ", np.asarray(data[dictionary[key][0]]))
+    
+    size = min(key_array.size, tracksize)
+  
+    #take the log of the "pt value" which would otherwise be e^pt
+    if (dictionary[key][1] == 'pt'):
+      data_tracks[0:size, 2] = np.float32(np.log(np.asarray(key_array, "f"))[0:size])
+    else:
+      data_tracks[0:size, key ] = np.float32(np.asarray(key_array, "f")[0:size])
+    #print ("finished ordering constituents")
+    
+  # add the truth information to the array
+  truth_label = np.asarray(data["PID_Vector"])[0:size]
+  number = -1
+  for j in truth_label:
+    number = number+1
+    #print ("number = ", number)
+    if (abs(j) == 211):
+      label[i, number] = 2
+    elif (abs(j) == 321):
+      label[i, number] = 3
+    elif (abs(j) == 2212):
+      label[i, number] = 4
+    else:
+      label[i, number] = 0
       
-    # add the truth information to the array
-    truth_label = np.asarray(data["PID_Vector"][i])[0:size]
-    number = -1
-    for j in truth_label:
-      number = number+1
-      #print ("number = ", number)
-      if (abs(j) == 211):
-        label[i, number] = 2
-      elif (abs(j) == 321):
-        label[i, number] = 3
-      elif (abs(j) == 2212):
-        label[i, number] = 4
-      else:
-        label[i, number] = 0
-        #print ("Different Particle: ", j)
-        #print ("charge = ", np.asarray(data["Charge"][i])[number])
   
     if (i%100 == 0): print ("Processing entry {}".format(i))
   '''
@@ -127,4 +121,3 @@ print "type of finallabel", (np.finfo(finallabel[0][2])).dtype
 with h5py.File(options.outfile, "w") as f: 
 	f.create_dataset('data', data=finaldata)
 	f.create_dataset('label', data=finallabel)
-

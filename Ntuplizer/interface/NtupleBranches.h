@@ -56,19 +56,8 @@ public:
   int                               EVENT_lumiBlock        ;
 
   // Define variables for Constituents here 
-  std::vector<float> Pt, Eta, Phi, recoPID, DZ, Charge, DeltaRXY, DeltaRJetConst, NearDZ, Mass, Doca, Docae, Doca2d, Doca2de;
-  std::vector<int> nMatches, COJ, PvAssoQuality, PID;
-  
-  //Define variables for Jets here
-  std::vector<float> JetPt, JetEta, JetPhi, DeltaRJET;
-  std::vector<int> nConstPerJet, nJet, JetMatchCounter, Const_Per_Genjet;
-
-  //Define other variables here
-  std::vector<int> MatchCounter, Pion_Counter;
-  std::vector<int> JetDoubleMatch, Random;
-  
-  
-  
+  std::vector<float> Pt, Eta, Phi, recoPID, Charge, Mass, DeltaRConst;
+  std::vector<int> nMatches, PID, Random;
 
 private:
   TTree* tree_;
