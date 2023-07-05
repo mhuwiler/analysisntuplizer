@@ -3386,6 +3386,18 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     }
                 }
 
+                for (unsigned int i=0; i < muons_->size(); i++) 
+                {
+                    auto& muon = muons_->at(i); 
+
+                    double dr = reco::deltaR(currentTau.eta, currentTau.phi, muon.eta(), muon.phi()); 
+                    if (dr < currentTau.min_dr_mu) 
+                    {
+                        currentTau.min_dr_mu = dr; 
+                    }
+                }
+                //currentTau.mu_dr_min = muDeltaRmin; 
+
 
                 //  std::cout << "\t tau1 (pt, eta, phi) = "  << tau1_fit.Pt()  << "  " << tau1_fit.Eta() <<  " " << tau1_fit.Phi() << std::endl;
                 //  std::cout << "\t tau2 (pt, eta, phi) = "  << tau2_fit.Pt()  << "  " << tau2_fit.Eta() <<  " " << tau2_fit.Phi() << std::endl;
