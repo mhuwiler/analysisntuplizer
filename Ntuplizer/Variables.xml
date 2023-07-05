@@ -177,6 +177,8 @@
     <Variable name="min_dr_mu" type="f" default="9999." />
     <Variable name="min_dr_e" type="f" default="9999."/>
     <Variable name="min_dr_h" type="f" default="9999." />
+    <Variable name="nh_doca3p" type="i" default="0" />
+    <Variable name="iso_doca3p" type="f" default="9999." />
     <Variable name="vtx4trkDeltaChi2" type="f" default="9999." />
     <Variable name="vtx4trkDeltaChi2Ndof" type="f" default="9999." />
     <Variable name="drFit" type="f" /> 

@@ -3328,9 +3328,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                    //    std::cout << itrk << ": Distance of closest apporach to the bc vertex = " << pvip << std::endl;
 
-                    if(pvip_pf < 0.03) ntracks+=1;
+                    if(pvip_pf < 0.03) currentTau.nh_doca3p+=1;
 
-                    if(iso_mindoca > pvip_pf) iso_mindoca = pvip_pf;
+                    if(currentTau.iso_doca3p > pvip_pf) currentTau.iso_doca3p = pvip_pf;
 
                     // Check the chi2 of the tau vertex fit with a 4th track
                     KinematicParticleVertexFitter tau4trackFitter;
