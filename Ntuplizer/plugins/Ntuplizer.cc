@@ -278,6 +278,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 							 beamToken_ ,
 							 packedpfcandidatesToken_,
 							 losttrackToken_,
+               electronToken_,
 							 triggerToken_,
 							 triggerObjects_,
 							 genparticleToken_,

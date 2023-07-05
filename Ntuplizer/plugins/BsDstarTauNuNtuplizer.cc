@@ -14,6 +14,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     edm::EDGetTokenT<reco::BeamSpot> bsToken,
     edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken,
     edm::EDGetTokenT<pat::PackedCandidateCollection> losttrackToken,
+    edm::EDGetTokenT<pat::ElectronCollection> electronToken,
     edm::EDGetTokenT<edm::TriggerResults> triggertoken,
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject,
     edm::EDGetTokenT<reco::GenParticleCollection> genptoken,
@@ -32,6 +33,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , bsToken_(bsToken)
     , packedpfcandidatesToken_(packedpfcandidatesToken)
     , losttrackToken_(losttrackToken)
+    , electronToken_(electronToken)
     , HLTtriggersToken_(triggertoken)
     , triggerObjects_(triggerobject)
     , genParticlesToken_(genptoken)
@@ -3398,6 +3400,17 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 }
                 //currentTau.mu_dr_min = muDeltaRmin; 
 
+                for (unsigned int i=0; i < electrons_->size(); i++) 
+                {
+                    auto& electron = electrons_->at(i); 
+
+                    double dr = reco::deltaR(currentTau.eta, currentTau.phi, electron.eta(), electron.phi()); 
+                    if (dr < currentTau.min_dr_e) 
+                    {
+                        currentTau.min_dr_e = dr; 
+                    }
+                }
+
 
                 //  std::cout << "\t tau1 (pt, eta, phi) = "  << tau1_fit.Pt()  << "  " << tau1_fit.Eta() <<  " " << tau1_fit.Phi() << std::endl;
                 //  std::cout << "\t tau2 (pt, eta, phi) = "  << tau2_fit.Pt()  << "  " << tau2_fit.Eta() <<  " " << tau2_fit.Phi() << std::endl;
@@ -4004,6 +4017,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     event.getByToken(bsToken_ , beamspot_);
     event.getByToken(muonToken_	, muons_ );
     event.getByToken(triggerObjects_ , triggerObjects);
+    event.getByToken(electronToken_ , electrons_ );
 
     std::vector<pat::Muon> muoncollection;
     muoncollection.clear();

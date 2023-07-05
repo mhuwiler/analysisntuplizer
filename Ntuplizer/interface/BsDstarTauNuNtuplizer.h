@@ -132,6 +132,7 @@ public:
 		edm::EDGetTokenT<reco::BeamSpot> bsToken, 
 		edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken, 
 		edm::EDGetTokenT<pat::PackedCandidateCollection> losttrackToken, 
+        edm::EDGetTokenT<pat::ElectronCollection> electronToken,
 		edm::EDGetTokenT<edm::TriggerResults> triggertoken, 
 		edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject, 
 		edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
@@ -227,6 +228,7 @@ private:
     edm::EDGetTokenT<reco::BeamSpot> bsToken_; 
     edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken_; 
     edm::EDGetTokenT<pat::PackedCandidateCollection> losttrackToken_; 
+    edm::EDGetTokenT<pat::ElectronCollection> electronToken_;   
     edm::EDGetTokenT<edm::TriggerResults> HLTtriggersToken_; 
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerObjects_; 
     edm::EDGetTokenT<reco::GenParticleCollection> genParticlesToken_; 
@@ -238,6 +240,7 @@ private:
     edm::Handle<reco::BeamSpot> beamspot_; 
     edm::Handle<std::vector<pat::PackedCandidate>> packedpfcandidates_; 
     edm::Handle<std::vector<pat::PackedCandidate>> losttrack_; 
+    edm::Handle<pat::ElectronCollection> electrons_;
     edm::Handle<edm::TriggerResults> HLTtriggers_; 
     edm::Handle<pat::TriggerObjectStandAloneCollection> triggerObjects; 
     edm::Handle<reco::GenParticleCollection> genParticles_; 
