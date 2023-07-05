@@ -94,7 +94,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
   float DRJ = 99999. ;
   for (unsigned int i=0; i<jets_->size(); i++) 
   {
-    std::cout << "!!! Number of Jet: " << i << std::endl; 
+    //std::cout << "!!! Number of Jet: " << i << std::endl; 
     const auto jet = jets_->at(i); 
 
     TLorentzVector recojet;
@@ -102,7 +102,11 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     bool a = false;
     //const reco::GenJet *matchedJet = nullptr; 
     int DoubleMatchCheck = 0;
-    int const_of_genjet = -999; 
+    int const_of_genjet = -999;
+    int pion_counter = 0;
+    int kaon_counter = 0;
+    int proton_counter = 0;
+    float JetThres = 0.1;
     
     for (unsigned int k=0; k<genjets_->size(); k++) 
       {
@@ -110,16 +114,21 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         TLorentzVector genjet;
         genjet.SetPtEtaPhiM(genjetparams.pt(), genjetparams.eta(), genjetparams.phi(), genjetparams.mass());
 
-        if ((recojet.DeltaR(genjet) < 0.1) && (recojet.Pt()/genjet.Pt() > 0.85) && (recojet.Pt()/genjet.Pt() < 1.15))
+        if ((recojet.DeltaR(genjet) < JetThres) && (recojet.Pt()/genjet.Pt() > 0.85) && (recojet.Pt()/genjet.Pt() < 1.15))
           {
             DRJ = recojet.DeltaR(genjet);
             a = true;
             const_of_genjet = genjets_->size();
-            std::cout << "!!! constituents of genjet:" << const_of_genjet << std::endl; 
+            //std::cout << "!!! constituents of genjet:" << const_of_genjet << std::endl; 
             DoubleMatchCheck++;
             JetMatchCount++;
           }
       }
+    if (DRJ > JetThres)
+    {
+      std::cout << "DRJ > JetThres" << DRJ << "> ?" << JetThres << std::endl;
+      continue;
+    }
     nBranches_->DeltaRJET.push_back(DRJ);
     nBranches_->JetDoubleMatch.push_back(DoubleMatchCheck);
     nBranches_->JetMatchCounter.push_back(JetMatchCount);
@@ -151,7 +160,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     KinematicVertexFactory vtxFactory; 
         RefCountedKinematicVertex muKinVtx = vtxFactory.vertex(VertexState(RecoVertex::convertPos(JetVtx.position()), RecoVertex::convertError(JetVtx.error())), JetVtx.chi2(), JetVtx.ndof()); 
     
-    int pion_counter = 0;
     for (auto item: constituents) 
     {
       // Loop over the gen particles and find the matching one 
@@ -160,10 +168,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       int nMatch = 0; 
       
       if (abs(item->pdgId()) != 211) continue; 
-      if (abs(item->pdgId()) == 211)
-      {
-        pion_counter++;
-      }
       if(!static_cast<const pat::PackedCandidate*>(&*item)->hasTrackDetails()) continue;
       //if abs(pdgid = el oder posi) continue; 
       float DRC = 999999. ;
@@ -185,7 +189,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             DRC = deltaR;
             PID = genparticle.pdgId();
           }
-          
         }
       }
 
@@ -193,6 +196,19 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       {
         reco::TransientTrack  const_track = (*builder).build(item->bestTrack());
         
+        if (abs(PID) == 211)
+        {
+          pion_counter++;
+        }
+        if(abs(PID) == 321)
+        {
+          kaon_counter++;
+        }
+        if (abs(PID) == 2212)
+        {
+          proton_counter++;
+        }
+
         nMatch++;
         auto VX_Const = item->vx();
         auto VY_Const = item->vy(); 
@@ -205,10 +221,10 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         nBranches_->DZ.push_back(abs(VZ_Const-VZ_Jet));
         nBranches_->DeltaRXY.push_back(sqrt(pow(VX_Jet - VX_Const, 2) + pow(VY_Jet - VY_Const, 2)));
         nBranches_->PID.push_back(PID);
-        if ((abs(PID) != 211) && (abs(PID) != 321) && (abs(PID) != 2212))
-        {
-          std::cout << "!!! PID speziell: " << PID << std::endl;
-        }
+        //if ((abs(PID) != 211) && (abs(PID) != 321) && (abs(PID) != 2212))
+        //{
+          //std::cout << "!!! PID speziell: " << PID << std::endl;
+        //}
         nBranches_->recoPID.push_back(item->pdgId());
         nBranches_->COJ.push_back(i);
         nBranches_->Mass.push_back(item->mass());
@@ -236,9 +252,6 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         nBranches_->Docae.push_back(IPvars.docaError());
         nBranches_->Doca2d.push_back(IPvars.doca2D());
         nBranches_->Doca2de.push_back(IPvars.doca2DError());
-        
-
-
       }
       
 
@@ -249,8 +262,22 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
     //std::cout << "Delta match: " << (const_of_genjet - MatchCount) << std::endl;   
 
+    if (i == 0)
+    {
+      if ((kaon_counter < 1) and (proton_counter < 1))
+      {
+        nBranches_->reset();
+        continue;
+      }
+    }
+    std::cout << "Number of kaons in event:" << kaon_counter << std::endl;
+    std::cout << "Number of protons in event:" << proton_counter <<std::endl;
+    std::cout << "Number of corresponding jets" << i << std::endl;
     nBranches_->MatchCounter.push_back(MatchCount);
     nBranches_->Pion_Counter.push_back(pion_counter);
+    nBranches_->Kaon_Counter.push_back(kaon_counter);
+    nBranches_->Proton_Counter.push_back(proton_counter);
+    
 
   }
 
