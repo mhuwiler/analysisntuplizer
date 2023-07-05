@@ -3386,6 +3386,19 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                         }
                     
                     }
+                    else if (pf.pdgId() == 211) 
+                    {
+                        double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi());
+                        if (dr < currentTau.r) 
+                        {
+                            currentTau.nh++; 
+                        }
+
+                        if (dr < currentTau.min_dr_h) 
+                        {
+                            currentTau.min_dr_h = dr; 
+                        }
+                    }
                 }
 
                 for (unsigned int i=0; i < muons_->size(); i++) 

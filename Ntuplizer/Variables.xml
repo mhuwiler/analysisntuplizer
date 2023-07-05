@@ -173,8 +173,10 @@
     <Variable name="ngamma" type="i" default="0" />
     <Variable name="nmu" type="i"  default="0" />
     <Variable name="ne" type="i" default="0" />
+    <Variable name="nh" type="i" default="0" />
     <Variable name="min_dr_mu" type="f" default="9999." />
     <Variable name="min_dr_e" type="f" default="9999."/>
+    <Variable name="min_dr_h" type="f" default="9999." />
     <Variable name="vtx4trkDeltaChi2" type="f" default="9999." />
     <Variable name="vtx4trkDeltaChi2Ndof" type="f" default="9999." />
     <Variable name="drFit" type="f" /> 
