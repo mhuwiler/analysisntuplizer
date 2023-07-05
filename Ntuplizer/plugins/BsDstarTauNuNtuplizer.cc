@@ -65,6 +65,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     outputfile.open(genmatchoutputname);
     outputfile.close(); 
 
+    myGenInfo = new helper::genInfo(); 
+
     std::cout << "Wrong sign status: " << wrongSign << ", " << isMC << std::endl; 
 
     if(useDNN_)
@@ -152,7 +154,6 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
 
     }
 
-    myGenInfo = new helper::genInfo(); 
 
 
   }
