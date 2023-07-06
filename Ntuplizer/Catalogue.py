@@ -120,13 +120,9 @@ import MCprod.PrivateProdDstarDsInclNewFilter5 as DstarDsFilter5
 import MCprod.PrivateProdDstarDsInclNewFilter6 as DstarDsFilter6
 import MCprod.PrivateProdDstarDsInclOldFrag as DstarDsFrag
 import MCprod.PrivateProdDstarDsInclOldFragNewFilter as DstarDsFragFilter
-import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
 
-import MCprod.PrivateProdB0DstarDsDalitz as B0DstarDsDalitz
 
-BackgroundDstarDsIncl = B0DstarDsIncl.FILES #DstarDsFragFilter.FILES #DstarDsFilter4.FILES + DstarDsFilter5.FILES + DstarDsFilter6.FILES #DstarDsFilter2.FILES + DstarDsFilter.FILES #DstarDsNew2.FILES #DstarDs1f.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
-
-BackgroundDstarDsDalitz = B0DstarDsDalitz.FILES
+BackgroundDstarDsInclOld = DstarDsNew2.FILES #DstarDs1f.FILES + DstarDs2.FILES + DstarDs3.FILES + DstarDs4.FILES
 
 
 # DstarDsEtaPi
@@ -149,7 +145,7 @@ import MCprod.PrivateProdDstarDsstarInclBelle2 as DstarDsstarNew2
 import MCprod.PrivateProdDstarDsstarInclNewFilter as DstarDsstarFilter
 import MCprod.PrivateProdB0DstarDsstarInclEffCalc as B0DstarDsstarIncl
 
-BackgroundDstarDsstarIncl = B0DstarDsstarIncl.FILES #DstarDsstarFilter.FILES #DstarDsstarNew1.FILES + DstarDsstarNew2.FILES #DstarDsstar1.FILES + DstarDsstar2.FILES
+BackgroundDstarDsstarInclOld = DstarDsstar1.FILES + DstarDsstar2.FILES
 
 
 # DstarDs1Incl
@@ -237,6 +233,20 @@ BackgroundInclusive = InclusiveMu.FILES
 
 # ---- New campaign ------
 
+import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
+
+import MCprod.PrivateProdB0DstarDsDalitz as B0DstarDsDalitz
+
+BackgroundDstarDsIncl = B0DstarDsIncl.FILES 
+
+BackgroundDstarDsDalitz = B0DstarDsDalitz.FILES
+
+import MCprod.PrivateProdB0DstarDsstarInclEffCalc as B0DstarDsstarIncl
+
+BackgroundDstarDsstarIncl = B0DstarDsstarIncl.FILES
+
+
+
 import MCprod.PrivateProdB0toDstarDs1InclNewFrag as B0toDstarDs1Incl1
 
 BackgroundB0toDstarDs1 = B0toDstarDs1Incl1.FILES
@@ -283,10 +293,10 @@ samples = {
 	"SigTest": Sample(SignalOfficialProdTrain, 5, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 5, "Sig"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart"),
-	"BkgDstarDs": Sample(BackgroundDstarDsIncl, 100, "B0toDstarDs"), 
+	"BkgDstarDs": Sample(BackgroundDstarDsInclOld, 100, "B0toDstarDs"), 
 	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 1000, "mcpart"), 
-	"BkgDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "B0toDstarDsstar"), 
-	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarIncl, 250, "mcpart"), 
+	"BkgDstarDsstar": Sample(BackgroundDstarDsstarInclOld, 250, "B0toDstarDsstar"), 
+	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarInclOld, 250, "mcpart"), 
 	"BkgDstarDs1": Sample(BackgroundDstarDs1Incl, 1000, "B0toDstarDs"), 
 	"BkgDstarDs1Part": Sample(BackgroundDstarDs1Incl, 1000, "mcpart"), 
 	"BkgDstar3pi": Sample(BackgroundDstar3piNonres, 50, "mcpart"), 
@@ -298,7 +308,7 @@ samples = {
 	"BkgDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "mcpart"), 
 	"dataD1": Sample(dataD1, 1, "data"), 
-	"BkgDstarDs0star": Sample(BackgroundDstarDsIncl, 250, "B0toDstarDs"), 
+	#"BkgDstarDs0star": Sample(BackgroundDstarDs0starIncl, 250, "B0toDstarDs"), 
 	"BkgDstarDsX": Sample(BackgroundDstarDsXIncl, 250, "B0toDstarDs"), 
 	"BkgBsIncl": Sample(BackgroundBsIncl, 250, "mcpart"), 
 	"BkgBsDD": Sample(BackgroundBsIncl, 1000, "mcpart"), 
@@ -309,6 +319,7 @@ samples = {
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), 
 	# ---- New campaign ---- 
 	"B0toDstarDs": Sample(BackgroundDstarDsIncl, 100, "B0toDstarDs"), 
+	"B0toDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "B0toDstarDsstar"), 
 	"B0toDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 250, "B0toDstarDs1"), 
 	"B0toDstarDs0star": Sample(BackgroundB0toDstarDs0star, 250, "B0toDstarDs0star"), 
