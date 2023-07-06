@@ -3386,7 +3386,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                         }
                     
                     }
-                    else if (pf.pdgId() == 211) 
+                    else if (abs(pf.pdgId()) == 211) 
                     {
                         if (!((&pf == &pf1) || (&pf == &pf2) || (&pf == &pf3) || (&pf == &*DstarCand.sPion) || (&pf == &*DstarCand.D0.Pion) || (&pf == &*DstarCand.D0.Kaon))) 
                         { 
