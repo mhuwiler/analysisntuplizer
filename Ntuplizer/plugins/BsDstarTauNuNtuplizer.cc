@@ -3411,19 +3411,28 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                         }
                         if (dr < currentTau.r) currentTau.ne++; 
                     }
-                }
-
-                for (unsigned int i=0; i < muons_->size(); i++) 
-                {
-                    auto& muon = muons_->at(i); 
-
-                    double dr = reco::deltaR(currentTau.eta, currentTau.phi, muon.eta(), muon.phi()); 
-                    if (dr < currentTau.min_dr_mu) 
+                    else if (abs(pf.pdgId()) == 13) 
                     {
-                        currentTau.min_dr_mu = dr; 
-                    }
-                    if (dr < currentTau.r) currentTau.nmu++; 
+                        double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()); 
+                        if (dr < currentTau.min_dr_mu) 
+                        {
+                            currentTau.min_dr_mu = dr; 
+                        }
+                        if (dr < currentTau.r) currentTau.nmu++; 
+                        }
                 }
+
+                // for (unsigned int i=0; i < muons_->size(); i++) 
+                // {
+                //     auto& muon = muons_->at(i); 
+
+                //     double dr = reco::deltaR(currentTau.eta, currentTau.phi, muon.eta(), muon.phi()); 
+                //     if (dr < currentTau.min_dr_mu) 
+                //     {
+                //         currentTau.min_dr_mu = dr; 
+                //     }
+                //     if (dr < currentTau.r) currentTau.nmu++; 
+                // }
                 //currentTau.mu_dr_min = muDeltaRmin; 
 
                 // for (unsigned int i=0; i < electrons_->size(); i++) 
