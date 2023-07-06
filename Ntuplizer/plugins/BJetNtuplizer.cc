@@ -93,8 +93,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
   AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
   float DRJ = 99999. ;
   for (unsigned int i=0; i<jets_->size(); i++) 
-  {
-    //std::cout << "!!! Number of Jet: " << i << std::endl; 
+  { 
     const auto jet = jets_->at(i); 
 
     TLorentzVector recojet;
@@ -119,14 +118,13 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
             DRJ = recojet.DeltaR(genjet);
             a = true;
             const_of_genjet = genjets_->size();
-            //std::cout << "!!! constituents of genjet:" << const_of_genjet << std::endl; 
             DoubleMatchCheck++;
             JetMatchCount++;
           }
       }
     if (DRJ > JetThres)
     {
-      std::cout << "DRJ > JetThres" << DRJ << "> ?" << JetThres << std::endl;
+      //std::cout << "DRJ > JetThres" << DRJ << "> ?" << JetThres << std::endl;
       continue;
     }
     nBranches_->DeltaRJET.push_back(DRJ);
@@ -140,7 +138,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         continue;
       }
     
-    //std::cout << "Number of constituents, daughters: " << jet.nConstituents() << ", " << jet.numberOfDaughters() << std::endl; 
+    
     assert(jet.nConstituents() == static_cast<int>(jet.numberOfDaughters())); 
     nBranches_->JetPt.push_back(jet.pt());
     nBranches_->JetEta.push_back(jet.eta());
@@ -148,7 +146,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
     nBranches_->nJet.push_back(i);
     nBranches_->nConstPerJet.push_back(jet.nConstituents());
     nBranches_->Random.push_back(1+ (rand() % 10));
-    //std::cout<<"!!!Number of Jet:"<< i << endl; 
+     
     int MatchCount = 0;
 
     auto VX_Jet = jet.vx();
@@ -175,7 +173,7 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
       
       for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
       {
-        //std::cout << "Gen particle: " << j << std::endl; 
+         
         auto genparticle = packedGenParticles_->at(j); 
         if (genparticle.status() == 1) // if it is a final state particle 
         {
@@ -252,15 +250,10 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         nBranches_->Docae.push_back(IPvars.docaError());
         nBranches_->Doca2d.push_back(IPvars.doca2D());
         nBranches_->Doca2de.push_back(IPvars.doca2DError());
-      }
-      
-
-      //std::cout << "The size of the pt vector is : "<< nBranches_->Pt.size() << std::endl; 
+      } 
       nBranches_->nMatches.push_back(nMatch);
 
-    }
-
-    //std::cout << "Delta match: " << (const_of_genjet - MatchCount) << std::endl;   
+    }   
 
     if (i == 0)
     {
@@ -270,9 +263,9 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
         continue;
       }
     }
-    std::cout << "Number of kaons in event:" << kaon_counter << std::endl;
-    std::cout << "Number of protons in event:" << proton_counter <<std::endl;
-    std::cout << "Number of corresponding jets" << i << std::endl;
+    //std::cout << "Number of kaons in event:" << kaon_counter << std::endl;
+    //std::cout << "Number of protons in event:" << proton_counter <<std::endl;
+    //std::cout << "Number of corresponding jets" << i << std::endl;
     nBranches_->MatchCounter.push_back(MatchCount);
     nBranches_->Pion_Counter.push_back(pion_counter);
     nBranches_->Kaon_Counter.push_back(kaon_counter);
