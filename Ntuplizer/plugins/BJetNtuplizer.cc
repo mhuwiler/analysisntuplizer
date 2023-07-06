@@ -50,22 +50,6 @@ BJetNtuplizer::~BJetNtuplizer( void )
 	
 }
 
-double BJetNtuplizer::isGenMatch(const TLorentzVector& genVector, const TLorentzVector& candVector, double threshold) 
-{
-  float DR = candVector.DeltaR(genVector);
-  if (((DR < threshold) ) && (candVector.Pt()/genVector.Pt() > 0.85) && (candVector.Pt()/genVector.Pt() < 1.15))
-  {
-    return (DR);
-  }
-
-  else 
-  {
-    return(9999999.);
-  }
-    // && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin)
-    //return ((dR < fGenMatchDrThres) && (pf.pt()/genParticleP4.Pt() < fGenMatchPtRmax) && (pf.pt()/genParticleP4.Pt() > fGenMatchPtRmin)); 
-}
-
 
 //===================================================================================================================
 bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetup& iSetup )
@@ -92,62 +76,21 @@ bool BJetNtuplizer::fillBranches( edm::Event const & event, const edm::EventSetu
 
   AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
   
-  for (unsigned int i = 0; i<jets_->size(); i++)
+  
+  for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
   {
-    const auto jet = jets_->at(i);
-    auto constituents = jet.getJetConstituents();
-    std::cout << "!!!jet constituents taken" << std::endl;
-
-    for (auto item: constituents) 
+    auto genparticle = packedGenParticles_->at(j); 
+    if (genparticle.status() == 1) // if it is a final state particle 
     {
-      // Loop over the gen particles and find the matching one 
-      TLorentzVector jetConstituent; 
-      jetConstituent.SetPtEtaPhiM(item->pt(), item->eta(), item->phi(), item->mass()); 
-      int nMatch = 0; 
+      TLorentzVector genFinalState; 
+      genFinalState.SetPtEtaPhiM(genparticle.pt(), genparticle.eta(), genparticle.phi(), genparticle.mass()); 
+      nBranches_->Pt.push_back(genparticle.pt());
+      nBranches_->Eta.push_back(genparticle.eta());
+      nBranches_->Phi.push_back(genparticle.phi());
+      nBranches_->Charge.push_back(genparticle.charge());     
+      nBranches_->PID.push_back(genparticle.pdgId());
+      nBranches_->Random.push_back((rand() % 10) + 1);
       
-      if(!static_cast<const pat::PackedCandidate*>(&*item)->hasTrackDetails()) continue;
-      //if abs(pdgid = el oder posi) continue; 
-      float DRC = 999999. ;
-      int PID = 999999 ;
-      
-      for (unsigned int j=0; j<packedGenParticles_->size(); j++) 
-      {
-        auto genparticle = packedGenParticles_->at(j); 
-        if (genparticle.status() == 1) // if it is a final state particle 
-        {
-          TLorentzVector genFinalState; 
-          genFinalState.SetPtEtaPhiM(genparticle.pt(), genparticle.eta(), genparticle.phi(), genparticle.mass()); 
-          // check if the jetConstituent is in the radius fGenMatchDrThres to the genparticle-candidate
-          double deltaR = isGenMatch(genFinalState, jetConstituent, fGenMatchDrThres);
-
-          if (deltaR < DRC) //if this genparticle-candidate is closer to the jetConstituent than the previous one...
-          {
-            //... match the two particles
-            DRC = deltaR;
-            PID = genparticle.pdgId();
-          }
-          
-        }
-      }
-
-      if (DRC < fGenMatchDrThres) //if the closest genparticle to your jetConstituent is closer than the threshold -> if the jetConstituent is matched to a genparticle
-      {
-        std::cout << "Chosen!" << std::endl;
-        reco::TransientTrack  const_track = (*builder).build(item->bestTrack());
-        nMatch++;
-        nBranches_->Pt.push_back(item->pt());
-        nBranches_->Eta.push_back(item->eta());
-        nBranches_->Phi.push_back(item->phi());
-        nBranches_->Charge.push_back(item->charge());     
-        nBranches_->PID.push_back(PID);
-        nBranches_->recoPID.push_back(item->pdgId());
-        nBranches_->Mass.push_back(item->mass());
-        nBranches_->DeltaRConst.push_back(DRC);
-        nBranches_->Random.push_back((rand() % 10) + 1);
-      }
-      
-      nBranches_->nMatches.push_back(nMatch);
-
     }
   }
 

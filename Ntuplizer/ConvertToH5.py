@@ -16,7 +16,7 @@ parser.add_argument("--force", dest="force", action="store_true", default=False,
 parser.add_argument('-b', "--batch", dest="batch", action="store_true", default=False, help="Turn on debug output") # not yet effective
 parser.add_argument("-n", "--maxentires", dest="maxentries", action="store", type=int, default=-1, help="Number of events to process")
 parser.add_argument("--numpoints", dest="numpoints", action="store", type=int, default=20, help="Maximum umber of tracks per event")
-parser.add_argument("--numvariables", dest="numvariables", action="store", type=int, default=13, help="Number of variables")
+parser.add_argument("--numvariables", dest="numvariables", action="store", type=int, default=4, help="Number of variables")
 
 
 options = parser.parse_args()
@@ -39,84 +39,67 @@ numevents =tree.GetEntries() if (options.maxentries < 0) else  min(options.maxen
 numpoints = options.numpoints
 numvariables = options.numvariables
 
-candlesize = 1
-tracksize = numpoints-candlesize
+#candlesize = 1
+#tracksize = numpoints-candlesize
 
 # initializing the new datasets 
-data_tracks = np.zeros((numevents, tracksize, numvariables))
-data_muon = np.zeros((numevents, candlesize, numvariables))
-label = np.zeros((numevents, tracksize))
-label_muon = 1*np.ones((numevents, candlesize))
+data_tracks = np.zeros((numevents, numpoints, numvariables))
+label = np.zeros((numevents, numpoints))
 
 print("!!!Data = ", data["PT_Vector"].shape)
 print(data["Random"].size)
 
-pt_array = np.array([])
-
 for i in range(data["Random"].size):
+  print("================", i, "======================")
   random = np.asarray(data["Random"][i])
-  random_size = random.size
+  
   
   if (random.size == 0):
     continue
+
+  pti = np.asarray(data["PT_Vector"][i])
+  etai = np.asarray(data["Eta_Vector"][i])
+  phii = np.asarray(data["Phi_Vector"][i])
+  chargei = np.asarray(data["Charge"][i])
+  truth_label = np.asarray(data["PID_Vector"][i])
   
-  for key in dictionary:
-    key_array = np.asarray(data[dictionary[key][0]][i])
-    #append key array to pt array
-  
-  for j in range(random_size):
+  size = min(random.size, 20)
+
+  for j in range(size):
     if (random[j] < 8): #train = <8, test = >3, evaluation = <4 und >7
-      continue    
+      continue 
+
+    #for key in dictionary:
+      #print(dictionary[key][1])
+      #if (dictionary[key][1] == 'pt'):
+        #print(key_array[j])
+    
+    data_tracks[i, j, 2] = np.log(pti[j])
+    data_tracks[i, j, 0] = etai[j]
+    data_tracks[i, j, 1] = phii[j]
+    data_tracks[i, j, 3] = chargei[j]
+    if (abs(truth_label[j]) == 211):
+      label[i, j] = 2
+    elif (abs(truth_label[j]) == 321):
+      label[i, j] = 3
+    elif (abs(truth_label[j]) == 2212):
+      label[i, j] = 4
     else:
-      #for every characteristic
-      for key in dictionary: 
-        #print "!!! key", key
-        #print "!!!Dictionary[key][0]", dictionary[key][0]
-        #print "!!! Dictionary[key][1]", dictionary[key][1]
-        '''
-        key_array = np.asarray(data[dictionary[key][0]])
-        size = min(key_array.size, tracksize)
-        print(size)
-        print(key_array.shape)
-        '''
-        #take the log of the "pt value" which would otherwise be e^pt
-        if (dictionary[key][1] == 'pt'):
-          data_tracks[0:size, 2] = np.float32(np.log(np.asarray(key_array, "f")))
-        else:
-          data_tracks[0:size, key ] = np.float32(np.asarray(key_array, "f"))
-        #print ("finished ordering constituents")
-'''
-      # add the truth information to the array
-      truth_label = np.asarray(data["PID_Vector"])
-      number = -1
-      for j in truth_label:
-        number = number+1
-        #print ("number = ", number)
-        if (abs(j) == 211):
-          label[i, number] = 2
-        elif (abs(j) == 321):
-          label[i, number] = 3
-        elif (abs(j) == 2212):
-          label[i, number] = 4
-        else:
-          label[i, number] = 0
-          
-      
-      if (i%100 == 0): print ("Processing entry {}".format(i))
-'''
-
-'''
-  truth_label = np.asarray(data["PID_Vector"][i])[0:size]
-  boolean = (abs(truth_label) == 211)*1
-  label[i, 0:size] = boolean
-  print("label", label)
-'''
-'''
+      label[i, j] = 0
+     
+  if (i%100 == 0): print ("Processing entry {}".format(i))
+  track = data_tracks[i]
+  boolean = np.all(data_tracks[i] == 0, axis=1)
+  print(boolean)
+  data_tracks[i] = data_tracks[i][~np.all(data_tracks[i] == 0, axis=1)]
+  #print(data_tracks[i, :, :])
+print(label[:10, 0])
 print("!!!finished the numEvents")
-finaldata = np.concatenate((data_muon,data_tracks),axis=1).tolist()
-finallabel = np.concatenate((label_muon,label),axis=1).tolist()
 
+#finaldata = np.concatenate((data_muon,data_tracks),axis=1).tolist()
+#finallabel = np.concatenate((label_muon,label),axis=1).tolist()
 
+'''
 if np.any(np.isnan(finaldata)): 
     print ("Warning! data contains NaN.")
     finaldata = np.nan_to_num(finaldata)

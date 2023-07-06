@@ -56,8 +56,8 @@ public:
   int                               EVENT_lumiBlock        ;
 
   // Define variables for Constituents here 
-  std::vector<float> Pt, Eta, Phi, recoPID, Charge, Mass, DeltaRConst;
-  std::vector<int> nMatches, PID, Random;
+  std::vector<float> Pt, Eta, Phi, Charge;
+  std::vector<int> PID, Random;
 
 private:
   TTree* tree_;
