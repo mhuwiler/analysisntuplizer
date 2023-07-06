@@ -58,7 +58,7 @@ for i in range(numEvents):
   random_size = random.size
   if (random.size == 0):
     continue
-  if (random[0] < 8): #train = <8, test = >3, evaluation = <4 und >7
+  if (random[0] > 3): #train = <8, test = >3, evaluation = <4 und >7
     continue
   else:
     #for every characteristic and only for 0th jet constituents
