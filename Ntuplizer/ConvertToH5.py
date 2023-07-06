@@ -28,9 +28,9 @@ frame = ROOT.RDataFrame(tree)
 numEvents = frame.Count().GetValue()
 print(numEvents)
 
-variables = ["PT_Vector", "Eta_Vector", "Phi_Vector", "Charge", "DOCA" , "DOCA2D", "DOCAE", "DOCA2DE", "DZ", "NearDZ", "PvAssoQuality", "PID_Vector", "ConstOfJet", "Random"]
+variables = ["PT_Vector", "Eta_Vector", "Phi_Vector", "Charge", "PID_Vector", "Random"]
 
-dictionary = { 0: ["Eta_Vector", "eta"], 1 : ["Phi_Vector", "phi"], 2 : ["PT_Vector", "pt"], 3 : ["Charge", "charge"], 4 : ["PvAssoQuality", "PvAssoQuality"], 5 : ["DOCA", "doca"], 6 : ["DOCA2D", "doca2d"], 7 : ["DOCAE", "docae"], 8 :  ["DOCA2DE", "doca2de"], 9 : ["DZ", "dz"], 10 : ["NearDZ", "neardz"]}
+dictionary = { 0: ["Eta_Vector", "eta"], 1 : ["Phi_Vector", "phi"], 2 : ["PT_Vector", "pt"], 3 : ["Charge", "charge"]}
 
 data = frame.AsNumpy(variables)
 
@@ -48,53 +48,69 @@ data_muon = np.zeros((numevents, candlesize, numvariables))
 label = np.zeros((numevents, tracksize))
 label_muon = 1*np.ones((numevents, candlesize))
 
-random = np.asarray(data["Random"][i])
-random_size = random.size
-if (random.size == 0):
-  continue
-if (random[0] < 8): #train = <8, test = >3, evaluation = <4 und >7
-  continue
-else:
-  #for every characteristic
-  for key in dictionary: 
-    #print("!!! key", key)
-    #print "Dictionary[key][0]", dictionary[key][0]
-    #print("!!! Dictionary[key][1]", dictionary[key][1])
-    
-    key_array = np.asarray(data[dictionary[key][0]])
-    print("shape of key array = ", np.asarray(data[dictionary[key][0]]))
-    
-    size = min(key_array.size, tracksize)
+print("!!!Data = ", data["PT_Vector"].shape)
+print(data["Random"].size)
+
+pt_array = np.array([])
+
+for i in range(data["Random"].size):
+  random = np.asarray(data["Random"][i])
+  random_size = random.size
   
-    #take the log of the "pt value" which would otherwise be e^pt
-    if (dictionary[key][1] == 'pt'):
-      data_tracks[0:size, 2] = np.float32(np.log(np.asarray(key_array, "f"))[0:size])
+  if (random.size == 0):
+    continue
+  
+  for key in dictionary:
+    key_array = np.asarray(data[dictionary[key][0]][i])
+    #append key array to pt array
+  
+  for j in range(random_size):
+    if (random[j] < 8): #train = <8, test = >3, evaluation = <4 und >7
+      continue    
     else:
-      data_tracks[0:size, key ] = np.float32(np.asarray(key_array, "f")[0:size])
-    #print ("finished ordering constituents")
-    
-  # add the truth information to the array
-  truth_label = np.asarray(data["PID_Vector"])[0:size]
-  number = -1
-  for j in truth_label:
-    number = number+1
-    #print ("number = ", number)
-    if (abs(j) == 211):
-      label[i, number] = 2
-    elif (abs(j) == 321):
-      label[i, number] = 3
-    elif (abs(j) == 2212):
-      label[i, number] = 4
-    else:
-      label[i, number] = 0
+      #for every characteristic
+      for key in dictionary: 
+        #print "!!! key", key
+        #print "!!!Dictionary[key][0]", dictionary[key][0]
+        #print "!!! Dictionary[key][1]", dictionary[key][1]
+        '''
+        key_array = np.asarray(data[dictionary[key][0]])
+        size = min(key_array.size, tracksize)
+        print(size)
+        print(key_array.shape)
+        '''
+        #take the log of the "pt value" which would otherwise be e^pt
+        if (dictionary[key][1] == 'pt'):
+          data_tracks[0:size, 2] = np.float32(np.log(np.asarray(key_array, "f")))
+        else:
+          data_tracks[0:size, key ] = np.float32(np.asarray(key_array, "f"))
+        #print ("finished ordering constituents")
+'''
+      # add the truth information to the array
+      truth_label = np.asarray(data["PID_Vector"])
+      number = -1
+      for j in truth_label:
+        number = number+1
+        #print ("number = ", number)
+        if (abs(j) == 211):
+          label[i, number] = 2
+        elif (abs(j) == 321):
+          label[i, number] = 3
+        elif (abs(j) == 2212):
+          label[i, number] = 4
+        else:
+          label[i, number] = 0
+          
       
-  
-    if (i%100 == 0): print ("Processing entry {}".format(i))
-  '''
+      if (i%100 == 0): print ("Processing entry {}".format(i))
+'''
+
+'''
   truth_label = np.asarray(data["PID_Vector"][i])[0:size]
   boolean = (abs(truth_label) == 211)*1
   label[i, 0:size] = boolean
   print("label", label)
+'''
 '''
 print("!!!finished the numEvents")
 finaldata = np.concatenate((data_muon,data_tracks),axis=1).tolist()
@@ -121,3 +137,4 @@ print "type of finallabel", (np.finfo(finallabel[0][2])).dtype
 with h5py.File(options.outfile, "w") as f: 
 	f.create_dataset('data', data=finaldata)
 	f.create_dataset('label', data=finallabel)
+ '''
