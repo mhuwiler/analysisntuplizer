@@ -28,6 +28,7 @@ options.register('sample', default="Sig", mult=VarParsing.multiplicity.singleton
 options.register('genmatch', default="true", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
+options.register('wrongsign', default="false", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register( 'RunPeriod',
                   '',
                   VarParsing.multiplicity.singleton, # singleton or list
@@ -62,11 +63,13 @@ from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
 config["SAMPLE"] = options.sample # Get from registry
 config["USEDNN"] = False
 config["useGenDstar"] = False
-config["wrongSign"] = False
 
 isMC = bool(options.genmatch) #False #(not ("data" in config["SAMPLE"]))
+wrongSign = bool(options.wrongsign)
 config["USEJSON"] = False # Otherwise no MC event gets processed 
 print "Flag isMC: {}".format(isMC)
+config["wrongSign"] = wrongSign 
+print "WS: {}".format(wrongSign)
 
 # change from its original value
 #config["DZCUT"] = 0.25

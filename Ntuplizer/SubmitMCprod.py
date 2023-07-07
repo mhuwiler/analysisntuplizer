@@ -54,12 +54,15 @@ if __name__ == "__main__":
 	parser.add_argument("--long", dest="long", action="store_true", default=False, help="Use the long queue")
 	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=-1, help="Max number of files to process")
+	parser.add_argument("--WS", dest="WS", action="store_true", default=False, help="Running a WS production")
 
 	options = parser.parse_args()
 
 	assert(not (("data" in options.sample) and (options.match))), "Error: genmatching is not available for data: {}".format(options.sample)
 
-	prodname = "/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production{}/".format(options.sample+options.name) #"TauCutflowNoCuts"
+	foldername = options.sample+options.name
+	if (options.WS): foldername+="WS"
+	prodname = "/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production{}/".format(foldername) #"TauCutflowNoCuts"
 
 	thisSample = Catalogue.samples[options.sample] # Get the sample from the catalogue 
 	allfiles = thisSample.FILES #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
@@ -75,7 +78,9 @@ if __name__ == "__main__":
 
 	os.system("mkdir -p "+prodname)
 	with open(prodname+"RootFile.txt", "w") as namefile: # TODO: Fix as this filename is also defined in submitMCprod.sh and needs to match 
-		namefile.write(options.sample)
+		samplename = options.sample
+		if (options.WS): samplename+="WS"
+		namefile.write(samplename)
 
 	currentmax = 0
 
@@ -89,15 +94,15 @@ if __name__ == "__main__":
 		minnumber = currentmax
 		currentmax = minnumber+chunksize
 
-		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, prodname)
+		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, options.WS, prodname)
 		if options.fast:
 			assert(not options.long), "ERROR: The options '--fast' and '--long' are exclusive."
-			os.system("sbatch submitMCprodFast.sh {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
+			os.system("sbatch submitMCprodFast.sh {} {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match, options.WS))
 		elif options.long: 
 			assert(not options.fast), "ERROR: The options '--fast' and '--long' are exclusive."
-			os.system("sbatch submitMCprodLong.sh {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match))
+			os.system("sbatch submitMCprodLong.sh {} {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match, options.WS))
 		else: 
-			os.system("sbatch submitMCprod.sh {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match)) # TODO: implement matching option downstream
+			os.system("sbatch submitMCprod.sh {} {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match, options.WS)) # TODO: implement matching option downstream
 
 	if (options.debug): HoldUntilKeyPress()
 
