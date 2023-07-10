@@ -287,6 +287,16 @@ import MCprod.PrivateProdButoDstarXcIncl as ButoDstarXc1
 BackgroundButoDstarXc = ButoDstarXc1.FILES
 
 
+import MCprod.PrivateProdB0toDstar3piNewFrag as B0toDstar3pi1
+
+BackgroundB0toDstar3pi = B0toDstar3pi1.FILES
+
+
+import MCprod.PrivateProdB0toDstar5pi as B0toDstar5pi1
+
+BackgroundB0toDstar5pi = B0toDstar5pi1.FILES
+
+
 # data 
 import ParkingBPH1Run2018DUL as PakringULD1
 
@@ -334,6 +344,8 @@ samples = {
 	"B0toDstarDsX": Sample(BackgroundB0toDstarDsX, 100, "B0toDstarDs"),
 	"BstoDD": Sample(BackgroundBstoDDMix, 200, "BstoDD"),
 	"ButoDstarXc": Sample(BackgroundButoDstarXc, 200, "mcpart"),
+	"B0toDstar3pi": Sample(BackgroundB0toDstar3pi, 250, "B0toDstar3pi"), 
+	"B0toDstar5pi": Sample(BackgroundB0toDstar5pi, 250, "B0toDstar3pi"), 
 }
 
 

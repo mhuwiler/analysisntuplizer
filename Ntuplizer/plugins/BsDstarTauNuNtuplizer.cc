@@ -900,7 +900,10 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         }
         else if (decay == "Dstar3pi") 
         {
-            taus.push_back(particle); 
+            findDescendents(particle, taus, 2, 20213); 
+            findDescendents(particle, taus, 2, 113); 
+            includePrompt = true; 
+            //taus.push_back(particle); 
         }
         else 
         {
