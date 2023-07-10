@@ -91,7 +91,7 @@ def main():
 
     config.Data.publication = False
     #config.Data.outLFNDirBase = '/store/user/cgalloni/Ntuple_2017_94v2_preliminary'
-    config.Data.outLFNDirBase = '/store/user/mhuwiler/production/Analysis/data/' #/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground
+    config.Data.outLFNDirBase = os.path.expandvars('/store/user/${USER}/production/Analysis/data/') #/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground
     #config.Data.outLFNDirBase = '/pnfs/psi.ch/cms/trivcat/store/t3groups/uniz-higgs/Fall17'
 
     config.section_("Site")
