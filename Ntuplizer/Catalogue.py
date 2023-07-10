@@ -237,13 +237,13 @@ import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
 
 import MCprod.PrivateProdB0DstarDsDalitz as B0DstarDsDalitz
 
-BackgroundDstarDsIncl = B0DstarDsIncl.FILES 
+BackgroundB0toDstarDsIncl = B0DstarDsIncl.FILES 
 
 BackgroundDstarDsDalitz = B0DstarDsDalitz.FILES
 
 import MCprod.PrivateProdB0DstarDsstarInclEffCalc as B0DstarDsstarIncl
 
-BackgroundDstarDsstarIncl = B0DstarDsstarIncl.FILES
+BackgroundB0toDstarDsstarIncl = B0DstarDsstarIncl.FILES
 
 
 
@@ -255,6 +255,11 @@ BackgroundB0toDstarDs1 = B0toDstarDs1Incl1.FILES
 import MCprod.PrivateProdB0toDstarDs0starNewFrag as B0toDstarDs0star1
 
 BackgroundB0toDstarDs0star = B0toDstarDs0star1.FILES
+
+
+import MCprod.PrivateProdB0toDstarDIncl as B0toDstarDIncl1
+
+BackgroundB0toDstarDIncl = B0toDstarDIncl1.FILES
 
 
 import MCprod.PrivateProdB0toDstarD0KstarNewFrag as B0toDstarD0Kstar1
@@ -294,7 +299,7 @@ samples = {
 	"SigTrain": Sample(SignalOfficialProdTrain, 5, "Sig"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart"),
 	"BkgDstarDs": Sample(BackgroundDstarDsInclOld, 100, "B0toDstarDs"), 
-	"BkgDstarDsPart": Sample(BackgroundDstarDsIncl, 1000, "mcpart"), 
+	"BkgDstarDsPart": Sample(BackgroundDstarDsInclOld, 1000, "mcpart"), 
 	"BkgDstarDsstar": Sample(BackgroundDstarDsstarInclOld, 250, "B0toDstarDsstar"), 
 	"BkgDstarDsstarPart": Sample(BackgroundDstarDsstarInclOld, 250, "mcpart"), 
 	"BkgDstarDs1": Sample(BackgroundDstarDs1Incl, 1000, "B0toDstarDs"), 
@@ -318,11 +323,12 @@ samples = {
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), 
 	# ---- New campaign ---- 
-	"B0toDstarDs": Sample(BackgroundDstarDsIncl, 100, "B0toDstarDs"), 
-	"B0toDstarDsstar": Sample(BackgroundDstarDsstarIncl, 250, "B0toDstarDsstar"), 
+	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 100, "B0toDstarDs"), 
+	"B0toDstarDsstar": Sample(BackgroundB0toDstarDsstarIncl, 250, "B0toDstarDsstar"), 
 	"B0toDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 250, "B0toDstarDs1"), 
 	"B0toDstarDs0star": Sample(BackgroundB0toDstarDs0star, 250, "B0toDstarDs0star"), 
+	"B0toDstarD": Sample(BackgroundB0toDstarDIncl, 100, "B0toDstarD"), 
 	"B0toDstarD0K": Sample(BackgroundB0toDstarD0K, 100, "B0toDstarD0"),
 	"B0toDstarD0Kstar": Sample(BackgroundB0toDstarD0Kstar, 100, "B0toDstarD0"),
 	"B0toDstarDsX": Sample(BackgroundB0toDstarDsX, 100, "B0toDstarDs"),
