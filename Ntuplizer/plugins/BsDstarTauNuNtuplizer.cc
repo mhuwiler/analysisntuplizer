@@ -907,7 +907,9 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         }
         else 
         {
-            continue; // TODO: do better error handling
+            //taus.push_back(particle)
+            includePrompt = true; 
+            //continue; // TODO: do better error handling
         }
 
         const reco::GenParticleRefVector& daughterRefs = particle->daughterRefVector(); 
