@@ -4683,19 +4683,10 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     if(tauAndB.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
 
-    if (verbosity >= verbosityLevel::debug) std::cout << "Dstar charge: " << Dstarcand.pisq << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
+    //if (verbosity >= verbosityLevel::debug) std::cout << "Dstar charge: " << Dstarcand.pisq << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
 
-    if (wrongSign && (Dstarcand.pisq*cands.at(0).cand_tau_charge < 0)) 
-    {
-        //assert(!isMC); 
-        return false; 
-    }
-    else if (!wrongSign && (Dstarcand.pisq*cands.at(0).cand_tau_charge > 0)) 
-    {
-        return false; 
-    }
 
-    if (verbosity >= verbosityLevel::info) std::cout << "Number of tau candidates: " << cands.size() << std::endl; 
+    //if (verbosity >= verbosityLevel::info) std::cout << "Number of tau candidates: " << cands.size() << std::endl; 
 
     nBranches_->cutflow->Increment("Tau reco"); 
 
