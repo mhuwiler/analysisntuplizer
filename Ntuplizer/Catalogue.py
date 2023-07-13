@@ -262,7 +262,7 @@ import MCprod.PrivateProdB0toDstarDIncl as B0toDstarDIncl1
 BackgroundB0toDstarDIncl = B0toDstarDIncl1.FILES
 
 
-import MCprod.PrivateProdB0toDstarD0KstarNewFrag as B0toDstarD0Kstar1
+import MCprod.PrivateProdB0toDstarD0Kstar as B0toDstarD0Kstar1
 
 BackgroundB0toDstarD0Kstar = B0toDstarD0Kstar1.FILES 
 
@@ -282,7 +282,7 @@ import MCprod.PrivateProdBstoDDMixInclusiveLatestFilter as BstoDDMix1
 BackgroundBstoDDMix = BstoDDMix1.FILES
 
 
-import MCprod.PrivateProdButoDstarXcIncl as ButoDstarXc1
+import MCprod.PrivateProdButoDstarXcInclNewFrag as ButoDstarXc1
 
 BackgroundButoDstarXc = ButoDstarXc1.FILES
 
