@@ -41,8 +41,12 @@ pushcustom()
 	fi
 	FILE=${1}
 	
-	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/
+	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}
+
 	mkdir -p $DESTINATION
+	if [[ $# -ge 3 ]]; then
+		DESTINATION=$DESTINATION/${3}
+	fi
 
 	echo "Copying file '${FILE}' to eos with version ${2}"
 
@@ -72,9 +76,9 @@ getgenlog()
 
 pushgenlog() 
 {
-	name=""
+	NAME=""
 	if [[ $# -ge 1 ]]; then
-		MAXNUM=${1}
+		NAME=${1}
 	else
 		result=${PWD##*/}          # to assign to a variable
 		result=${result:-/}
@@ -192,6 +196,11 @@ testprod()
 		echo "ERROR: File not existing.  "
 		return $?
 	fi
+}
+
+checkfile() 
+{
+	root -q ${1} -e "ntuplizer->cd(); tree->GetEntries()"
 }
 
 haddall()
