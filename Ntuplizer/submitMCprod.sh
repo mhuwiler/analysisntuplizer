@@ -1,8 +1,8 @@
 #! /bin/bash
 # This is my batch script
-#SBATCH --mem=2400
+#SBATCH --mem=8000
 #SBATCH --account=t3
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=1
 #SBATCH --time=12:00:00
 #SBATCH --partition=standard
 
@@ -31,6 +31,7 @@ xrdfs t3dcachedb03.psi.ch mkdir -p /${DESTINATION}logs/
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
 cmsRun config_MCofficialRequest.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} sample=${4} genmatch=${5} wrongsign=${6} nThreads=4 &> $LOGFILE
+#valgrind --tool=memcheck --leak-check=yes --show-reachable=yes --num-callers=20 --suppressions=$ROOTSYS/etc/valgrind-root.supp --track-origins=yes --error-limit=no cmsRunGlibC config_MCofficialRequest.py outfilename=${FOLDER}${FILENAME} min=${1} max=${2} sample=${4} genmatch=${5} wrongsign=${6} nThreads=1 2>&1 | tee $LOGFILE
 
 ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
