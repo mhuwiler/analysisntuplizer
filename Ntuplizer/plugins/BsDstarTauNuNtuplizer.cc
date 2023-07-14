@@ -1590,10 +1590,14 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
     Dstar.drFit = reco::deltaR(Dstar.prefit_eta, Dstar.prefit_phi, Dstar.eta, Dstar.phi); 
     Dstar.deltaPtFit = Dstar.pt - Dstar.prefit_pt; 
 
-    Dstar.gen_numneutrals = neutrals.at(0).size(); 
-    for (auto item : neutrals.at(0)) // TODO: move this to a dedicated class
+    std::cout << "Neutrals size: " << neutrals.size() << std::endl; 
+    if (neutrals.size() > 0) 
     {
-        Dstar.gen_neutrals = item.pdgId(); 
+        Dstar.gen_numneutrals = neutrals.at(0).size(); 
+        for (auto item : neutrals.at(0)) // TODO: move this to a dedicated class
+        {
+            Dstar.gen_neutrals = item.pdgId(); 
+        }
     }
 
     if (genDstar.size()>0) 
