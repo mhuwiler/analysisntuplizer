@@ -82,9 +82,9 @@ getgenlog()
 
 getgeneff()
 {
-	MAXNUM=10
+	MAXNUM=200
 	USERNAME=${USER}
-	DESTINATION=/work/mhuwiler/data/Analysis/filtereffs/
+	DEST=/work/mhuwiler/data/Analysis/filtereffs/
 	PROD=${1}
 	if [[ $# -ge 2 ]]; then
 		MAXNUM=${2}
@@ -109,7 +109,11 @@ getgeneff()
 
 	mkdir -p $DESTINATION
 
+	echo ${PROD} > ${DESTINATION}/provenance.txt
+
 	getgenlog ${PROD} ${MAXNUM} ${USERNAME} ${DESTINATION}
+
+	smartmounteos
 
 	python utils/filtereffs/extractFilterEff.py --file ${DESTINATION}/summaryfiltereffs.txt --sample ${NAME}
 
