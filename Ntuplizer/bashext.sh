@@ -107,6 +107,19 @@ getgeneff()
 
 	DESTINATION=${DEST}/${NAME}
 
+	if [ -f "${DESTINATION}/provenance.txt" ]; then
+    	echo "The destination specified was already used. Are you sure you want to proceed?"
+    	read -p "Do you want to proceed? (y/n) " yn
+    	if [ $yn == y ]; then
+    		:
+    	else 
+    		echo "Aborting."
+    		return 1
+    	fi
+	fi
+
+	rm -r ${DESTINATION}
+
 	mkdir -p $DESTINATION
 
 	echo ${PROD} > ${DESTINATION}/provenance.txt
