@@ -115,6 +115,14 @@ getgeneff()
 
 	smartmounteos
 
+	. utils/filtereffs/ProdNameMapping.sh
+	#for sound in "${!PRODNAMEMAPPING[@]}"; do echo "$sound - ${PRODNAMEMAPPING[$sound]}"; done
+	SAMPLE="${PRODNAMEMAPPING[$NAME]}"
+	echo $SAMPLE
+	if [[ ${SAMPLE} == "" ]]; then
+		SAMPLE=${NAME}
+	fi
+
 	python utils/filtereffs/extractFilterEff.py --file ${DESTINATION}/summaryfiltereffs.txt --sample ${NAME}
 
 }

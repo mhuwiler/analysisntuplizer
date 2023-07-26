@@ -24,7 +24,7 @@ def DumpEffs(effs, path):
 			effsForWrite[item] = (eff.n, eff.s)
 	with open(path, "w") as file: 
 		forwrite = FormatCustom(json.dumps(effsForWrite, ensure_ascii=False, encoding="utf8", sort_keys=False)) #indent=4, 
-		print(forwrite)
+		#print(forwrite)
 		file.write(forwrite)
 
 def ReadEffs(path): 
@@ -80,10 +80,13 @@ def updateEfficiency(eff, sample, file, force=False):
 	DumpEffs(filterEffs, file)
 
 
-def ensureEOSDirectory(directory): 
+def ensureEOSDirectory(directory, create=False): 
 	if (not os.path.isdir(directory)): 
 		os.system("kinit mhuwiler@CERN.CH; eosfusebind -g krb5 $HOME/krb5cc_$UID")
 		time.sleep(2)
+
+	if ((not os.path.isdir(directory)) and create): 
+		os.system("mkdir -p {}".format(directory))
 
 	return os.path.isdir(directory)
 
@@ -109,7 +112,8 @@ if __name__ == "__main__":
 		updateEfficiency(eff, options.sample, options.database, options.force)
 
 
-	ensureEOSDirectory(options.out)
+	if (not ensureEOSDirectory(options.out)): 
+		os.system("mkdir -p {}".format(options.out))
 	singleEff = { options.sample: eff }
 	DumpEffs(singleEff, options.out+"/{}FilterEff.json".format(options.sample))
 
