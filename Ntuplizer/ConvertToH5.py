@@ -68,6 +68,7 @@ for i in range(numEvents):
       #print("!!! Dictionary[key][1]", dictionary[key][1])
       #print("!!! Data trackpt i = ", np.asarray(data[dictionary[key][0]][i])[:10])
       key_array = np.asarray(data[dictionary[key][0]][i])[0:Jet_0_Size]
+      print("key_array size", key_array.size)
       size = min(key_array.size, tracksize)
       #if (dictionary[key][1] == 'neardz'):
         #print(np.asarray(key_array, "f")[0:size])
