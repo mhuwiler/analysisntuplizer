@@ -57,21 +57,62 @@ getgenlog()
 {
 	MAXNUM=200
 	USERNAME=${USER}
+	DEST=.
 	if [[ $# -ge 2 ]]; then
 		MAXNUM=${2}
 	fi
 	if [[ $# -ge 3 ]]; then
 		USERNAME=${3}
 	fi
+	if [[ $# -ge 4 ]]; then
+		DEST=${4}
+	fi
+
+	mkdir -p $DEST
 	
 	list=$(eval echo $T2LOCATION/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
 
 	for file in $list; do 
 		echo $file 
-		gfal-copy -t 20 $file . ; 
+		gfal-copy -t 20 $file $DEST ; 
 	done
 
-	cat gensim_* | grep "Filter efficiency (taking into account weights)" > summaryfiltereffs.txt
+	cat $DEST/gensim_* | grep "Filter efficiency (taking into account weights)" > $DEST/summaryfiltereffs.txt
+}
+
+getgeneff()
+{
+	MAXNUM=10
+	USERNAME=${USER}
+	DESTINATION=/work/mhuwiler/data/Analysis/filtereffs/
+	PROD=${1}
+	if [[ $# -ge 2 ]]; then
+		MAXNUM=${2}
+	fi
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+	if [[ $# -ge 4 ]]; then
+		DEST=${4}
+	fi
+	PRODUCTION=${PROD}
+
+	IFS='/' tokens=( $PRODUCTION ) # Separate the string according to '/' 
+	if [[ ${#tokens[@]} -ne 3 ]]; then # If the array does not contain 2 elements 
+		echo "ERROR: Incomplete production path. "
+		#exit 1
+	fi
+	NAME="${tokens[0]}" # Setting CONFIGFILE as the second element of the array
+	IFS=" "
+
+	DESTINATION=${DEST}/${NAME}
+
+	mkdir -p $DESTINATION
+
+	getgenlog ${PROD} ${MAXNUM} ${USERNAME} ${DESTINATION}
+
+	python utils/filtereffs/extractFilterEff.py --file ${DESTINATION}/summaryfiltereffs.txt --sample ${NAME}
+
 }
 
 pushgenlog() 
