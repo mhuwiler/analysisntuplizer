@@ -100,6 +100,7 @@ getgeneff()
 	MAXNUM=200
 	USERNAME=${USER}
 	DEST=/work/mhuwiler/data/Analysis/filtereffs/
+	DATABASE=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/normalisation/automatic/
 	PROD=${1}
 	if [[ $# -ge 2 ]]; then
 		MAXNUM=${2}
@@ -109,6 +110,9 @@ getgeneff()
 	fi
 	if [[ $# -ge 4 ]]; then
 		DEST=${4}
+	fi
+	if [[ $# -ge 5 ]]; then
+		DATABASE=${5}
 	fi
 	PRODUCTION=${PROD}
 
@@ -134,7 +138,7 @@ getgeneff()
 		SAMPLE=${NAME}
 	fi
 
-	python utils/filtereffs/extractFilterEff.py --file ${DESTINATION}/summaryfiltereffs.txt --sample ${NAME}
+	python utils/filtereffs/extractFilterEff.py --file ${DESTINATION}/summaryfiltereffs.txt --sample ${NAME} --out ${DATABASE}
 
 }
 
