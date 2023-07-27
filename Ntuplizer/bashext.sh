@@ -68,6 +68,21 @@ getgenlog()
 		DEST=${4}
 	fi
 
+	if [ -f "${DEST}/provenance.txt" ]; then
+    	echo "The destination specified was already used. Are you sure you want to proceed?"
+    	read -p "Do you want to proceed? (y/n) " yn
+    	if [ $yn == y ]; then
+    		rm -r ${DEST}
+    	else 
+    		echo "Aborting."
+    		return 1
+    	fi
+	fi
+
+	mkdir -p $DEST
+
+	echo ${1} > ${DEST}/provenance.txt
+
 	mkdir -p $DEST
 	
 	list=$(eval echo $T2LOCATION/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
@@ -106,23 +121,6 @@ getgeneff()
 	IFS=" "
 
 	DESTINATION=${DEST}/${NAME}
-
-	if [ -f "${DESTINATION}/provenance.txt" ]; then
-    	echo "The destination specified was already used. Are you sure you want to proceed?"
-    	read -p "Do you want to proceed? (y/n) " yn
-    	if [ $yn == y ]; then
-    		:
-    	else 
-    		echo "Aborting."
-    		return 1
-    	fi
-	fi
-
-	rm -r ${DESTINATION}
-
-	mkdir -p $DESTINATION
-
-	echo ${PROD} > ${DESTINATION}/provenance.txt
 
 	getgenlog ${PROD} ${MAXNUM} ${USERNAME} ${DESTINATION}
 

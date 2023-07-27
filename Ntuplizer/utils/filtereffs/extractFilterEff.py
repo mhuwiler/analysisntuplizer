@@ -118,7 +118,7 @@ if __name__ == "__main__":
 	DumpEffs(singleEff, options.out+"/{}FilterEff.json".format(options.sample))
 
 
-	print(eff)
+	#print(eff)
 
 
 	print("Efficiency for {}:\n\n\t\"{}\": [{}, {}],\n\n".format(options.sample, options.sample, eff.n, eff.s))
