@@ -327,7 +327,7 @@ samples = {
 	"SigOldPart": Sample(SignalOfficialProd50M, 5, "mcpart"),
 	"BkgDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"BkgDstara1Part": Sample(BackgroundDstara1, 250, "mcpart"), 
-	"dataD1": Sample(dataD1, 1, "data"), 
+	"dataD1": Sample(dataD1, 2, "data"), 
 	#"BkgDstarDs0star": Sample(BackgroundDstarDs0starIncl, 250, "B0toDstarDs"), 
 	"BkgDstarDsX": Sample(BackgroundDstarDsXIncl, 250, "B0toDstarDs"), 
 	"BkgBsIncl": Sample(BackgroundBsIncl, 250, "mcpart"), 
