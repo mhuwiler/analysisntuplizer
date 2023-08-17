@@ -43,6 +43,7 @@ D0_vz = -999.;
 D0_r = -999.;
 D0_legacyMaxdr = -999.;
 D0_proper_alpha_K_pi = -999.;
+D0_proper_alpha_K_pis = -999.;
 D0_drFit = -999.;
 D0_drFitB = -999.;
 D0_deltaPtFit = -999.;

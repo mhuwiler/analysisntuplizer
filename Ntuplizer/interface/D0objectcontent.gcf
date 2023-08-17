@@ -43,6 +43,7 @@ float vz = -999.;
 float r = -999.;
 float legacyMaxdr = -999.;
 float proper_alpha_K_pi = -999.;
+float proper_alpha_K_pis = -999.;
 float drFit = -999.;
 float drFitB = -999.;
 float deltaPtFit = -999.;

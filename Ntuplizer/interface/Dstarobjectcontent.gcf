@@ -36,6 +36,7 @@ float r = -999.;
 int gen_numneutrals = -999;
 int gen_neutrals = -999;
 float legacyMaxdr = -999.;
+float proper_alpha_D0_pis = -999.;
 float drFit = -999.;
 float drFitB = -999.;
 float deltaPtFit = -999.;

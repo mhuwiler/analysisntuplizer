@@ -36,6 +36,7 @@ branches.Dstar_r = obj.r;
 branches.Dstar_gen_numneutrals = obj.gen_numneutrals;
 branches.Dstar_gen_neutrals = obj.gen_neutrals;
 branches.Dstar_legacyMaxdr = obj.legacyMaxdr;
+branches.Dstar_proper_alpha_D0_pis = obj.proper_alpha_D0_pis;
 branches.Dstar_drFit = obj.drFit;
 branches.Dstar_drFitB = obj.drFitB;
 branches.Dstar_deltaPtFit = obj.deltaPtFit;

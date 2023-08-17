@@ -43,6 +43,7 @@ branches.D0_vz = obj.vz;
 branches.D0_r = obj.r;
 branches.D0_legacyMaxdr = obj.legacyMaxdr;
 branches.D0_proper_alpha_K_pi = obj.proper_alpha_K_pi;
+branches.D0_proper_alpha_K_pis = obj.proper_alpha_K_pis;
 branches.D0_drFit = obj.drFit;
 branches.D0_drFitB = obj.drFitB;
 branches.D0_deltaPtFit = obj.deltaPtFit;

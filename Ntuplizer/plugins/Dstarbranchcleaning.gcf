@@ -36,6 +36,7 @@ Dstar_r = -999.;
 Dstar_gen_numneutrals = -999;
 Dstar_gen_neutrals = -999;
 Dstar_legacyMaxdr = -999.;
+Dstar_proper_alpha_D0_pis = -999.;
 Dstar_drFit = -999.;
 Dstar_drFitB = -999.;
 Dstar_deltaPtFit = -999.;

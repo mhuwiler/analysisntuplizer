@@ -1495,6 +1495,46 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     tau.SetPtEtaPhiM(tauCand.pt, tauCand.eta, tauCand.phi, tauCand.m);
 
+    TLorentzVector K; 
+    TLorentzVector pi; 
+    TLorentzVector D0; 
+    TLorentzVector pis; 
+
+    K.SetPtEtaPhiM(Dstarcand.D0.Kaon->pt(), Dstarcand.D0.Kaon->eta(), Dstarcand.D0.Kaon->phi(), Dstarcand.D0.Kaon->mass()); 
+    pi.SetPtEtaPhiM(Dstarcand.D0.Pion->pt(), Dstarcand.D0.Pion->eta(), Dstarcand.D0.Pion->phi(), Dstarcand.D0.Pion->mass()); 
+
+    D0.SetPtEtaPhiM(Dstarcand.D0.particle->currentState().globalMomentum().perp(), 
+            Dstarcand.D0.particle->currentState().globalMomentum().eta(), 
+            Dstarcand.D0.particle->currentState().globalMomentum().phi(), 
+            Dstarcand.D0.particle->currentState().mass()); 
+
+    pis.SetPtEtaPhiM(Dstarcand.sPion->pt(), Dstarcand.sPion->eta(), Dstarcand.sPion->phi(), Dstarcand.sPion->mass()); 
+
+    K.Boost(-D0.BoostVector()); 
+    pi.Boost(-D0.BoostVector()); 
+
+    D0.Boost(-Dstar.BoostVector()); 
+
+    D0Candidate& modifiableD0 = const_cast<D0Candidate&>(Dstarcand.D0); 
+    DstarCandidate& modifiableDstar = const_cast<DstarCandidate&>(Dstarcand); 
+
+    if(K.Vect().Mag() != 0. && D0.Vect().Mag()!=0)
+    {
+        modifiableD0.proper_alpha_K_pis = -K.Vect().Dot(D0.Vect())/(K.Vect().Mag()*D0.Vect().Mag()); 
+    }
+
+    if(K.Vect().Mag() != 0. && pi.Vect().Mag()!=0)
+    {
+        modifiableD0.proper_alpha_K_pi = K.Vect().Dot(pi.Vect())/(K.Vect().Mag()*pi.Vect().Mag()); 
+    }
+
+    pis.Boost(-Dstar.BoostVector()); 
+
+    if(pis.Vect().Mag() != 0. && D0.Vect().Mag()!=0)
+    {
+        modifiableDstar.proper_alpha_D0_pis = pis.Vect().Dot(D0.Vect())/(pis.Vect().Mag()*D0.Vect().Mag()); 
+    }
+
 
     // Correcting B0 mass 
     B *= (mass_B0/B.M()); 
