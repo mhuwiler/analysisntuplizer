@@ -3464,12 +3464,15 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                     }
                     else if (abs(pf.pdgId()) == 11) 
                     {
-                        double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()); 
-                        if (dr < currentTau.min_dr_e) 
+                        if (pf.pt() > 10.) 
                         {
-                            currentTau.min_dr_e = dr; 
+                            double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()); 
+                            if (dr < currentTau.min_dr_e) 
+                            {
+                                currentTau.min_dr_e = dr; 
+                            }
+                            if (dr < currentTau.r) currentTau.ne++; 
                         }
-                        if (dr < currentTau.r) currentTau.ne++; 
                     }
                     else if (abs(pf.pdgId()) == 13) 
                     {
