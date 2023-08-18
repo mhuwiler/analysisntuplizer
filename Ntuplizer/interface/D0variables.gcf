@@ -42,6 +42,7 @@ float D0_vy;
 float D0_vz;
 float D0_r;
 float D0_legacyMaxdr;
+float D0_proper_alpha_K_pi;
 float D0_drFit;
 float D0_drFitB;
 float D0_deltaPtFit;

@@ -1508,9 +1508,15 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     //    std::cout << "before:" << tau.Px() << " " << tau.Py() << " " << tau.Pz() << " " << tau.M() << " " << tau.E() << std::endl;
     tau.Boost(-B.BoostVector());
+    Dstar.Boost(-B.BoostVector()); 
     //    std::cout << "after:" << tau.Px() << " " << tau.Py() << " " << tau.Pz() << " " << tau.M() << " " << tau.E()<< std::endl;
 
     theB.proper_tau_E = tau.E();
+
+    if(tau.Vect().Mag() != 0. && Dstar.Vect().Mag()!=0)
+    {
+        theB.proper_alpha_Dstar_tau = Dstar.Vect().Dot(tau.Vect())/(Dstar.Vect().Mag()*tau.Vect().Mag()); 
+    }
     
 }
 

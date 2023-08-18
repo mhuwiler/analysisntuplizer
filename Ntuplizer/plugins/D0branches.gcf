@@ -42,6 +42,7 @@ tree_->Branch("D0_vy", &D0_vy, "D0_vy/F");
 tree_->Branch("D0_vz", &D0_vz, "D0_vz/F");
 tree_->Branch("D0_r", &D0_r, "D0_r/F");
 tree_->Branch("D0_legacyMaxdr", &D0_legacyMaxdr, "D0_legacyMaxdr/F");
+tree_->Branch("D0_proper_alpha_K_pi", &D0_proper_alpha_K_pi, "D0_proper_alpha_K_pi/F");
 tree_->Branch("D0_drFit", &D0_drFit, "D0_drFit/F");
 tree_->Branch("D0_drFitB", &D0_drFitB, "D0_drFitB/F");
 tree_->Branch("D0_deltaPtFit", &D0_deltaPtFit, "D0_deltaPtFit/F");

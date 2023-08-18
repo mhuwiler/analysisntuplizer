@@ -26,6 +26,7 @@ float mcorr_pt = -999.;
 float mcorr_eta = -999.;
 float mcorr_phi = -999.;
 float proper_tau_E = -999.;
+float proper_alpha_Dstar_tau = -999.;
 float mu_alpha = -999.;
 float proper_dr_tau_mu = -999.;
 float proper_alpha_tau_mu = -999.;

@@ -50,6 +50,7 @@
     <Variable name="vz" type="f" />
     <Variable name="r" type="f" />
     <Variable name="legacyMaxdr" type="f" /> 
+    <Variable name="proper_alpha_K_pi" type="f" /> 
     <Variable name="drFit" type="f" /> 
     <Variable name="drFitB" type="f" /> 
     <Variable name="deltaPtFit" type="f" /> 
@@ -216,6 +217,7 @@
     <Variable name="mcorr_eta" type="f" /> 
     <Variable name="mcorr_phi" type="f" /> 
     <Variable name="proper_tau_E" type="f" /> 
+    <Variable name="proper_alpha_Dstar_tau" type="f" /> 
     <Variable name="mu_alpha" type="f" /> 
     <Variable name="proper_dr_tau_mu" type="f" /> 
     <Variable name="proper_alpha_tau_mu" type="f" /> 
