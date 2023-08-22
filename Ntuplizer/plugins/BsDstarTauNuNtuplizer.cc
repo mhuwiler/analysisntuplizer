@@ -1624,9 +1624,9 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         rhos.push_back(std::make_pair(rho13.M(), rho13));
         oppositeCharge = true;  
         phis.push_back(std::make_pair(phi13.M(), phi13)); 
-        if(tauFrameRho12.Vect().Mag2() != 0. && pi2.Vect().Mag2()!=0.)
+        if(tauFrameRho13.Vect().Mag2() != 0. && pi2.Vect().Mag2()!=0.)
         {
-             rhoProperAngles.push_back(std::make_pair(rho12.M(), -tauFrameRho12.Vect().Dot(pi2.Vect())/(tauFrameRho12.Vect().Mag()*pi2.Vect().Mag()))); 
+             rhoProperAngles.push_back(std::make_pair(rho13.M(), -tauFrameRho13.Vect().Dot(pi2.Vect())/(tauFrameRho13.Vect().Mag()*pi2.Vect().Mag()))); 
         }
         if(tauFrameRho13.Vect().Mag2() != 0. && tau.Vect().Mag2()!=0.)
         {
@@ -1661,9 +1661,9 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         {
              rhoProperAngles.push_back(std::make_pair(rho12.M(), -tauFrameRho12.Vect().Dot(pi3.Vect())/(tauFrameRho12.Vect().Mag()*pi3.Vect().Mag()))); 
         }
-        if(tauFrameRho12.Vect().Mag2() != 0. && pi2.Vect().Mag2()!=0.)
+        if(tauFrameRho13.Vect().Mag2() != 0. && pi2.Vect().Mag2()!=0.)
         {
-             rhoProperAngles.push_back(std::make_pair(rho12.M(), -tauFrameRho12.Vect().Dot(pi2.Vect())/(tauFrameRho12.Vect().Mag()*pi2.Vect().Mag()))); 
+             rhoProperAngles.push_back(std::make_pair(rho13.M(), -tauFrameRho13.Vect().Dot(pi2.Vect())/(tauFrameRho13.Vect().Mag()*pi2.Vect().Mag()))); 
         }
         if(tauFrameRho23.Vect().Mag2() != 0. && pi1.Vect().Mag2()!=0.)
         {
