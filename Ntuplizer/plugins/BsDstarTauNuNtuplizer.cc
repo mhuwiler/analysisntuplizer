@@ -1635,26 +1635,40 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
     } */
 
-    TLorentzVector BframeRho; 
+    TLorentzVector BframeResonance; 
 
     BframeD0.Boost(-B.BoostVector()); 
 
-    std::vector<double> rhoAngles; 
+    std::vector<double> rhoAngles, phiAngles; 
     rhoAngles.reserve(2); 
+    phiAngles.reserve(2); 
     
 
     if((tau.Vect().Mag() != 0.) && (Dstar.Vect().Mag()!=0) && (BframeD0.Vect().Mag()!=0)) // TODO: put Mag2 here for computation saving
     {
         for (auto rho : rhos) 
         {
-            BframeRho = rho.second; 
-            BframeRho.Boost(-B.BoostVector()); 
+            BframeResonance = rho.second; 
+            BframeResonance.Boost(-B.BoostVector()); 
 
-            if (BframeRho.Vect().Mag2() != 0) 
+            if (BframeResonance.Vect().Mag2() != 0) 
             {
                 auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/Dstar.Vect().Mag2())*Dstar.Vect(); 
-                auto BframeRhoPerp = BframeRho.Vect() - (tau.Vect().Dot(BframeRho.Vect())/tau.Vect().Mag2())*tau.Vect(); 
-                rhoAngles.push_back(BframeD0perp.Dot(BframeRhoPerp)/(BframeD0perp.Mag()*BframeRhoPerp.Mag())); 
+                auto BframeResonancePerp = BframeResonance.Vect() - (tau.Vect().Dot(BframeResonance.Vect())/tau.Vect().Mag2())*tau.Vect(); 
+                rhoAngles.push_back(BframeD0perp.Dot(BframeResonancePerp)/(BframeD0perp.Mag()*BframeResonancePerp.Mag())); 
+                
+            }
+        }
+        for (auto phi : phis) 
+        {
+            BframeResonance = phi.second; 
+            BframeResonance.Boost(-B.BoostVector()); 
+
+            if (BframeResonance.Vect().Mag2() != 0) 
+            {
+                auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/Dstar.Vect().Mag2())*Dstar.Vect(); 
+                auto BframeResonancePerp = BframeResonance.Vect() - (tau.Vect().Dot(BframeResonance.Vect())/tau.Vect().Mag2())*tau.Vect(); 
+                phiAngles.push_back(BframeD0perp.Dot(BframeResonancePerp)/(BframeD0perp.Mag()*BframeResonancePerp.Mag())); 
                 
             }
         }
@@ -1669,6 +1683,14 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     theB.proper_xi_rho_max = rhoAngles.at(0); 
     theB.proper_xi_rho_min = rhoAngles.at(1); 
+
+    theB.proper_xi_phi1 = phiAngles.at(0); // TODO: remove? similar to rho?
+    theB.proper_xi_phi2 = phiAngles.at(1); 
+
+    std::sort(phiAngles.begin(), phiAngles.end(), std::greater<double>());
+
+    theB.proper_xi_phi_max = phiAngles.at(0); 
+    theB.proper_xi_phi_min = phiAngles.at(1); 
     
 }
 

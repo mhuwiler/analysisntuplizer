@@ -224,6 +224,10 @@
     <Variable name="proper_xi_rho2" type="f" /> 
     <Variable name="proper_xi_rho_max" type="f" /> 
     <Variable name="proper_xi_rho_min" type="f" /> 
+    <Variable name="proper_xi_phi1" type="f" /> 
+    <Variable name="proper_xi_phi2" type="f" /> 
+    <Variable name="proper_xi_phi_max" type="f" /> 
+    <Variable name="proper_xi_phi_min" type="f" /> 
     <Variable name="mu_alpha" type="f" /> 
     <Variable name="proper_dr_tau_mu" type="f" /> 
     <Variable name="proper_alpha_tau_mu" type="f" /> 
