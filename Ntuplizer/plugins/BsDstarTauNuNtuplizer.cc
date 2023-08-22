@@ -1761,8 +1761,13 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     modifiableTau.proper_alpha_rho_max = rhoProperAngles.at(0).second; 
     modifiableTau.proper_alpha_rho_min = rhoProperAngles.at(1).second; 
 
-    modifiableTau.proper_alpha_rho1_tau = rhoTheta.at(0).second; 
-    modifiableTau.proper_alpha_rho2_tau = rhoTheta.at(1).second; 
+    modifiableTau.proper_theta_rho1 = rhoTheta.at(0).second; 
+    modifiableTau.proper_theta_rho2 = rhoTheta.at(1).second; 
+
+    std::sort(rhoTheta.rbegin(), rhoTheta.rend());
+
+    modifiableTau.proper_theta_rho_max = rhoTheta.at(0).second; 
+    modifiableTau.proper_theta_rho_min = rhoTheta.at(1).second; 
     
 }
 
