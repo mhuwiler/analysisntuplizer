@@ -1512,6 +1512,8 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     TLorentzVector BframeD0(D0); 
 
+    TLorentzVector originalTau(tau); 
+
     K.Boost(-D0.BoostVector()); 
     pi.Boost(-D0.BoostVector()); 
 
@@ -1588,11 +1590,29 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     TLorentzVector phi13 = Kaon1 + Kaon3; 
     TLorentzVector phi23 = Kaon2 + Kaon3; 
 
+    // Boosting into the tau ref frame 
+    TLorentzVector tauFrameRho12(rho12); 
+    TLorentzVector tauFrameRho13(rho13); 
+    TLorentzVector tauFrameRho23(rho23); 
+    tauFrameRho12.Boost(-originalTau.BoostVector()); 
+    tauFrameRho13.Boost(-originalTau.BoostVector()); 
+    tauFrameRho23.Boost(-originalTau.BoostVector()); 
+
+    pi1.Boost(-originalTau.BoostVector()); 
+    pi2.Boost(-originalTau.BoostVector()); 
+    pi2.Boost(-originalTau.BoostVector()); 
+
+    std::vector<std::pair<double, double> > rhoProperAngles; 
+
     if(tauCand.pi1q*tauCand.pi2q == -1)
     {
         rhos.push_back(std::make_pair(rho12.M(), rho12));
         oppositeCharge = true; 
         phis.push_back(std::make_pair(phi12.M(), phi12)); 
+        if(rho12.Vect().Mag2() != 0. && pi3.Vect().Mag2()!=0.)
+        {
+             rhoProperAngles.push_back(std::make_pair(rho12.M(), -rho12.Vect().Dot(pi3.Vect())/(rho12.Vect().Mag()*pi3.Vect().Mag()))); 
+        }
     }
 
     if(tauCand.pi1q*tauCand.pi3q == -1)
@@ -1600,6 +1620,10 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         rhos.push_back(std::make_pair(rho13.M(), rho13));
         oppositeCharge = true;  
         phis.push_back(std::make_pair(phi13.M(), phi13)); 
+        if(rho12.Vect().Mag2() != 0. && pi2.Vect().Mag2()!=0.)
+        {
+             rhoProperAngles.push_back(std::make_pair(rho12.M(), -rho12.Vect().Dot(pi2.Vect())/(rho12.Vect().Mag()*pi2.Vect().Mag()))); 
+        }
     }
 
     if(tauCand.pi2q*tauCand.pi3q == -1)
@@ -1607,6 +1631,10 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         rhos.push_back(std::make_pair(rho23.M(), rho23));
         oppositeCharge = true; 
         phis.push_back(std::make_pair(phi23.M(), phi23)); 
+        if(rho23.Vect().Mag2() != 0. && pi1.Vect().Mag2()!=0.)
+        {
+             rhoProperAngles.push_back(std::make_pair(rho23.M(), -rho23.Vect().Dot(pi1.Vect())/(rho23.Vect().Mag()*pi1.Vect().Mag()))); 
+        }
     }
 
     if (!oppositeCharge) // All charges are the same, tau WS sample
@@ -1681,6 +1709,14 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     theB.proper_xi_phi_max = phiAngles.at(0); 
     theB.proper_xi_phi_min = phiAngles.at(1); 
+
+    
+
+    TauCandidate& modifiableTau = const_cast<TauCandidate&>(tauCand); 
+
+    assert(rhoProperAngles.size() >= 2); 
+    modifiableTau.proper_alpha_rho1_pi = rhoProperAngles.at(0).second; 
+    modifiableTau.proper_alpha_rho2_pi = rhoProperAngles.at(1).second; 
     
 }
 
