@@ -1613,6 +1613,10 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         {
              rhoProperAngles.push_back(std::make_pair(rho12.M(), -tauFrameRho12.Vect().Dot(pi3.Vect())/(tauFrameRho12.Vect().Mag()*pi3.Vect().Mag()))); 
         }
+        if(tauFrameRho12.Vect().Mag2() != 0. && tau.Vect().Mag2()!=0.)
+        {
+             rhoTheta.push_back(std::make_pair(rho12.M(), -tauFrameRho12.Vect().Dot(tau.Vect())/(tauFrameRho12.Vect().Mag()*tau.Vect().Mag()))); 
+        }
     }
 
     if(tauCand.pi1q*tauCand.pi3q == -1)
@@ -1624,6 +1628,10 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         {
              rhoProperAngles.push_back(std::make_pair(rho12.M(), -tauFrameRho12.Vect().Dot(pi2.Vect())/(tauFrameRho12.Vect().Mag()*pi2.Vect().Mag()))); 
         }
+        if(tauFrameRho13.Vect().Mag2() != 0. && tau.Vect().Mag2()!=0.)
+        {
+             rhoTheta.push_back(std::make_pair(rho13.M(), -tauFrameRho13.Vect().Dot(tau.Vect())/(tauFrameRho13.Vect().Mag()*tau.Vect().Mag()))); 
+        }
     }
 
     if(tauCand.pi2q*tauCand.pi3q == -1)
@@ -1634,6 +1642,10 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         if(tauFrameRho23.Vect().Mag2() != 0. && pi1.Vect().Mag2()!=0.)
         {
              rhoProperAngles.push_back(std::make_pair(rho23.M(), -tauFrameRho23.Vect().Dot(pi1.Vect())/(tauFrameRho23.Vect().Mag()*pi1.Vect().Mag()))); 
+        }
+        if(tauFrameRho23.Vect().Mag2() != 0. && tau.Vect().Mag2()!=0.)
+        {
+             rhoTheta.push_back(std::make_pair(rho23.M(), -tauFrameRho23.Vect().Dot(tau.Vect())/(tauFrameRho23.Vect().Mag()*tau.Vect().Mag()))); 
         }
     }
 
@@ -1657,10 +1669,23 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         {
              rhoProperAngles.push_back(std::make_pair(rho23.M(), -tauFrameRho23.Vect().Dot(pi1.Vect())/(tauFrameRho23.Vect().Mag()*pi1.Vect().Mag()))); 
         }
+        if(tauFrameRho12.Vect().Mag2() != 0. && tau.Vect().Mag2()!=0.)
+        {
+             rhoTheta.push_back(std::make_pair(rho12.M(), -tauFrameRho12.Vect().Dot(tau.Vect())/(tauFrameRho12.Vect().Mag()*tau.Vect().Mag()))); 
+        }
+        if(tauFrameRho13.Vect().Mag2() != 0. && tau.Vect().Mag2()!=0.)
+        {
+             rhoTheta.push_back(std::make_pair(rho13.M(), -tauFrameRho13.Vect().Dot(tau.Vect())/(tauFrameRho13.Vect().Mag()*tau.Vect().Mag()))); 
+        }
+        if(tauFrameRho23.Vect().Mag2() != 0. && tau.Vect().Mag2()!=0.)
+        {
+             rhoTheta.push_back(std::make_pair(rho23.M(), -tauFrameRho23.Vect().Dot(tau.Vect())/(tauFrameRho23.Vect().Mag()*tau.Vect().Mag()))); 
+        }
 
         rhos.erase(phis.end()-1); 
         phis.erase(phis.end()-1); 
         rhoProperAngles.erase(rhoProperAngles.end()-1); 
+        rhoTheta.erase(rhoTheta.end()-1); 
         std::cout << rhos.size() << std::endl; 
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
     } 
@@ -1735,6 +1760,9 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     modifiableTau.proper_alpha_rho_max = rhoProperAngles.at(0).second; 
     modifiableTau.proper_alpha_rho_min = rhoProperAngles.at(1).second; 
+
+    modifiableTau.proper_alpha_rho1_tau = rhoTheta.at(0).second; 
+    modifiableTau.proper_alpha_rho2_tau = rhoTheta.at(1).second; 
     
 }
 

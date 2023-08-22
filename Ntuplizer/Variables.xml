@@ -178,6 +178,8 @@
     <Variable name="proper_alpha_phi2_pi" type="f" /> 
     <Variable name="proper_alpha_rho_max" type="f" /> 
     <Variable name="proper_alpha_rho_min" type="f" /> 
+    <Variable name="proper_alpha_rho1_tau" type="f" /> 
+    <Variable name="proper_alpha_rho2_tau" type="f" /> 
     <Variable name="proper_alpha_rho_K" type="f" /> 
     <Variable name="npi0" type="i" default="0" />
     <Variable name="ngamma" type="i" default="0" />
