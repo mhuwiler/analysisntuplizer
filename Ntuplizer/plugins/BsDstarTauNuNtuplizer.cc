@@ -1510,6 +1510,8 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     pis.SetPtEtaPhiM(Dstarcand.sPion->pt(), Dstarcand.sPion->eta(), Dstarcand.sPion->phi(), Dstarcand.sPion->mass()); 
 
+    TLorentzVector BframeD0(D0); 
+
     K.Boost(-D0.BoostVector()); 
     pi.Boost(-D0.BoostVector()); 
 
@@ -1557,6 +1559,94 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     {
         theB.proper_alpha_Dstar_tau = Dstar.Vect().Dot(tau.Vect())/(Dstar.Vect().Mag()*tau.Vect().Mag()); 
     }
+
+    TLorentzVector pi1;
+    TLorentzVector pi2;
+    TLorentzVector pi3;
+    TLorentzVector Kaon1;
+    TLorentzVector Kaon2;
+    TLorentzVector Kaon3;
+
+    TLorentzVector rho, phi; 
+    std::vector<std::pair<double, TLorentzVector> > rhos; 
+    std::vector<std::pair<double, TLorentzVector> > phis; 
+
+    pi1.SetPtEtaPhiM(tauCand.pi1pt, tauCand.pi1eta, tauCand.pi1phi, tauCand.pi1m); // TODO: use method to get P4
+    pi2.SetPtEtaPhiM(tauCand.pi2pt, tauCand.pi2eta, tauCand.pi2phi, tauCand.pi2m);
+    pi3.SetPtEtaPhiM(tauCand.pi3pt, tauCand.pi3eta, tauCand.pi3phi, tauCand.pi3m);
+
+    Kaon1.SetPtEtaPhiM(tauCand.pi1pt, tauCand.pi1eta, tauCand.pi1phi, kaon_mass); // TODO: use method to get P4
+    Kaon2.SetPtEtaPhiM(tauCand.pi2pt, tauCand.pi2eta, tauCand.pi2phi, kaon_mass);
+    Kaon3.SetPtEtaPhiM(tauCand.pi3pt, tauCand.pi3eta, tauCand.pi3phi, kaon_mass);
+
+    //bool oppositeCharge = false; 
+
+    if(tauCand.pi1q*tauCand.pi2q == -1)
+    {
+        rho = pi1 + pi2;
+        rhos.push_back(std::make_pair(rho.M(), rho));
+        //oppositeCharge = true; 
+        phi = Kaon1 + Kaon2; 
+        phis.push_back(std::make_pair(phi.M(), phi)); 
+    }
+
+    if(tauCand.pi1q*tauCand.pi3q == -1)
+    {
+        rho = pi1 + pi3;
+        rhos.push_back(std::make_pair(rho.M(), rho));
+        //oppositeCharge = true; 
+        phi = Kaon1 + Kaon3; 
+        phis.push_back(std::make_pair(phi.M(), phi)); 
+    }
+
+    if(tauCand.pi2q*tauCand.pi3q == -1)
+    {
+        rho = pi2 + pi3;
+        rhos.push_back(std::make_pair(rho.M(), rho));
+        //oppositeCharge = true; 
+        phi = Kaon2 + Kaon3; 
+        phis.push_back(std::make_pair(phi.M(), phi)); 
+    }
+
+    /*if (!oppositeCharge) // All charges are the same, tau WS sample
+    {
+        rhomasses.push_back((pi1 + pi2).M());
+        rhomasses.push_back((pi1 + pi3).M());
+        rhomasses.push_back((pi2 + pi3).M());
+        phimasses.push_back((Kaon1 + Kaon2).M());
+        phimasses.push_back((Kaon1 + Kaon3).M());
+        phimasses.push_back((Kaon2 + Kaon3).M());
+        KKpimasses.push_back(((Kaon1 + Kaon2) + pi3).M());
+        KKpimasses.push_back(((Kaon1 + Kaon3) + pi2).M());
+        KKpimasses.push_back(((Kaon2 + Kaon3) + pi1).M());
+        Kpipimass.push_back((pi1 + pi2 + Kaon3).M());
+        Kpipimass.push_back((pi1 + pi3 + Kaon2).M());
+        Kpipimass.push_back((pi2 + pi3 + Kaon1).M());
+        //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
+        for (auto element : rhomasses) 
+        {
+            std::cout << "Rhomasses in tau finaliseTau: " << element << std::endl; 
+        }
+        rhomasses.erase(rhomasses.end()-1); 
+        phimasses.erase(phimasses.end()-1); 
+        KKpimasses.erase(KKpimasses.end()-1); 
+        Kpipimass.resize(1); 
+        std::cout << rhomasses.size() << std::endl; 
+        //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
+    } */
+
+    TLorentzVector BframeRho = rhos.at(0).second; 
+
+    BframeD0.Boost(-B.BoostVector()); 
+    BframeRho.Boost(-B.BoostVector()); 
+
+    if((tau.Vect().Mag() != 0.) && (Dstar.Vect().Mag()!=0) && (BframeD0.Vect().Mag()!=0) && (BframeRho.Vect().Mag()!=0)) 
+    {
+        auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/(Dstar.Vect().Mag()*BframeD0.Vect().Mag()))*Dstar.Vect(); 
+        auto BframeRhoPerp = BframeRho.Vect() - (tau.Vect().Dot(BframeRho.Vect())/(tau.Vect().Mag()*BframeRho.Vect().Mag()))*tau.Vect(); 
+        theB.proper_xi_rho1 = BframeD0perp.Dot(BframeRhoPerp); 
+    }
+
     
 }
 
@@ -3446,7 +3536,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                         }
                     
                     }
-                    else if (abs(pf.pdgId()) == 211) 
+                    else if (abs(pf.pdgId()) == 211) // Moved to prefiltered pf 
                     {
                         if (!((&pf == &pf1) || (&pf == &pf2) || (&pf == &pf3) || (&pf == &*DstarCand.sPion) || (&pf == &*DstarCand.D0.Pion) || (&pf == &*DstarCand.D0.Kaon))) 
                         { 

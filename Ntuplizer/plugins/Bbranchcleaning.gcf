@@ -56,6 +56,8 @@ v_B_proper_tau_E.clear();
 pttau_B_proper_tau_E = -999.;
 v_B_proper_alpha_Dstar_tau.clear();
 pttau_B_proper_alpha_Dstar_tau = -999.;
+v_B_proper_xi_rho1.clear();
+pttau_B_proper_xi_rho1 = -999.;
 v_B_mu_alpha.clear();
 pttau_B_mu_alpha = -999.;
 v_B_proper_dr_tau_mu.clear();
