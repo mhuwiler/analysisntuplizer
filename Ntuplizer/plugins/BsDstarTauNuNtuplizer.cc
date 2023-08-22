@@ -1684,8 +1684,8 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
         rhos.erase(rhos.end()-1); 
         phis.erase(phis.end()-1); 
-        rhoProperAngles.erase(rhoProperAngles.end()-1); 
-        rhoTheta.erase(rhoTheta.end()-1); 
+        rhoProperAngles.resize(2); 
+        rhoTheta.resize(2); 
         std::cout << rhos.size() << std::endl; 
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
     } 
@@ -1729,8 +1729,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         }
     }
 
-    assert(rhoAngles.size() >= 2); // TODO: implement WS behaviour
-    if (oppositeCharge) assert(rhoAngles.size() == 2); 
+    assert(rhoAngles.size() == 2); // TODO: implement WS behaviour
 
     theB.proper_xi_rho1 = rhoAngles.at(0).second; 
     theB.proper_xi_rho2 = rhoAngles.at(1).second; 
@@ -1752,7 +1751,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     TauCandidate& modifiableTau = const_cast<TauCandidate&>(tauCand); 
 
-    assert(rhoProperAngles.size() >= 2); 
+    assert(rhoProperAngles.size() == 2); 
     modifiableTau.proper_alpha_rho1_pi = rhoProperAngles.at(0).second; 
     modifiableTau.proper_alpha_rho2_pi = rhoProperAngles.at(1).second; 
 
