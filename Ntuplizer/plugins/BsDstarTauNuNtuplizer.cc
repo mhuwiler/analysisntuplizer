@@ -1602,7 +1602,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     pi2.Boost(-originalTau.BoostVector()); 
     pi2.Boost(-originalTau.BoostVector()); 
 
-    std::vector<std::pair<double, double> > rhoProperAngles; 
+    std::vector<std::pair<double, double> > rhoProperAngles, rhoTheta; 
 
     if(tauCand.pi1q*tauCand.pi2q == -1)
     {
@@ -1645,9 +1645,22 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         phis.push_back(std::make_pair(phi12.M(), phi12));
         phis.push_back(std::make_pair(phi13.M(), phi13));
         phis.push_back(std::make_pair(phi23.M(), phi23));
+        if(rho12.Vect().Mag2() != 0. && pi3.Vect().Mag2()!=0.)
+        {
+             rhoProperAngles.push_back(std::make_pair(rho12.M(), -rho12.Vect().Dot(pi3.Vect())/(rho12.Vect().Mag()*pi3.Vect().Mag()))); 
+        }
+        if(rho12.Vect().Mag2() != 0. && pi2.Vect().Mag2()!=0.)
+        {
+             rhoProperAngles.push_back(std::make_pair(rho12.M(), -rho12.Vect().Dot(pi2.Vect())/(rho12.Vect().Mag()*pi2.Vect().Mag()))); 
+        }
+        if(rho23.Vect().Mag2() != 0. && pi1.Vect().Mag2()!=0.)
+        {
+             rhoProperAngles.push_back(std::make_pair(rho23.M(), -rho23.Vect().Dot(pi1.Vect())/(rho23.Vect().Mag()*pi1.Vect().Mag()))); 
+        }
 
         rhos.erase(phis.end()-1); 
         phis.erase(phis.end()-1); 
+        rhoProperAngles.erase(rhoProperAngles.end()-1); 
         std::cout << rhos.size() << std::endl; 
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
     } 
