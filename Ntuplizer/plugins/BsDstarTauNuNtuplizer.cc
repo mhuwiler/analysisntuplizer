@@ -1635,18 +1635,40 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
     } */
 
-    TLorentzVector BframeRho = rhos.at(0).second; 
+    TLorentzVector BframeRho; 
 
     BframeD0.Boost(-B.BoostVector()); 
-    BframeRho.Boost(-B.BoostVector()); 
 
-    if((tau.Vect().Mag() != 0.) && (Dstar.Vect().Mag()!=0) && (BframeD0.Vect().Mag()!=0) && (BframeRho.Vect().Mag()!=0)) 
+    std::vector<double> rhoAngles; 
+    rhoAngles.reserve(2); 
+    
+
+    if((tau.Vect().Mag() != 0.) && (Dstar.Vect().Mag()!=0) && (BframeD0.Vect().Mag()!=0)) // TODO: put Mag2 here for computation saving
     {
-        auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/Dstar.Vect().Mag2())*Dstar.Vect(); 
-        auto BframeRhoPerp = BframeRho.Vect() - (tau.Vect().Dot(BframeRho.Vect())/tau.Vect().Mag2())*tau.Vect(); 
-        theB.proper_xi_rho1 = BframeD0perp.Dot(BframeRhoPerp)/(BframeD0perp.Mag()*BframeRhoPerp.Mag()); 
+        for (auto rho : rhos) 
+        {
+            BframeRho = rho.second; 
+            BframeRho.Boost(-B.BoostVector()); 
+
+            if (BframeRho.Vect().Mag2() != 0) 
+            {
+                auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/Dstar.Vect().Mag2())*Dstar.Vect(); 
+                auto BframeRhoPerp = BframeRho.Vect() - (tau.Vect().Dot(BframeRho.Vect())/tau.Vect().Mag2())*tau.Vect(); 
+                rhoAngles.push_back(BframeD0perp.Dot(BframeRhoPerp)/(BframeD0perp.Mag()*BframeRhoPerp.Mag())); 
+                
+            }
+        }
     }
 
+    assert(rhoAngles.size() == 2); // TODO: implement WS behaviour
+
+    theB.proper_xi_rho1 = rhoAngles.at(0); 
+    theB.proper_xi_rho2 = rhoAngles.at(1); 
+
+    std::sort(rhoAngles.begin(), rhoAngles.end(), std::greater<double>());
+
+    theB.proper_xi_rho_max = rhoAngles.at(0); 
+    theB.proper_xi_rho_min = rhoAngles.at(1); 
     
 }
 

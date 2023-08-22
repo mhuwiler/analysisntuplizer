@@ -221,6 +221,9 @@
     <Variable name="proper_tau_E" type="f" /> 
     <Variable name="proper_alpha_Dstar_tau" type="f" /> 
     <Variable name="proper_xi_rho1" type="f" /> 
+    <Variable name="proper_xi_rho2" type="f" /> 
+    <Variable name="proper_xi_rho_max" type="f" /> 
+    <Variable name="proper_xi_rho_min" type="f" /> 
     <Variable name="mu_alpha" type="f" /> 
     <Variable name="proper_dr_tau_mu" type="f" /> 
     <Variable name="proper_alpha_tau_mu" type="f" /> 
