@@ -69,6 +69,8 @@ tree_->Branch("v_tau_proper_alpha_rho1_pi", &v_tau_proper_alpha_rho1_pi);
 tree_->Branch("v_tau_proper_alpha_rho2_pi", &v_tau_proper_alpha_rho2_pi);
 tree_->Branch("v_tau_proper_alpha_phi1_pi", &v_tau_proper_alpha_phi1_pi);
 tree_->Branch("v_tau_proper_alpha_phi2_pi", &v_tau_proper_alpha_phi2_pi);
+tree_->Branch("v_tau_proper_alpha_rho_max", &v_tau_proper_alpha_rho_max);
+tree_->Branch("v_tau_proper_alpha_rho_min", &v_tau_proper_alpha_rho_min);
 tree_->Branch("v_tau_proper_alpha_rho_K", &v_tau_proper_alpha_rho_K);
 tree_->Branch("v_tau_npi0", &v_tau_npi0);
 tree_->Branch("v_tau_ngamma", &v_tau_ngamma);
@@ -158,6 +160,8 @@ tree_->Branch("pttau_tau_proper_alpha_rho1_pi", &pttau_tau_proper_alpha_rho1_pi,
 tree_->Branch("pttau_tau_proper_alpha_rho2_pi", &pttau_tau_proper_alpha_rho2_pi, "pttau_tau_proper_alpha_rho2_pi/F");
 tree_->Branch("pttau_tau_proper_alpha_phi1_pi", &pttau_tau_proper_alpha_phi1_pi, "pttau_tau_proper_alpha_phi1_pi/F");
 tree_->Branch("pttau_tau_proper_alpha_phi2_pi", &pttau_tau_proper_alpha_phi2_pi, "pttau_tau_proper_alpha_phi2_pi/F");
+tree_->Branch("pttau_tau_proper_alpha_rho_max", &pttau_tau_proper_alpha_rho_max, "pttau_tau_proper_alpha_rho_max/F");
+tree_->Branch("pttau_tau_proper_alpha_rho_min", &pttau_tau_proper_alpha_rho_min, "pttau_tau_proper_alpha_rho_min/F");
 tree_->Branch("pttau_tau_proper_alpha_rho_K", &pttau_tau_proper_alpha_rho_K, "pttau_tau_proper_alpha_rho_K/F");
 tree_->Branch("pttau_tau_npi0", &pttau_tau_npi0, "pttau_tau_npi0/I");
 tree_->Branch("pttau_tau_ngamma", &pttau_tau_ngamma, "pttau_tau_ngamma/I");

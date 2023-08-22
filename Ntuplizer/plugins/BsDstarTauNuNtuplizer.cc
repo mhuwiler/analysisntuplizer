@@ -1717,6 +1717,11 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     assert(rhoProperAngles.size() >= 2); 
     modifiableTau.proper_alpha_rho1_pi = rhoProperAngles.at(0).second; 
     modifiableTau.proper_alpha_rho2_pi = rhoProperAngles.at(1).second; 
+
+    std::sort(phiAngles.begin(), phiAngles.end(), std::greater<double>());
+
+    modifiableTau.proper_alpha_rho_max = rhoProperAngles.at(0).second; 
+    modifiableTau.proper_alpha_rho_min = rhoProperAngles.at(1).second; 
     
 }
 
