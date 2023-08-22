@@ -1642,9 +1642,9 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     if((tau.Vect().Mag() != 0.) && (Dstar.Vect().Mag()!=0) && (BframeD0.Vect().Mag()!=0) && (BframeRho.Vect().Mag()!=0)) 
     {
-        auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/(Dstar.Vect().Mag()*BframeD0.Vect().Mag()))*Dstar.Vect(); 
-        auto BframeRhoPerp = BframeRho.Vect() - (tau.Vect().Dot(BframeRho.Vect())/(tau.Vect().Mag()*BframeRho.Vect().Mag()))*tau.Vect(); 
-        theB.proper_xi_rho1 = BframeD0perp.Dot(BframeRhoPerp); 
+        auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/Dstar.Vect().Mag2())*Dstar.Vect(); 
+        auto BframeRhoPerp = BframeRho.Vect() - (tau.Vect().Dot(BframeRho.Vect())/tau.Vect().Mag2())*tau.Vect(); 
+        theB.proper_xi_rho1 = BframeD0perp.Dot(BframeRhoPerp)/(BframeD0perp.Mag()*BframeRhoPerp.Mag()); 
     }
 
     
