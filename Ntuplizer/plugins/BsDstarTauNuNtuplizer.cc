@@ -357,7 +357,7 @@ void BsDstarTauNuNtuplizer::calculateIPvariables(Candidate& cand,
         cand.vertex->vertexState().position().y() - wrtVertex.position().y(),
         cand.vertex->vertexState().position().z() - wrtVertex.position().z());
 
-    if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+    if(plab.Mag2() != 0. && tv3diff.Mag2()!=0)
     {
         cand.setAlpha(plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()));
     }
@@ -1520,19 +1520,19 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     D0Candidate& modifiableD0 = const_cast<D0Candidate&>(Dstarcand.D0); 
     DstarCandidate& modifiableDstar = const_cast<DstarCandidate&>(Dstarcand); 
 
-    if(K.Vect().Mag() != 0. && D0.Vect().Mag()!=0)
+    if(K.Vect().Mag2() != 0. && D0.Vect().Mag2()!=0)
     {
         modifiableD0.proper_alpha_K_pis = -K.Vect().Dot(D0.Vect())/(K.Vect().Mag()*D0.Vect().Mag()); 
     }
 
-    if(K.Vect().Mag() != 0. && pi.Vect().Mag()!=0)
+    if(K.Vect().Mag2() != 0. && pi.Vect().Mag2()!=0)
     {
         modifiableD0.proper_alpha_K_pi = K.Vect().Dot(pi.Vect())/(K.Vect().Mag()*pi.Vect().Mag()); 
     }
 
     pis.Boost(-Dstar.BoostVector()); 
 
-    if(pis.Vect().Mag() != 0. && D0.Vect().Mag()!=0)
+    if(pis.Vect().Mag2() != 0. && D0.Vect().Mag2()!=0)
     {
         modifiableDstar.proper_alpha_D0_pis = pis.Vect().Dot(D0.Vect())/(pis.Vect().Mag()*D0.Vect().Mag()); 
     }
@@ -1633,7 +1633,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     phiAngles.reserve(2); 
     
 
-    if((tau.Vect().Mag() != 0.) && (Dstar.Vect().Mag()!=0) && (BframeD0.Vect().Mag()!=0)) // TODO: put Mag2 here for computation saving
+    if((tau.Vect().Mag2() != 0.) && (Dstar.Vect().Mag2()!=0) && (BframeD0.Vect().Mag2()!=0))
     {
         for (auto rho : rhos) 
         {
@@ -3484,7 +3484,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 trigMuVector.Boost(-Bvector.BoostVector()); 
 
                 myBCandidate.proper_dr_tau_mu = reco::deltaR(tauVector.Eta(), tauVector.Phi(), trigMuVector.Eta(), trigMuVector.Phi()); 
-                if(trigMuVector.Vect().Mag() != 0. && tauVector.Vect().Mag()!=0)
+                if(trigMuVector.Vect().Mag2() != 0. && tauVector.Vect().Mag2()!=0)
                 {
                     myBCandidate.proper_alpha_tau_mu = trigMuVector.Vect().Dot(tauVector.Vect())/(trigMuVector.Vect().Mag()*tauVector.Vect().Mag()); 
                 }
