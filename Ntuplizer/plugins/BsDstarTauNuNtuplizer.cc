@@ -1682,7 +1682,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
              rhoTheta.push_back(std::make_pair(rho23.M(), -tauFrameRho23.Vect().Dot(tau.Vect())/(tauFrameRho23.Vect().Mag()*tau.Vect().Mag()))); 
         }
 
-        rhos.erase(phis.end()-1); 
+        rhos.erase(rhos.end()-1); 
         phis.erase(phis.end()-1); 
         rhoProperAngles.erase(rhoProperAngles.end()-1); 
         rhoTheta.erase(rhoTheta.end()-1); 
