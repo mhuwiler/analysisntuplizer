@@ -1567,7 +1567,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     TLorentzVector Kaon2;
     TLorentzVector Kaon3;
 
-    TLorentzVector rho, phi; 
+    //TLorentzVector rho, phi; 
     std::vector<std::pair<double, TLorentzVector> > rhos; 
     std::vector<std::pair<double, TLorentzVector> > phis; 
 
@@ -1579,61 +1579,50 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     Kaon2.SetPtEtaPhiM(tauCand.pi2pt, tauCand.pi2eta, tauCand.pi2phi, kaon_mass);
     Kaon3.SetPtEtaPhiM(tauCand.pi3pt, tauCand.pi3eta, tauCand.pi3phi, kaon_mass);
 
-    //bool oppositeCharge = false; 
+    bool oppositeCharge = false; 
+
+    TLorentzVector rho12 = pi1 + pi2;
+    TLorentzVector rho13 = pi1 + pi3;
+    TLorentzVector rho23 = pi2 + pi3;
+    TLorentzVector phi12 = Kaon1 + Kaon2; 
+    TLorentzVector phi13 = Kaon1 + Kaon3; 
+    TLorentzVector phi23 = Kaon2 + Kaon3; 
 
     if(tauCand.pi1q*tauCand.pi2q == -1)
     {
-        rho = pi1 + pi2;
-        rhos.push_back(std::make_pair(rho.M(), rho));
-        //oppositeCharge = true; 
-        phi = Kaon1 + Kaon2; 
-        phis.push_back(std::make_pair(phi.M(), phi)); 
+        rhos.push_back(std::make_pair(rho12.M(), rho12));
+        oppositeCharge = true; 
+        phis.push_back(std::make_pair(phi12.M(), phi12)); 
     }
 
     if(tauCand.pi1q*tauCand.pi3q == -1)
     {
-        rho = pi1 + pi3;
-        rhos.push_back(std::make_pair(rho.M(), rho));
-        //oppositeCharge = true; 
-        phi = Kaon1 + Kaon3; 
-        phis.push_back(std::make_pair(phi.M(), phi)); 
+        rhos.push_back(std::make_pair(rho13.M(), rho13));
+        oppositeCharge = true;  
+        phis.push_back(std::make_pair(phi13.M(), phi13)); 
     }
 
     if(tauCand.pi2q*tauCand.pi3q == -1)
     {
-        rho = pi2 + pi3;
-        rhos.push_back(std::make_pair(rho.M(), rho));
-        //oppositeCharge = true; 
-        phi = Kaon2 + Kaon3; 
-        phis.push_back(std::make_pair(phi.M(), phi)); 
+        rhos.push_back(std::make_pair(rho23.M(), rho23));
+        oppositeCharge = true; 
+        phis.push_back(std::make_pair(phi23.M(), phi23)); 
     }
 
-    /*if (!oppositeCharge) // All charges are the same, tau WS sample
+    if (!oppositeCharge) // All charges are the same, tau WS sample
     {
-        rhomasses.push_back((pi1 + pi2).M());
-        rhomasses.push_back((pi1 + pi3).M());
-        rhomasses.push_back((pi2 + pi3).M());
-        phimasses.push_back((Kaon1 + Kaon2).M());
-        phimasses.push_back((Kaon1 + Kaon3).M());
-        phimasses.push_back((Kaon2 + Kaon3).M());
-        KKpimasses.push_back(((Kaon1 + Kaon2) + pi3).M());
-        KKpimasses.push_back(((Kaon1 + Kaon3) + pi2).M());
-        KKpimasses.push_back(((Kaon2 + Kaon3) + pi1).M());
-        Kpipimass.push_back((pi1 + pi2 + Kaon3).M());
-        Kpipimass.push_back((pi1 + pi3 + Kaon2).M());
-        Kpipimass.push_back((pi2 + pi3 + Kaon1).M());
-        //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
-        for (auto element : rhomasses) 
-        {
-            std::cout << "Rhomasses in tau finaliseTau: " << element << std::endl; 
-        }
-        rhomasses.erase(rhomasses.end()-1); 
-        phimasses.erase(phimasses.end()-1); 
-        KKpimasses.erase(KKpimasses.end()-1); 
-        Kpipimass.resize(1); 
-        std::cout << rhomasses.size() << std::endl; 
+        rhos.push_back(std::make_pair(rho12.M(), rho12));
+        rhos.push_back(std::make_pair(rho13.M(), rho13));
+        rhos.push_back(std::make_pair(rho23.M(), rho23));
+        phis.push_back(std::make_pair(phi12.M(), phi12));
+        phis.push_back(std::make_pair(phi13.M(), phi13));
+        phis.push_back(std::make_pair(phi23.M(), phi23));
+
+        rhos.erase(phis.end()-1); 
+        phis.erase(phis.end()-1); 
+        std::cout << rhos.size() << std::endl; 
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
-    } */
+    } 
 
     TLorentzVector BframeResonance; 
 
@@ -1674,7 +1663,8 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
         }
     }
 
-    assert(rhoAngles.size() == 2); // TODO: implement WS behaviour
+    assert(rhoAngles.size() >= 2); // TODO: implement WS behaviour
+    if (oppositeCharge) assert(rhoAngles.size() == 2); 
 
     theB.proper_xi_rho1 = rhoAngles.at(0); 
     theB.proper_xi_rho2 = rhoAngles.at(1); 
