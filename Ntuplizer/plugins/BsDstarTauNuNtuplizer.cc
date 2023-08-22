@@ -1656,7 +1656,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     BframeD0.Boost(-B.BoostVector()); 
 
-    std::vector<double> rhoAngles, phiAngles; 
+    std::vector<std::pair<double, double> > rhoAngles, phiAngles; 
     rhoAngles.reserve(2); 
     phiAngles.reserve(2); 
     
@@ -1672,7 +1672,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
             {
                 auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/Dstar.Vect().Mag2())*Dstar.Vect(); 
                 auto BframeResonancePerp = BframeResonance.Vect() - (tau.Vect().Dot(BframeResonance.Vect())/tau.Vect().Mag2())*tau.Vect(); 
-                rhoAngles.push_back(BframeD0perp.Dot(BframeResonancePerp)/(BframeD0perp.Mag()*BframeResonancePerp.Mag())); 
+                rhoAngles.push_back(std::make_pair(rho.first, BframeD0perp.Dot(BframeResonancePerp)/(BframeD0perp.Mag()*BframeResonancePerp.Mag()))); 
                 
             }
         }
@@ -1685,7 +1685,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
             {
                 auto BframeD0perp = BframeD0.Vect() - (Dstar.Vect().Dot(BframeD0.Vect())/Dstar.Vect().Mag2())*Dstar.Vect(); 
                 auto BframeResonancePerp = BframeResonance.Vect() - (tau.Vect().Dot(BframeResonance.Vect())/tau.Vect().Mag2())*tau.Vect(); 
-                phiAngles.push_back(BframeD0perp.Dot(BframeResonancePerp)/(BframeD0perp.Mag()*BframeResonancePerp.Mag())); 
+                phiAngles.push_back(std::make_pair(phi.first, BframeD0perp.Dot(BframeResonancePerp)/(BframeD0perp.Mag()*BframeResonancePerp.Mag()))); 
                 
             }
         }
@@ -1694,21 +1694,21 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     assert(rhoAngles.size() >= 2); // TODO: implement WS behaviour
     if (oppositeCharge) assert(rhoAngles.size() == 2); 
 
-    theB.proper_xi_rho1 = rhoAngles.at(0); 
-    theB.proper_xi_rho2 = rhoAngles.at(1); 
+    theB.proper_xi_rho1 = rhoAngles.at(0).second; 
+    theB.proper_xi_rho2 = rhoAngles.at(1).second; 
 
-    std::sort(rhoAngles.begin(), rhoAngles.end(), std::greater<double>());
+    std::sort(rhoAngles.rbegin(), rhoAngles.rend());
 
-    theB.proper_xi_rho_max = rhoAngles.at(0); 
-    theB.proper_xi_rho_min = rhoAngles.at(1); 
+    theB.proper_xi_rho_max = rhoAngles.at(0).second; 
+    theB.proper_xi_rho_min = rhoAngles.at(1).second; 
 
-    theB.proper_xi_phi1 = phiAngles.at(0); // TODO: remove? similar to rho?
-    theB.proper_xi_phi2 = phiAngles.at(1); 
+    theB.proper_xi_phi1 = phiAngles.at(0).second; // TODO: remove? similar to rho?
+    theB.proper_xi_phi2 = phiAngles.at(1).second; 
 
-    std::sort(phiAngles.begin(), phiAngles.end(), std::greater<double>());
+    std::sort(phiAngles.rbegin(), phiAngles.rend());
 
-    theB.proper_xi_phi_max = phiAngles.at(0); 
-    theB.proper_xi_phi_min = phiAngles.at(1); 
+    theB.proper_xi_phi_max = phiAngles.at(0).second; 
+    theB.proper_xi_phi_min = phiAngles.at(1).second; 
 
     
 
@@ -1718,7 +1718,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     modifiableTau.proper_alpha_rho1_pi = rhoProperAngles.at(0).second; 
     modifiableTau.proper_alpha_rho2_pi = rhoProperAngles.at(1).second; 
 
-    std::sort(phiAngles.begin(), phiAngles.end(), std::greater<double>());
+    std::sort(rhoProperAngles.rbegin(), rhoProperAngles.rend());
 
     modifiableTau.proper_alpha_rho_max = rhoProperAngles.at(0).second; 
     modifiableTau.proper_alpha_rho_min = rhoProperAngles.at(1).second; 
