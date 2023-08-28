@@ -170,8 +170,8 @@
     <Variable name="fitB_eta" type="f" />
     <Variable name="fitB_phi" type="f" />
     <Variable name="vtx4trkProb" type="f" />
-    <Variable name="vtx4trkChi2" type="f" default="9999." />
-    <Variable name="vtx4trkChi2ndof" type="f" default="9999." />
+    <Variable name="vtx4trkChi2" type="f" default="999." />
+    <Variable name="vtx4trkChi2ndof" type="f" default="999." />
     <Variable name="proper_alpha_rho1_pi" type="f" /> 
     <Variable name="proper_alpha_rho2_pi" type="f" /> 
     <Variable name="proper_alpha_phi1_pi" type="f" /> 
@@ -188,13 +188,13 @@
     <Variable name="nmu" type="i"  default="0" />
     <Variable name="ne" type="i" default="0" />
     <Variable name="nh" type="i" default="0" />
-    <Variable name="min_dr_mu" type="f" default="9999." />
-    <Variable name="min_dr_e" type="f" default="9999."/>
-    <Variable name="min_dr_h" type="f" default="9999." />
+    <Variable name="min_dr_mu" type="f" default="999." />
+    <Variable name="min_dr_e" type="f" default="999."/>
+    <Variable name="min_dr_h" type="f" default="999." />
     <Variable name="nh_doca3p" type="i" default="0" />
-    <Variable name="iso_mindoca" type="f" default="9999." />
-    <Variable name="vtx4trkDeltaChi2" type="f" default="9999." />
-    <Variable name="vtx4trkDeltaChi2Ndof" type="f" default="9999." />
+    <Variable name="iso_mindoca" type="f" default="999." />
+    <Variable name="vtx4trkDeltaChi2" type="f" default="999." />
+    <Variable name="vtx4trkDeltaChi2Ndof" type="f" default="999." />
     <Variable name="drFit" type="f" /> 
     <Variable name="drFitB" type="f" /> 
     <Variable name="deltaPtFit" type="f" /> 
