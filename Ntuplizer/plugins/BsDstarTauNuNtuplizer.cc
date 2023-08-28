@@ -3483,11 +3483,22 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 DstarCandidate modifiableDstar = const_cast<DstarCandidate&>(DstarCand); 
                 helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, *bd_vertex, modifiableDstar); // For this we need the B0 decay vertex 
 
-                fromPV = helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, muonVertex); 
+                fromPV = helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, muonVertex); // TODO: make method for PV and other
 
                 // TODO: correct this hack
                 modifiableDstar.pvip = fromPV.pvip; 
                 modifiableDstar.pvipsig = fromPV.pvips; 
+
+
+                // Adding the D0 FL w.r.t. B candidate
+                D0Candidate modifiableD0 = const_cast<D0Candidate&>(DstarCand.D0); 
+                helper::calculateIPvariables(extrapolator, DstarCand.D0.particle, DstarCand.D0.vertex, *bd_vertex, modifiableD0); // For this we need the B0 decay vertex 
+
+                fromPV = helper::calculateIPvariables(extrapolator, DstarCand.D0.particle, DstarCand.D0.vertex, muonVertex); // TODO: make method for PV and other
+
+                // TODO: correct this hack
+                modifiableD0.pvip = fromPV.pvip; 
+                modifiableD0.pvipsig = fromPV.pvips; 
 
 
                 // Filling some tau stuff
