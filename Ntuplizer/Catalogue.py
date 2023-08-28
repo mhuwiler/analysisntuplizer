@@ -309,7 +309,7 @@ dataD1 = PakringULD1.FILES
 
 
 samples = {
-	"Sig": Sample(SignalOfficialProdSample, 5, "Sig"),
+	"Sig": Sample(SignalOfficialProdSample, 3, "Sig"),
 	"SigTest": Sample(SignalOfficialProdTrain, 5, "Sig"),
 	"SigTrain": Sample(SignalOfficialProdTrain, 5, "Sig"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart"),
