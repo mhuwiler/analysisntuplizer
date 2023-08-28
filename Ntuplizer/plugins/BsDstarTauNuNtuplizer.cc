@@ -3479,6 +3479,16 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 nBranches_->Taucutflow->Increment("Flight significance"); 
 
+                // Adding the Dstar FL w.r.t. B candidate
+                DstarCandidate modifiableDstar = const_cast<DstarCandidate&>(DstarCand); 
+                helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, *bd_vertex, modifiableDstar); // For this we need the B0 decay vertex 
+
+                fromPV = helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, muonVertex); 
+
+                // TODO: correct this hack
+                modifiableDstar.pvip = fromPV.pvip; 
+                modifiableDstar.pvipsig = fromPV.pvips; 
+
 
                 // Filling some tau stuff
                 std::vector< RefCountedKinematicParticle > tau_children = tauTree->finalStateParticles();
