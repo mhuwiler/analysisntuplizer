@@ -3473,6 +3473,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 // TODO: correct this hack
                 currentTau.pvip = fromPV.pvip; 
                 currentTau.pvipsig = fromPV.pvips; 
+                currentTau.pvlip = fromPV.lip; 
+                currentTau.pvlipsig = fromPV.lips; 
                 // maybe also compute tip 
 
                 if(currentTau.fsig < flightSigThresTau) continue;
@@ -3481,24 +3483,38 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 // Adding the Dstar FL w.r.t. B candidate
                 DstarCandidate modifiableDstar = const_cast<DstarCandidate&>(DstarCand); 
+                modifiableDstar.pvfl = DstarCand.fl; // Hack to keep w.r.t. PV 
+                modifiableDstar.pvfsig = DstarCand.fsig;
+                modifiableDstar.pvlip = DstarCand.lip;
+                modifiableDstar.pvlipsig = DstarCand.lipsig;
+                double oldPVIP = DstarCand.pvip;
+                double oldpvipsig = DstarCand.pvipsig;
                 helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, *bd_vertex, modifiableDstar); // For this we need the B0 decay vertex 
 
-                fromPV = helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, muonVertex); // TODO: make method for PV and other
+                //fromPV = helper::calculateIPvariables(extrapolator, DstarCand.particle, DstarCand.vertex, muonVertex); // TODO: make method for PV and other
 
                 // TODO: correct this hack
-                modifiableDstar.pvip = fromPV.pvip; 
-                modifiableDstar.pvipsig = fromPV.pvips; 
+                modifiableDstar.pvip = oldPVIP; //fromPV.pvip; 
+                modifiableDstar.pvipsig = oldpvipsig; //fromPV.pvips; 
 
 
                 // Adding the D0 FL w.r.t. B candidate
                 D0Candidate modifiableD0 = const_cast<D0Candidate&>(DstarCand.D0); 
+
+                modifiableD0.pvfl = DstarCand.D0.fl; // Hack to keep w.r.t. PV 
+                modifiableD0.pvfsig = DstarCand.D0.fsig;
+                modifiableD0.pvlip = DstarCand.D0.lip;
+                modifiableD0.pvlipsig = DstarCand.D0.lipsig;
+                oldPVIP = DstarCand.D0.pvip;
+                oldpvipsig = DstarCand.D0.pvipsig; 
+
                 helper::calculateIPvariables(extrapolator, DstarCand.D0.particle, DstarCand.D0.vertex, *bd_vertex, modifiableD0); // For this we need the B0 decay vertex 
 
-                fromPV = helper::calculateIPvariables(extrapolator, DstarCand.D0.particle, DstarCand.D0.vertex, muonVertex); // TODO: make method for PV and other
+                //fromPV = helper::calculateIPvariables(extrapolator, DstarCand.D0.particle, DstarCand.D0.vertex, muonVertex); // TODO: make method for PV and other
 
                 // TODO: correct this hack
-                modifiableD0.pvip = fromPV.pvip; 
-                modifiableD0.pvipsig = fromPV.pvips; 
+                modifiableD0.pvip = oldPVIP; //fromPV.pvip; 
+                modifiableD0.pvipsig = oldpvipsig; //fromPV.pvips; 
 
 
                 // Filling some tau stuff

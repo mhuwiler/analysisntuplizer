@@ -21,6 +21,10 @@
     <Variable name="lipsig" type="f" />    
     <Variable name="alpha" type="f" /> 
     <Variable name="fl" type="f" /> 
+    <Variable name="pvfl" type="f" /> 
+    <Variable name="pvfsig" type="f" /> 
+    <Variable name="pvlip" type="f" /> 
+    <Variable name="pvlipsig" type="f" />   
     <Variable name="pvip" type="f" /> 
     <Variable name="pvipsig" type="f" /> 
     <Variable name="dr" type="f" /> 
@@ -74,6 +78,10 @@
     <Variable name="lipsig" type="f" />    
     <Variable name="alpha" type="f" /> 
     <Variable name="fl" type="f" /> 
+    <Variable name="pvfl" type="f" /> 
+    <Variable name="pvfsig" type="f" /> 
+    <Variable name="pvlip" type="f" /> 
+    <Variable name="pvlipsig" type="f" />  
     <Variable name="pvip" type="f" /> 
     <Variable name="pvipsig" type="f" /> 
     <Variable name="dr" type="f" /> 
@@ -127,6 +135,10 @@
     <Variable name="ntuplizer_dnn3" type="f" /> 
     <Variable name="alpha" type="f" /> 
     <Variable name="fl" type="f" /> 
+    <Variable name="pvfl" type="f" /> 
+    <Variable name="pvfsig" type="f" /> 
+    <Variable name="pvlip" type="f" /> 
+    <Variable name="pvlipsig" type="f" /> 
     <Variable name="pvip" type="f" /> 
     <Variable name="pvipsig" type="f" /> 
     <Variable name="dr" type="f" /> 
