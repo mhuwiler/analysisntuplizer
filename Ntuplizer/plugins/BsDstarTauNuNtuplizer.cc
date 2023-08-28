@@ -3482,7 +3482,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 nBranches_->Taucutflow->Increment("Flight significance"); 
 
                 // Adding the Dstar FL w.r.t. B candidate
-                DstarCandidate modifiableDstar = const_cast<DstarCandidate&>(DstarCand); 
+                DstarCandidate& modifiableDstar = const_cast<DstarCandidate&>(DstarCand); 
                 modifiableDstar.pvfl = DstarCand.fl; // Hack to keep w.r.t. PV 
                 modifiableDstar.pvfsig = DstarCand.fsig;
                 modifiableDstar.pvlip = DstarCand.lip;
@@ -3499,7 +3499,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
 
                 // Adding the D0 FL w.r.t. B candidate
-                D0Candidate modifiableD0 = const_cast<D0Candidate&>(DstarCand.D0); 
+                D0Candidate& modifiableD0 = const_cast<D0Candidate&>(DstarCand.D0); 
 
                 modifiableD0.pvfl = DstarCand.D0.fl; // Hack to keep w.r.t. PV 
                 modifiableD0.pvfsig = DstarCand.D0.fsig;
