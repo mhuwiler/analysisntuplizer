@@ -3473,6 +3473,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 // TODO: correct this hack
                 currentTau.pvip = fromPV.pvip; 
                 currentTau.pvipsig = fromPV.pvips; 
+                currentTau.pvfl = fromPV.fl3d; 
+                currentTau.pvfsig = fromPV.fls3d; 
                 currentTau.pvlip = fromPV.lip; 
                 currentTau.pvlipsig = fromPV.lips; 
                 // maybe also compute tip 
