@@ -171,9 +171,9 @@ pushgenlog()
 }
 
 getlumireport()
-{
-	OLDDIR=${PWD}
-	OLDCMSENV=${CMSSW_BASE}
+(
+	#OLDDIR=${PWD}
+	#OLDCMSENV=${CMSSW_BASE}
 	#exec "cd /work/mhuwiler/software/Analysis/production/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/Grid/${1}; crab report; cp results/processedLumis.json"
 	cd /work/mhuwiler/software/Analysis/production/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/Grid/${1}
 	cmsenv
@@ -187,7 +187,7 @@ getlumireport()
 	IFS='_-' tokens=( ${1} ) # Separate the string according to '/' 
 	for item in "${tokens[@]}"
 	do
-  		echo "Key for fruits array is: $item"
+  		#echo "Key for fruits array is: $item"
   		if [[ $item =~ "ParkingBPH" ]]; then
   			ERA=$(sed -e 's#.*ParkingBPH\(\)#\1#' <<< "$item")
   		fi
@@ -196,16 +196,12 @@ getlumireport()
   		fi
 	done
 	IFS=" "
-	echo $ERA
-	echo $STREAM
-	echo $WS
 	smartmounteos
 	cp results/processedLumis.json /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/processedLumisData${ERA}${STREAM}${WS}.json
-	cd $OLDCMSENV
-	cmsenv
-	cd $OLDDIR
-
-}
+	#cd $OLDCMSENV
+	#cmsenv
+	#cd $OLDDIR
+)
 
 build() 
 {
