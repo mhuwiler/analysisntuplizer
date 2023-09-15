@@ -1,10 +1,18 @@
 #!/bin/bash
 
+
+if [[ $# -lt 2 ]]; then
+		echo -e "ERROR: too few arguments! Usage:\n harvestMCproduction.sh [production name] [version]"
+		return 1
+fi
+
 PRODNAME=${1}
 
 VERSION=${2}
 
 PRODLOCATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/
+
+. bashext.sh
 
 
 haddsample() 
@@ -20,7 +28,6 @@ haddsample()
 
 
 SAMPLES=( Sig SigTest B0toDstarDs B0toDstarDsstar B0toDstarDs1 B0toDstarDs0star B0toDstarD B0toDstarD0K B0toDstarD0Kstar B0toDstarDsX ButoDstarXc ButoDstarDK BstoDD B0toDstara1 B0toDstar3pi B0toDstar5pi)
-SAMPLES=( B0toDstarDs B0toDstarDsstar )
 
 
 smartmounteos 
