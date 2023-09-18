@@ -10,6 +10,7 @@ import ROOT
 import numpy as np
 from collections import OrderedDict
 import json
+from xml.dom.minidom import parse
 
 
 def stripLine(line, pattern): 
@@ -60,6 +61,46 @@ def GetReference(frame, quantity, checks = ["mean", "stddev", "count"]):
 
 	return params
 
+def getVariables(): 
+	file = "../Variables.xml"
+	debug=True
+
+	variablenames = []
+
+	with open(file) as variables: 
+		document = parse(variables)
+
+		candidates = {"tau" : True, "B" : True, "D0" : False, "Dstar" : False}
+
+		for candidate, both in candidates.items(): 
+			element = document.getElementById(candidate)
+
+			objectvars = element.getElementsByTagName("Variable")
+
+			for var in objectvars: 
+				#if (options.debug): print("Attributes: name={} type={}".format(var.getAttribute("name"), var.getAttribute("type")))
+				name = var.getAttribute("name")
+
+				assert(name), "Variable has no field \"name\""
+				vartype = var.getAttribute("type")
+
+				branch = var.getAttribute("branch")
+				if (not branch): 
+					branch = "{}_{}".format(candidate, name)
+					if (debug): print("Using variable name as branch name: {}".format(branch))
+
+				vbranch = var.getAttribute("vbranch")
+				if (not vbranch): 
+					vbranch = "v_"+branch
+					if (debug): print("Using variable default name as vbranch name: {}".format(vbranch))
+				
+				if (both): 
+					branch = "pttau_"+branch # Adding a prefix to the max tau pt branches
+					variablenames.append(vbranch)
+
+				variablenames.append(branch)
+
+	return variablenames
 
 
 tolerance = 0.05
@@ -87,6 +128,10 @@ if __name__ == "__main__":
 	frame = ROOT.RDataFrame(tree)
 
 	checks = OrderedDict()
+
+	variables = getVariables()
+
+	print(variables)
 
 	for item in variables: 
 		element = GetReference(frame, item)
