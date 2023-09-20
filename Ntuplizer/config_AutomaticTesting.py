@@ -97,7 +97,7 @@ import ProductionOfficialRequestSample
 import ProductionOfficialReleaseAndSample
 import ProductionDstarDsFirstSample #TODO: cleanup
 import Catalogue
-import PhysicsTest.FilesForTesting
+import PhysicsTest.FilesForTestingSmall as FilesForTesting
 #import BsTauTauMCfiles
 
 #files = ["root://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210813_012110/210812_232126/0000/MINIAOD_1.root", 
@@ -107,7 +107,7 @@ import PhysicsTest.FilesForTesting
 #"root://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/store/user/mhuwiler/production/Analysis/BtoDstarTauNuSig/tauh_final_state_frag_fullprod_20210813_012110/210812_232126/0000/MINIAOD_5.root"
 #]
 
-files = PhysicsTest.FilesForTesting.FILES
+files = FilesForTesting.FILES
 
 if (len(options.sample)!=0): 
   options.inputFiles = options.sample
