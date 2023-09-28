@@ -28,7 +28,7 @@ options.register('sample', default="Sig", mult=VarParsing.multiplicity.singleton
 options.register('genmatch', default="true", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
-options.register('wrongsign', default="false", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
+options.register('wrongsign', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register( 'RunPeriod',
                   '',
                   VarParsing.multiplicity.singleton, # singleton or list
