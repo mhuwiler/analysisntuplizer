@@ -2,6 +2,7 @@ float pt = -999.;
 float eta = -999.;
 float phi = -999.;
 float m = -999.;
+int q = -999;
 float prefit_pt = -999.;
 float prefit_eta = -999.;
 float prefit_phi = -999.;

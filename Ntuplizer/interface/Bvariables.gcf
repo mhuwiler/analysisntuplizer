@@ -6,6 +6,8 @@ float pttau_B_phi;
 std::vector<float> v_B_phi;
 float pttau_B_m;
 std::vector<float> v_B_m;
+int pttau_B_q;
+std::vector<int> v_B_q;
 float pttau_B_prefit_pt;
 std::vector<float> v_B_prefit_pt;
 float pttau_B_prefit_eta;

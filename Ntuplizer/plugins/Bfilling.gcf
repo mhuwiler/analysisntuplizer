@@ -2,6 +2,7 @@ branches.pttau_B_pt = obj.pt;
 branches.pttau_B_eta = obj.eta;
 branches.pttau_B_phi = obj.phi;
 branches.pttau_B_m = obj.m;
+branches.pttau_B_q = obj.q;
 branches.pttau_B_prefit_pt = obj.prefit_pt;
 branches.pttau_B_prefit_eta = obj.prefit_eta;
 branches.pttau_B_prefit_phi = obj.prefit_phi;

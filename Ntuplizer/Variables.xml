@@ -218,6 +218,7 @@
     <Variable name="eta" type="f" /> 
     <Variable name="phi" type="f" /> 
     <Variable name="m" type="f" /> 
+    <Variable name="q" type="i" /> 
     <Variable name="prefit_pt" type="f" /> 
     <Variable name="prefit_eta" type="f" /> 
     <Variable name="prefit_phi" type="f" />

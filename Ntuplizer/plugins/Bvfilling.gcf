@@ -2,6 +2,7 @@ branches.v_B_pt.push_back(obj.pt);
 branches.v_B_eta.push_back(obj.eta);
 branches.v_B_phi.push_back(obj.phi);
 branches.v_B_m.push_back(obj.m);
+branches.v_B_q.push_back(obj.q);
 branches.v_B_prefit_pt.push_back(obj.prefit_pt);
 branches.v_B_prefit_eta.push_back(obj.prefit_eta);
 branches.v_B_prefit_phi.push_back(obj.prefit_phi);

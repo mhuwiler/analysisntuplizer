@@ -6,6 +6,8 @@ v_B_phi.clear();
 pttau_B_phi = -999.;
 v_B_m.clear();
 pttau_B_m = -999.;
+v_B_q.clear();
+pttau_B_q = -999;
 v_B_prefit_pt.clear();
 pttau_B_prefit_pt = -999.;
 v_B_prefit_eta.clear();

@@ -1545,6 +1545,8 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     theB.mcorr_eta = B.Eta(); 
     theB.mcorr_phi = B.Phi(); 
 
+    theB.q = Dstarcand.q+tauCand.q; 
+
     theB.q2 = (B - Dstar).M2();
     theB.mm2 = (B - Dstar - tau).M2();
     //    std::cout << "check:" << (B - Dstar - tau).M() << " " << mm2 << std::endl;
