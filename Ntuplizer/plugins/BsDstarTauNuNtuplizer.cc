@@ -1417,7 +1417,6 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     {
         Kpipimass.push_back((pi3 + pi2 + Kaon1).M()); 
     }
-    assert(Kpipimass.size() == 1); 
 
     //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
 
@@ -3312,7 +3311,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 currentTau.q = pf1.charge() + pf2.charge() + pf3.charge();
                 float tau_charge = currentTau.q; // TODO: remove 
 
-                if (TMath::Abs(currentTau.q)!=fTauCharge) continue; 
+                if ((!wrongSign) && (TMath::Abs(currentTau.q)!=fTauCharge)) continue; 
 
                 std::cout << "Charge debugging: " << wrongSign << ", " << DstarCand.pisq << ", " << currentTau.q << std::endl; 
 
