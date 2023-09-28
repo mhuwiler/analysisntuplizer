@@ -5119,11 +5119,29 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     std::sort(tauAndB.begin(), tauAndB.end(), SortCandidates); 
 
-    TauCandidate& highestPtTau = tauAndB.at(0).first; 
-    BCandidate & BhighestPtTau = tauAndB.at(0).second; 
+    auto& selected = tauAndB.at(0); 
+    bool tauWithOppositeCharge = false; 
+    int i=0; 
+    for (auto element: tauAndB) 
+    {
+        std::cout << "charges: " << element.first.q << ", " << Dstarcand.q << std::endl; 
+        if (element.first.q == -Dstarcand.q) 
+        {
+            std::cout << "Selecting tau with correct charge no " << i << std::endl; 
+            selected = element; 
+            tauWithOppositeCharge = true; 
+        }
+        i++;
+    }
 
-    fillTauVariables(highestPtTau, *nBranches_); 
-    fillBVariables(BhighestPtTau, *nBranches_); 
+    TauCandidate& highestPtTau = selected.first; 
+    BCandidate & BhighestPtTau = selected.second; 
+
+    if (tauWithOppositeCharge) 
+    {
+        fillTauVariables(highestPtTau, *nBranches_); 
+        fillBVariables(BhighestPtTau, *nBranches_); 
+    }
 
     nBranches_->BsDstarTauNu_nCandidates.push_back(tauAndB.size()); // TODO: rename
 
