@@ -3316,15 +3316,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 std::cout << "Charge debugging: " << wrongSign << ", " << DstarCand.pisq << ", " << currentTau.q << std::endl; 
 
-                if (wrongSign && (DstarCand.pisq*currentTau.q < 0)) // Here the Dstar candidate is not yet finalised 
-                {
-                    continue; 
-                }
-                else if (!wrongSign && (DstarCand.pisq * currentTau.q > 0)) 
-                {
-                    continue; 
-                }
-
                 std::cout << "Charge combination kept " << std::endl; 
 
                 nBranches_->Taucutflow->Increment("Tau charge"); 
