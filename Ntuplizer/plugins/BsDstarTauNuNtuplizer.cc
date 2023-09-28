@@ -5121,17 +5121,13 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     auto& selected = tauAndB.at(0); 
     bool tauWithOppositeCharge = false; 
-    int i=0; 
     for (auto element: tauAndB) 
     {
-        std::cout << "charges: " << element.first.q << ", " << Dstarcand.q << std::endl; 
         if (element.first.q == -Dstarcand.q) 
         {
-            std::cout << "Selecting tau with correct charge no " << i << std::endl; 
             selected = element; 
             tauWithOppositeCharge = true; 
         }
-        i++;
     }
 
     TauCandidate& highestPtTau = selected.first; 
