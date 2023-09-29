@@ -5128,6 +5128,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         {
             selected = element; 
             tauWithOppositeCharge = true; 
+            break; 
         }
     }
 
