@@ -142,6 +142,9 @@ if __name__ == "__main__":
 	options = parser.parse_args()
 
 	
+	ROOT.gROOT.SetBatch(1)
+
+
 	# Open file and check histograms 
 
 	# Here we use native ROOT in order to reduce dependencies 
@@ -163,12 +166,16 @@ if __name__ == "__main__":
 	suffix = "ci-cd/"+getCurrentDate()
 	folder = "/eos/home-m/mhuwiler/www/Analysis/"+suffix
 
+	print("\nDiscrepancy found in the following variables:")
+	for item in differences: 
+		print("\t"+item)
+
 	PrintDifferences(frame, differences, folder, options.reference)
 
 
 	InitialiseWebfolder(folder)
 
-	print("Plots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/{}/?match=&depth=3".format(suffix))
+	print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/{}/?match=&depth=3\n".format(suffix))
 
 monitoringfile.close()
 
