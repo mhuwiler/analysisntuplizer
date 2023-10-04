@@ -2493,15 +2493,17 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             //std::cout << "Kinematics of slow pion (pt, eta, phi): (" << cand.Pt() << ", " << cand.Eta() << ", " << cand.Phi() <<") " << std::endl; 
 
-            nBranches_->Dstarcutflow->Increment("Initial"); 
+            bool particleMatch = (trackMatching.at(kkk) == 3) && D0cand.match; // && !alreadyMatched
+
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("Initial"); 
 
             if(kkk==D0cand.kidx || kkk == D0cand.pidx) continue;    
 
-            nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("No overlap with D0"); 
 
             if(pf->charge()!=D0cand.piq) continue;    
 
-            nBranches_->Dstarcutflow->Increment("Dstar charge"); 
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar charge"); 
 
             countDstarcharge = true; 
 
@@ -2534,7 +2536,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
         //    std::cout << "Ds mass = " << Ds_mass << std::endl;
             if(!(Ds_mass < (mass_Dstar + 0.03) && Ds_mass > (mass_Dstar - 0.03))) continue; 
 
-            nBranches_->Dstarcutflow->Increment("Dstar mass window"); 
+           if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar mass window"); 
 
             countMasswindow = true; 
 
@@ -2543,7 +2545,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
             if(DsTree->isEmpty() || !DsTree->isValid() || !DsTree->isConsistent()) continue;    
 
-            nBranches_->Dstarcutflow->Increment("Dstar kinematic fit"); 
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar kinematic fit"); 
 
             //creating the particle fitter
             KinematicParticleFitter csFitter;   
@@ -2558,19 +2560,19 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             Dstarcand.particle = DsTree->currentParticle();
             if(!Dstarcand.particle->currentState().isValid()) continue; 
 
-            nBranches_->Dstarcutflow->Increment("Dstar kinematic fit w. mass constraint"); 
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar kinematic fit w. mass constraint"); 
 
             Dstarcand.vertex = DsTree->currentDecayVertex();
             if(!Dstarcand.vertex->vertexIsValid()) continue;    
 
-            nBranches_->Dstarcutflow->Increment("Dstar valid vertex "); 
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar valid vertex "); 
 
             Dstarcand.vprob = TMath::Prob(Dstarcand.vertex->chiSquared(), Dstarcand.vertex->degreesOfFreedom());
             if(Dstarcand.vprob < 0.1) continue; 
 
             nBranches_->histoDstarVProb->Fill(Dstarcand.vprob); 
 
-            nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar vertex probability"); 
 
             countVertex = true; 
 
@@ -2602,7 +2604,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
             // 6.1.2020 commented out
             if(Dstarcand.fsig < 2) continue;   
 
-            nBranches_->Dstarcutflow->Increment("Dstar flight significance"); 
+            if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar flight significance"); 
 
             countFlightsig = true; 
 
