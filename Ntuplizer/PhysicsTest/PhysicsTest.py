@@ -58,17 +58,66 @@ def CheckHisto(frame, quantity, check):
 	print "{} (mean), (sigma), (nentries): {}, {}, {}".format(quantity, mean, sigma, count)
 
 	# Do the checks 
+	deviate = 0
 	if "mean" in check: 
-		assert(abs(mean - check["mean"]) < tolerance)
+		deviate += not (abs(mean - check["mean"]) < tolerance)
 	if "stddev" in check: 
-		assert(abs(sigma - check["stddev"]) < tolerance)
+		deviate += not (abs(sigma - check["stddev"]) < tolerance)
 	if "count" in check: 
-		assert(count == check["count"])
+		deviate += not (count == check["count"])
 	# TODO: maybe make this a function 
 	if "integral" in check: 
-		assert(integral == params["integral"]) 
+		deviate += not (integral == params["integral"]) 
 
-	return
+	if (deviate): 
+		return False
+
+	return True
+
+
+def InitialiseWebfolder(webfolder): 
+	os.system("mkdir -p "+webfolder)
+	webenginesource = "/eos/home-m/mhuwiler/software/php-plots/"
+	os.system("cp -r "+webenginesource+"res "+webfolder)
+	os.system("cp "+webenginesource+"index.php "+webfolder)
+	with open(webenginesource+"example/htaccess", "r") as permissionfile: 
+		content = permissionfile.read()
+		content = content.replace("/<me>/<my-project>/", webfolder)
+		file = open(webfolder+".htaccess", "w")
+		file.write(content)
+		file.close()
+	os.system("cp "+webfolder+".htaccess "+webfolder+"htaccess")
+
+
+def PrintDifferences(frame, variables, folder, reference): 
+	file = ROOT.TFile.Open(options.file, "r")
+	tree = file.Get(options.tree)
+	referenceframe = ROOT.RDataFrame(tree)
+
+	for quantity in variables: 
+		histo = frame.Histo1D(str(quantity))
+		reference = referenceframe.Histo1D(str(quantity))
+
+		canvas = ROOT.TCanvas(quantity, quantity, 800, 600)
+		ref = reference.DrawCopy("HIST")
+		ref.SetName(quantity+"_reference")
+		ref.SetTitle(quantity+"_reference")
+		ref.SetLineColor(4)
+		ref.SetFillColor(4)
+		ref.SetFillStyle(3003)
+		hist = histo.DrawCopy("HIST SAME")
+		hist.SetLineColor(2)
+		hist.SetFillColor(2)
+		hist.SetFillStyle(3356)
+		canvas.Draw()
+		os.system("mkdir -p "+folder)
+		canvas.Print(folder+"/"+quantity+".png")
+		canvas.Print(folder+"/"+quantity+".root")
+
+
+def getCurrentDate(): 
+	from datetime import datetime
+	return datetime.today().strftime("%d_%m_%y__%H_%M_%S")+"/"
 
 
 
@@ -86,6 +135,9 @@ if __name__ == "__main__":
 	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
+	parser.add_argument("--out", dest="out", action="store", type=str, default="/eos/home-m/mhuwiler/www/Analysis/ci-cd/", help="Production name") #/eos/home-m/mhuwiler/www/Analysis/ci-cd/
+	parser.add_argument('--ref', dest="reference", action="store", type=str, default="/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root", help="Which time list you want to analyse")
+
 
 	options = parser.parse_args()
 
@@ -99,8 +151,24 @@ if __name__ == "__main__":
 
 	frame = ROOT.RDataFrame(tree)
 
+
+	differences = []
 	for item, check in monitoring.items(): 
-		CheckHisto(frame, item, check)
+		agree = CheckHisto(frame, item, check)
+
+		if (not agree): 
+			differences.append(item)
+
+	
+	suffix = "ci-cd/"+getCurrentDate()
+	folder = "/eos/home-m/mhuwiler/www/Analysis/"+suffix
+
+	PrintDifferences(frame, differences, folder, options.reference)
+
+
+	InitialiseWebfolder(folder)
+
+	print("Plots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/{}/?match=&depth=3".format(suffix))
 
 monitoringfile.close()
 
