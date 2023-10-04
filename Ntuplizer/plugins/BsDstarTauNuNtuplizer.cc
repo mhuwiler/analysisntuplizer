@@ -1267,6 +1267,53 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandida
 }
 
 
+int BsDstarTauNuNtuplizer::matchTrack(const pat::PackedCandidate& track) 
+{
+    int result = 0; 
+    int multiMatch = 0; 
+
+    if (genB0.size()>0) 
+    {
+        int match = 0; 
+        const reco::Candidate* pion = static_cast<const reco::Candidate*>(&track); 
+    
+        TLorentzVector pi = getKinematics(pion); 
+        int i = 4; 
+        for (auto genPi : genTauPis.at(0)) 
+        {
+            // Check which matches 
+            auto genPiVec = getKinematics(genPi); 
+            if (isGenMatch(pi, genPiVec)) 
+            {
+                result = i; 
+                match++; 
+            } 
+            i++;
+        }
+        if (isGenMatch(pi, getGenKinematics(genPis.at(0))))
+        {
+            result = 3; 
+            match++; 
+        } 
+        if (isGenMatch(pi, getGenKinematics(genPi.at(0))))
+        {
+            result = 2; 
+            match++; 
+        } 
+        if (isGenMatch(getKinematics(pion, kaon_mass), getGenKinematics(genK.at(0)))) 
+        {
+            result = 1; 
+            match++; 
+        }
+        if (match > 1) std::cout << "Warning: multiple matches for track: " << match << std::endl; 
+        if (match) multiMatch++; 
+    }
+    if (multiMatch > 1) std::cout << "Warning: track matched between multiple gen decays!" << std::endl; 
+        
+    return result; 
+}
+
+
 bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3, MatchCheck& matched) 
 {
     bool allmatched = false; 
@@ -1992,13 +2039,17 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             */
 
 
-            nBranches_->D0cutflow->Increment("Initial", 2); 
+            bool tracksMatch1 = ((trackMatching.at(iii) == 1) && (trackMatching.at(jjj) == 2));
+            bool tracksMatch2 = ((trackMatching.at(iii) == 2) && (trackMatching.at(jjj) == 1));
+            bool tracksMatch = tracksMatch1 || tracksMatch2;
+
+            if (tracksMatch) nBranches_->D0cutflow->Increment("Initial", 2); 
 
             Int_t charge = pf1.charge() + pf2.charge();
 
             if(TMath::Abs(charge)!=0) continue;
 
-            nBranches_->D0cutflow->Increment("Charge matching", 2); 
+            if (tracksMatch) nBranches_->D0cutflow->Increment("Charge matching", 2); 
 
       //      bool massflag = false;
 
@@ -2084,7 +2135,9 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                //   std::cout << "D0 mass = "<< D0_mass << std::endl;
                 if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
 
-                nBranches_->D0cutflow->Increment("D0 mass window"); 
+                bool matchCorrectMass = ((kp == 0) && tracksMatch1) || ((kp == 1) && tracksMatch2); 
+
+                if (matchCorrectMass) nBranches_->D0cutflow->Increment("D0 mass window"); 
 
                 countMasswindow = true; 
 
@@ -2094,7 +2147,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 if(D0Tree->isEmpty() || !D0Tree->isValid() || !D0Tree->isConsistent()) continue;
 
-                nBranches_->D0cutflow->Increment("D0 kinematic fit"); 
+                if (matchCorrectMass) nBranches_->D0cutflow->Increment("D0 kinematic fit"); 
 
                 //creating the particle fitter
                 KinematicParticleFitter csFitter;
@@ -2109,19 +2162,19 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 D0cand.particle = D0Tree->currentParticle();
                 if(!D0cand.particle->currentState().isValid()) continue;
 
-                nBranches_->D0cutflow->Increment("D0 kinematic fit w. mass constraint"); 
+                if (matchCorrectMass) nBranches_->D0cutflow->Increment("D0 kinematic fit w. mass constraint"); 
 
                 D0cand.vertex = D0Tree->currentDecayVertex();
                 if(!D0cand.vertex->vertexIsValid()) continue;
 
-                nBranches_->D0cutflow->Increment("D0 valid vertex "); 
+                if (matchCorrectMass) nBranches_->D0cutflow->Increment("D0 valid vertex "); 
 
                 countVertex = true; 
 
                 D0cand.vprob = TMath::Prob(D0cand.vertex->chiSquared(), D0cand.vertex->degreesOfFreedom()); 
                 if(D0cand.vprob < 0.1) continue;
 
-                nBranches_->D0cutflow->Increment("D0 verteex probability"); 
+                if (matchCorrectMass) nBranches_->D0cutflow->Increment("D0 verteex probability"); 
 
                 //nBranches_->D0cutflowGenmatch->Increment("Vertex prob"); 
 
@@ -2137,7 +2190,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 // 6.1.2020 commented out
                 if(D0cand.fsig < 2) continue;
 
-                nBranches_->D0cutflow->Increment("D0 flight significance"); 
+                if (matchCorrectMass) nBranches_->D0cutflow->Increment("D0 flight significance"); 
 
                 countFlightsig = true; 
 
@@ -2233,6 +2286,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     genVectorsMatched.insert(std::make_pair("K", genKP4)); 
                     genVectorsMatched.insert(std::make_pair("pi", matchedPiP4)); 
                     countGenmatched = true; 
+                    //assert(matchCorrectMass); 
                 }
 
 
@@ -4300,6 +4354,7 @@ void BsDstarTauNuNtuplizer::resetVectors()
 {
     vec_gentaudm.clear(); 
     vec_gentaup4.clear(); 
+    trackMatching.clear(); 
 }
 
 void BsDstarTauNuNtuplizer::resetVariables() 
@@ -4678,10 +4733,19 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         reco::Track correctedTrack = helper::fix_track(&pf->pseudoTrack()); 
         reco::TransientTrack  tt_track = (*builder).build(&correctedTrack);
         tracksprefiltered.push_back(std::make_pair(edm::Ref(packedpfcandidates_, ii), tt_track)); // TODO: change this to vector of PiTrackCandidates
+        trackMatching.push_back(matchTrack((*pf))); 
 
         ptsum += pf->pt();
 
     }
+
+    assert(trackMatching.size() == tracksprefiltered.size());
+    std::cout << "Track matching: "; 
+    for (auto num : trackMatching) 
+    {
+        std::cout << num << " "; 
+    }
+    std::cout << std::endl; 
 
     //if (verbosity >= verbosityLevel::debug) std::cout << "Matching: (K, pi, both): (" << KaonMatched << ", " << PionMatched << ", " << (KaonMatched && PionMatched) << ")" << std::endl; 
 

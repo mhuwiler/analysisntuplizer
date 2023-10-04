@@ -191,6 +191,7 @@ public:
     void genMatchTracks(const PFtrackCollection& trackCandidateCollection); 
     bool verifyGenMatching(const DstarCandidate& Dstarcands, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3, MatchCheck&);
     bool isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector);
+    int matchTrack(const pat::PackedCandidate& track);
     TLorentzVector getKinematics(const reco::Candidate* cand, double mass = -1.); 
     void atomicDbg(const std::string& message);
     void finaliseTau(TauCandidate&); 
@@ -346,6 +347,8 @@ private:
     std::vector<std::vector<const reco::GenParticle*> > genTauPi0; 
     std::vector<std::vector<const reco::GenParticle*> > additionals; 
     std::vector<std::vector<reco::GenParticle> > neutrals; 
+
+    std::vector<int> trackMatching; // TODO: include it in the latter
 
    	const int numberofDNN = 20; //50
 
