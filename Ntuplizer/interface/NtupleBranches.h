@@ -63,6 +63,7 @@ public:
   CutFlow *Taucutflow; 
   CutFlow *numMatchTau; 
   CutFlow *genMatchDetails; 
+  CutFlow *TaucutflowNew; 
   TH1F *mcContainsSignal; 
   TH1F *dzDistribution; 
   TH1F *histoDstarVProb; 

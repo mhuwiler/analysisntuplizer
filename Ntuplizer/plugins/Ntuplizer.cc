@@ -137,6 +137,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->genMatchDetails = new CutFlow("genMatchDetails", "Genmatching in details", fs->getBareDirectory()); 
 
+  nBranches_->TaucutflowNew = new CutFlow("TaucutflowNew", "Cut flow for tau reconstruction", fs->getBareDirectory(), true); 
+
   nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
 
   nBranches_->dzDistribution = fs->make<TH1F>("dzDistribution", "dz of track without preselection", 1000, -1., 1.); 
@@ -345,6 +347,7 @@ Ntuplizer::~Ntuplizer()
    nBranches_->Taucutflow->WriteHistogram(); 
    nBranches_->numMatchTau->WriteHistogram(); 
    nBranches_->genMatchDetails->WriteHistogram(); 
+   nBranches_->TaucutflowNew->WriteHistogram(); 
    
    delete nBranches_;
 

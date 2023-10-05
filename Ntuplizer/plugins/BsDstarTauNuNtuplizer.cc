@@ -3358,6 +3358,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 nBranches_->Taucutflow->Increment("Pass DNN cut tk 3"); 
 
+                bool combinationMatched = (trackcandidates.at(iii).matching > 3) && (trackcandidates.at(jjj).matching > 3) && (trackcandidates.at(kkk).matching > 3); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Initial"); 
+
            //     const reco::Track pf3_track = pf3.pseudoTrack();
 
                 TauCandidate currentTau; 
@@ -3376,6 +3379,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 std::cout << "Charge combination kept " << std::endl; 
 
                 nBranches_->Taucutflow->Increment("Tau charge"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Tau charge");
 
 
                 TLorentzVector tlv_pion1;
@@ -3397,6 +3401,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 currentTau.prefit_phi = tlv_tau_pre.Phi(); 
 
                 nBranches_->Taucutflow->Increment("Tau pt"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Tau prefit pt");
 
                 //if (tlv_tau_pre.M() > 1.7) continue; 
 
@@ -3417,6 +3422,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 if(tauTree->isEmpty() || !tauTree->isValid() || !tauTree->isConsistent()) continue;
 
                 nBranches_->Taucutflow->Increment("Kinematic fit"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Kinematic fit");
 
                 //creating the particle fitter
                 //    KinematicParticleFitter csFitter;
@@ -3437,6 +3443,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 if(!tau_vertex->vertexIsValid()) continue;
 
                 nBranches_->Taucutflow->Increment("Vertex"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Vertex");
 
                 currentTau.pt = tau_part->currentState().globalMomentum().perp(); 
                 currentTau.eta = tau_part->currentState().globalMomentum().eta();
@@ -3446,6 +3453,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 if(currentTau.pt < 3.) continue;
 
                 nBranches_->Taucutflow->Increment("tau pt");
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Tau pt");
 
                 //if (tau_part->currentState().mass() > 1.7) continue; //TODO: remove 
 
@@ -3459,6 +3467,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 if(currentTau.vprob <= vprobThresTau) continue;
 
                 nBranches_->Taucutflow->Increment("Vertex prob"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Vertex prob");
 
                 currentTau.vx = tauVertex.x(); 
                 currentTau.vy = tauVertex.y(); 
@@ -3497,6 +3506,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 if(bdTree->isEmpty() || !bdTree->isValid() || !bdTree->isConsistent()) continue;
 
                 nBranches_->Taucutflow->Increment("B kinematic fit"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("B kinematic fit");
 
                 RefCountedKinematicParticle bd_part = bdTree->currentParticle();
                 if(!bd_part->currentState().isValid()) continue;
@@ -3506,6 +3516,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 if(!bd_vertex->vertexIsValid()) continue;
 
                 nBranches_->Taucutflow->Increment("B state valid"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("B state valid");
 
                 BCandidate myBCandidate; 
 
@@ -3530,6 +3541,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 if(currentTau.fsig < flightSigThresTau) continue;
 
                 nBranches_->Taucutflow->Increment("Flight significance"); 
+                if (combinationMatched) nBranches_->TaucutflowNew->Increment("Flight significance");
+
 
                 // Adding the Dstar FL w.r.t. B candidate
                 DstarCandidate& modifiableDstar = const_cast<DstarCandidate&>(DstarCand); 
@@ -4958,6 +4971,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         RefCountedKinematicVertex muKinVtx = vtxFactory.vertex(VertexState(RecoVertex::convertPos(muonVertex.position()), RecoVertex::convertError(muonVertex.error())), muonVertex.chi2(), muonVertex.ndof()); 
         IPvariables IPvarsPV = computeDoca(track, muKinVtx, *DstarVertex, extrapolator);
         trackCandidate.IPvars["PV"] = IPvarsPV; 
+        trackCandidate.matching = trackMatching.at(i); 
         // GenMatch traccks to tau pions 
         TLorentzVector piVec; 
         piVec.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), pion_mass); 

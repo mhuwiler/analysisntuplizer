@@ -156,6 +156,8 @@ public:
   // opening angle
   Float_t alpha = -999.;
 
+  int matching = 0; 
+
   //Float_t pvAssociationQuality;
 
   Bool_t isAssociatedToPV = -1; 
