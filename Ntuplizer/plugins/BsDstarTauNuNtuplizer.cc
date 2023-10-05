@@ -45,6 +45,8 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , flightSigThresTau(runValues["fsigThresTau"])
     , vprobThresTau(runValues["vprobThresTau"])
     , c_dnn(runValues["dnncut"])
+    , D0MassWindow(runValues["D0MW"])
+    , DstarMassWindow(runValues["DstarMW"])
     , fTauCharge(runValues["tauCharge"])
     , displayMCstats(true)
     , sample(runStrings["sample"])
@@ -2133,7 +2135,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 trackChi2 = true; 
 
                //   std::cout << "D0 mass = "<< D0_mass << std::endl;
-                if(!(D0_mass < (mass_D0 + 0.04) && D0_mass > (mass_D0 - 0.04))) continue;
+                if(!(D0_mass < (mass_D0 + D0MassWindow) && D0_mass > (mass_D0 - D0MassWindow))) continue;
 
                 bool matchCorrectMass = ((kp == 0) && tracksMatch1) || ((kp == 1) && tracksMatch2); 
 
@@ -2534,7 +2536,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
 
         //    Float_t Dsmass = Ds_part->currentState().mass();
         //    std::cout << "Ds mass = " << Ds_mass << std::endl;
-            if(!(Ds_mass < (mass_Dstar + 0.03) && Ds_mass > (mass_Dstar - 0.03))) continue; 
+            if(!(Ds_mass < (mass_Dstar + DstarMassWindow) && Ds_mass > (mass_Dstar - DstarMassWindow))) continue; 
 
            if (particleMatch) nBranches_->Dstarcutflow->Increment("Dstar mass window"); 
 

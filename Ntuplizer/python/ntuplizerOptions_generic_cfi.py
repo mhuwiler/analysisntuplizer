@@ -14,6 +14,8 @@ config["DZCUT"] = 0.12 # this is fixed !!
 config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1
 config["useGenDstar"] = False
+config["D0MassWindow"] = 0.04
+config["DstarMassWindow"] = 0.03
 #--------- For taus ----------#
 config["USEDNN"] = False # Deprecated
 config["DNNCUT"] = 0. #0.1443 #TODO: optimize # Deprecated 

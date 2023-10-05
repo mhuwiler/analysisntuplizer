@@ -266,6 +266,8 @@ private:
     float flightSigThresTau; 
     float vprobThresTau; 
     float c_dnn; 
+    float D0MassWindow; 
+    float DstarMassWindow; 
     int fTauCharge; 
 
     // Steering flags 

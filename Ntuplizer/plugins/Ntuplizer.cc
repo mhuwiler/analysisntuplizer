@@ -96,6 +96,8 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   runValues["dnncut"] = iConfig.getParameter<double>("dnncut");
   runValues["tauCharge"] = iConfig.getParameter<unsigned int>("tau_charge");
   runValues["verbosity"] = iConfig.getParameter<unsigned int>("verbosity"); 
+  runValues["D0MW"] = iConfig.getParameter<double>("D0MassWindow");
+  runValues["DstarMW"] = iConfig.getParameter<double>("DstarMassWindow"); 
 
   runStrings["dnnfile"] = iConfig.getParameter<std::string>("dnnfile");  
   runFlags["runOnMC"] = (runStrings["sample"] != "data"); 
