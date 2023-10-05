@@ -4755,12 +4755,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
 
     assert(trackMatching.size() == tracksprefiltered.size());
-    std::cout << "Track matching: "; 
+    /*std::cout << "Track matching: "; 
     for (auto num : trackMatching) 
     {
-        std::cout << num << " "; 
+        if (num>0) std::cout << num << " "; 
     }
-    std::cout << std::endl; 
+    std::cout << std::endl; */
 
     //if (verbosity >= verbosityLevel::debug) std::cout << "Matching: (K, pi, both): (" << KaonMatched << ", " << PionMatched << ", " << (KaonMatched && PionMatched) << ")" << std::endl; 
 
