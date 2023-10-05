@@ -2043,13 +2043,13 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
             bool tracksMatch2 = ((trackMatching.at(iii) == 2) && (trackMatching.at(jjj) == 1));
             bool tracksMatch = tracksMatch1 || tracksMatch2;
 
-            if (tracksMatch) nBranches_->D0cutflow->Increment("Initial", 2); 
+            if (tracksMatch) nBranches_->D0cutflow->Increment("Initial"); // , 2
 
             Int_t charge = pf1.charge() + pf2.charge();
 
             if(TMath::Abs(charge)!=0) continue;
 
-            if (tracksMatch) nBranches_->D0cutflow->Increment("Charge matching", 2); 
+            if (tracksMatch) nBranches_->D0cutflow->Increment("Charge matching"); //nBranches_->D0cutflow->Increment("Charge matching", 2); 
 
       //      bool massflag = false;
 
