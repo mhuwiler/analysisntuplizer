@@ -24,6 +24,7 @@ Dstar_prefit_pispt = -999.;
 Dstar_prefit_piseta = -999.;
 Dstar_prefit_pisphi = -999.;
 Dstar_prefit_pism = -999.;
+Dstar_ptfrac = -999.;
 Dstar_pisq = -999;
 Dstar_spidx = -999;
 Dstar_genpistr = "";

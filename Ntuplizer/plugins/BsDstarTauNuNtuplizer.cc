@@ -1841,7 +1841,7 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
     D0.prefit_eta = D0.vector.Eta();
     D0.prefit_phi = D0.vector.Phi();
     D0.prefit_m = D0.vector.M();
-    //D0.ptfrac = D0.pt/ptsum;
+    D0.ptfrac = D0.pt/ptsum;
 
     D0.vx = D0.vertex->vertexState().position().x();
     D0.vy = D0.vertex->vertexState().position().y();
@@ -1883,7 +1883,7 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
     Dstar.prefit_eta = Dstar.vector.Eta();
     Dstar.prefit_phi = Dstar.vector.Phi();
     Dstar.prefit_m = Dstar.vector.M();
-    //Dstar.ptfrac = Dstar.pt/ptsum;
+    Dstar.ptfrac = Dstar.pt/ptsum;
 
     Dstar.vx = Dstar.vertex->vertexState().position().x();
     Dstar.vy = Dstar.vertex->vertexState().position().y();
@@ -4381,6 +4381,7 @@ void BsDstarTauNuNtuplizer::resetVariables()
     isgen3 = 0; 
     isgen3matched = 0; 
     npf_qr = 0; 
+    ptsum = 0.; 
     resetVectors(); 
 }
 
@@ -4539,7 +4540,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     // TODO: why different collections? 
 
-    Float_t ptsum = 0.;
 
     Point GenVertexB; 
     TLorentzVector genKP4, genPiP4; 

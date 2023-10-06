@@ -28,6 +28,7 @@ D0_prefit_kphi = -999.;
 D0_prefit_piphi = -999.;
 D0_prefit_km = -999.;
 D0_prefit_pim = -999.;
+D0_ptfrac = -999.;
 D0_kq = -999;
 D0_piq = -999;
 D0_kidx = -999;

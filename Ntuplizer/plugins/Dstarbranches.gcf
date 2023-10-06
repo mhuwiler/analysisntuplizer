@@ -24,6 +24,7 @@ tree_->Branch("Dstar_prefit_pispt", &Dstar_prefit_pispt, "Dstar_prefit_pispt/F")
 tree_->Branch("Dstar_prefit_piseta", &Dstar_prefit_piseta, "Dstar_prefit_piseta/F");
 tree_->Branch("Dstar_prefit_pisphi", &Dstar_prefit_pisphi, "Dstar_prefit_pisphi/F");
 tree_->Branch("Dstar_prefit_pism", &Dstar_prefit_pism, "Dstar_prefit_pism/F");
+tree_->Branch("Dstar_ptfrac", &Dstar_ptfrac, "Dstar_ptfrac/F");
 tree_->Branch("Dstar_pisq", &Dstar_pisq, "Dstar_pisq/I");
 tree_->Branch("Dstar_spidx", &Dstar_spidx, "Dstar_spidx/I");
 tree_->Branch("Dstar_genpistr", &Dstar_genpistr);

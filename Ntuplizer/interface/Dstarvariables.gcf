@@ -24,6 +24,7 @@ float Dstar_prefit_pispt;
 float Dstar_prefit_piseta;
 float Dstar_prefit_pisphi;
 float Dstar_prefit_pism;
+float Dstar_ptfrac;
 int Dstar_pisq;
 int Dstar_spidx;
 std::string Dstar_genpistr;

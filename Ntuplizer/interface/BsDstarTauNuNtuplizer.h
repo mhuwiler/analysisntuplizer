@@ -352,6 +352,8 @@ private:
 
     std::vector<int> trackMatching; // TODO: include it in the latter
 
+    Float_t ptsum = 0.;
+
    	const int numberofDNN = 20; //50
 
     const int batchsize = 10; 
