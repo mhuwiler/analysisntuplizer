@@ -1,9 +1,3 @@
-#cmsRun  config_generic_opt_skimmed.py  RunPeriod="Fall17" # for MC
-#cmsRun  config_generic_opt_skimmed.py  RunPeriod="Run2017B" # for Data from 2017
-#cmsRun  config_generic_opt_skimmed.py  RunPeriod="Run2018B" # for Data from 2018
-#cmsRun  config_generic_opt_skimmed.py  RunPeriod="Autumn18" # for MC from 2018
-#cmsRun  config_generic_opt_skimmed.py  RunPeriod="Summer16" # for MC from 2016
-
 
 ###### Process initialization ##########
 
@@ -29,17 +23,6 @@ options.register('genmatch', default="true", mult=VarParsing.multiplicity.single
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('wrongsign', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
-options.register( 'RunPeriod',
-                  '',
-                  VarParsing.multiplicity.singleton, # singleton or list
-                  VarParsing.varType.string,          # string, int, or float
-                  "RunNumber (Default Run2017B)")
-
-options.register( 'runUpToEarlyF',
-                  'false',
-                  VarParsing.multiplicity.singleton, # singleton or list                                                                                                                                 
-                  VarParsing.varType.bool,          # string, int, or float                                                                                                                        
-                  "false")# https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideAboutPythonConfigFile
 options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('filelist', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
@@ -47,7 +30,7 @@ options.register('filelist', default=[], mult=VarParsing.multiplicity.list, myty
 
 if __name__ == "__main__": # Do this only if it is the main file (to prevent interference with options of caller)
   options.parseArguments()
-####
+
 
 print "Using options: "
 print options 
@@ -56,6 +39,13 @@ print options
 process.TFileService = cms.Service("TFileService",
                                     fileName = cms.string(options.outfilename)
                                    )
+
+process.options.numberOfThreads=cms.untracked.uint32(options.nThreads)
+
+process.maxEvents = cms.untracked.PSet( 
+  input = cms.untracked.int32(options.N) 
+  #output = cms.untracked.int32(10000) 
+)
 
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
@@ -79,30 +69,10 @@ print "WS: {}".format(wrongSign)
 
 
 #options.maxEvents = -1 #100000
-#options.maxEvents = -1
 
-#data file
      
-#options.inputFiles ='file:/work/pmatorra/JpsiAnalysis/2018/CMSSW_10_2_10/src/EXOVVNtuplizerRunII/Ntuplizer/miniAOD_99.root'
-#options.inputFiles = '/store/user/cgalloni/BJpsiX_MuMu_230819/Autumn18_10_2_9_miniAOD/190823_131752/0000/miniAOD_57.root'
-#options.inputFiles = '/store/user/cgalloni/BcJpsiMuNu_020519/Fall18_10_2_9-MINIAODSIM_noDuplCheck/190506_100026/0000/miniAOD_99.root'
-#options.inputFiles = '/store/mc/RunIIAutumn18MiniAOD/BuToKJpsi_ToMuMu_probefilter_SoftQCDnonD_TuneCP5_13TeV-pythia8-evtgen/MINIAODSIM/PUPoissonAve20_BParking_102X_upgrade2018_realistic_v15-v2/120000/FDD42175-87DC-D648-860B-F240C5E2CB91.root'
-#options.inputFiles ='/store/user/cgalloni/BJpsiX_MuMu_270819/Autumn18_10_2_9_miniAOD/190827_143312/0005/miniAOD_5000.root'
-#options.inputFiles = '/store/user/cgalloni/BcJpsiTauNu_020519/Fall18_10_2_9-MINIAODSIM_noDuplCheck_020519/190505_141436/0000/miniAOD_99.root'
-#options.inputFiles = '/BcToJPsiTauNu_TuneCP5_13TeV-bcvegpy2-pythia8-evtgen/RunIIAutumn18MiniAOD-102X_upgrade2018_realistic_v15-v1/MINIAODSIM'
-#options.inputFiles = '/store/mc/RunIIAutumn18MiniAOD/BsToTauTau_MuFilter_SoftQCDnonD_TuneCP5_13TeV-pythia8-evtgen/MINIAODSIM/PUPoissonAve20_BParking_102X_upgrade2018_realistic_v15-v1/280000/FD3C4F1A-A2ED-AE43-A68E-76E59838E891.root'
-#options.inputFiles = '/store/mc/RunIIAutumn18MiniAOD/BsToTauTau_MuFilter_SoftQCDnonD_TuneCP5_13TeV-pythia8-evtgen/MINIAODSIM/PUPoissonAve20_BParking_102X_upgrade2018_realistic_v15-v1/130000/8FBE3385-2FB7-D641-9E58-D9EA5C5D4224.root'
-#options.inputFiles = 'file:/scratch/ytakahas/E342DC18-5142-1545-B077-D4405CE0BF05.root'
-
 #import DASToole.Dataset as Dataset
-import BtoDstarTauNuMCfilesSecond
-import BtoDstarTauNuMCfilesSecondLarge
-import FirstProductionB0bar
-import ProductionOfficialRequestSample
-import ProductionOfficialReleaseAndSample
-import ProductionDstarDsFirstSample
 import Catalogue
-#import BsTauTauMCfiles
 
 sample = Catalogue.samples[config["SAMPLE"]]
 files = sample.FILES #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
@@ -132,13 +102,6 @@ process.options  = cms.untracked.PSet(
                      allowUnscheduled = cms.untracked.bool(True),
                      )
 
-process.options.numberOfThreads=cms.untracked.uint32(options.nThreads)
-
-process.maxEvents = cms.untracked.PSet( 
-  input = cms.untracked.int32(options.N) 
-  #output = cms.untracked.int32(10000) 
-)
-
 if isMC:
   process.source = cms.Source("PoolSource",
                               fileNames = cms.untracked.vstring(options.inputFiles),
@@ -156,7 +119,7 @@ else:
 print " process source filenames %s" %(process.source) 
 ######## Sequence settings ##########
 
-hltFiltersProcessName = 'RECO'
+hltFiltersProcessName = 'RECO'  # TODO: understand
 if isMC or config["JSONFILE"].find('reMiniAOD') != -1:
   hltFiltersProcessName = 'PAT'
 
@@ -184,11 +147,6 @@ if (not(isMC) and config["USEJSON"]):
   myLumis = LumiList.LumiList(filename = config["JSONFILE"]).getCMSSWString().split(',')
   process.source.lumisToProcess.extend(myLumis) 
 
-  
-
-####### Redo Jet clustering sequence ##########
-betapar = cms.double(0.0)
-fatjet_ptmin = 100.0
 
 from RecoJets.Configuration.RecoPFJets_cff import *
 from RecoJets.JetProducers.AnomalousCellParameters_cfi import *
