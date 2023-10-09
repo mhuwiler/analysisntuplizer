@@ -20,6 +20,7 @@ options = VarParsing ('analysis')
 options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('sample', default="Sig", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('genmatch', default="true", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
+options.register('debug', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('nThreads', default=4, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('wrongsign', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
@@ -302,8 +303,9 @@ process.TransientTrackBuilderESProducer = cms.ESProducer("TransientTrackBuilderE
 )
 
 # TODO: disable this for speed
-from Validation.Performance.IgProfInfo import customise
-customise(process)
+if (options.debug): 
+  from Validation.Performance.IgProfInfo import customise
+  customise(process)
 
 
 ####### Final path ##########
