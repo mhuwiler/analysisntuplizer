@@ -1104,26 +1104,9 @@ public:
   std::vector<float> gen_ptmiss; 
   std::vector<float> gen_ptB; 
 
-  std::vector<float> v_Dstar_mu_alpha; 
-
   std::vector<float>                BsDstarTauNu_k_charge;
   std::vector<float>                BsDstarTauNu_pi_charge;
   std::vector<float>                BsDstarTauNu_spi_charge;
-
-  std::vector<float> BsDstarTauNu_K_pt; 
-  std::vector<float> BsDstarTauNu_K_eta; 
-  std::vector<float> BsDstarTauNu_K_phi; 
-  std::vector<float> BsDstarTauNu_K_mass; 
-
-  std::vector<float> BsDstarTauNu_pi_pt; 
-  std::vector<float> BsDstarTauNu_pi_eta; 
-  std::vector<float> BsDstarTauNu_pi_phi; 
-  std::vector<float> BsDstarTauNu_pi_mass; 
-
-  std::vector<float> BsDstarTauNu_pis_pt; 
-  std::vector<float> BsDstarTauNu_pis_eta; 
-  std::vector<float> BsDstarTauNu_pis_phi; 
-  std::vector<float> BsDstarTauNu_pis_mass; 
 
   std::vector<float> BsDstarTauNu_gen_K_pt; 
   std::vector<float> BsDstarTauNu_gen_K_eta; 

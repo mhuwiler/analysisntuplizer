@@ -981,21 +981,6 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_mu1_iso"   , &BsDstarTauNu_mu1_iso    );
     tree_->Branch("BsDstarTauNu_mu1_dbiso"   , &BsDstarTauNu_mu1_dbiso    );
 
-    tree_->Branch("BsDstarTauNu_K_pt", &BsDstarTauNu_K_pt); 
-    tree_->Branch("BsDstarTauNu_K_eta", &BsDstarTauNu_K_eta); 
-    tree_->Branch("BsDstarTauNu_K_phi", &BsDstarTauNu_K_phi); 
-    tree_->Branch("BsDstarTauNu_K_mass", &BsDstarTauNu_K_mass); 
-
-    tree_->Branch("BsDstarTauNu_pi_pt", &BsDstarTauNu_pi_pt); 
-    tree_->Branch("BsDstarTauNu_pi_eta", &BsDstarTauNu_pi_eta); 
-    tree_->Branch("BsDstarTauNu_pi_phi", &BsDstarTauNu_pi_phi); 
-    tree_->Branch("BsDstarTauNu_pi_mass", &BsDstarTauNu_pi_mass); 
-
-    tree_->Branch("BsDstarTauNu_pis_pt", &BsDstarTauNu_pis_pt); 
-    tree_->Branch("BsDstarTauNu_pis_eta", &BsDstarTauNu_pis_eta); 
-    tree_->Branch("BsDstarTauNu_pis_phi", &BsDstarTauNu_pis_phi); 
-    tree_->Branch("BsDstarTauNu_pis_mass", &BsDstarTauNu_pis_mass); 
-
     tree_->Branch("BsDstarTauNu_k_charge", &BsDstarTauNu_k_charge );
     tree_->Branch("BsDstarTauNu_pi_charge", &BsDstarTauNu_pi_charge );
     tree_->Branch("BsDstarTauNu_spi_charge", &BsDstarTauNu_spi_charge );
@@ -2075,21 +2060,6 @@ void NtupleBranches::reset( void ){
   gen_mm2.clear(); 
   gen_ptmiss.clear(); 
   gen_ptB.clear(); 
-
-  BsDstarTauNu_K_pt.clear(); 
-  BsDstarTauNu_K_eta.clear(); 
-  BsDstarTauNu_K_phi.clear(); 
-  BsDstarTauNu_K_mass.clear(); 
-
-  BsDstarTauNu_pi_pt.clear(); 
-  BsDstarTauNu_pi_eta.clear(); 
-  BsDstarTauNu_pi_phi.clear(); 
-  BsDstarTauNu_pi_mass.clear(); 
-
-  BsDstarTauNu_pis_pt.clear(); 
-  BsDstarTauNu_pis_eta.clear(); 
-  BsDstarTauNu_pis_phi.clear(); 
-  BsDstarTauNu_pis_mass.clear(); 
 
   BsDstarTauNu_k_charge.clear();
   BsDstarTauNu_pi_charge.clear();
