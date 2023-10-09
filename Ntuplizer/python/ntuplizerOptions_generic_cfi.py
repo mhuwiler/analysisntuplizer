@@ -30,7 +30,6 @@ config["wrongSign"] = False
 config["USEJSON"] = True #not (config["RUNONMC"])
 config["JSONFILE"] = "JSON/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt" # data 2018 # TODO: update
 # JSON/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON_MuonPhys.txt
-config["USENOHF"] = False # TODO: drop
 
 
 #--------- basic sequences ----------#
@@ -42,13 +41,7 @@ config["DOMISSINGET"] = True
 config["DOCUTFLOW"] = True
 
 # TODO: cleanup this 
-config["DOJPSIMU"] = False
-config["DOJPSITAU"] = False
-config["DOBSTAUTAU"] = False
-config["DOBSTAUTAUFH"] = False
-config["DOBSTAUTAUFH_mr"] = False # mass regression
 config["DOBSDSTARTAUNU"] = True
-config["ISTRUTH"] = False
 
 config["DOGENHIST"] = (True and isMC);
 
@@ -59,7 +52,4 @@ config["DNNFILE_PEREVT"] = "data/DNN/BcJPsi/TAU_class/DUMMY" #"data/DNN/BcJPsi/T
 config["BWEIGHTFILE"] = "data/BWEIGHT/decay_weight.root"
 
 
-#--------- JEC ----------#
-
-config["CORRMETONTHEFLY"] = False  # at the moment JEC available just for MC Fall17
 
