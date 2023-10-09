@@ -300,10 +300,15 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     losttrack = cms.InputTag('lostTracks'),
 
     # For MET ntuplizer
+    mets = cms.InputTag(METS),
     jecpath = cms.string(''),
     corrMetPx = cms.string("+0.1166 + 0.0200*Nvtx"),
     corrMetPy = cms.string("+0.2764 - 0.1280*Nvtx"),
     jecAK4forMetCorr = cms.vstring( jecLevelsForMET ),
+    mets_puppi = cms.InputTag("slimmedMETsPuppi"),
+    mets_mva = cms.InputTag("MVAMET","MVAMET"),
+    jetsForMetCorr = cms.InputTag(jetsAK4),
+    rho = cms.InputTag("fixedGridRhoFastjetAll"),
 )
 
 process.load('RecoMET.METFilters.ecalBadCalibFilter_cfi')
