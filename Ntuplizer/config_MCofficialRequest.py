@@ -217,6 +217,8 @@ METS_EGclean = "slimmedMETsEGClean"
 METS_MEGclean = "slimmedMETsMuEGClean"
 METS_uncorr = "slimmedMETsUncorrected" 
 
+jecLevelsForMET = []
+
   
 process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_condDBv2_cff')
 from Configuration.AlCa.GlobalTag import GlobalTag
@@ -295,7 +297,13 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
 
     packedpfcandidates = cms.InputTag('packedPFCandidates'),
     SecondaryVertices = cms.InputTag('slimmedSecondaryVertices'),
-    losttrack = cms.InputTag('lostTracks')
+    losttrack = cms.InputTag('lostTracks'),
+
+    # For MET ntuplizer
+    jecpath = cms.string(''),
+    corrMetPx = cms.string("+0.1166 + 0.0200*Nvtx"),
+    corrMetPy = cms.string("+0.2764 - 0.1280*Nvtx"),
+    jecAK4forMetCorr = cms.vstring( jecLevelsForMET ),
 )
 
 process.load('RecoMET.METFilters.ecalBadCalibFilter_cfi')

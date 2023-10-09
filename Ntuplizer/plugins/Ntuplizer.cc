@@ -102,9 +102,9 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   std::cout << "Ntuplizer: (dzcut, fsigcut, vprobcut, dnn cut, tau_charge) = " << runValues["dzcut"] << " " << runValues["fsigcut"] << " " << runValues["vprobcut"] << " " << runValues["dnncut"] << " " << runValues["tau_charge"] << std::endl;
   
 
-  //std::string jecpath = iConfig.getParameter<std::string>("jecpath");
-  //jecpath = "EXOVVNtuplizerRunII/Ntuplizer/data/" + jecpath;
-  //  std::cout << "jecpath  "<< jecpath  <<std::endl;
+  std::string jecpath = iConfig.getParameter<std::string>("jecpath");
+  jecpath = "EXOVVNtuplizerRunII/Ntuplizer/data/" + jecpath;
+  std::cout << "jecpath  "<< jecpath  <<std::endl;
  
   nBranches_ = new NtupleBranches( runFlags, tree );
   
@@ -221,7 +221,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
  
   /*=======================================================================================*/
-  /*if (runFlags["doMissingEt"]) {
+  if (runFlags["doMissingEt"]) {
     std::vector<std::string> corrFormulas;
     corrFormulas.push_back(iConfig.getParameter<std::string>("corrMetPx"));
     corrFormulas.push_back(iConfig.getParameter<std::string>("corrMetPy"));
@@ -248,7 +248,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
                         corrFormulas       ,
 					    nBranches_         ,
 					    runFlags  );
-  }*/
+  }
     
   
   /*=======================================================================================*/  
