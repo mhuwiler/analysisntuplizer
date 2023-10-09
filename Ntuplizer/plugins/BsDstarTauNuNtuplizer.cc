@@ -3310,8 +3310,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
 
     // Start the tau reconstruction so to say 
-    std::vector<std::pair<taucand, bool>> cands; 
-    Float_t dnn1 = -1, dnn2 = -1, dnn3 = -1; 
+    std::vector<std::pair<TauCandidate&, bool>> cands; 
+    //Float_t dnn1 = -1, dnn2 = -1, dnn3 = -1; 
 
     if (verbosity >= verbosityLevel::debug) std::cout << "DNN: Before tau loop" << std::endl; 
 
@@ -3323,8 +3323,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
         const pat::PackedCandidate &pf1 = *(trackcandidates.at(iii).pf());
 
-        if(useDNN_==true && trackcandidates.at(iii).dnn < c_dnn) continue;
-        if (useDNN_==true) dnn1 = trackcandidates.at(iii).dnn; 
+        //if(useDNN_==true && trackcandidates.at(iii).dnn < c_dnn) continue;
+        //if (useDNN_==true) dnn1 = trackcandidates.at(iii).dnn; 
         npf_after_dnn++;
 
         nBranches_->Taucutflow->Increment("Pass DNN cut tk 1", mult*mult); 
@@ -3340,8 +3340,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
             nBranches_->Taucutflow->Increment("No overlap with Dstar tk 2", mult); 
 
             const pat::PackedCandidate &pf2 = *(trackcandidates.at(jjj).pf());
-            if(useDNN_==true && trackcandidates.at(jjj).dnn < c_dnn) continue;
-            if (useDNN_==true) dnn2 = trackcandidates.at(jjj).dnn; 
+            //if(useDNN_==true && trackcandidates.at(jjj).dnn < c_dnn) continue;
+            //if (useDNN_==true) dnn2 = trackcandidates.at(jjj).dnn; 
             //  const reco::Track pf2_track = pf2.pseudoTrack();
 
             nBranches_->Taucutflow->Increment("Pass DNN cut tk 2", mult); 
@@ -3355,8 +3355,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 nBranches_->Taucutflow->Increment("No overlap with Dstar tk 3"); 
 
                 const pat::PackedCandidate &pf3 = *(trackcandidates.at(kkk).pf());
-                if(useDNN_==true && trackcandidates.at(kkk).dnn < c_dnn) continue;
-                if (useDNN_==true) dnn3 = trackcandidates.at(kkk).dnn; 
+                //if(useDNN_==true && trackcandidates.at(kkk).dnn < c_dnn) continue;
+                //if (useDNN_==true) dnn3 = trackcandidates.at(kkk).dnn; 
 
                 nBranches_->Taucutflow->Increment("Pass DNN cut tk 3"); 
 
@@ -3831,16 +3831,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                 // Do the genmatching of the tau candidate 
                 Bool_t isRight = false;
-                Float_t dr1 = 999.;
-                Float_t dr2 = 999.;
-                Float_t dr3 = 999.;
-                Float_t ptres1 = 999.;
-                Float_t ptres2 = 999.;
-                Float_t ptres3 = 999.;
 
                 Int_t pid = -999;
-                Float_t matched_gentaupt = -999; 
-
 
                 if(isMC)
                 {
@@ -3867,8 +3859,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                                     tau1_fit.pt()/tlvs.at(iPion)->pt() < fGenMatchPtRmax)
                                 {
                                     isRight1 = true;
-                                    dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi());
-                                    ptres1 = tau1_fit.Pt()/tlvs.at(iPion)->pt();
+                                    //dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi());
+                                    //ptres1 = tau1_fit.Pt()/tlvs.at(iPion)->pt();
                           //        std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << iii << ", with (pt,eta,phi) = " << tau1_fit.Pt() << ", " << tau1_fit.Eta() << ", " << tau1_fit.Phi() <<  std::endl;
                           //        std::cout << "\t\t\t fitted pt respoinse = " << (tau1_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                           //        std::cout << "\t\t\t original pt respoinse = " << (pf1.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf1.eta(), pf1.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
@@ -3879,8 +3871,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                                     tau2_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                                 {
                                     isRight2 = true;
-                                    dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), particle.eta(), particle.phi());
-                                    ptres2 = tau2_fit.Pt()/particle.pt();
+                                    //dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), particle.eta(), particle.phi());
+                                    //ptres2 = tau2_fit.Pt()/particle.pt();
                                     //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << jjj << ", with (pt,eta,phi) = " << tau2_fit.Pt() << ", " << tau2_fit.Eta() << ", " << tau2_fit.Phi() <<  std::endl;
                                     //      std::cout << "\t\t\t fitted pt respoinse = " << (tau2_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                                     //      std::cout << "\t\t\t original pt respoinse = " << (pf2.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf2.eta(), pf2.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
@@ -3892,8 +3884,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                                     tau3_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                                 {
                                     isRight3 = true;
-                                    dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), particle.eta(), particle.phi());
-                                    ptres3 = tau3_fit.Pt()/particle.pt();
+                                    //dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), particle.eta(), particle.phi());
+                                    //ptres3 = tau3_fit.Pt()/particle.pt();
                           //        std::cout << "bgen. Nr" << iGen << " is matched with PF index = " << kkk << std::endl;
 
                             //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << kkk << ", with (pt,eta,phi) = " << tau3_fit.Pt() << ", " << tau3_fit.Eta() << ", " << tau3_fit.Phi() <<  std::endl;
@@ -3915,7 +3907,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                             {
                                 isRight = true;
                                 //pid = ppdgId[iGen];
-                                matched_gentaupt = vec_gentau3pp4[iGen].Pt();
+                                //matched_gentaupt = vec_gentau3pp4[iGen].Pt();
                             }
                         }
                     }
@@ -3972,89 +3964,18 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 }
 
 
-                Float_t sumofdnn = -1;
-                if(useDNN_)
-                {
-                    sumofdnn = trackcandidates.at(iii).dnn + trackcandidates.at(jjj).dnn + trackcandidates.at(kkk).dnn;
-               //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
-                }
+               //  Float_t sumofdnn = -1;
+               //  if(useDNN_)
+               //  {
+               //      sumofdnn = trackcandidates.at(iii).dnn + trackcandidates.at(jjj).dnn + trackcandidates.at(kkk).dnn;
+               // //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
+               //  }
 
                 finaliseTau(currentTau); 
 
                 finaliseBCandidate(myBCandidate, DstarCand, currentTau); 
 
                 taus.push_back(std::make_pair(currentTau, myBCandidate)); 
-
-
-
-                taucand _cand_ = {
-                    currentTau.idx1,
-                    currentTau.idx2,
-                    currentTau.idx3,
-                    &(trackcandidates.at(iii)), 
-                    &(trackcandidates.at(jjj)), 
-                    &(trackcandidates.at(kkk)), 
-                    (Float_t) currentTau.pt,
-                    (Float_t) currentTau.eta,
-                    (Float_t) currentTau.phi,
-                    (Float_t) currentTau.m,
-                    (Float_t) currentTau.lip,
-                    (Float_t) currentTau.lipsig,
-                    (Float_t) currentTau.pvip,
-                    (Float_t) currentTau.pvipsig,
-                    (Float_t) currentTau.fl,
-                    (Float_t) currentTau.fsig,
-                    (Float_t) currentTau.alpha,
-                    (Float_t) currentTau.vprob,
-                    (Float_t) currentTau.vx,
-                    (Float_t) currentTau.vy,
-                    (Float_t) currentTau.vz,
-                    (Float_t) currentTau.legacyMaxdr,
-                    (Int_t) currentTau.q,
-                    (Bool_t) (currentTau.match1 && currentTau.match2 && currentTau.match3), // TODO: add here match
-                    (Bool_t) currentTau.match1,
-                    (Bool_t) currentTau.match2,
-                    (Bool_t) currentTau.match3,
-                    (Float_t) dr1,
-                    (Float_t) dr2,
-                    (Float_t) dr3,
-                    (Float_t) ptres1,
-                    (Float_t) ptres2,
-                    (Float_t) ptres3,
-                    (Int_t) pid,
-                    (Float_t) matched_gentaupt,
-                    (Float_t) sumofdnn,
-                    (Float_t) dnn1, //mydnn[iii],
-                    (Float_t) dnn2, //mydnn[jjj],
-                    (Float_t) dnn3, //mydnn[kkk],
-                    (Float_t) myBCandidate.vprob,
-                    (Float_t) Bvertex.x(),
-                    (Float_t) Bvertex.y(),
-                    (Float_t) Bvertex.z(),
-                    (Float_t) myBCandidate.pt,
-                    (Float_t) myBCandidate.eta,
-                    (Float_t) myBCandidate.phi,
-                    (Float_t) myBCandidate.m,
-                    (Float_t) myBCandidate.lip,
-                    (Float_t) myBCandidate.lipsig,
-                    (Float_t) myBCandidate.pvip,
-                    (Float_t) myBCandidate.pvipsig,
-                    (Float_t) myBCandidate.fl,
-                    (Float_t) myBCandidate.fsig,
-                    (Float_t) myBCandidate.alpha,
-                    (Float_t) iso,
-                    (Float_t) ntracks,
-                    (Float_t) iso_mindoca, 
-                    //(Float_t) doca3d, 
-                    //(Float_t) doca3de, 
-                    //(Float_t) doca3ds, 
-                    //(Float_t) dRDstarPiTrack, 
-                    (Float_t) currentTau.vtx4trkChi2, 
-                    (Float_t) currentTau.vtx4trkProb, 
-                    (Float_t) currentTau.vtx4trkChi2ndof, 
-                    (float_t) currentTau.vtx4trkDeltaChi2,
-                    (Float_t) currentTau.vtx4trkDeltaChi2Ndof,
-                };
 
                 //auto obj = currentTau; 
 
@@ -4067,7 +3988,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                 // In case of data, we fill a vector with all candidates and sort them according to pT 
                 //else if (!isMC) 
                 {
-                    cands.push_back(std::pair<taucand, bool>(_cand_, isRight)); 
+                    cands.push_back(std::pair<TauCandidate&, bool>(currentTau, isRight)); 
                 }
 
                 assert(kkk < numOfch); 
@@ -4075,16 +3996,17 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
         }
     }
 
-    if (cands.size() > 0) nBranches_->GenMatchCutflow->Increment("tau reco"); 
+    if (taus.size() > 0) nBranches_->GenMatchCutflow->Increment("tau reco"); 
 
     if (verbosity >= verbosityLevel::debug) std::cout << "Before sorting. " << std::endl; 
-    sort(cands.begin(), cands.end());
+    //sort(cands.begin(), cands.end());
+    std::sort(taus.begin(), taus.end(), SortCandidates); 
     if (verbosity >= verbosityLevel::debug) std::cout << "After sorting. " << std::endl; 
     if (isMC) 
     {
-        for (unsigned int i=0; i<cands.size(); i++) 
+        for (unsigned int i=0; i<taus.size(); i++) 
         {
-            if (cands.at(i).second) 
+            if (taus.at(i).first.match) 
             {
                 nBranches_->TauGenmatchedPtRank = i;
                 nBranches_->GenMatchCutflow->Increment("tau gen matched"); 
@@ -4099,10 +4021,6 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
     //{
     //    if (cands.size() > 0) finalcands.push_back(cands.at(0).first); // Keep the highest in pT 
     //}
-    for (auto cand : cands) 
-    {
-        finalcands.push_back(cand.first);         
-    }
 
     //std::vector<taucand> result; 
     //if (cands.size() > 0) result.push_back(cands.at(0)); 
