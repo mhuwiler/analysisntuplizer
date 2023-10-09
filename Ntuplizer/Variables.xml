@@ -173,6 +173,13 @@
     <Variable name="match2" type="b" /> 
     <Variable name="match3" type="b" /> 
     <Variable name="match" type="b" /> 
+    <Variable name="dr1" type="f" /> 
+    <Variable name="dr2" type="f" /> 
+    <Variable name="dr3" type="f" /> 
+    <Variable name="ptres1" type="f" /> 
+    <Variable name="ptres2" type="f" /> 
+    <Variable name="ptres3" type="f" /> 
+    <Variable name="gen_pt" type="f" /> 
     <Variable name="vChi2" type="f" />
     <Variable name="vChi2Ndof" type="f" /> 
     <Variable name="vx" type="f" />

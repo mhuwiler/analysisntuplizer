@@ -3859,8 +3859,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                                     tau1_fit.pt()/tlvs.at(iPion)->pt() < fGenMatchPtRmax)
                                 {
                                     isRight1 = true;
-                                    //dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi());
-                                    //ptres1 = tau1_fit.Pt()/tlvs.at(iPion)->pt();
+                                    currentTau.dr1 = reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion)->eta(), tlvs.at(iPion)->phi());
+                                    currentTau.ptres1 = tau1_fit.Pt()/tlvs.at(iPion)->pt();
                           //        std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << iii << ", with (pt,eta,phi) = " << tau1_fit.Pt() << ", " << tau1_fit.Eta() << ", " << tau1_fit.Phi() <<  std::endl;
                           //        std::cout << "\t\t\t fitted pt respoinse = " << (tau1_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                           //        std::cout << "\t\t\t original pt respoinse = " << (pf1.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf1.eta(), pf1.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
@@ -3871,8 +3871,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                                     tau2_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                                 {
                                     isRight2 = true;
-                                    //dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), particle.eta(), particle.phi());
-                                    //ptres2 = tau2_fit.Pt()/particle.pt();
+                                    currentTau.dr2 = reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), particle.eta(), particle.phi());
+                                    currentTau.ptres2 = tau2_fit.Pt()/particle.pt();
                                     //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << jjj << ", with (pt,eta,phi) = " << tau2_fit.Pt() << ", " << tau2_fit.Eta() << ", " << tau2_fit.Phi() <<  std::endl;
                                     //      std::cout << "\t\t\t fitted pt respoinse = " << (tau2_fit.Pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
                                     //      std::cout << "\t\t\t original pt respoinse = " << (pf2.pt()/tlvs.at(iPion).Pt()) << ", delta_R = " << reco::deltaR(pf2.eta(), pf2.phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi())  << std::endl;
@@ -3884,8 +3884,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                                     tau3_fit.Pt()/particle.pt() < fGenMatchPtRmax)
                                 {
                                     isRight3 = true;
-                                    //dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), particle.eta(), particle.phi());
-                                    //ptres3 = tau3_fit.Pt()/particle.pt();
+                                    currentTau.dr3 = reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), particle.eta(), particle.phi());
+                                    currentTau.ptres3 = tau3_fit.Pt()/particle.pt();
                           //        std::cout << "bgen. Nr" << iGen << " is matched with PF index = " << kkk << std::endl;
 
                             //      std::cout << "\t\t\t gen. Nr" << iGen << " (" << tlvs.at(iPion).Pt() << ", " << tlvs.at(iPion).Eta()  << ", " << tlvs.at(iPion).Phi() << ") is matched with PF index = " << kkk << ", with (pt,eta,phi) = " << tau3_fit.Pt() << ", " << tau3_fit.Eta() << ", " << tau3_fit.Phi() <<  std::endl;
@@ -3907,7 +3907,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
                             {
                                 isRight = true;
                                 //pid = ppdgId[iGen];
-                                //matched_gentaupt = vec_gentau3pp4[iGen].Pt();
+                                currentTau.gen_pt = vec_gentau3pp4[iGen].Pt();
                             }
                         }
                     }
