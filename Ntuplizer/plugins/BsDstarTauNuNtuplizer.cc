@@ -5312,12 +5312,12 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 	if(vec_gentaudm.size() >=1)
 	{
 		nBranches_->BsDstarTauNu_gentaupt.push_back(vec_gentaup4[0].Pt());
-		nBranches_->BsTauTau_gentaudm.push_back(vec_gentaudm[0]);
+		nBranches_->BsDstarTauNu_gentaudm.push_back(vec_gentaudm[0]);
 	}
 	else
 	{
 		nBranches_->BsDstarTauNu_gentaupt.push_back(-1);
-		nBranches_->BsTauTau_gentaudm.push_back(-1);
+		nBranches_->BsDstarTauNu_gentaudm.push_back(-1);
 	}
 
 	nBranches_->IsBsDstarTauNu.push_back(1.);
