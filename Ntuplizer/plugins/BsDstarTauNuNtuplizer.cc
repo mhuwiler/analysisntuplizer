@@ -5125,48 +5125,6 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         //////////////////////////////
 
-    nBranches_->BsDstarTauNu_D0_pt.push_back(Dstarcand.D0.particle->currentState().globalMomentum().perp());
-    nBranches_->BsDstarTauNu_D0_eta.push_back(Dstarcand.D0.particle->currentState().globalMomentum().eta());
-    nBranches_->BsDstarTauNu_D0_phi.push_back(Dstarcand.D0.particle->currentState().globalMomentum().phi());
-    nBranches_->BsDstarTauNu_D0_mass.push_back(Dstarcand.D0.particle->currentState().mass());
-    nBranches_->BsDstarTauNu_D0_vprob.push_back(Dstarcand.D0.vtxProb);
-    nBranches_->BsDstarTauNu_D0_lip.push_back(Dstarcand.D0.lip);
-    nBranches_->BsDstarTauNu_D0_lips.push_back(Dstarcand.D0.lips);
-    nBranches_->BsDstarTauNu_D0_pvip.push_back(Dstarcand.D0.pvip);
-    nBranches_->BsDstarTauNu_D0_pvips.push_back(Dstarcand.D0.pvips);
-    nBranches_->BsDstarTauNu_D0_fl3d.push_back(Dstarcand.D0.fl3d);
-    nBranches_->BsDstarTauNu_D0_fls3d.push_back(Dstarcand.D0.fls3d);
-    nBranches_->BsDstarTauNu_D0_alpha.push_back(Dstarcand.D0.alpha);
-    nBranches_->BsDstarTauNu_D0_vx.push_back(Dstarcand.D0.vertex->vertexState().position().x());
-    nBranches_->BsDstarTauNu_D0_vy.push_back(Dstarcand.D0.vertex->vertexState().position().y());
-    nBranches_->BsDstarTauNu_D0_vz.push_back(Dstarcand.D0.vertex->vertexState().position().z());
-    nBranches_->BsDstarTauNu_D0_unfit_pt.push_back(Dstarcand.D0.vector.Pt());
-    nBranches_->BsDstarTauNu_D0_unfit_mass.push_back(Dstarcand.D0.vector.M());
-    nBranches_->BsDstarTauNu_D0_ptfrac.push_back(Dstarcand.D0.particle->currentState().globalMomentum().perp()/ptsum);
-    //nBranches_->v_D0_mu_alpha.push_back(Dstarcand.D0.mu_alpha); 
-    //nBranches_->v_D0_match.push_back(Dstarcand.D0.match); 
-
-    nBranches_->BsDstarTauNu_Ds_pt.push_back(Dstarcand.particle->currentState().globalMomentum().perp());
-    nBranches_->BsDstarTauNu_Ds_eta.push_back(Dstarcand.particle->currentState().globalMomentum().eta());
-    nBranches_->BsDstarTauNu_Ds_phi.push_back(Dstarcand.particle->currentState().globalMomentum().phi());
-    nBranches_->BsDstarTauNu_Ds_mass.push_back(Dstarcand.particle->currentState().mass());
-    nBranches_->BsDstarTauNu_Ds_vprob.push_back(Dstarcand.vtxProb);
-    nBranches_->BsDstarTauNu_Ds_lip.push_back(Dstarcand.lip);
-    nBranches_->BsDstarTauNu_Ds_lips.push_back(Dstarcand.lips);
-    nBranches_->BsDstarTauNu_Ds_pvip.push_back(Dstarcand.pvip);
-    nBranches_->BsDstarTauNu_Ds_pvips.push_back(Dstarcand.pvips);
-    nBranches_->BsDstarTauNu_Ds_fl3d.push_back(Dstarcand.fl3d);
-    nBranches_->BsDstarTauNu_Ds_fls3d.push_back(Dstarcand.fls3d);
-    nBranches_->BsDstarTauNu_Ds_alpha.push_back(Dstarcand.alpha);
-    nBranches_->BsDstarTauNu_Ds_vx.push_back(Dstarcand.vertex->vertexState().position().x());
-    nBranches_->BsDstarTauNu_Ds_vy.push_back(Dstarcand.vertex->vertexState().position().y());
-    nBranches_->BsDstarTauNu_Ds_vz.push_back(Dstarcand.vertex->vertexState().position().z());
-    nBranches_->BsDstarTauNu_Ds_unfit_pt.push_back(Dstarcand.vector.Pt());
-    nBranches_->BsDstarTauNu_Ds_unfit_mass.push_back(Dstarcand.vector.M());
-    nBranches_->BsDstarTauNu_Ds_ptfrac.push_back(Dstarcand.particle->currentState().globalMomentum().perp()/ptsum);
-    nBranches_->v_Dstar_mu_alpha.push_back(Dstarcand.mu_alpha); 
-    nBranches_->v_Dstar_match.push_back(Dstarcand.genmatched); 
-
     nBranches_->BsDstarTauNu_K_pt.push_back(Dstarcand.D0.Kaon->pt()); 
     nBranches_->BsDstarTauNu_K_eta.push_back(Dstarcand.D0.Kaon->eta()); 
     nBranches_->BsDstarTauNu_K_phi.push_back(Dstarcand.D0.Kaon->phi()); 

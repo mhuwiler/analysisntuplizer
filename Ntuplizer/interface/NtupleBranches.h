@@ -1104,25 +1104,6 @@ public:
   std::vector<float> gen_ptmiss; 
   std::vector<float> gen_ptB; 
 
-
-  std::vector<float>                BsDstarTauNu_Ds_pt      ;
-  std::vector<float>                BsDstarTauNu_Ds_eta     ;
-  std::vector<float>                BsDstarTauNu_Ds_phi     ;
-  std::vector<float>                BsDstarTauNu_Ds_mass       ;
-  std::vector<float>                BsDstarTauNu_Ds_vprob    ;
-  std::vector<float>                BsDstarTauNu_Ds_lip;
-  std::vector<float>                BsDstarTauNu_Ds_lips;
-  std::vector<float>                BsDstarTauNu_Ds_pvip;
-  std::vector<float>                BsDstarTauNu_Ds_pvips;
-  std::vector<float>                BsDstarTauNu_Ds_fl3d;
-  std::vector<float>                BsDstarTauNu_Ds_fls3d;
-  std::vector<float>                BsDstarTauNu_Ds_alpha;
-  std::vector<float>                BsDstarTauNu_Ds_vx      ;
-  std::vector<float>                BsDstarTauNu_Ds_vy      ;
-  std::vector<float>                BsDstarTauNu_Ds_vz      ;
-  std::vector<float>                BsDstarTauNu_Ds_unfit_pt      ;
-  std::vector<float>                BsDstarTauNu_Ds_unfit_mass       ;
-  std::vector<float>                BsDstarTauNu_Ds_ptfrac       ;
   std::vector<float> v_Dstar_mu_alpha; 
 
   std::vector<float>                BsDstarTauNu_k_charge;
@@ -1153,26 +1134,7 @@ public:
   std::vector<float> BsDstarTauNu_gen_pis_pt; 
   std::vector<float> BsDstarTauNu_gen_pis_eta; 
   std::vector<float> BsDstarTauNu_gen_pis_phi; 
-  std::vector<int> v_Dstar_match; 
 
-  std::vector<float>                BsDstarTauNu_D0_pt      ;
-  std::vector<float>                BsDstarTauNu_D0_eta     ;
-  std::vector<float>                BsDstarTauNu_D0_phi     ;
-  std::vector<float>                BsDstarTauNu_D0_mass       ;
-  std::vector<float>                BsDstarTauNu_D0_vprob    ;
-  std::vector<float>                BsDstarTauNu_D0_lip;
-  std::vector<float>                BsDstarTauNu_D0_lips;
-  std::vector<float>                BsDstarTauNu_D0_pvip;
-  std::vector<float>                BsDstarTauNu_D0_pvips;
-  std::vector<float>                BsDstarTauNu_D0_fl3d;
-  std::vector<float>                BsDstarTauNu_D0_fls3d;
-  std::vector<float>                BsDstarTauNu_D0_alpha;
-  std::vector<float>                BsDstarTauNu_D0_vx      ;
-  std::vector<float>                BsDstarTauNu_D0_vy      ;
-  std::vector<float>                BsDstarTauNu_D0_vz      ;
-  std::vector<float>                BsDstarTauNu_D0_unfit_pt      ;
-  std::vector<float>                BsDstarTauNu_D0_unfit_mass       ;
-  std::vector<float>                BsDstarTauNu_D0_ptfrac       ;
   //std::vector<float> v_D0_mu_alpha; 
   //std::vector<int> v_D0_match; 
 

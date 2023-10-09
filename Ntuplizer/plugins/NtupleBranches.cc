@@ -981,48 +981,6 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("BsDstarTauNu_mu1_iso"   , &BsDstarTauNu_mu1_iso    );
     tree_->Branch("BsDstarTauNu_mu1_dbiso"   , &BsDstarTauNu_mu1_dbiso    );
 
-    tree_->Branch("BsDstarTauNu_D0_pt", &BsDstarTauNu_D0_pt );
-    tree_->Branch("BsDstarTauNu_D0_eta", &BsDstarTauNu_D0_eta );
-    tree_->Branch("BsDstarTauNu_D0_phi", &BsDstarTauNu_D0_phi );
-    tree_->Branch("BsDstarTauNu_D0_mass", &BsDstarTauNu_D0_mass );
-    tree_->Branch("BsDstarTauNu_D0_vprob", &BsDstarTauNu_D0_vprob );
-    tree_->Branch("BsDstarTauNu_D0_lip", &BsDstarTauNu_D0_lip);
-    tree_->Branch("BsDstarTauNu_D0_lips", &BsDstarTauNu_D0_lips);
-    tree_->Branch("BsDstarTauNu_D0_pvip", &BsDstarTauNu_D0_pvip);
-    tree_->Branch("BsDstarTauNu_D0_pvips", &BsDstarTauNu_D0_pvips);
-    tree_->Branch("BsDstarTauNu_D0_fl3d", &BsDstarTauNu_D0_fl3d);
-    tree_->Branch("BsDstarTauNu_D0_fls3d", &BsDstarTauNu_D0_fls3d);
-    tree_->Branch("BsDstarTauNu_D0_alpha", &BsDstarTauNu_D0_alpha);
-    tree_->Branch("BsDstarTauNu_D0_vx", &BsDstarTauNu_D0_vx );
-    tree_->Branch("BsDstarTauNu_D0_vy", &BsDstarTauNu_D0_vy );
-    tree_->Branch("BsDstarTauNu_D0_vz", &BsDstarTauNu_D0_vz );
-    tree_->Branch("BsDstarTauNu_D0_unfit_pt", &BsDstarTauNu_D0_unfit_pt );
-    tree_->Branch("BsDstarTauNu_D0_unfit_mass", &BsDstarTauNu_D0_unfit_mass );
-    tree_->Branch("BsDstarTauNu_D0_ptfrac", &BsDstarTauNu_D0_ptfrac );
-    //tree_->Branch("v_D0_mu_alpha", &v_D0_mu_alpha); 
-    //tree_->Branch("v_D0_match", &v_D0_match); 
-
-    tree_->Branch("BsDstarTauNu_Ds_pt", &BsDstarTauNu_Ds_pt );
-    tree_->Branch("BsDstarTauNu_Ds_eta", &BsDstarTauNu_Ds_eta );
-    tree_->Branch("BsDstarTauNu_Ds_phi", &BsDstarTauNu_Ds_phi );
-    tree_->Branch("BsDstarTauNu_Ds_mass", &BsDstarTauNu_Ds_mass );
-    tree_->Branch("BsDstarTauNu_Ds_vprob", &BsDstarTauNu_Ds_vprob );
-    tree_->Branch("BsDstarTauNu_Ds_lip", &BsDstarTauNu_Ds_lip);
-    tree_->Branch("BsDstarTauNu_Ds_lips", &BsDstarTauNu_Ds_lips);
-    tree_->Branch("BsDstarTauNu_Ds_pvip", &BsDstarTauNu_Ds_pvip);
-    tree_->Branch("BsDstarTauNu_Ds_pvips", &BsDstarTauNu_Ds_pvips);
-    tree_->Branch("BsDstarTauNu_Ds_fl3d", &BsDstarTauNu_Ds_fl3d);
-    tree_->Branch("BsDstarTauNu_Ds_fls3d", &BsDstarTauNu_Ds_fls3d);
-    tree_->Branch("BsDstarTauNu_Ds_alpha", &BsDstarTauNu_Ds_alpha);
-    tree_->Branch("BsDstarTauNu_Ds_vx", &BsDstarTauNu_Ds_vx );
-    tree_->Branch("BsDstarTauNu_Ds_vy", &BsDstarTauNu_Ds_vy );
-    tree_->Branch("BsDstarTauNu_Ds_vz", &BsDstarTauNu_Ds_vz );
-    tree_->Branch("BsDstarTauNu_Ds_unfit_pt", &BsDstarTauNu_Ds_unfit_pt );
-    tree_->Branch("BsDstarTauNu_Ds_unfit_mass", &BsDstarTauNu_Ds_unfit_mass );
-    tree_->Branch("BsDstarTauNu_Ds_ptfrac", &BsDstarTauNu_Ds_ptfrac );
-    tree_->Branch("v_Dstar_mu_alpha", &v_Dstar_mu_alpha); 
-    tree_->Branch("v_Dstar_match", &v_Dstar_match); 
-
     tree_->Branch("BsDstarTauNu_K_pt", &BsDstarTauNu_K_pt); 
     tree_->Branch("BsDstarTauNu_K_eta", &BsDstarTauNu_K_eta); 
     tree_->Branch("BsDstarTauNu_K_phi", &BsDstarTauNu_K_phi); 
@@ -2118,27 +2076,6 @@ void NtupleBranches::reset( void ){
   gen_ptmiss.clear(); 
   gen_ptB.clear(); 
 
-  BsDstarTauNu_Ds_pt.clear();
-  BsDstarTauNu_Ds_eta.clear();
-  BsDstarTauNu_Ds_phi.clear();
-  BsDstarTauNu_Ds_mass.clear();
-  BsDstarTauNu_Ds_vprob.clear();
-  BsDstarTauNu_Ds_lip.clear();
-  BsDstarTauNu_Ds_lips.clear();
-  BsDstarTauNu_Ds_pvip.clear();
-  BsDstarTauNu_Ds_pvips.clear();
-  BsDstarTauNu_Ds_fl3d.clear();
-  BsDstarTauNu_Ds_fls3d.clear();
-  BsDstarTauNu_Ds_alpha.clear();
-  BsDstarTauNu_Ds_vx.clear();
-  BsDstarTauNu_Ds_vy.clear();
-  BsDstarTauNu_Ds_vz.clear();
-  BsDstarTauNu_Ds_unfit_pt.clear();
-  BsDstarTauNu_Ds_unfit_mass.clear();
-  BsDstarTauNu_Ds_ptfrac.clear();
-  v_Dstar_mu_alpha.clear(); 
-  v_Dstar_match.clear();
-
   BsDstarTauNu_K_pt.clear(); 
   BsDstarTauNu_K_eta.clear(); 
   BsDstarTauNu_K_phi.clear(); 
@@ -2167,27 +2104,6 @@ void NtupleBranches::reset( void ){
   BsDstarTauNu_gen_pis_pt.clear(); 
   BsDstarTauNu_gen_pis_eta.clear(); 
   BsDstarTauNu_gen_pis_phi.clear(); 
-
-  BsDstarTauNu_D0_pt.clear();
-  BsDstarTauNu_D0_eta.clear();
-  BsDstarTauNu_D0_phi.clear();
-  BsDstarTauNu_D0_mass.clear();
-  BsDstarTauNu_D0_vprob.clear();
-  BsDstarTauNu_D0_lip.clear();
-  BsDstarTauNu_D0_lips.clear();
-  BsDstarTauNu_D0_pvip.clear();
-  BsDstarTauNu_D0_pvips.clear();
-  BsDstarTauNu_D0_fl3d.clear();
-  BsDstarTauNu_D0_fls3d.clear();
-  BsDstarTauNu_D0_alpha.clear();
-  BsDstarTauNu_D0_vx.clear();
-  BsDstarTauNu_D0_vy.clear();
-  BsDstarTauNu_D0_vz.clear();
-  BsDstarTauNu_D0_unfit_pt.clear();
-  BsDstarTauNu_D0_unfit_mass.clear();
-  BsDstarTauNu_D0_ptfrac.clear();
-  //v_D0_mu_alpha.clear(); 
-  //v_D0_match.clear();
 
   BsDstarTauNu_ngenmuons.clear();
 
