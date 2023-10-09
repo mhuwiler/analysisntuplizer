@@ -24,6 +24,7 @@ branches.Dstar_prefit_pispt = obj.prefit_pispt;
 branches.Dstar_prefit_piseta = obj.prefit_piseta;
 branches.Dstar_prefit_pisphi = obj.prefit_pisphi;
 branches.Dstar_prefit_pism = obj.prefit_pism;
+branches.Dstar_prefit_pisq = obj.prefit_pisq;
 branches.Dstar_ptfrac = obj.ptfrac;
 branches.Dstar_pisq = obj.pisq;
 branches.Dstar_spidx = obj.spidx;

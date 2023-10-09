@@ -1832,10 +1832,12 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
     D0.prefit_keta = D0.Kaon->eta(); 
     D0.prefit_kphi = D0.Kaon->phi(); 
     D0.prefit_km = D0.Kaon->mass(); 
+    D0.prefit_kq=D0.Kaon->charge(); 
     D0.prefit_pipt = D0.Pion->pt(); 
     D0.prefit_pieta = D0.Pion->eta(); 
     D0.prefit_piphi = D0.Pion->phi(); 
     D0.prefit_pim = D0.Pion->mass(); 
+    D0.prefit_pim=D0.Pion->charge(); 
 
     D0.prefit_pt = D0.vector.Pt();
     D0.prefit_eta = D0.vector.Eta();
@@ -1878,6 +1880,7 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
     Dstar.prefit_piseta = Dstar.sPion->eta(); 
     Dstar.prefit_pisphi = Dstar.sPion->phi(); 
     Dstar.prefit_pism = Dstar.sPion->mass(); 
+    Dstar.prefit_pisq=Dstar.sPion->charge(); 
 
     Dstar.prefit_pt = Dstar.vector.Pt();
     Dstar.prefit_eta = Dstar.vector.Eta();
