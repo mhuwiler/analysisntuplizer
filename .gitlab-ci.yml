@@ -180,7 +180,5 @@ physics_test:
     - scram b -j8
     - cd ./EXOVVNtuplizerRunII/Ntuplizer/PhysicsTest/
     # Artifacts are added to the same path as they were created
-    - xrdfs $EOS_MGM_URL ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
-    - ls -l /eos/user/m/mhuwiler/www/Analysis/GenStudyQCD/plots/
     - python PhysicsTest.py --file ../flatTuple.root
     - voms-proxy-destroy

@@ -77,10 +77,13 @@ def CheckHisto(frame, quantity, check):
 
 def InitialiseWebfolder(webfolder): 
 	os.system("mkdir -p "+webfolder)
-	webenginesource = "/eos/home-m/mhuwiler/software/php-plots/"
-	os.system("cp -r "+webenginesource+"res "+webfolder)
-	os.system("cp "+webenginesource+"index.php "+webfolder)
-	with open(webenginesource+"example/htaccess", "r") as permissionfile: 
+	webenginesource = "/eos/user/m/mhuwiler/software/php-plots/"
+	os.system(os.path.expandvars("xrdcp -r $EOS_MGM_URL/"+webenginesource+"res "+webfolder))
+	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/"+webenginesource+"index.php "+webfolder))
+	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/"+webenginesource+"example/htaccess "+webfolder+"htaccessbase"))
+	time.sleep(1)
+	#os.system("mv {} {}".format(webfolder+"htaccess", webfolder+"htaccessbase"))
+	with open(webfolder+"htaccessbase", "r") as permissionfile: 
 		content = permissionfile.read()
 		content = content.replace("/<me>/<my-project>/", webfolder)
 		file = open(webfolder+".htaccess", "w")
@@ -136,7 +139,7 @@ if __name__ == "__main__":
 	parser.add_argument("--min", dest="min", action="store", type=int, default=0, help="The first file of the chunk to test")
 	parser.add_argument("--max", dest="max", action="store", type=int, default=10000, help="The last file of the chunk to test")
 	parser.add_argument("--out", dest="out", action="store", type=str, default="/eos/home-m/mhuwiler/www/Analysis/ci-cd/", help="Production name") #/eos/home-m/mhuwiler/www/Analysis/ci-cd/
-	parser.add_argument('--ref', dest="reference", action="store", type=str, default="/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root", help="Which time list you want to analyse")
+	parser.add_argument('--ref', dest="reference", action="store", type=str, default="/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root", help="Which time list you want to analyse")
 
 
 	options = parser.parse_args()
@@ -163,19 +166,32 @@ if __name__ == "__main__":
 			differences.append(item)
 
 	
-	suffix = "ci-cd/"+getCurrentDate()
-	folder = "/eos/home-m/mhuwiler/www/Analysis/"+suffix
+	#basefolder = "./plots/"
+	#suffix = "ci-cd/" #"ci-cd/"+getCurrentDate()
+	folder = getCurrentDate() #"./plots/" #basefolder+suffix
 
 	print("\nDiscrepancy found in the following variables:")
 	for item in differences: 
 		print("\t"+item)
 
-	PrintDifferences(frame, differences, folder, options.reference)
+	# Copy the reference locally from EOS folder
+	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL{} .".format(options.reference)))
+	reference = os.path.basename(options.reference)
+
+	PrintDifferences(frame, differences, folder, reference)
 
 
 	InitialiseWebfolder(folder)
 
-	print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/{}/?match=&depth=3\n".format(suffix))
+	# Copying the plots and website to eos web location
+	#os.system(os.path.expandvars("xrdfs $EOS_MGM_URL mkdir -p /eos/user/m/mhuwiler/www/Analysis/{}".format(suffix)))
+	os.system(os.path.expandvars("xrdcp -r {} $EOS_MGM_URL//eos/user/m/mhuwiler/www/Analysis/ci-cd/".format(folder)))
+
+	time.sleep(2)
+
+	os.system("rm -r {}".format(folder))
+
+	print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}/?match=&depth=3\n".format(folder))
 
 monitoringfile.close()
 
