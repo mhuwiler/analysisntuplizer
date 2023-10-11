@@ -80,16 +80,16 @@ def InitialiseWebfolder(webfolder):
 	webenginesource = "/eos/user/m/mhuwiler/software/php-plots/"
 	os.system(os.path.expandvars("xrdcp -r $EOS_MGM_URL/"+webenginesource+"res "+webfolder))
 	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/"+webenginesource+"index.php "+webfolder))
-	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/"+webenginesource+"example/htaccess "+webfolder+"htaccessbase"))
+	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/"+webenginesource+"example/htaccess "+webfolder+"/htaccessbase"))
 	time.sleep(1)
 	#os.system("mv {} {}".format(webfolder+"htaccess", webfolder+"htaccessbase"))
-	with open(webfolder+"htaccessbase", "r") as permissionfile: 
+	with open(webfolder+"/htaccessbase", "r") as permissionfile: 
 		content = permissionfile.read()
-		content = content.replace("/<me>/<my-project>/", webfolder)
-		file = open(webfolder+".htaccess", "w")
+		content = content.replace("<me>/<my-project>/", webfolder)
+		file = open(webfolder+"/.htaccess", "w")
 		file.write(content)
 		file.close()
-	os.system("cp "+webfolder+".htaccess "+webfolder+"htaccess")
+	os.system("cp "+webfolder+"/.htaccess "+webfolder+"/htaccess")
 
 
 def PrintDifferences(frame, variables, folder, reference): 
@@ -175,7 +175,7 @@ if __name__ == "__main__":
 		print("\t"+item)
 
 	# Copy the reference locally from EOS folder
-	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL{} .".format(options.reference)))
+	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} .".format(options.reference)))
 	reference = os.path.basename(options.reference)
 
 	PrintDifferences(frame, differences, folder, reference)
@@ -191,7 +191,7 @@ if __name__ == "__main__":
 
 	os.system("rm -r {}".format(folder))
 
-	print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}/?match=&depth=3\n".format(folder))
+	print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}?match=&depth=3\n".format(folder))
 
 monitoringfile.close()
 
