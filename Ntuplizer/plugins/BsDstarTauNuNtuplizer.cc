@@ -1837,7 +1837,7 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
     D0.prefit_pieta = D0.Pion->eta(); 
     D0.prefit_piphi = D0.Pion->phi(); 
     D0.prefit_pim = D0.Pion->mass(); 
-    D0.prefit_pim=D0.Pion->charge(); 
+    D0.prefit_piq=D0.Pion->charge(); 
 
     D0.prefit_pt = D0.vector.Pt();
     D0.prefit_eta = D0.vector.Eta();
