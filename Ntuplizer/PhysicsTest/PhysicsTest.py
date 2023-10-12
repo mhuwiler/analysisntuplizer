@@ -176,24 +176,25 @@ if __name__ == "__main__":
 	for item in differences: 
 		print("\t"+item)
 
-	# Copy the reference locally from EOS folder
-	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> copyreference.txt".format(options.reference)))
-	reference = os.path.basename(options.reference)
+	if (len(differences)!=0): 
+		# Copy the reference locally from EOS folder
+		os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> copyreference.txt".format(options.reference)))
+		reference = os.path.basename(options.reference)
 
-	PrintDifferences(frame, differences, folder, reference)
+		PrintDifferences(frame, differences, folder, reference)
 
 
-	InitialiseWebfolder(folder)
+		InitialiseWebfolder(folder)
 
-	# Copying the plots and website to eos web location
-	#os.system(os.path.expandvars("xrdfs $EOS_MGM_URL mkdir -p /eos/user/m/mhuwiler/www/Analysis/{}".format(suffix)))
-	os.system(os.path.expandvars("xrdcp -r {} $EOS_MGM_URL//eos/user/m/mhuwiler/www/Analysis/ci-cd/ &>> copytowebfolder.txt".format(folder)))
+		# Copying the plots and website to eos web location
+		#os.system(os.path.expandvars("xrdfs $EOS_MGM_URL mkdir -p /eos/user/m/mhuwiler/www/Analysis/{}".format(suffix)))
+		os.system(os.path.expandvars("xrdcp -r {} $EOS_MGM_URL//eos/user/m/mhuwiler/www/Analysis/ci-cd/ &>> copytowebfolder.txt".format(folder)))
 
-	time.sleep(2)
+		time.sleep(2)
 
-	os.system("rm -r {}".format(folder))
+		os.system("rm -r {}".format(folder))
 
-	print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}?match=&depth=3\n".format(folder))
+		print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}?match=&depth=3\n".format(folder))
 
 	assert(len(diffences)==0), "Some distributions changed."
 
