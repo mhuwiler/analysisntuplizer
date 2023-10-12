@@ -1,5 +1,5 @@
-#ifndef BsDstarTauNuNtuplizer_H
-#define BsDstarTauNuNtuplizer_H
+#ifndef B0DstarTauNuNtuplizer_H
+#define B0DstarTauNuNtuplizer_H
 
 #include "../interface/CandidateNtuplizer.h"
 #include "../interface/MyStruct.h"
@@ -123,11 +123,11 @@ typedef std::vector<std::pair<const edm::Ref<pat::PackedCandidateCollection>, re
 
 
 
-class BsDstarTauNuNtuplizer : public CandidateNtuplizer {
+class B0DstarTauNuNtuplizer : public CandidateNtuplizer {
 
 
 public:
-    BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollection> muonToken, 
+    B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollection> muonToken, 
 		edm::EDGetTokenT<reco::VertexCollection> verticeToken, 
 		edm::EDGetTokenT<reco::BeamSpot> bsToken, 
 		edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken, 
@@ -143,7 +143,7 @@ public:
 		std::map< std::string, std::string >& runStrings, 
 		NtupleBranches* nBranches);
 
-    ~BsDstarTauNuNtuplizer( void ); 
+    ~B0DstarTauNuNtuplizer( void ); 
 
     std::tuple<Float_t, TransientVertex> vertexProb(const std::vector<reco::TransientTrack>& tracks); 
 
@@ -401,5 +401,5 @@ enum verbosityLevel { critical = 1, error = 2, assertion = 2, exception = 3, war
 
 
 
-#endif // BsDstarTauNuNtuplizer_H
+#endif // B0DstarTauNuNtuplizer_H
 

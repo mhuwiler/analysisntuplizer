@@ -267,7 +267,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   //if (runFlags["doBsDstarTauNu"]) {
     std::cout<<"\n\n --->GETTING INSIDE doBsDstarTauNu<---\n\n"<<std::endl;
-    nTuplizers_["BsDstarTauNu"] = std::make_unique<BsDstarTauNuNtuplizer>( muonToken_   , 
+    nTuplizers_["BsDstarTauNu"] = std::make_unique<B0DstarTauNuNtuplizer>( muonToken_   , 
 							 vtxToken_   , 
 							 beamToken_ ,
 							 packedpfcandidatesToken_,

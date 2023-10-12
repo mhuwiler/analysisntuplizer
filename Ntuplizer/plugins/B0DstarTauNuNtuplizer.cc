@@ -9,7 +9,7 @@ typedef ROOT::Math::PositionVector3D<ROOT::Math::Cartesian3D<double> > Point;
 
 
 //===================================================================================================================
-BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollection> muonToken,
+B0DstarTauNuNtuplizer::B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollection> muonToken,
     edm::EDGetTokenT<reco::VertexCollection> verticeToken,
     edm::EDGetTokenT<reco::BeamSpot> bsToken,
     edm::EDGetTokenT<pat::PackedCandidateCollection> packedpfcandidatesToken,
@@ -165,7 +165,7 @@ BsDstarTauNuNtuplizer::BsDstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
 }
 
 //===================================================================================================================
-BsDstarTauNuNtuplizer::~BsDstarTauNuNtuplizer( void )
+B0DstarTauNuNtuplizer::~B0DstarTauNuNtuplizer( void )
 {
 	if (useDNN_) 
     {
@@ -181,7 +181,7 @@ BsDstarTauNuNtuplizer::~BsDstarTauNuNtuplizer( void )
 }
 
 
-Int_t BsDstarTauNuNtuplizer::decaymode_id(std::string str)
+Int_t B0DstarTauNuNtuplizer::decaymode_id(std::string str)
 {
     if(str=="electron") return -2;
     else if(str=="muon") return -1;
@@ -198,12 +198,12 @@ Int_t BsDstarTauNuNtuplizer::decaymode_id(std::string str)
 }
 
 
-TVector3 BsDstarTauNuNtuplizer::getVertex(const reco::GenParticle& part)
+TVector3 B0DstarTauNuNtuplizer::getVertex(const reco::GenParticle& part)
 {
     return TVector3(part.vx(),part.vy(),part.vz());
 }
 
-float BsDstarTauNuNtuplizer::MuonPFIso(pat::Muon muon)
+float B0DstarTauNuNtuplizer::MuonPFIso(pat::Muon muon)
 {
     float sumChargedHadronPt = muon.pfIsolationR04().sumChargedHadronPt;
     float sumNeutralHadronEt = muon.pfIsolationR04().sumNeutralHadronEt;
@@ -217,7 +217,7 @@ float BsDstarTauNuNtuplizer::MuonPFIso(pat::Muon muon)
 
 
 
-Float_t BsDstarTauNuNtuplizer::getMaxDoca(std::vector<RefCountedKinematicParticle> &kinParticles)
+Float_t B0DstarTauNuNtuplizer::getMaxDoca(std::vector<RefCountedKinematicParticle> &kinParticles)
 {
     double maxDoca = -1.0;
 
@@ -238,7 +238,7 @@ Float_t BsDstarTauNuNtuplizer::getMaxDoca(std::vector<RefCountedKinematicParticl
 
 
 
-Float_t BsDstarTauNuNtuplizer::getMinDoca(std::vector<RefCountedKinematicParticle> &kinParticles)
+Float_t B0DstarTauNuNtuplizer::getMinDoca(std::vector<RefCountedKinematicParticle> &kinParticles)
 {
     double minDoca = 99999.9;
 
@@ -261,7 +261,7 @@ Float_t BsDstarTauNuNtuplizer::getMinDoca(std::vector<RefCountedKinematicParticl
 
 
 
-std::tuple<Float_t, TransientVertex> BsDstarTauNuNtuplizer::vertexProb( const std::vector<reco::TransientTrack>& tracks)
+std::tuple<Float_t, TransientVertex> B0DstarTauNuNtuplizer::vertexProb( const std::vector<reco::TransientTrack>& tracks)
 {
     Float_t vprob = -1;
 
@@ -297,7 +297,7 @@ std::tuple<Float_t, TransientVertex> BsDstarTauNuNtuplizer::vertexProb( const st
 
 
 //adapt absoluteImpactParameter functionality for RefCountedKinematicVertex
-std::pair<bool, Measurement1D> BsDstarTauNuNtuplizer::absoluteImpactParameter(const TrajectoryStateOnSurface& tsos,
+std::pair<bool, Measurement1D> B0DstarTauNuNtuplizer::absoluteImpactParameter(const TrajectoryStateOnSurface& tsos,
     const RefCountedKinematicVertex& vertex,
     VertexDistance& distanceComputer)
 {
@@ -316,7 +316,7 @@ std::pair<bool, Measurement1D> BsDstarTauNuNtuplizer::absoluteImpactParameter(co
 
 
 
-void BsDstarTauNuNtuplizer::calculateIPvariables(Candidate& cand, 
+void B0DstarTauNuNtuplizer::calculateIPvariables(Candidate& cand, 
     const AnalyticalImpactPointExtrapolator& extrapolator,
     const reco::Vertex& wrtVertex)
 {
@@ -373,7 +373,7 @@ void BsDstarTauNuNtuplizer::calculateIPvariables(Candidate& cand,
 }
 
 
-math::PtEtaPhiMLorentzVector BsDstarTauNuNtuplizer::daughter_p4(std::vector< RefCountedKinematicParticle > fitted_children, size_t i)
+math::PtEtaPhiMLorentzVector B0DstarTauNuNtuplizer::daughter_p4(std::vector< RefCountedKinematicParticle > fitted_children, size_t i)
 {
     const auto& state = fitted_children.at(i)->currentState();
 
@@ -389,7 +389,7 @@ void atomicDbg(const std::string& message)
     std::cout << "DBG: " << message << std::endl; 
 }
 
-void BsDstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates, NtupleBranches& branches) 
+void B0DstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCandidate, BCandidate> >& candidates, NtupleBranches& branches) 
 {
     for (auto candidate : candidates) 
     {
@@ -408,29 +408,29 @@ void BsDstarTauNuNtuplizer::fillTauVariables(const std::vector<std::pair<TauCand
     }
 }
 
-void BsDstarTauNuNtuplizer::fillTauVariables(const TauCandidate& obj, NtupleBranches& branches) 
+void B0DstarTauNuNtuplizer::fillTauVariables(const TauCandidate& obj, NtupleBranches& branches) 
 {
     #include "taufilling.gcf"
 }
 
-void BsDstarTauNuNtuplizer::fillBVariables(const BCandidate& obj, NtupleBranches& branches) 
+void B0DstarTauNuNtuplizer::fillBVariables(const BCandidate& obj, NtupleBranches& branches) 
 {
     #include "Bfilling.gcf"
 }
 
-void BsDstarTauNuNtuplizer::fillD0Variables(const D0Candidate& obj, NtupleBranches& branches) 
+void B0DstarTauNuNtuplizer::fillD0Variables(const D0Candidate& obj, NtupleBranches& branches) 
 {
     #include "D0filling.gcf"
 }
 
-void BsDstarTauNuNtuplizer::fillDstarVariables(const DstarCandidate& obj, NtupleBranches& branches) 
+void B0DstarTauNuNtuplizer::fillDstarVariables(const DstarCandidate& obj, NtupleBranches& branches) 
 {
     fillD0Variables(obj.D0, branches); 
 
     #include "Dstarfilling.gcf"
 }
 
-bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
+bool B0DstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTtriggers, const edm::TriggerNames& trigNames, std::vector<std::string>& firedTriggerNames) 
 {
     bool isTriggered = false;
 
@@ -471,7 +471,7 @@ bool BsDstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTt
 }
 
 
-void BsDstarTauNuNtuplizer::resetGenDecay() 
+void B0DstarTauNuNtuplizer::resetGenDecay() 
 {
     genB0.clear(); 
     genDstar.clear(); 
@@ -487,7 +487,7 @@ void BsDstarTauNuNtuplizer::resetGenDecay()
 }
 
 
-void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event) 
+void B0DstarTauNuNtuplizer::doGenMatching(edm::Event const & event) 
 {
     event.getByToken(genParticlesToken_ , genParticles_); 
     // For tau visible pT 
@@ -769,7 +769,7 @@ void BsDstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 }
 
 
-void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, const TString& sample) 
+void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, const TString& sample) 
 {
     event.getByToken(genParticlesToken_ , genParticles_);   
     //event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
@@ -1103,7 +1103,7 @@ void BsDstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 }
 
 
-void BsDstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection) // TODO: also use lost track collection to increase efficiency 
+void B0DstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection) // TODO: also use lost track collection to increase efficiency 
 {
     int numMatchK = 0, numMatchPi = 0, numMatchPis = 0, numMatchPi1 = 0, numMatchPi2 = 0, numMatchPi3 = 0; 
 
@@ -1238,7 +1238,7 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::Pa
 }
 
 
-TLorentzVector BsDstarTauNuNtuplizer::getGenKinematics(const reco::GenParticle* genCand) 
+TLorentzVector B0DstarTauNuNtuplizer::getGenKinematics(const reco::GenParticle* genCand) 
 {
     // Extract the lorentz vector from the candidate 
     TLorentzVector vec; 
@@ -1247,7 +1247,7 @@ TLorentzVector BsDstarTauNuNtuplizer::getGenKinematics(const reco::GenParticle* 
 }
 
 
-TLorentzVector BsDstarTauNuNtuplizer::getKinematics(const reco::Candidate* cand, double mass) 
+TLorentzVector B0DstarTauNuNtuplizer::getKinematics(const reco::Candidate* cand, double mass) 
 {
     // Extract the lorentz vector from the candidate 
     TLorentzVector vec; 
@@ -1259,7 +1259,7 @@ TLorentzVector BsDstarTauNuNtuplizer::getKinematics(const reco::Candidate* cand,
 }
 
 
-void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandidateCollection) 
+void B0DstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandidateCollection) 
 {
     // Loop over the collection 
     for (auto trkCand : trackCandidateCollection) 
@@ -1269,7 +1269,7 @@ void BsDstarTauNuNtuplizer::genMatchTracks(const PFtrackCollection& trackCandida
 }
 
 
-int BsDstarTauNuNtuplizer::matchTrack(const pat::PackedCandidate& track) 
+int B0DstarTauNuNtuplizer::matchTrack(const pat::PackedCandidate& track) 
 {
     int result = 0; 
     int multiMatch = 0; 
@@ -1316,7 +1316,7 @@ int BsDstarTauNuNtuplizer::matchTrack(const pat::PackedCandidate& track)
 }
 
 
-bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3, MatchCheck& matched) 
+bool B0DstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, const taucand& Taucand, const pat::PackedCandidate *pf1, const pat::PackedCandidate *pf2, const pat::PackedCandidate *pf3, MatchCheck& matched) 
 {
     bool allmatched = false; 
 
@@ -1388,13 +1388,13 @@ bool BsDstarTauNuNtuplizer::verifyGenMatching(const DstarCandidate& Dstarcand, c
 }
 
 
-bool BsDstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector) 
+bool B0DstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const TLorentzVector& genVector) 
 {
     return ((candVector.DeltaR(genVector) < fGenMatchDrThres) && (candVector.Pt()/genVector.Pt() < fGenMatchPtRmax) && (candVector.Pt()/genVector.Pt() > fGenMatchPtRmin));  
 }
 
 
-void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau) 
+void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau) 
 {
     // Compute rhomasses
     std::vector<double> rhomasses, phimasses, KKpimasses, Kpipimass;
@@ -1527,7 +1527,7 @@ void BsDstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
 }
 
 
-void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCandidate& Dstarcand, const TauCandidate& tauCand) 
+void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCandidate& Dstarcand, const TauCandidate& tauCand) 
 {
     TLorentzVector B;
     TLorentzVector Dstar;
@@ -1821,7 +1821,7 @@ void BsDstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 }
 
 
-void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Dstar fit 
+void B0DstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Dstar fit 
 {
     D0.pt = D0.particle->currentState().globalMomentum().perp(); 
     D0.eta = D0.particle->currentState().globalMomentum().eta(); 
@@ -1865,7 +1865,7 @@ void BsDstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
 }
 
 
-void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar) 
+void B0DstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar) 
 {
     finaliseD0Candidate(Dstar.D0); 
 
@@ -1918,7 +1918,7 @@ void BsDstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
 }
 
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched,  const pat::Muon& muon) 
+std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched,  const pat::Muon& muon) 
 {
     // Constructing the D0 candidate
 
@@ -2405,7 +2405,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 }
 
 
-std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched, const pat::Muon& muon) 
+std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched, const pat::Muon& muon) 
 {
     DstarCandidate myCand; 
     std::vector<DstarCandidate> cands;
@@ -2746,7 +2746,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructDstarCandidate(con
     return cands; // TODO: maybe also put out a vector here to avoid problems 
 }
 
-void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection, const DstarCandidate& DstarCand) 
+void B0DstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>& trackcollection, const DstarCandidate& DstarCand) 
 {
     std::vector<pfcand> pfcands;
     std::vector<PiTrackCandidate> mycands; 
@@ -3063,13 +3063,13 @@ void BsDstarTauNuNtuplizer::filterPFcandidatesDNN(std::vector<PiTrackCandidate>&
 
 }
 
-bool BsDstarTauNuNtuplizer::genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR) 
+bool B0DstarTauNuNtuplizer::genMatchTrack(const pat::PackedCandidate& pf, const TLorentzVector& genParticleP4, Double_t dR) 
 {
     dR = reco::deltaR(genParticleP4.Eta(), genParticleP4.Phi(), pf.eta(), pf.phi());
     return ((dR < fGenMatchDrThres) && (pf.pt()/genParticleP4.Pt() < fGenMatchPtRmax) && (pf.pt()/genParticleP4.Pt() > fGenMatchPtRmin)); 
 }
 
-TLorentzVector BsDstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector) 
+TLorentzVector B0DstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector) 
 {
     TLorentzVector convertedLorentzVector = TLorentzVector(); 
     convertedLorentzVector.SetPtEtaPhiM(myLorentzVector.Pt(), myLorentzVector.Eta(), myLorentzVector.Phi(), myLorentzVector.M()); 
@@ -3077,7 +3077,7 @@ TLorentzVector BsDstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLoren
 }
 
 
-std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon, std::vector<taucand>& finalcands) 
+std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon, std::vector<taucand>& finalcands) 
 {
     gps.clear(); 
 
@@ -3697,7 +3697,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
 
                     VertexDistance3D a3d_pf;
 
-                    std::pair<bool,Measurement1D> cur3DIP_pf = BsDstarTauNuNtuplizer::absoluteImpactParameter(tsos_pf, bd_vertex, a3d_pf);
+                    std::pair<bool,Measurement1D> cur3DIP_pf = B0DstarTauNuNtuplizer::absoluteImpactParameter(tsos_pf, bd_vertex, a3d_pf);
 
                     Float_t pvip_pf = cur3DIP_pf.second.value();
 
@@ -4033,7 +4033,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > BsDstarTauNuNtuplizer::reconst
     return taus; 
 }
 
-std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) {
+std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructGenD0Candidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) {
     std::vector<D0Candidate> candidates; 
     candidates.reserve(1); 
 
@@ -4167,7 +4167,7 @@ std::vector<D0Candidate> BsDstarTauNuNtuplizer::reconstructGenD0Candidate(const 
     return candidates; 
 }
 
-std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
+std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructGenDstarCandidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const std::vector<D0Candidate>& D0cands, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched) 
 {
     std::vector<DstarCandidate> candidates; 
     candidates.reserve(1); 
@@ -4275,7 +4275,7 @@ std::vector<DstarCandidate> BsDstarTauNuNtuplizer::reconstructGenDstarCandidate(
     return candidates; 
 }
 
-IPvariables BsDstarTauNuNtuplizer::computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolator) 
+IPvariables B0DstarTauNuNtuplizer::computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolator) 
 {
     TrajectoryStateOnSurface tsos = extrapolator.extrapolate(track.impactPointState(), vertex->position()); 
     std::pair<bool, Measurement1D> doca = helper::signedImpactParameter3D(tsos, vertex, refVertex);
@@ -4288,14 +4288,14 @@ IPvariables BsDstarTauNuNtuplizer::computeDoca(reco::TransientTrack& track, cons
     return IPvars; 
 }
 
-void BsDstarTauNuNtuplizer::resetVectors() 
+void B0DstarTauNuNtuplizer::resetVectors() 
 {
     vec_gentaudm.clear(); 
     vec_gentaup4.clear(); 
     trackMatching.clear(); 
 }
 
-void BsDstarTauNuNtuplizer::resetVariables() 
+void B0DstarTauNuNtuplizer::resetVariables() 
 {
     npf_after_dnn = 0; 
     npf_before_dnn = 0; 
@@ -4307,7 +4307,7 @@ void BsDstarTauNuNtuplizer::resetVariables()
 }
 
 
-bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::EventSetup& iSetup)
+bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::EventSetup& iSetup)
 {
     // std::cout << "---------------- event, run, lumi = " << event.id().event() << " " << event.id().run() << " " << event.id().luminosityBlock() << "----------------" << std::endl;
 
@@ -5345,7 +5345,7 @@ bool BsDstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 }
 
 
-void BsDstarTauNuNtuplizer::printout(const RefCountedKinematicVertex& myVertex)
+void B0DstarTauNuNtuplizer::printout(const RefCountedKinematicVertex& myVertex)
 {
   	std::cout << "Vertex:" << std::endl;
   	if (myVertex->vertexIsValid())
@@ -5358,7 +5358,7 @@ void BsDstarTauNuNtuplizer::printout(const RefCountedKinematicVertex& myVertex)
 	}
 }
 
-void BsDstarTauNuNtuplizer::printout(const RefCountedKinematicParticle& myParticle)
+void B0DstarTauNuNtuplizer::printout(const RefCountedKinematicParticle& myParticle)
 {
   	std::cout << "Particle:" << std::endl;
   	//accessing the reconstructed Bs meson parameters:
@@ -5370,7 +5370,7 @@ void BsDstarTauNuNtuplizer::printout(const RefCountedKinematicParticle& myPartic
   	std::cout << "\t Parameters at vertex: " << myParticle->currentState().kinematicParameters().vector() << std::endl;
 }
 
-void BsDstarTauNuNtuplizer::printout(const RefCountedKinematicTree& myTree)
+void B0DstarTauNuNtuplizer::printout(const RefCountedKinematicTree& myTree)
 {
   	if (!myTree->isValid())
   	{
