@@ -196,7 +196,7 @@ if __name__ == "__main__":
 
 		print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}?match=&depth=3\n".format(folder))
 
-	assert(len(diffences)==0), "Some distributions changed."
+	assert(len(differences)==0), "Some distributions changed."
 
 monitoringfile.close()
 
