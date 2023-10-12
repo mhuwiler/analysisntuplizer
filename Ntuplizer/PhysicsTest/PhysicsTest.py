@@ -170,13 +170,14 @@ if __name__ == "__main__":
 	
 	#basefolder = "./plots/"
 	#suffix = "ci-cd/" #"ci-cd/"+getCurrentDate()
-	folder = getCurrentDate() #"./plots/" #basefolder+suffix
-
-	print("\nDiscrepancy found in the following variables:")
-	for item in differences: 
-		print("\t"+item)
 
 	if (len(differences)!=0): 
+		folder = getCurrentDate() #"./plots/" #basefolder+suffix
+
+		print("\nDiscrepancy found in the following variables:")
+		for item in differences: 
+			print("\t"+item)
+
 		# Copy the reference locally from EOS folder
 		os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> copyreference.txt".format(options.reference)))
 		reference = os.path.basename(options.reference)
