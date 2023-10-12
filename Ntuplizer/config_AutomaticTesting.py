@@ -37,6 +37,12 @@ print "Using options: "
 print options 
 
 
+process.options  = cms.untracked.PSet( 
+                     wantSummary = cms.untracked.bool(True),
+                     SkipEvent = cms.untracked.vstring('ProductNotFound'),
+                     allowUnscheduled = cms.untracked.bool(True),
+                     )
+
 process.TFileService = cms.Service("TFileService",
                                     fileName = cms.string(options.outfilename)
                                    )
@@ -61,6 +67,7 @@ config["USEJSON"] = False # Otherwise no MC event gets processed
 print "Flag isMC: {}".format(isMC)
 config["wrongSign"] = wrongSign 
 print "WS: {}".format(wrongSign)
+#config["TAU_CHARGE"] = 1
 
 # change from its original value
 #config["DZCUT"] = 0.25
@@ -94,13 +101,7 @@ else:
 
   else: 
     options.inputFiles = files
-    
 
-process.options  = cms.untracked.PSet( 
-                     wantSummary = cms.untracked.bool(True),
-                     SkipEvent = cms.untracked.vstring('ProductNotFound'),
-                     allowUnscheduled = cms.untracked.bool(True),
-                     )
 
 if isMC:
   process.source = cms.Source("PoolSource",
@@ -112,8 +113,8 @@ if isMC:
 else:                    
   process.source = cms.Source("PoolSource",
                               fileNames = cms.untracked.vstring(options.inputFiles),
-                              skipBadFiles = cms.untracked.bool(True), 
-                              duplicateCheckMode = cms.untracked.string("noDuplicateCheck"),
+                              #skipBadFiles = cms.untracked.bool(True), 
+                              #duplicateCheckMode = cms.untracked.string("noDuplicateCheck"),
                               ) 
 
 print " process source filenames %s" %(process.source) 
