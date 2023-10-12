@@ -61,6 +61,10 @@ def GetReference(frame, quantity, checks = ["mean", "stddev", "count"]):
 
 	return params
 
+def getCurrentDate(): 
+	from datetime import datetime
+	return datetime.today().strftime("%d_%m_%y__%H_%M_%S")
+
 def getVariables(file): 
 	debug=False
 
@@ -140,6 +144,14 @@ if __name__ == "__main__":
 
 	with open("monitoring.json", "w") as monitoringfile: 
 		json.dump(checks, monitoringfile, ensure_ascii=False, encoding="utf8", sort_keys=False)
+
+	print("Exporting new reference file")
+	timestamp = getCurrentDate()
+	#os.system(os.path.expandvars("xrdfs $EOS_MGM_URL// mv /eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root /eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root_bkp_{}".format(timestamp)))
+	#os.system(os.path.expandvars("xrdcp {} $EOS_MGM_URL//eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root".format(options.file)))
+	os.system(". ../bashext.sh; smartmounteos")
+	os.system("cp /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root_{}".format(timestamp))
+	os.system("cp {} /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root".format(options.file))
 
 
 	#HoldUntilKeyPress()
