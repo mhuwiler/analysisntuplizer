@@ -94,7 +94,7 @@ if __name__ == "__main__":
 		minnumber = currentmax
 		currentmax = minnumber+chunksize
 
-		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, options.WS, prodname)
+		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, wrong sign status {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, options.WS, prodname)
 		if options.fast:
 			assert(not options.long), "ERROR: The options '--fast' and '--long' are exclusive."
 			os.system("sbatch submitMCprodFast.sh {} {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match, options.WS))
