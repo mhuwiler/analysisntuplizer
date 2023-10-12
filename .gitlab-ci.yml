@@ -62,7 +62,7 @@ build_code:
     - chmod 400 ${HOME}/.globus/userkey.pem
     - printf "${SERVICE_PWD}" | base64 -d | voms-proxy-init --voms cms --pwstdin
     - voms-proxy-info --all
-    - echo 'CPU threads: $(grep -c processor /proc/cpuinfo)'
+    - 'echo "CPU threads: $(grep -c processor /proc/cpuinfo)"'
     # Checking out the analysis code
     - mkdir -p EXOVVNtuplizerRunII
     - echo "${PWD}"
