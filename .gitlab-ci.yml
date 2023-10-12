@@ -148,6 +148,10 @@ physics_test:
     EOS_MGM_URL: "root://eosuser.cern.ch"
     T2_CH_CSCS: "root://storage01.lcg.cscs.ch/"
 
+  artifacts: 
+    paths: 
+      - /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_10_6_35_patch1/src/EXOVVNtuplizerRunII/Ntuplizer/plots.webloc
+
 
   script:
     # IMPORTANT: Expand aliases in noninteractive bash mode

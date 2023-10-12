@@ -177,6 +177,7 @@ if __name__ == "__main__":
 		print("\nDiscrepancy found in the following variables:")
 		for item in differences: 
 			print("\t"+item)
+		print("\n")
 
 		# Copy the reference locally from EOS folder
 		os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> xrdtransfers.txt".format(options.reference)))
@@ -196,6 +197,18 @@ if __name__ == "__main__":
 		os.system("rm -r {}".format(folder))
 
 		print("\nPlots of failing distributions found at: https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}?match=&depth=3\n".format(folder))
+
+		with open("plots.webloc", "w") as shortcut: 
+			shortcut.write("""
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>URL</key>
+	<string>https://mhuwiler.web.cern.ch/Analysis/ci-cd/{}/?match=&amp;depth=3</string>
+</dict>
+</plist>
+			""".format(folder))
 
 	assert(len(differences)==0), "Some distributions changed."
 
