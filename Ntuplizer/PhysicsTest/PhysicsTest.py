@@ -122,7 +122,7 @@ def PrintDifferences(frame, variables, folder, reference):
 
 def getCurrentDate(): 
 	from datetime import datetime
-	return datetime.today().strftime("%d_%m_%y__%H_%M_%S")+"/"
+	return datetime.today().strftime("%y_%m_%d__%H_%M_%S")+"/"
 
 
 
