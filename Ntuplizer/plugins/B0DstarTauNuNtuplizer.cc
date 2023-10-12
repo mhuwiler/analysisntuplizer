@@ -1,5 +1,5 @@
 
-#include "../interface/BsDstarTauNuNtuplizer.h"
+#include "../interface/B0DstarTauNuNtuplizer.h"
 #include "PhysicsTools/HepMCCandAlgos/interface/GenParticlesHelper.h"
 #include <typeinfo>
 #include <fstream>
