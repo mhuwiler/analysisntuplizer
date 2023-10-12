@@ -28,8 +28,6 @@ float D0_prefit_kphi;
 float D0_prefit_piphi;
 float D0_prefit_km;
 float D0_prefit_pim;
-float D0_prefit_kq;
-float D0_prefit_piq;
 float D0_ptfrac;
 int D0_kq;
 int D0_piq;

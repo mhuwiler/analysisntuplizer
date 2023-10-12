@@ -24,7 +24,6 @@ float Dstar_prefit_pispt;
 float Dstar_prefit_piseta;
 float Dstar_prefit_pisphi;
 float Dstar_prefit_pism;
-float Dstar_prefit_pisq;
 float Dstar_ptfrac;
 int Dstar_pisq;
 int Dstar_spidx;

@@ -28,8 +28,6 @@ tree_->Branch("D0_prefit_kphi", &D0_prefit_kphi, "D0_prefit_kphi/F");
 tree_->Branch("D0_prefit_piphi", &D0_prefit_piphi, "D0_prefit_piphi/F");
 tree_->Branch("D0_prefit_km", &D0_prefit_km, "D0_prefit_km/F");
 tree_->Branch("D0_prefit_pim", &D0_prefit_pim, "D0_prefit_pim/F");
-tree_->Branch("D0_prefit_kq", &D0_prefit_kq, "D0_prefit_kq/F");
-tree_->Branch("D0_prefit_piq", &D0_prefit_piq, "D0_prefit_piq/F");
 tree_->Branch("D0_ptfrac", &D0_ptfrac, "D0_ptfrac/F");
 tree_->Branch("D0_kq", &D0_kq, "D0_kq/I");
 tree_->Branch("D0_piq", &D0_piq, "D0_piq/I");

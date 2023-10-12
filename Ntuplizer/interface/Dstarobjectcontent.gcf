@@ -24,7 +24,6 @@ float prefit_pispt = -999.;
 float prefit_piseta = -999.;
 float prefit_pisphi = -999.;
 float prefit_pism = -999.;
-float prefit_pisq = -999.;
 float ptfrac = -999.;
 int pisq = -999;
 int spidx = -999;
