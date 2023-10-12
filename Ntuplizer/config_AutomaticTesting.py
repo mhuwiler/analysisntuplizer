@@ -81,7 +81,7 @@ print "WS: {}".format(wrongSign)
      
 #import DASToole.Dataset as Dataset
 import Catalogue
-import PhysicsTest.FilesForTestingSmall as FilesForTesting
+import PhysicsTest.FilesForTesting as FilesForTesting
 
 files = FilesForTesting.FILES
 
