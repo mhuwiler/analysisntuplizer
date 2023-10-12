@@ -78,7 +78,7 @@ def CheckHisto(frame, quantity, check):
 def InitialiseWebfolder(webfolder): 
 	os.system("mkdir -p "+webfolder)
 	webenginesource = "/eos/user/m/mhuwiler/software/php-plots/"
-	os.system(os.path.expandvars("xrdcp -r $EOS_MGM_URL/"+webenginesource+"res "+webfolder+" &>> copysite.txt"))
+	os.system(os.path.expandvars("xrdcp -r $EOS_MGM_URL/"+webenginesource+"res "+webfolder+" &>> xrdtransfers.txt"))
 	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/"+webenginesource+"index.php "+webfolder))
 	os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/"+webenginesource+"example/htaccess "+webfolder+"/htaccessbase"))
 	time.sleep(1)
@@ -179,7 +179,7 @@ if __name__ == "__main__":
 			print("\t"+item)
 
 		# Copy the reference locally from EOS folder
-		os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> copyreference.txt".format(options.reference)))
+		os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> xrdtransfers.txt".format(options.reference)))
 		reference = os.path.basename(options.reference)
 
 		PrintDifferences(frame, differences, folder, reference)
@@ -189,7 +189,7 @@ if __name__ == "__main__":
 
 		# Copying the plots and website to eos web location
 		#os.system(os.path.expandvars("xrdfs $EOS_MGM_URL mkdir -p /eos/user/m/mhuwiler/www/Analysis/{}".format(suffix)))
-		os.system(os.path.expandvars("xrdcp -r {} $EOS_MGM_URL//eos/user/m/mhuwiler/www/Analysis/ci-cd/ &>> copytowebfolder.txt".format(folder)))
+		os.system(os.path.expandvars("xrdcp -r {} $EOS_MGM_URL//eos/user/m/mhuwiler/www/Analysis/ci-cd/ &>> xrdtransfers.txt".format(folder)))
 
 		time.sleep(2)
 
