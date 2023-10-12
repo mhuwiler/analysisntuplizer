@@ -93,7 +93,7 @@ def InitialiseWebfolder(webfolder):
 
 
 def PrintDifferences(frame, variables, folder, reference): 
-	file = ROOT.TFile.Open(options.file, "r")
+	file = ROOT.TFile.Open(reference, "r")
 	tree = file.Get(options.tree)
 	referenceframe = ROOT.RDataFrame(tree)
 
