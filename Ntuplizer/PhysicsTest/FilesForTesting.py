@@ -38,7 +38,7 @@ FILES = ["root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfi
 "root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_1912.root",
 "root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_1955.root",
 "root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_1964.root",
-"root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_1977.root",
+#"root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_1977.root",
 "root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_2026.root",
 "root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_2034.root",
 "root://eosuser.cern.ch//eos/user/m/mhuwiler/data/Analysis/ci-cd/testfiles1/MINIAOD_2059.root",
