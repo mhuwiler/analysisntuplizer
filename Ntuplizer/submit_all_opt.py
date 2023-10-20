@@ -131,7 +131,8 @@ def main():
         outputDatasetTag=""
 
         #config.General.requestName=  ptbin + (("_"+cond)if options.isData else "")  + options.string_to_add
-        requestName_string =  ptbin + (("_"+cond) if options.isData else "")  + "_" + options.string_to_add + "_" + options.string_to_add
+        datasetname = str(options.datasets).split("/")[-1].split(".")[0]
+        requestName_string =  ptbin + (("_"+cond) if options.isData else "")  + "_" + datasetname + "_" + options.string_to_add
         if "RunIIFall17MiniAOD" in requestName_string : requestName_string=requestName_string.replace("RunIIFall17MiniAOD","")
         if "realistic" in requestName_string : requestName_string=requestName_string.replace("_realistic","")
        
