@@ -19,6 +19,7 @@ options = VarParsing ('analysis')
 
 options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('sample', default="Sig", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
+options.register('GT', default="106X_upgrade2018_realistic_v16_L1v1", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('genmatch', default="true", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('debug', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
@@ -184,7 +185,7 @@ process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_condD
 from Configuration.AlCa.GlobalTag import GlobalTag
 
 
-GT = '102X_upgrade2018_realistic_v18' #TODO: update GT
+GT = options.GT #'102X_upgrade2018_realistic_v18' #TODO: update GT
 
 print "*************************************** GLOBAL TAG *************************************************" 
 print GT

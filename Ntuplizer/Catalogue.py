@@ -3,7 +3,7 @@
 
 
 class Sample: 
-	def __init__(self, fileCollection, splitting, genmatchscheme): 
+	def __init__(self, fileCollection, splitting, genmatchscheme, GT="something"): 
 		if (isinstance(fileCollection, list)): 
 			self.FILES = fileCollection
 		elif (isinstance(fileCollection, Sample)): 
@@ -12,9 +12,11 @@ class Sample:
 			print "ERROR: Constructor requires either another Sample or a list of files."
 		self.splitting = splitting
 		self.genmatchscheme = genmatchscheme
+		self.GT = GT
 		
 	def __add__(self, other): 
 		if (isinstance(other, Sample)): 
+			assert(other.GT == self.GT)
 			self.FILES += other.FILES
 		elif (isinstance(other, list)): 
 			self.FILES += other
@@ -338,7 +340,7 @@ samples = {
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), 
 	# ---- New campaign ---- 
-	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 100, "B0toDstarDs"), 
+	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 100, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarDsstar": Sample(BackgroundB0toDstarDsstarIncl, 250, "B0toDstarDsstar"), 
 	"B0toDstara1": Sample(BackgroundDstara1, 250, "B0toDstara1"), 
 	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 250, "B0toDstarDs1"), 
