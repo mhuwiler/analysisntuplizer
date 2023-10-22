@@ -18,7 +18,7 @@ from FWCore.ParameterSet.VarParsing import VarParsing
 options = VarParsing ('analysis')
 
 options.register('outfilename', default="flatTuple.root", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
-options.register('sample', default="Sig", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
+options.register('sample', default="data", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('GT', default="", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.string)
 options.register('genmatch', default="true", mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('debug', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
@@ -62,7 +62,7 @@ config["SAMPLE"] = options.sample # Get from registry
 config["USEDNN"] = False
 config["useGenDstar"] = False
 
-isMC = bool(options.genmatch) #False #(not ("data" in config["SAMPLE"]))
+isMC = bool(options.genmatch) and (not ("data" in config["SAMPLE"])) #False #(not ("data" in config["SAMPLE"]))
 wrongSign = bool(options.wrongsign)
 config["USEJSON"] = False # Otherwise no MC event gets processed 
 print "Flag isMC: {}".format(isMC)

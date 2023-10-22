@@ -50,7 +50,7 @@ if __name__ == "__main__":
 	parser.add_argument("--debug", dest="debug", action="store_true", default=False, help="Turn on debug output")
 	parser.add_argument("--name", dest="name", action="store", type=str, default="Default", help="Production name")
 	parser.add_argument("--sample", dest="sample", action="store", type=str, default="Sig", help="Which sample to submit")
-	parser.add_argument("--GT", dest="globalTag", action="store", type=str, default="106X_upgrade2018_realistic_v16_L1v1", help="Which Global Tag to use")
+	parser.add_argument("--GT", dest="globalTag", action="store", type=str, default="", help="Which Global Tag to use")
 	parser.add_argument("--fast", dest="fast", action="store_true", default=False, help="Use the fast queue")
 	parser.add_argument("--long", dest="long", action="store_true", default=False, help="Use the long queue")
 	parser.add_argument("--match", dest="match", action="store_true", default=False, help="Do gen matching")
@@ -74,10 +74,10 @@ if __name__ == "__main__":
 	#chunksize = int(math.ceil(float(numfiles)/float(numjobs)))
 
 	chunksize = thisSample.splitting #50 #15
-	globalTag = thisSample.GT
+	#globalTag = thisSample.GT
 
-	if (options.globalTag != ""): 
-		globalTag = options.globalTag
+	#if (options.globalTag != ""): 
+	globalTag = options.globalTag # The option is just to override the default global tag querried in the config file
 
 	print chunksize
 
