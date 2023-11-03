@@ -68,9 +68,9 @@ def main():
     config.JobType.allowUndistributedCMSSW = True
     config.JobType.sendExternalFolder = True
     config.JobType.numCores = 2
-    mempercore = 2500
+    mempercore = 2000
     config.JobType.maxMemoryMB = config.JobType.numCores*mempercore
-    config.JobType.maxJobRuntimeMin = 2700
+    config.JobType.maxJobRuntimeMin = 3000
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
