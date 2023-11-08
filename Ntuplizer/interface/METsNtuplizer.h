@@ -15,10 +15,7 @@ public:
 		  edm::EDGetTokenT<pat::MuonCollection>    muontoken   ,
 		  edm::EDGetTokenT<double>		   rhotoken    ,
 		  edm::EDGetTokenT<reco::VertexCollection> vtxtoken    ,
-		  edm::EDGetTokenT<double>		   metSigtoken    ,
-		  edm::EDGetTokenT<math::Error<2>::type>    metCovtoken ,
 		  std::vector<std::string>		   jecAK4labels,
-		  std::vector<std::string>		   corrformulas,
 		  NtupleBranches*			   nBranches   ,
 		  std::map< std::string, bool >&                       runFlags );
    ~METsNtuplizer( void );

@@ -12,11 +12,7 @@ METsNtuplizer::METsNtuplizer( 	edm::EDGetTokenT<pat::METCollection>     mettoken
 				edm::EDGetTokenT<pat::MuonCollection> 	 muontoken   ,
 				edm::EDGetTokenT<double> 		 rhotoken    ,
 				edm::EDGetTokenT<reco::VertexCollection> vtxtoken    ,
-				edm::EDGetTokenT<double>	      metSigtoken    ,
-				edm::EDGetTokenT<math::Error<2>::type> metCovtoken ,
-
 				std::vector<std::string> 		 jecAK4labels,
-				std::vector<std::string>	  	 corrformulas,
 				NtupleBranches* 			 nBranches   , 
 				std::map< std::string, bool >&                        runFlags 	)
 									
@@ -28,14 +24,8 @@ METsNtuplizer::METsNtuplizer( 	edm::EDGetTokenT<pat::METCollection>     mettoken
   , muonInputToken_    ( muontoken    )	    
   , rhoToken_	     ( rhotoken     )	    
   , verticeToken_	     ( vtxtoken     )	
-  , metSigToken_       ( metSigtoken  )
-  , metCovToken_       ( metCovtoken  )
   , jetCorrLabel_	     ( jecAK4labels )
-  , corrFormulas_	     ( corrformulas )	
-  , doMVAMET_        ( runFlags["doMVAMET"]  )					    
-  , isJpsiMu_( runFlags["doJpsiMu"]  )
-  , isJpsiEle_( runFlags["doJpsiEle"]  )
-  , isJpsiTau_( runFlags["doJpsiTau"]  )
+  , doMVAMET_        ( runFlags["doMVAMET"]  )
 {
         if( jetCorrLabel_.size() != 0 ){
 	   offsetCorrLabel_.push_back(jetCorrLabel_[0]);

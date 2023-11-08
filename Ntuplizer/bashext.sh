@@ -1,0 +1,319 @@
+#!/bin/bash
+
+
+T2LOCATION=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/ #${T2STORE}
+
+smartmounteos() 
+{
+	if [ ! -d /eos/home-m/mhuwiler/ ]; then
+        mounteos
+        sleep 2s
+	fi
+}
+
+push() 
+{
+	if [ ! -d /eos/home-m/mhuwiler/ ]; then
+        mounteos
+        sleep 2s
+	fi
+	FILE=all.root
+	DESTNAME=${2}
+	PRODNAME=$(cat "./RootFile.txt")
+	if [ ! -z $PRODNAME ]; then
+		FILE=${PRODNAME}.root
+		DESTNAME=$FILE
+	fi
+
+	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${1}
+	mkdir -p $DESTINATION
+
+	echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
+
+	cp $FILE $DESTINATION/$DESTNAME
+}
+
+pushcustom() 
+{
+	if [ ! -d /eos/home-m/mhuwiler/ ]; then
+        mounteos
+        sleep 2s
+	fi
+	FILE=${1}
+	
+	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}
+
+	mkdir -p $DESTINATION
+	if [[ $# -ge 3 ]]; then
+		DESTINATION=$DESTINATION/${3}
+	fi
+
+	echo "Copying file '${FILE}' to eos with version ${2}"
+
+	cp $FILE $DESTINATION
+}
+
+getgenlog() 
+{
+	MAXNUM=200
+	USERNAME=${USER}
+	DEST=.
+	if [[ $# -ge 2 ]]; then
+		MAXNUM=${2}
+	fi
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+	if [[ $# -ge 4 ]]; then
+		DEST=${4}
+	fi
+
+	if [ -f "${DEST}/provenance.txt" ]; then
+    	echo "The destination specified was already used. Are you sure you want to proceed?"
+    	read -p "Do you want to proceed? (y/n) " yn
+    	if [ $yn == y ]; then
+    		rm -r ${DEST}
+    	else 
+    		echo "Aborting."
+    		return 1
+    	fi
+	fi
+
+	mkdir -p $DEST
+
+	echo ${1} > ${DEST}/provenance.txt
+
+	mkdir -p $DEST
+	
+	list=$(eval echo $T2LOCATION/store/user/${USERNAME}/production/Analysis/${1}/0000/gensim_{1..${MAXNUM}}.log)
+
+	for file in $list; do 
+		echo $file 
+		gfal-copy -t 20 $file $DEST ; 
+	done
+
+	cat $DEST/gensim_* | grep "Filter efficiency (taking into account weights)" > $DEST/summaryfiltereffs.txt
+}
+
+getgeneff()
+{
+	MAXNUM=200
+	USERNAME=${USER}
+	DEST=/work/mhuwiler/data/Analysis/filtereffs/
+	DATABASE=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/normalisation/automatic/
+	PROD=${1}
+	if [[ $# -ge 2 ]]; then
+		MAXNUM=${2}
+	fi
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+	if [[ $# -ge 4 ]]; then
+		DEST=${4}
+	fi
+	if [[ $# -ge 5 ]]; then
+		DATABASE=${5}
+	fi
+	PRODUCTION=${PROD}
+
+	IFS='/' tokens=( $PRODUCTION ) # Separate the string according to '/' 
+	if [[ ${#tokens[@]} -ne 3 ]]; then # If the array does not contain 2 elements 
+		echo "ERROR: Incomplete production path. "
+		#exit 1
+	fi
+	NAME="${tokens[0]}" # Setting CONFIGFILE as the second element of the array
+	IFS=" "
+
+	DESTINATION=${DEST}/${NAME}
+
+	getgenlog ${PROD} ${MAXNUM} ${USERNAME} ${DESTINATION}
+
+	smartmounteos
+
+	. utils/filtereffs/ProdNameMapping.sh
+	#for sound in "${!PRODNAMEMAPPING[@]}"; do echo "$sound - ${PRODNAMEMAPPING[$sound]}"; done
+	SAMPLE="${PRODNAMEMAPPING[$NAME]}"
+	echo $SAMPLE
+	if [[ ${SAMPLE} == "" ]]; then
+		SAMPLE=${NAME}
+	fi
+
+	python utils/filtereffs/extractFilterEff.py --file ${DESTINATION}/summaryfiltereffs.txt --sample ${NAME} --out ${DATABASE}
+
+}
+
+pushgenlog() 
+{
+	NAME=""
+	if [[ $# -ge 1 ]]; then
+		NAME=${1}
+	else
+		result=${PWD##*/}          # to assign to a variable
+		result=${result:-/}
+		NAME=${result}
+	fi
+
+	smartmounteos	
+
+	FILENAME=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/normalisation/${NAME}.txt
+	if [ -f "$FILENAME" ]; then
+    	echo "$FILENAME exists."
+    	read -p "Do you want to proceed? (y/n) " yn
+    	if [ $yn == y ]; then
+    		:
+    	else 
+    		echo "Aborting."
+    		return 1
+    	fi
+	fi
+
+	cp ./summaryfiltereffs.txt $FILENAME
+}
+
+getlumireport()
+(
+	#OLDDIR=${PWD}
+	#OLDCMSENV=${CMSSW_BASE}
+	#exec "cd /work/mhuwiler/software/Analysis/production/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/Grid/${1}; crab report; cp results/processedLumis.json"
+	cd /work/mhuwiler/software/Analysis/production/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/Grid/${1}
+	cmsenv
+	crab report
+	ERA=""
+	STREAM=""
+	WS=""
+	if [[ ${1} =~ "WS" ]]; then
+		WS="WS"
+	fi
+	IFS='_-' tokens=( ${1} ) # Separate the string according to '/' 
+	for item in "${tokens[@]}"
+	do
+  		#echo "Key for fruits array is: $item"
+  		if [[ $item =~ "ParkingBPH" ]]; then
+  			ERA=$(sed -e 's#.*ParkingBPH\(\)#\1#' <<< "$item")
+  		fi
+  		if [[ $item =~ "Run2018" ]]; then
+  			STREAM=$(sed -e 's#.*Run2018\(\)#\1#' <<< "$item")
+  		fi
+	done
+	IFS=" "
+	smartmounteos
+	cp results/processedLumis.json /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}/processedLumisData${ERA}${STREAM}${WS}.json
+	#cd $OLDCMSENV
+	#cmsenv
+	#cd $OLDDIR
+)
+
+build() 
+{
+	NCORES=${1:-"4"}
+	python GenerateCode.py
+	scram b -j ${NCORES}
+}
+
+lsprod()
+{
+	USERNAME=""
+	while [[ "$1" =~ "--" ]]; do # Looping over all arguments, see shift
+		if [[ $1 =~ "--user" ]]; then # If the argument contains 'config='
+			shift
+			USERNAME=$1
+			shift # Shifting down all command line arguments by 1 entry
+		fi
+	done
+	echo ${USERNAME}
+	if [ -z "$USERNAME" ]; then
+		USERNAME=${USER}
+	fi
+	DIR="$T2LOCATION/store/user/${USERNAME}/production/Analysis/$1"
+	echo "Listing directory: $DIR"
+	COMMAND="LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $COMMAND"
+	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $DIR
+}
+
+getprod()
+{
+	FOLDER="$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/MCprod/"
+	USERNAME=""
+	while [[ "$1" =~ "--" ]]; do # Looping over all arguments, see shift
+		if [[ $1 =~ "--user" ]]; then # If the argument contains 'config='
+			shift
+			USERNAME=$1
+			shift # Shifting down all command line arguments by 1 entry
+		fi
+	done
+	echo ${USERNAME}
+	if [ -z "$USERNAME" ]; then
+		USERNAME=${USER}
+	fi
+	PRODUCTION="$1"
+	PRODSUFFIX="$2"
+
+	PRODSTRING=$PRODUCTION
+	IFS='/' tokens=( $PRODSTRING ) # Separate the string according to '/' 
+	if [[ ${#tokens[@]} -ne 3 ]]; then # If the array does not contain 2 elements 
+		echo "ERROR: Incomplete production path. "
+		#exit 1
+	fi
+	NAME="${tokens[0]}" # Setting CONFIGFILE as the second element of the array
+	IFS=" "
+
+	FILENAME=${FOLDER}PrivateProd${NAME}${PRODSUFFIX}.py
+	if [ -f "$FILENAME" ]; then
+    	echo "$FILENAME exists."
+    	read -p "Do you want to proceed? (y/n) " yn
+    	if [ $yn == y ]; then
+    		:
+    	else 
+    		echo "Aborting."
+    		return 1
+    	fi
+	fi
+	echo $PRODUCTION
+	echo $USERNAME
+	echo $FILENAME
+
+	sed "s#{production}#${PRODUCTION}#" $FOLDER/PrivateProdExample.py > $FOLDER/intermediate.py # here using # as separator for sed command
+	sed "s/{username}/${USERNAME}/" $FOLDER/intermediate.py > $FILENAME
+	rm $FOLDER/intermediate.py
+
+	testprod PrivateProd$NAME$PRODSUFFIX
+	
+}
+
+testprod() 
+{
+	FOLDER="$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/MCprod/"
+	line=$(head -n 1 $FOLDER/$1.py) 
+	filename=`echo "$line" | cut -d'"' -f 2`
+
+	FILENUMBER=1
+	if [[ $# -ge 2 ]]; then
+		FILENUMBER=${2}
+	fi
+	newfilename=$(echo $filename | sed "s/MINIAOD_.*.root/MINIAOD_${FILENUMBER}.root/g") 
+	echo $newfilename
+	LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls $T2LOCATION/$newfilename
+	if [ $? -ne 0 ]; then
+		echo "ERROR: File not existing.  "
+		return $?
+	fi
+}
+
+checkfile() 
+{
+	root -q ${1} -e "ntuplizer->cd(); tree->GetEntries()"
+}
+
+haddall()
+{
+	NAME=all.root
+	PRODNAME=$(cat "./RootFile.txt")
+	if [ ! -z $PRODNAME ]; then
+		NAME=${PRODNAME}.root
+	fi
+	hadd $NAME flatTuple*
+}
+
+export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
+export Ana=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/scripts/Ana
+

@@ -12,6 +12,7 @@ This is to run data with JEC that are run dependent and remember to change in py
 
 for 2018:
 python submit_all_opt.py -d CRAB_tot -c config_generic_opt_skimmed.py -f samples/data_charmonium_2018.txt -D True -l True -s ""
+python submit_all_opt.py -d Grid -c config_generic_opt_skimmed.py -f samples/ParkingBPHULTest.txt --isData -s "AdditionalVars"
 
 for 2017: 
 

@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE Candidates PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+    <!ENTITY custom_entity "Hello">
+    <!ATTLIST Object name ID #IMPLIED>
+]>
+<Candidates>
+<Object name="D0">
+    <Variable name="pt" type="f" /> 
+    <Variable name="eta" type="f" /> 
+    <Variable name="phi" type="f" /> 
+    <Variable name="q" type="i" /> 
+    <Variable name="m" type="f" /> 
+    <Variable name="prefit_pt" type="f" /> 
+    <Variable name="prefit_eta" type="f" /> 
+    <Variable name="prefit_phi" type="f" />
+    <Variable name="prefit_m" type="f" /> 
+    <Variable name="vprob" type="f" /> 
+    <Variable name="fsig" type="f" /> 
+    <Variable name="lip" type="f" /> 
+    <Variable name="lipsig" type="f" />    
+    <Variable name="alpha" type="f" /> 
+    <Variable name="fl" type="f" /> 
+    <Variable name="pvfl" type="f" /> 
+    <Variable name="pvfsig" type="f" /> 
+    <Variable name="pvlip" type="f" /> 
+    <Variable name="pvlipsig" type="f" />   
+    <Variable name="pvip" type="f" /> 
+    <Variable name="pvipsig" type="f" /> 
+    <Variable name="dr" type="f" /> 
+    <Variable name="prefit_kpt" type="f" /> 
+    <Variable name="prefit_pipt" type="f" /> 
+    <Variable name="prefit_keta" type="f" /> 
+    <Variable name="prefit_pieta" type="f" /> 
+    <Variable name="prefit_kphi" type="f" /> 
+    <Variable name="prefit_piphi" type="f" /> 
+    <Variable name="prefit_km" type="f" /> 
+    <Variable name="prefit_pim" type="f" /> 
+    <Variable name="ptfrac" type="f" /> 
+    <Variable name="kq" type="i" /> 
+    <Variable name="piq" type="i" /> 
+    <Variable name="kidx" type="i" /> 
+    <Variable name="pidx" type="i" /> 
+    <Variable name="genkstr" type="s" />  
+    <Variable name="genpistr" type="s" />  
+    <Variable name="gen_pt" type="f" />  
+    <Variable name="gen_eta" type="f" />  
+    <Variable name="matchk" type="b" /> 
+    <Variable name="matchpi" type="b" /> 
+    <Variable name="match" type="b" /> 
+    <Variable name="vChi2" type="f" />
+    <Variable name="vChi2Ndof" type="f" /> 
+    <Variable name="vx" type="f" />
+    <Variable name="vy" type="f" />
+    <Variable name="vz" type="f" />
+    <Variable name="r" type="f" />
+    <Variable name="legacyMaxdr" type="f" /> 
+    <Variable name="proper_alpha_K_pi" type="f" /> 
+    <Variable name="proper_alpha_K_pis" type="f" /> 
+    <Variable name="drFit" type="f" /> 
+    <Variable name="drFitB" type="f" /> 
+    <Variable name="deltaPtFit" type="f" /> 
+    <Variable name="deltaPtFitB" type="f" /> 
+    <Variable name="mu_alpha" type="f" /> 
+</Object>
+<Object name="Dstar">
+    <Variable name="pt" type="f" /> 
+    <Variable name="eta" type="f" /> 
+    <Variable name="phi" type="f" /> 
+    <Variable name="q" type="i" /> 
+    <Variable name="m" type="f" /> 
+    <Variable name="prefit_pt" type="f" /> 
+    <Variable name="prefit_eta" type="f" /> 
+    <Variable name="prefit_phi" type="f" />
+    <Variable name="prefit_m" type="f" /> 
+    <Variable name="vprob" type="f" /> 
+    <Variable name="fsig" type="f" /> 
+    <Variable name="lip" type="f" /> 
+    <Variable name="lipsig" type="f" />    
+    <Variable name="alpha" type="f" /> 
+    <Variable name="fl" type="f" /> 
+    <Variable name="pvfl" type="f" /> 
+    <Variable name="pvfsig" type="f" /> 
+    <Variable name="pvlip" type="f" /> 
+    <Variable name="pvlipsig" type="f" />  
+    <Variable name="pvip" type="f" /> 
+    <Variable name="pvipsig" type="f" /> 
+    <Variable name="dr" type="f" /> 
+    <Variable name="prefit_pispt" type="f" /> 
+    <Variable name="prefit_piseta" type="f" /> 
+    <Variable name="prefit_pisphi" type="f" /> 
+    <Variable name="prefit_pism" type="f" /> 
+    <Variable name="ptfrac" type="f" /> 
+    <Variable name="pisq" type="i" /> 
+    <Variable name="spidx" type="i" /> 
+    <Variable name="genpistr" type="s" />  
+    <Variable name="gen_pt" type="f" />  
+    <Variable name="gen_eta" type="f" />  
+    <Variable name="matchpis" type="b" /> 
+    <Variable name="match" type="b" /> 
+    <Variable name="vChi2" type="f" />
+    <Variable name="vChi2Ndof" type="f" /> 
+    <Variable name="vx" type="f" />
+    <Variable name="vy" type="f" />
+    <Variable name="vz" type="f" />
+    <Variable name="r" type="f" />
+    <Variable name="gen_numneutrals" type="i" />
+    <Variable name="gen_neutrals" type="i" />
+    <Variable name="legacyMaxdr" type="f" /> 
+    <Variable name="proper_alpha_D0_pis" type="f" /> 
+    <Variable name="drFit" type="f" /> 
+    <Variable name="drFitB" type="f" /> 
+    <Variable name="deltaPtFit" type="f" /> 
+    <Variable name="deltaPtFitB" type="f" /> 
+    <Variable name="mu_alpha" type="f" /> 
+</Object>
+<Object name="tau">
+    <Variable name="pt" type="f" /> 
+    <Variable name="eta" type="f" /> 
+    <Variable name="phi" type="f" /> 
+    <Variable name="q" type="i" /> 
+    <Variable name="m" type="f" /> 
+    <Variable name="prefit_pt" type="f" /> 
+    <Variable name="prefit_eta" type="f" /> 
+    <Variable name="prefit_phi" type="f" />
+    <Variable name="prefit_m" type="f" /> 
+    <Variable name="vprob" type="f" /> 
+    <Variable name="fsig" type="f" /> 
+    <Variable name="lip" type="f" /> 
+    <Variable name="lipsig" type="f" /> 
+    <Variable name="idx1" type="i" default="-999" /> 
+    <Variable name="idx2" type="i" default="-999" /> 
+    <Variable name="idx3" type="i" default="-999" /> 
+    <Variable name="ntuplizer_sumdnn" type="f" /> 
+    <Variable name="ntuplizer_dnn1" type="f" /> 
+    <Variable name="ntuplizer_dnn2" type="f" /> 
+    <Variable name="ntuplizer_dnn3" type="f" /> 
+    <Variable name="alpha" type="f" /> 
+    <Variable name="fl" type="f" /> 
+    <Variable name="pvfl" type="f" /> 
+    <Variable name="pvfsig" type="f" /> 
+    <Variable name="pvlip" type="f" /> 
+    <Variable name="pvlipsig" type="f" /> 
+    <Variable name="pvip" type="f" /> 
+    <Variable name="pvipsig" type="f" /> 
+    <Variable name="dr" type="f" /> 
+    <Variable name="pi1pt" type="f" /> 
+    <Variable name="pi2pt" type="f" /> 
+    <Variable name="pi3pt" type="f" /> 
+    <Variable name="pi1eta" type="f" /> 
+    <Variable name="pi2eta" type="f" /> 
+    <Variable name="pi3eta" type="f" /> 
+    <Variable name="pi1phi" type="f" /> 
+    <Variable name="pi2phi" type="f" /> 
+    <Variable name="pi3phi" type="f" />
+    <Variable name="pi1m" type="f" /> 
+    <Variable name="pi2m" type="f" /> 
+    <Variable name="pi3m" type="f" />  
+    <Variable name="pi1q" type="f" /> 
+    <Variable name="pi2q" type="f" /> 
+    <Variable name="pi3q" type="f" />  
+    <Variable name="gen1str" type="s" />  
+    <Variable name="gen2str" type="s" />  
+    <Variable name="gen3str" type="s" />  
+    <Variable name="rhomass1" type="f" /> 
+    <Variable name="rhomass2" type="f" /> 
+    <Variable name="phimass1" type="f" /> 
+    <Variable name="phimass2" type="f" /> 
+    <Variable name="m_KKpi1" type="f" /> 
+    <Variable name="m_KKpi2" type="f" /> 
+    <Variable name="m_Kpipi" type="f" /> 
+    <Variable name="match1" type="b" /> 
+    <Variable name="match2" type="b" /> 
+    <Variable name="match3" type="b" /> 
+    <Variable name="match" type="b" /> 
+    <Variable name="dr1" type="f" /> 
+    <Variable name="dr2" type="f" /> 
+    <Variable name="dr3" type="f" /> 
+    <Variable name="ptres1" type="f" /> 
+    <Variable name="ptres2" type="f" /> 
+    <Variable name="ptres3" type="f" /> 
+    <Variable name="gen_pt" type="f" /> 
+    <Variable name="vChi2" type="f" />
+    <Variable name="vChi2Ndof" type="f" /> 
+    <Variable name="vx" type="f" />
+    <Variable name="vy" type="f" />
+    <Variable name="vz" type="f" />
+    <Variable name="r" type="f" />
+    <Variable name="legacyMaxdr" type="f" /> 
+    <Variable name="fitB_pt" type="f" />
+    <Variable name="fitB_eta" type="f" />
+    <Variable name="fitB_phi" type="f" />
+    <Variable name="vtx4trkProb" type="f" />
+    <Variable name="vtx4trkChi2" type="f" default="999." />
+    <Variable name="vtx4trkChi2ndof" type="f" default="999." />
+    <Variable name="proper_alpha_rho1_pi" type="f" /> 
+    <Variable name="proper_alpha_rho2_pi" type="f" /> 
+    <Variable name="proper_alpha_phi1_pi" type="f" /> 
+    <Variable name="proper_alpha_phi2_pi" type="f" /> 
+    <Variable name="proper_alpha_rho_max" type="f" /> 
+    <Variable name="proper_alpha_rho_min" type="f" /> 
+    <Variable name="proper_theta_rho1" type="f" /> 
+    <Variable name="proper_theta_rho2" type="f" /> 
+    <Variable name="proper_theta_rho_max" type="f" /> 
+    <Variable name="proper_theta_rho_min" type="f" /> 
+    <Variable name="proper_alpha_rho_K" type="f" /> 
+    <Variable name="npi0" type="i" default="0" />
+    <Variable name="ngamma" type="i" default="0" />
+    <Variable name="nmu" type="i"  default="0" />
+    <Variable name="ne" type="i" default="0" />
+    <Variable name="nh" type="i" default="0" />
+    <Variable name="min_dr_mu" type="f" default="5." />
+    <Variable name="min_dr_e" type="f" default="5."/>
+    <Variable name="min_dr_h" type="f" default="5." />
+    <Variable name="nh_doca3p" type="i" default="0" />
+    <Variable name="iso_mindoca" type="f" default="1." />
+    <Variable name="vtx4trkDeltaChi2" type="f" default="999." />
+    <Variable name="vtx4trkDeltaChi2Ndof" type="f" default="999." />
+    <Variable name="drFit" type="f" /> 
+    <Variable name="drFitB" type="f" /> 
+    <Variable name="deltaPtFit" type="f" /> 
+    <Variable name="deltaPtFitB" type="f" /> 
+    <Variable name="mu_alpha" type="f" /> 
+</Object>
+<Object name="B">
+    <Variable name="pt" type="f" /> 
+    <Variable name="eta" type="f" /> 
+    <Variable name="phi" type="f" /> 
+    <Variable name="m" type="f" /> 
+    <Variable name="q" type="i" /> 
+    <Variable name="prefit_pt" type="f" /> 
+    <Variable name="prefit_eta" type="f" /> 
+    <Variable name="prefit_phi" type="f" />
+    <Variable name="prefit_m" type="f" /> 
+    <Variable name="vprob" type="f" /> 
+    <Variable name="vChi2" type="f" />
+    <Variable name="vChi2Ndof" type="f" /> 
+    <Variable name="fl" type="f" /> 
+    <Variable name="fsig" type="f" /> 
+    <Variable name="lip" type="f" /> 
+    <Variable name="lipsig" type="f" /> 
+    <Variable name="pvip" type="f" /> 
+    <Variable name="pvipsig" type="f" />
+    <Variable name="alpha" type="f" /> 
+    <Variable name="match" type="b" /> 
+    <Variable name="vx" type="f" />
+    <Variable name="vy" type="f" />
+    <Variable name="vz" type="f" />
+    <Variable name="q2" type="f" /> 
+    <Variable name="mm2" type="f" /> 
+    <Variable name="mcorr_pt" type="f" /> 
+    <Variable name="mcorr_eta" type="f" /> 
+    <Variable name="mcorr_phi" type="f" /> 
+    <Variable name="proper_tau_E" type="f" /> 
+    <Variable name="proper_alpha_Dstar_tau" type="f" /> 
+    <Variable name="proper_xi_rho1" type="f" /> 
+    <Variable name="proper_xi_rho2" type="f" /> 
+    <Variable name="proper_xi_rho_max" type="f" /> 
+    <Variable name="proper_xi_rho_min" type="f" /> 
+    <Variable name="proper_xi_phi1" type="f" /> 
+    <Variable name="proper_xi_phi2" type="f" /> 
+    <Variable name="proper_xi_phi_max" type="f" /> 
+    <Variable name="proper_xi_phi_min" type="f" /> 
+    <Variable name="mu_alpha" type="f" /> 
+    <Variable name="proper_dr_tau_mu" type="f" /> 
+    <Variable name="proper_alpha_tau_mu" type="f" /> 
+</Object>
+</Candidates>

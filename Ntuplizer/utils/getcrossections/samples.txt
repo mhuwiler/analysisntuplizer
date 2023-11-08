@@ -1,0 +1,1 @@
+/BdToDStarTauNu_SoftQCDnonD_D0Filter_DStarFilter_TuneCP5_13TeV_pythia-evtgen-tauola/RunIISummer20UL18MiniAODv2-Custom_RDStarPU_BParking_106X_upgrade2018_realistic_v16_L1v1-v1/MINIAODSIM

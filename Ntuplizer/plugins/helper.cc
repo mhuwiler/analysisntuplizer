@@ -1,6 +1,12 @@
 #include "../interface/helper.h"
+#include "TMatrixDSym.h"
+#include "TVectorD.h"
+#include "PhysicsTools/HepMCCandAlgos/interface/GenParticlesHelper.h"
+#include "DataFormats/HepMCCandidate/interface/GenParticle.h"
+#include "DataFormats/HepMCCandidate/interface/GenParticleFwd.h"
+#include <sstream>
 
-bool DEBUG = true; 
+bool DEBUG = false; 
 
 TVector3 helper::getVertex(const reco::GenParticle& part){
   return TVector3(part.vx(),part.vy(),part.vz());
@@ -133,6 +139,80 @@ void helper::printout(const RefCountedKinematicTree& myTree){
 }
 
 
+reco::Track helper::fix_track(const reco::Track *tk, double delta)
+{
+    unsigned int i, j;
+    double min_eig = 1;   // Get the original covariance matrix.
+    reco::TrackBase::CovarianceMatrix cov = tk->covariance();
+    // Convert it from an SMatrix to a TMatrixD so we can get the eigenvalues.
+    TMatrixDSym new_cov(cov.kRows);
+    for (i = 0; i < cov.kRows; i++)
+    {
+        for (j = 0; j < cov.kRows; j++)
+        {
+            // Need to check for nan or inf, because for some reason these cause a segfault when calling Eigenvectors()
+            if (std::isnan(cov(i,j)) || std::isinf(cov(i,j))) cov(i,j) = 1e-6;
+            new_cov(i,j) = cov(i,j);
+        }
+    }
+
+    // next - Get the eigenvalues.
+    TVectorD eig(cov.kRows);
+    new_cov.EigenVectors(eig);
+    for (i = 0; i < cov.kRows; i++)
+    {
+        if (eig(i) < min_eig) min_eig = eig(i);
+    }
+
+    // If the minimum eigenvalue is less than zero, then subtract it from the diagonal and add `delta`.
+    if (min_eig < 0)
+    {
+        for (i = 0; i < cov.kRows; i++)
+        {
+            cov(i,i) -= min_eig - delta;
+        }
+    }
+
+    return reco::Track(tk->chi2(), tk->ndof(), tk->referencePoint(), tk->momentum(), tk->charge(), cov, tk->algo(), (reco::TrackBase::TrackQuality) tk->qualityMask());
+}
+
+
+bool helper::isDescendantOf(const reco::GenParticleRef& particle, const reco::GenParticleRef& potentialParent) 
+{
+    using namespace GenParticlesHelper; 
+
+    bool particleFound = false; 
+
+    const reco::GenParticleRefVector& daughters = potentialParent->daughterRefVector(); 
+    for (auto daughter = daughters.begin(); daughter != daughters.end(); daughter++) 
+    {
+        if (*daughter == particle) 
+        {
+            particleFound = true; 
+            //std::cout << "[GEN UNPACKING] Is descendant" << std::endl; 
+        }
+        else 
+        {
+            bool foundInDescendants = isDescendantOf(particle, *daughter); 
+            if (foundInDescendants) particleFound = true; 
+        }
+    }
+
+    //reco::GenParticleRefVector decayTree; 
+    //findDescendents(particle, decayTree, 2); 
+
+    return particleFound; 
+}
+
+
+TLorentzVector helper::momentumVector(const pat::PackedCandidate& pf) 
+{
+    TLorentzVector result; 
+    result.SetPtEtaPhiM(pf.pt(), pf.eta(), pf.phi(), pf.mass()); 
+    return result; 
+}
+
+
 Candidate helper::calculateIPvariables(
 					   AnalyticalImpactPointExtrapolator extrapolator,
 					   RefCountedKinematicParticle particle,
@@ -146,26 +226,28 @@ Candidate helper::calculateIPvariables(
 
     VertexDistance3D a3d;  
 
-    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex);
-    std::pair<bool,Measurement1D> cur3DIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d);
+    // Computing the longitudinal IP to PV (or reference vertex)
+    std::pair<bool,Measurement1D> longIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // OK 
+    std::pair<bool,Measurement1D> PVIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d); // Check difference between doca and IP3D
   
     // flight length
-    Float_t fl3d = a3d.distance(wrtVertex, vertex->vertexState()).value();
-    Float_t fl3de = a3d.distance(wrtVertex, vertex->vertexState()).error();
+    auto flightLength = a3d.distance(wrtVertex, vertex->vertexState()); // OK 
+    Float_t fl3d = flightLength.value();
+    Float_t fl3de = flightLength.error();
     Float_t fls3d = -1;
 
     if(fl3de!=0) fls3d = fl3d/fl3de;
 
     // longitudinal impact parameters
-    Float_t lip = currentIp.second.value();
-    Float_t lipe = currentIp.second.error();
+    Float_t lip = longIp.second.value();
+    Float_t lipe = longIp.second.error();
     Float_t lips = -1;
   
     if(lipe!=0) lips = lip/lipe;
 
     // impact parameter to the PV
-    Float_t pvip = cur3DIP.second.value();
-    Float_t pvipe = cur3DIP.second.error();
+    Float_t pvip = PVIP.second.value();
+    Float_t pvipe = PVIP.second.error();
     Float_t pvips = -1;
   
     if(pvipe!=0) pvips = pvip/pvipe;
@@ -182,8 +264,9 @@ Candidate helper::calculateIPvariables(
 
     Float_t alpha = -1;
 
-    if(plab.Mag() != 0. && tv3diff.Mag()!=0){
-        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag());
+    if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+    {
+        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()); // OK 
     }
 
     Candidate cand = {
@@ -198,6 +281,90 @@ Candidate helper::calculateIPvariables(
 
 
     return cand;
+}
+
+
+void helper::calculateIPvariables(
+             AnalyticalImpactPointExtrapolator extrapolator, // TODO: build extrapolator here 
+             RefCountedKinematicParticle particle,
+             RefCountedKinematicVertex vertex,
+             reco::Vertex wrtVertex, 
+             TauCandidate& tau
+             ){
+  
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(),
+                                                             RecoVertex::convertPos(wrtVertex.position()));
+
+
+    VertexDistance3D a3d;  
+
+    // Computing the longitudinal IP to PV (or reference vertex)
+    std::pair<bool,Measurement1D> longIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // OK 
+    std::pair<bool,Measurement1D> PVIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d); // Check difference between doca and IP3D
+  
+    // flight length
+    auto flightLength = a3d.distance(wrtVertex, vertex->vertexState()); // OK 
+    Float_t fl3d = flightLength.value();
+    Float_t fl3de = flightLength.error();
+    Float_t fls3d = -1;
+
+    if(fl3de!=0) fls3d = fl3d/fl3de;
+
+    // longitudinal impact parameters
+    Float_t lip = longIp.second.value();
+    Float_t lipe = longIp.second.error();
+    Float_t lips = -1;
+  
+    if(lipe!=0) lips = lip/lipe;
+
+    // impact parameter to the PV
+    Float_t pvip = PVIP.second.value();
+    Float_t pvipe = PVIP.second.error();
+    Float_t pvips = -1;
+  
+    if(pvipe!=0) pvips = pvip/pvipe;
+
+    // opening angle
+    TVector3 plab = TVector3(particle->currentState().globalMomentum().x(),
+                             particle->currentState().globalMomentum().y(),
+                             particle->currentState().globalMomentum().z());
+
+    const TVector3 tv3diff = TVector3(vertex->vertexState().position().x() - wrtVertex.position().x(),
+                                      vertex->vertexState().position().y() - wrtVertex.position().y(),
+                                      vertex->vertexState().position().z() - wrtVertex.position().z()
+                                      );
+
+    Float_t alpha = -1;
+
+    if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+    {
+        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()); // OK 
+    }
+
+    tau.pvip = pvip;
+    tau.pvipsig = pvips;
+    tau.fl = fl3d;
+    tau.fsig = fls3d;
+    tau.lip = lip;
+    tau.lipsig = lips;
+    tau.alpha = alpha;
+
+}
+
+
+IPvariables helper::computeDoca(reco::TransientTrack& track, const reco::Vertex& vertex) 
+{
+    //AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
+
+    //TrajectoryStateOnSurface tsos = extrapolator.extrapolate(track.impactPointState(), RecoVertex::convertPos(vertex.position())); 
+    std::pair<bool, Measurement1D> doca = IPTools::absoluteImpactParameter3D(track, vertex);
+    //VertexDistance3D distanceComputer;
+    std::pair<bool, Measurement1D> doca2D = IPTools::absoluteTransverseImpactParameter(track, vertex);
+
+    std::pair<bool,Measurement1D> currentIp = IPTools::signedDecayLength3D(track, GlobalVector(0,0,1), vertex); // TODO: check if this really makes sense
+
+    IPvariables IPvars(doca, doca2D, currentIp); 
+    return IPvars; 
 }
 
 
@@ -237,7 +404,7 @@ std::pair<float, float> helper::calculateIPvariables(
 void helper::printPoints(std::string item, const TrajectoryStateOnSurface& tsos, const RefCountedKinematicVertex& vertex) 
 {
   GlobalError vertexPositionErr = RecoVertex::convertError(vertex->vertexState().error()); 
-  std::cout << item << " vertex: (" << vertex->vertexState().position().x() << ", " << vertex->vertexState().position().y() << ", " << vertex->vertexState().position().z()  << "), error: (" 
+  if (DEBUG) std::cout << item << " vertex: (" << vertex->vertexState().position().x() << ", " << vertex->vertexState().position().y() << ", " << vertex->vertexState().position().z()  << "), error: (" 
   << vertex->vertexState().error().cxx() << ", " << vertex->vertexState().error().cyy() << ", " << vertex->vertexState().error().czz() << ", "
   << vertex->vertexState().error().czy() << ", " << vertex->vertexState().error().czx() << ", " << vertex->vertexState().error().cyx() << ") " << std::endl 
 
@@ -248,7 +415,7 @@ void helper::printPoints(std::string item, const TrajectoryStateOnSurface& tsos,
   << tsos.cartesianError().position().cxx() << ", " << tsos.cartesianError().position().cyy() << ", " << tsos.cartesianError().position().czz() << ", "
   << tsos.cartesianError().position().czy() << ", " << tsos.cartesianError().position().czx() << ", " << tsos.cartesianError().position().cyx() << ") " << std::endl; 
 
-  std::cout << std::endl; 
+  if (DEBUG) std::cout << std::endl; 
 }
 
 
@@ -282,17 +449,17 @@ std::pair<bool, Measurement1D> helper::absoluteImpactParameter(const TrajectoryS
   vDiff[2] = diff.z();
 
   double err2 = ROOT::Math::Similarity(error, vDiff);
-  std::cout << "error: " << err2 << std::endl; 
+  if (DEBUG) std::cout << "error: " << err2 << std::endl; 
 
   double dist = diff.mag();
   double err = 0; 
   if (dist != 0)
     err = sqrt(err2) / dist;
   Measurement1D measurement(dist, err); 
-  std::cout << "dist, error: " << dist << ", " << err << ", " << measurement.value() << ", " << measurement.error() << ", " << measurement.significance() << std::endl; 
+  if (DEBUG) std::cout << "dist, error: " << dist << ", " << err << ", " << measurement.value() << ", " << measurement.error() << ", " << measurement.significance() << std::endl; 
 
 
-  std::cout << "distance, error: " << distance.value() << ", " << distance.error() << ", " << distance.significance() << std::endl; 
+  if (DEBUG) std::cout << "distance, error: " << distance.value() << ", " << distance.error() << ", " << distance.significance() << std::endl; 
   return std::pair<bool, Measurement1D>(
 					true,
 					distance );
@@ -576,6 +743,326 @@ std::tuple<Bool_t, RefCountedKinematicParticle, RefCountedKinematicVertex, RefCo
   
   return std::forward_as_tuple(false, part, vertex, tree);
 
+}
+
+
+bool helper::genInfo::accept(const reco::Candidate &c, const list<const reco::Candidate *> &skip) const {
+  if (find(skip.begin(), skip.end(), &c) != skip.end())
+    return false;
+  return select(c);
+}
+
+
+bool helper::genInfo::accept(const reco::Candidate &c /*, std::vector<int>& status_*/) const {
+  std::vector<int> status_ = {1, 2, 4}; // Put here status codes that one wants to have displayed in the decay tree 
+  if (status_.empty())
+    return true;
+  return find(status_.begin(), status_.end(), c.status()) != status_.end();
+}
+
+
+bool helper::genInfo::select(const reco::Candidate &c) const { return (true || (c.status() == 2) || (c.status() == 1)); /*((c.status() > 70) && (c.status() < 90)); /*true; /*c.status() == 3;*/ }
+
+bool helper::genInfo::hasValidDaughters(const reco::Candidate &c) const {
+  size_t ndau = c.numberOfDaughters();
+  for (size_t i = 0; i < ndau; ++i)
+    if (select(*c.daughter(i)))
+      return true;
+  return false;
+}
+
+void helper::genInfo::printDecayRecursive(const reco::Candidate* p) 
+{
+  for (unsigned int i=0; i<p->numberOfDaughters(); i++) 
+  {
+    std::cout << p->daughter(i)->pdgId() << " (" << p->daughter(i)->status() << ") {";
+    printDecayRecursive(p->daughter(i)); 
+    std::cout << "} ";  
+  }
+}
+
+
+std::string helper::genInfo::getGeneratedDecay(const edm::Handle<reco::GenParticleCollection > particles, const edm::ESHandle<ParticleDataTable> particleDataHandle) {
+  std::stringstream outstream;
+  //pdt_ = particleDataHandle;
+  list<const reco::Candidate *> skip;
+  vector<const reco::Candidate *> nodes, moms;
+  std::vector<std::string> decaystrings; 
+  for (reco::GenParticleCollection::const_iterator p = particles->begin(); p != particles->end(); ++p) {
+    //std::cout << getParticleName(p->pdgId(), particleDataHandle) << " (" << p->status() << ")" << " "; 
+    //std::cout << "{" << p->numberOfMothers() << "} "; 
+
+    //skip.push_back(&*p); 
+    //nodes.push_back(&*p); 
+
+    //(std::cout << getParticleName(p->pdgId(), particleDataHandle) << std::endl; ; 
+    if (accept(*p)) {
+      if (p->mother() == nullptr) {
+        if (p->status() == 4) 
+        {
+          decaystrings.push_back(printDecay(*p, "", particleDataHandle)); 
+          //std::cout << "-- decay tree: --" << std::endl;
+          //std::cout << printDecay(*p, "", particleDataHandle);
+          //std::cout << "OneLineDecay: " << decay(*p, skip, particleDataHandle) << std::endl; // Almost working
+          //moms.push_back(&*p); 
+          //skip.remove(&*p); 
+          //nodes.erase(std::remove(nodes.begin(), nodes.end(), &*p), nodes.end()); 
+        }
+      }
+    }
+
+    /*if (p->numberOfMothers() > 1) {
+      //if (p->status()==4) 
+      {
+        skip.push_back(&*p);
+        nodes.push_back(&*p);
+        for (size_t j = 0; j < p->numberOfMothers(); ++j) {
+          const reco::Candidate *mom = p->mother(j);
+          const reco::Candidate *grandMom;
+          while ((grandMom = mom->mother()) != nullptr)
+            mom = grandMom;
+          if (mom) {
+            skip.remove(&*p); 
+            nodes.erase(std::remove(nodes.begin(), nodes.end(), &*p), nodes.end()); 
+            moms.push_back(mom);
+          }
+        }
+      }
+    }*/
+    
+    /*if (p->status()==73) 
+    {
+      std::cout << p->numberOfMothers() << " ("; 
+      for (unsigned int i=0; i<p->numberOfMothers(); i++) {
+        std::cout << p->mother(i)->pdgId() << ", " << p->mother(i)->status() << " "; 
+      }
+      std::cout << " ) "; 
+      printDecayRecursive(&*p); 
+    }
+    skip.push_back(&*p);
+    nodes.push_back(&*p);
+    if (p->status()==4) 
+    { 
+      moms.push_back(&*p);
+      
+    }*/
+
+    /*if (p->numberOfMothers() > 1) {
+      std::cout << p->pdgId() << " (" << p->status() << ")" << " "; 
+      //std::cout << p->numberOfMothers() << std::endl; 
+      if (select(*p)) {
+        std::cout << "() "; 
+        skip.push_back(&*p);
+        nodes.push_back(&*p);
+        for (size_t j = 0; j < p->numberOfMothers(); ++j) {
+          std::cout << "{" << p->numberOfMothers() << "} "; 
+          const reco::Candidate *mom = p->mother(j);
+          assert(mom); 
+          const reco::Candidate *grandMom;
+          while ((grandMom = mom->mother()) != nullptr)
+            mom = grandMom;
+          if (select(*mom)) {
+            moms.push_back(mom);
+          }
+        }
+      }
+    }*/
+  }
+  // for (reco::GenParticleCollection::const_iterator p = particles->begin(); p != particles->end(); ++p) {
+  //   //std::cout << p->pdgId() << " (" << p->status() << ")" << " "; 
+  //   //std::cout << "{" << p->numberOfMothers() << "} "; 
+
+  //   //(std::cout << getParticleName(p->pdgId(), particleDataHandle) << std::endl; ; 
+  //   if (accept(*p)) {
+  //     if (p->mother() == nullptr) {
+  //       if (p->status() == 4) 
+  //       {
+  //         std::cout << "OneLineDecay: " << decay(*p, skip, particleDataHandle) << std::endl; 
+  //       }
+  //     }
+  //   }
+  // }
+  //outstream << "-- decay: --" << std::endl;
+  /*if (!moms.empty()) {
+    if (moms.size() > 1)
+      for (size_t m = 0; m < moms.size(); ++m) {
+        std::string dec = decay(*moms[m], skip, particleDataHandle);
+        if (!dec.empty())
+          outstream << "{ " << dec << " } ";
+      }
+    else
+      outstream << decay(*moms[0], skip, particleDataHandle);
+  }
+  //std::cout << outstream.str() << std::endl; 
+  std::cout << moms.size() << std::endl; 
+  if (!nodes.empty()) {
+    outstream << "-> ";
+    if (nodes.size() > 1) {
+      for (size_t n = 0; n < nodes.size(); ++n) {
+        skip.remove(nodes[n]);
+        std::string dec = decay(*nodes[n], skip, particleDataHandle);
+        if (!dec.empty()) {
+          if (dec.find("->", 0) != std::string::npos)
+            outstream << " ( " << dec << " )";
+          else
+            outstream << " " << dec;
+        }
+      }
+    } else {
+      skip.remove(nodes[0]);
+      outstream << decay(*nodes[0], skip, particleDataHandle);
+    }
+  }
+  outstream << std::endl;*/
+
+  assert(decaystrings.size()==2); 
+  //std::cout << decaystrings.at(0) << std::endl << decaystrings.at(1) << std::endl; 
+  std::string finalstring; 
+  if ((decaystrings.at(0).find(decaystrings.at(1)) != std::string::npos)) // The second string is contained in the first one 
+  {
+    finalstring = decaystrings.at(0); 
+  }
+  else if ((decaystrings.at(1).find(decaystrings.at(0)) != std::string::npos)) // The first string is contained in the second one 
+  {
+    finalstring = decaystrings.at(1); 
+  }
+  else // Probably not hard scrattering, each proton gives something different (or has different ISR)
+  {
+    finalstring = decaystrings.at(0)+"\n"+decaystrings.at(1)+"\n"; 
+  }
+  //std::cout << (decaystrings.at(0).empty() && decaystrings.at(1).empty()) << (decaystrings.at(0).find(decaystrings.at(1)) != std::string::npos) << (decaystrings.at(1).find(decaystrings.at(0)) != std::string::npos); 
+  //assert((decaystrings.at(0).empty() && decaystrings.at(1).empty()) || (decaystrings.at(0).find(decaystrings.at(1)) != std::string::npos) || (decaystrings.at(1).find(decaystrings.at(0)) != std::string::npos)); 
+
+  return finalstring; //outstream.str()
+}
+
+std::string helper::genInfo::printP4(const reco::Candidate &c) const { // not working 
+  std::stringstream cout;
+  if (printP4_)
+    cout << " (" << c.px() << ", " << c.py() << ", " << c.pz() << "; " << c.energy() << ")";
+  if (printPtEtaPhi_)
+    cout << " [" << c.pt() << ": " << c.eta() << ", " << c.phi() << "]";
+  if (printVertex_)
+    cout << " {" << c.vx() << ", " << c.vy() << ", " << c.vz() << "}";
+  return cout.str();
+}
+
+
+void helper::genInfo::printInfo(const reco::Candidate &c) const { // not working
+  if (printP4_)
+    cout << " (" << c.px() << ", " << c.py() << ", " << c.pz() << "; " << c.energy() << ")";
+  if (printPtEtaPhi_)
+    cout << " [" << c.pt() << ": " << c.eta() << ", " << c.phi() << "]";
+  if (printVertex_)
+    cout << " {" << c.vx() << ", " << c.vy() << ", " << c.vz() << "}";
+  if (printStatus_)
+    cout << "{status: " << c.status() << "}";
+  /*if (printIndex_) {
+    int idx = -1;
+    vector<const reco::Candidate *>::const_iterator found = find(cands_.begin(), cands_.end(), &c);
+    if (found != cands_.end()) {
+      idx = found - cands_.begin();
+      cout << " <idx: " << idx << ">";
+    }
+  }*/
+}
+
+std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Candidate *> &skip, const edm::ESHandle<ParticleDataTable> particleDataHandle) const {
+  std::string out;
+  if (find(skip.begin(), skip.end(), &c) != skip.end())
+    return out;
+  skip.push_back(&c);
+
+  int id = c.pdgId();
+  out += getParticleName(id, particleDataHandle);
+
+  size_t validDau = 0, ndau = c.numberOfDaughters();
+  for (size_t i = 0; i < ndau; ++i)
+    if (accept(*c.daughter(i)))
+      ++validDau;
+  if (validDau == 0)
+    return out;
+
+  out += " ->";
+
+  for (size_t i = 0; i < ndau; ++i) {
+    const reco::Candidate *d = c.daughter(i);
+    //skip.remove(d);
+    if (accept(*d, skip)) {
+      string dec = decay(*d, skip, particleDataHandle);
+      if (dec.find("->", 0) != string::npos)
+        out += (" ( " + dec + " )");
+      else
+        out += (" " + dec);
+    }
+  }
+  return out;
+}
+
+
+std::string helper::genInfo::getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) { // Works
+  const ParticleData *pd = particleDataHandle->particle(id);
+  if (!pd) {
+    std::ostringstream ss;
+    ss << "P" << id;
+    return ss.str();
+  } else
+    return pd->name();
+}
+
+
+std::string helper::genInfo::printDecay(const reco::Candidate &c, const std::string &pre, const edm::ESHandle<ParticleDataTable> particleDataHandle) const {
+  std::stringstream outstream;
+  outstream << getParticleName(c.pdgId(), particleDataHandle);
+  //printInfo(c);
+  outstream << std::endl;
+
+  size_t ndau = c.numberOfDaughters(), validDau = 0;
+  for (size_t i = 0; i < ndau; ++i)
+    if (accept(*c.daughter(i)))
+      ++validDau;
+  if (validDau == 0)
+    return outstream.str();
+
+  bool lastLevel = true;
+  for (size_t i = 0; i < ndau; ++i) {
+    if (hasValidDaughters(*c.daughter(i))) {
+      lastLevel = false;
+      break;
+    }
+  }
+
+  if (lastLevel) {
+    outstream << pre << "+-> ";
+    size_t vd = 0;
+    for (size_t i = 0; i < ndau; ++i) {
+      const reco::Candidate *d = c.daughter(i);
+      if (accept(*d)) {
+        outstream << getParticleName(d->pdgId(), particleDataHandle);
+        //printInfo(*d);
+        if (vd != validDau - 1)
+          outstream << " ";
+        vd++;
+      }
+    }
+    outstream << endl;
+    return outstream.str();
+  }
+
+  for (size_t i = 0; i < ndau; ++i) {
+    const reco::Candidate *d = c.daughter(i);
+    assert(d != nullptr);
+    if (accept(*d)) {
+      outstream << pre << "+-> ";
+      std::string prepre(pre);
+      if (i == ndau - 1)
+        prepre += "    ";
+      else
+        prepre += "|   ";
+      outstream << printDecay(*d, prepre, particleDataHandle);
+    }
+  }
+  return outstream.str(); 
 }
 
 

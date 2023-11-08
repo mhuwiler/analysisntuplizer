@@ -19,6 +19,7 @@
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenRunInfoProduct.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
+#include "SimGeneral/HepPDTRecord/interface/ParticleDataTable.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHEEventProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHERunInfoProduct.h"
 #include "GeneratorInterface/LHEInterface/interface/LHEEvent.h"
@@ -52,7 +53,7 @@ private:
   Int_t nevents_all;
   NtupleBranches* nBranches_;
 
-  std::unordered_map<std::string,CandidateNtuplizer*>                 nTuplizers_         ;
+  std::unordered_map<std::string,std::unique_ptr<CandidateNtuplizer> >                 nTuplizers_         ;
   
   edm::EDGetTokenT<reco::BeamSpot>                          beamToken_          ;
   edm::EDGetTokenT<reco::VertexCollection>                  vtxToken_           ;
@@ -102,5 +103,8 @@ private:
   edm::EDGetTokenT<bool>                                    HBHENoiseFilterTightResultToken_;
   edm::EDGetTokenT<bool>                                    HBHENoiseIsoFilterResultToken_;  
   edm::EDGetTokenT<bool>                                    ecalBadCalibFilterUpdateToken_;
+  edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_;
+
+  TTree *effs; 
 
 };

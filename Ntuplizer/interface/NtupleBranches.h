@@ -29,6 +29,9 @@
 #include "TMatrixD.h"
 #include "TMatrix.h"
 #include "../interface/CutFlowMonitor.h"
+//#include "CustomClasses/TauCandidate/interface/TauCandidate.h"
+#include "../interface/TauCandidate.h"
+#include "../interface/BCandidate.h"
 
 #include "TTree.h"
 #include "TLorentzVector.h"
@@ -56,6 +59,39 @@ public:
   CutFlow *D0cutflow; 
   CutFlow *Dstarcutflow; 
   CutFlow *GenMatchCutflow; 
+  CutFlow *D0cutflowGenmatch; 
+  CutFlow *Taucutflow; 
+  CutFlow *numMatchTau; 
+  CutFlow *genMatchDetails; 
+  CutFlow *TaucutflowNew; 
+  TH1F *mcContainsSignal; 
+  TH1F *dzDistribution; 
+  TH1F *histoDstarVProb; 
+  TH1F *histoDstarFlsig; 
+  TH1F *dzDistributionSlowPi; 
+  CutFlow *vertexFitStats; 
+  TH1F *histoD0Flsig; 
+  TH1F *histDstarVtxPisPt; 
+  TH1F *histDstarVtxPisEta; 
+  TH1F *histDstarVtxPisPhi; 
+  TH1F *histDstarVtxPisDz; 
+  TH1F *histDstarVtxDstarFl; 
+  TH1F *histDstarVtxKaonPt; 
+  TH1F *histDstarVtxKaonEta; 
+  TH1F *histDstarVtxKaonPhi; 
+  TH1F *histDstarVtxKaonDz; 
+  TH1F *histDstarVtxD0Fl; 
+  TH1F *histDstarVtxPionPt; 
+  TH1F *histDstarVtxPionEta; 
+  TH1F *histDstarVtxPionPhi; 
+  TH1F *histDstarVtxPionDz; 
+  TH1I* numgen; 
+  TH1I *numMatchPerPF; 
+  TH1I *genmatchingCheck; 
+  TH1F *DNNResponseMatch;
+  TH1F *DNNResponseBackground;
+  TH1I *muVertexIdx; 
+  TH1I *genVertexIdx; 
   
   /* Histogram for genParticles */
    TH1F* genParticle_Bdau_X_id;
@@ -131,6 +167,9 @@ public:
   
   /** HLT trigger decisions */
   std::map<std::string,bool> HLT_isFired;
+
+  /** HLT trigger decisions for Jpsi */
+  std::map<std::string,bool> HLT_BPH_isFired;
 	 
   /** HLT trigger objects */
   std::vector<float>  		    triggerObject_pt	      ;
@@ -218,738 +257,8 @@ public:
   int                               EVENT_run              ;
   int                               EVENT_lumiBlock        ;
   /*-------------------------JPSI VARIABLES---------------------*/
-  std::vector<int  >                IsJpsiMu    ;   
-  std::vector<int  >                IsJpsiTau   ;
-  std::vector<int  >                IsBsTauTau   ;
-  std::vector<int  >                IsBsTauTauFH   ;
   std::vector<int  >                IsBsDstarTauNu   ;
 
-  std::vector<int  >                JpsiMu_nCandidates ;
-  std::vector<float>                JpsiMu_mu1_pt      ;
-  std::vector<float>                JpsiMu_mu1_eta     ;
-  std::vector<float>                JpsiMu_mu1_phi     ;
-  std::vector<float>                JpsiMu_mu1_mass     ;
-  std::vector<float>                JpsiMu_mu1_unfit_pt      ;
-  std::vector<float>                JpsiMu_mu1_unfit_eta     ;
-  std::vector<float>                JpsiMu_mu1_unfit_phi     ;
-  std::vector<float>                JpsiMu_mu1_unfit_mass     ;
-  std::vector<int  >                JpsiMu_mu1_q      ;   
-  std::vector<int  >                JpsiMu_mu1_isLoose   ;
-  std::vector<int  >                JpsiMu_mu1_isTight   ;
-  std::vector<int  >                JpsiMu_mu1_isPF      ;
-  std::vector<int  >                JpsiMu_mu1_isGlobal  ;
-  std::vector<int  >                JpsiMu_mu1_isTracker ;
-  std::vector<int  >                JpsiMu_mu1_isSoft    ;
-  std::vector<float>                JpsiMu_mu1_vx       ;
-  std::vector<float>                JpsiMu_mu1_vy       ;
-  std::vector<float>                JpsiMu_mu1_vz       ;
-  std::vector<float>                JpsiMu_mu1_iso       ;
-  std::vector<float>                JpsiMu_mu1_dbiso       ;
-
-  std::vector<float>                JpsiMu_mu2_pt      ;
-  std::vector<float>                JpsiMu_mu2_eta     ;
-  std::vector<float>                JpsiMu_mu2_phi     ;
-  std::vector<float>                JpsiMu_mu2_mass     ;
-  std::vector<float>                JpsiMu_mu2_unfit_pt      ;
-  std::vector<float>                JpsiMu_mu2_unfit_eta     ;
-  std::vector<float>                JpsiMu_mu2_unfit_phi     ;
-  std::vector<float>                JpsiMu_mu2_unfit_mass     ;
-  std::vector<int  >                JpsiMu_mu2_q   ;   
-  std::vector<int  >                JpsiMu_mu2_isLoose   ;
-  std::vector<int  >                JpsiMu_mu2_isTight   ;
-  std::vector<int  >                JpsiMu_mu2_isPF      ;
-  std::vector<int  >                JpsiMu_mu2_isGlobal  ;
-  std::vector<int  >                JpsiMu_mu2_isTracker ;
-  std::vector<int  >                JpsiMu_mu2_isSoft    ;
-  std::vector<float>                JpsiMu_mu2_vx       ;
-  std::vector<float>                JpsiMu_mu2_vy       ;
-  std::vector<float>                JpsiMu_mu2_vz       ;
-  std::vector<float>                JpsiMu_mu2_iso       ;
-  std::vector<float>                JpsiMu_mu2_dbiso       ;
-
-  std::vector<float>                JpsiMu_mu3_pt      ;
-  std::vector<float>                JpsiMu_mu3_eta     ;
-  std::vector<float>                JpsiMu_mu3_phi     ;
-  std::vector<float>                JpsiMu_mu3_mass     ;
-  std::vector<float>                JpsiMu_mu3_unfit_pt      ;
-  std::vector<float>                JpsiMu_mu3_unfit_eta     ;
-  std::vector<float>                JpsiMu_mu3_unfit_phi     ;
-  std::vector<float>                JpsiMu_mu3_unfit_mass     ;
-  std::vector<float>                JpsiMu_mu3_doca2mu1;
-  std::vector<float>                JpsiMu_mu3_doca2mu2;
-  std::vector<int  >                JpsiMu_mu3_q   ;   
-  std::vector<int  >                JpsiMu_mu3_isLoose   ;
-  std::vector<int  >                JpsiMu_mu3_isTight   ;
-  std::vector<int  >                JpsiMu_mu3_isPF      ;
-  std::vector<int  >                JpsiMu_mu3_isGlobal  ;
-  std::vector<int  >                JpsiMu_mu3_isTracker ;
-  std::vector<int  >                JpsiMu_mu3_isSoft    ;
-  std::vector<float>                JpsiMu_mu3_vx       ;
-  std::vector<float>                JpsiMu_mu3_vy       ;
-  std::vector<float>                JpsiMu_mu3_vz       ;
-  std::vector<float>                JpsiMu_mu3_iso       ;
-  std::vector<float>                JpsiMu_mu3_dbiso       ;
-
-  std::vector<float>                JpsiMu_Jpsi_pt      ;
-  std::vector<float>                JpsiMu_Jpsi_eta     ;
-  std::vector<float>                JpsiMu_Jpsi_phi     ;
-  std::vector<float>                JpsiMu_Jpsi_mass       ;
-  std::vector<float>                JpsiMu_Jpsi_vprob    ;
-  std::vector<float>                JpsiMu_Jpsi_lip;
-  std::vector<float>                JpsiMu_Jpsi_lips;
-  std::vector<float>                JpsiMu_Jpsi_pvip;
-  std::vector<float>                JpsiMu_Jpsi_pvips;
-  std::vector<float>                JpsiMu_Jpsi_fl3d;
-  std::vector<float>                JpsiMu_Jpsi_fls3d;
-  std::vector<float>                JpsiMu_Jpsi_alpha;
-  std::vector<float>                JpsiMu_Jpsi_maxdoca;
-  std::vector<float>                JpsiMu_Jpsi_mindoca;
-  std::vector<float>                JpsiMu_Jpsi_vx      ;
-  std::vector<float>                JpsiMu_Jpsi_vy      ;
-  std::vector<float>                JpsiMu_Jpsi_vz      ;
-  std::vector<float>                JpsiMu_Jpsi_unfit_pt      ;
-  std::vector<float>                JpsiMu_Jpsi_unfit_mass       ;
-  std::vector<float>                JpsiMu_Jpsi_unfit_vprob    ;
-  std::vector<float>                JpsiMu_Jpsi_unfit_vx;
-  std::vector<float>                JpsiMu_Jpsi_unfit_vy;
-  std::vector<float>                JpsiMu_Jpsi_unfit_vz;
-
-
-  std::vector<float>                JpsiMu_B_pt      ;
-  std::vector<float>                JpsiMu_B_eta     ;
-  std::vector<float>                JpsiMu_B_phi     ;
-  std::vector<float>                JpsiMu_B_mass    ;
-  std::vector<float>                JpsiMu_B_vprob ;
-  std::vector<float>                JpsiMu_B_lip;
-  std::vector<float>                JpsiMu_B_lips;
-  std::vector<float>                JpsiMu_B_pvip;
-  std::vector<float>                JpsiMu_B_pvips;
-  std::vector<float>                JpsiMu_B_fl3d;
-  std::vector<float>                JpsiMu_B_fls3d;
-  std::vector<float>                JpsiMu_B_alpha;
-  std::vector<float>                JpsiMu_B_maxdoca;
-  std::vector<float>                JpsiMu_B_mindoca;
-  std::vector<float>                JpsiMu_B_vx      ;
-  std::vector<float>                JpsiMu_B_vy      ;
-  std::vector<float>                JpsiMu_B_vz      ;
-  std::vector<float>                JpsiMu_B_iso;
-  std::vector<int  >                JpsiMu_B_iso_ntracks;
-  std::vector<float>                JpsiMu_B_iso_mindoca;
-  std::vector<float>                JpsiMu_B_unfit_pt      ;
-  std::vector<float>                JpsiMu_B_unfit_mass       ;
-  std::vector<float>                JpsiMu_B_unfit_vprob    ;
-  std::vector<float>                JpsiMu_B_unfit_vx;
-  std::vector<float>                JpsiMu_B_unfit_vy;
-  std::vector<float>                JpsiMu_B_unfit_vz;
-  std::vector<float>                JpsiMu_B_q2;
-  std::vector<float>                JpsiMu_B_mm2;
-  std::vector<float>                JpsiMu_B_ptmiss;
-  std::vector<float>                JpsiMu_B_Es;
-  std::vector<float>                JpsiMu_B_ptback;
-
-  std::vector<float>                JpsiMu_PV_vx       ;
-  std::vector<float>                JpsiMu_PV_vy       ;
-  std::vector<float>                JpsiMu_PV_vz       ;
-
-  std::vector<float>                JpsiMu_bbPV_vx       ;
-  std::vector<float>                JpsiMu_bbPV_vy       ;
-  std::vector<float>                JpsiMu_bbPV_vz       ;
-
-  std::vector<float>                JpsiMu_bbPV_refit_vx       ;
-  std::vector<float>                JpsiMu_bbPV_refit_vy       ;
-  std::vector<float>                JpsiMu_bbPV_refit_vz       ;
-
-  std::vector<float>                JpsiMu_genPV_vx       ;
-  std::vector<float>                JpsiMu_genPV_vy       ;
-  std::vector<float>                JpsiMu_genPV_vz       ;
-
-  std::vector<int  >                JpsiMu_ngenmuons      ;
-  std::vector<int  >                JpsiMu_isgenmatched;
-  std::vector<int  >                JpsiMu_mu3_isgenmatched;
-  std::vector<float> JpsiMu_q2_gen;
-  std::vector<float> JpsiMu_B_pt_gen;
-  std::vector<float> JpsiMu_B_eta_gen;
-  std::vector<float> JpsiMu_B_phi_gen;
-  std::vector<float> JpsiMu_B_mass_gen;
-
-  std::vector<float> JpsiMu_hammer_ebe;
-
-  std::vector<float> JpsiMu_hammer_ebe_a0_up;
-  std::vector<float> JpsiMu_hammer_ebe_a0_down;
-  std::vector<float> JpsiMu_hammer_ebe_a1_up;
-  std::vector<float> JpsiMu_hammer_ebe_a1_down;
-  std::vector<float> JpsiMu_hammer_ebe_a2_up;
-  std::vector<float> JpsiMu_hammer_ebe_a2_down;
-
-  std::vector<float> JpsiMu_hammer_ebe_b0_up;
-  std::vector<float> JpsiMu_hammer_ebe_b0_down;
-  std::vector<float> JpsiMu_hammer_ebe_b1_up;
-  std::vector<float> JpsiMu_hammer_ebe_b1_down;
-  std::vector<float> JpsiMu_hammer_ebe_b2_up;
-  std::vector<float> JpsiMu_hammer_ebe_b2_down;
-
-  std::vector<float> JpsiMu_hammer_ebe_c1_up;
-  std::vector<float> JpsiMu_hammer_ebe_c1_down;
-  std::vector<float> JpsiMu_hammer_ebe_c2_up;
-  std::vector<float> JpsiMu_hammer_ebe_c2_down;
-
-  std::vector<float> JpsiMu_hammer_ebe_d0_up;
-  std::vector<float> JpsiMu_hammer_ebe_d0_down;
-  std::vector<float> JpsiMu_hammer_ebe_d1_up;
-  std::vector<float> JpsiMu_hammer_ebe_d1_down;
-  std::vector<float> JpsiMu_hammer_ebe_d2_up;
-  std::vector<float> JpsiMu_hammer_ebe_d2_down;
-
-
-
-  /** HLT trigger decisions for Jpsi */
-  std::map<std::string,bool> HLT_BPH_isFired;
-
-  ////////////////////////////////////////
-
-  std::vector<int  >                JpsiTau_nCandidates ;
-
-  std::vector<float>                JpsiTau_mu1_pt      ;
-  std::vector<float>                JpsiTau_mu1_eta     ;
-  std::vector<float>                JpsiTau_mu1_phi     ;
-  std::vector<float>                JpsiTau_mu1_mass     ;
-  std::vector<int  >                JpsiTau_mu1_q      ;   
-  std::vector<int  >                JpsiTau_mu1_isLoose   ;
-  std::vector<int  >                JpsiTau_mu1_isTight   ;
-  std::vector<int  >                JpsiTau_mu1_isPF      ;
-  std::vector<int  >                JpsiTau_mu1_isGlobal  ;
-  std::vector<int  >                JpsiTau_mu1_isTracker ;
-  std::vector<int  >                JpsiTau_mu1_isSoft    ;
-  std::vector<float>                JpsiTau_mu1_vx       ;
-  std::vector<float>                JpsiTau_mu1_vy       ;
-  std::vector<float>                JpsiTau_mu1_vz       ;
-  std::vector<float>                JpsiTau_mu1_iso       ;
-  std::vector<float>                JpsiTau_mu1_dbiso       ;
-
-  std::vector<float>                JpsiTau_mu2_pt      ;
-  std::vector<float>                JpsiTau_mu2_eta     ;
-  std::vector<float>                JpsiTau_mu2_phi     ;
-  std::vector<float>                JpsiTau_mu2_mass     ;
-  std::vector<int  >                JpsiTau_mu2_q   ;   
-  std::vector<int  >                JpsiTau_mu2_isLoose   ;
-  std::vector<int  >                JpsiTau_mu2_isTight   ;
-  std::vector<int  >                JpsiTau_mu2_isPF      ;
-  std::vector<int  >                JpsiTau_mu2_isGlobal  ;
-  std::vector<int  >                JpsiTau_mu2_isTracker ;
-  std::vector<int  >                JpsiTau_mu2_isSoft    ;
-  std::vector<float>                JpsiTau_mu2_vx       ;
-  std::vector<float>                JpsiTau_mu2_vy       ;
-  std::vector<float>                JpsiTau_mu2_vz       ;
-  std::vector<float>                JpsiTau_mu2_iso       ;
-  std::vector<float>                JpsiTau_mu2_dbiso       ;
-
-  //  std::vector<float>                JpsiTau_tau_fullfit_pt      ;
-  //  std::vector<float>                JpsiTau_tau_fullfit_eta     ;
-  //  std::vector<float>                JpsiTau_tau_fullfit_phi     ;
-  //  std::vector<float>                JpsiTau_tau_fullfit_mass     ;
-  std::vector<float>                JpsiTau_tau_pt      ;
-  std::vector<float>                JpsiTau_tau_eta     ;
-  std::vector<float>                JpsiTau_tau_phi     ;
-  std::vector<float>                JpsiTau_tau_mass     ;
-  std::vector<int  >                JpsiTau_tau_q   ;   
-  std::vector<float>                JpsiTau_tau_vx       ;
-  std::vector<float>                JpsiTau_tau_vy       ;
-  std::vector<float>                JpsiTau_tau_vz       ;
-
-  std::vector<float>       JpsiTau_tau_max_dr_3prong;
-  std::vector<float>       JpsiTau_tau_lip;
-  std::vector<float>       JpsiTau_tau_lips;
-  std::vector<float>       JpsiTau_tau_pvip;
-  std::vector<float>       JpsiTau_tau_pvips;
-  std::vector<float>       JpsiTau_tau_fl3d;
-  std::vector<float>       JpsiTau_tau_fls3d;
-  std::vector<float>       JpsiTau_tau_alpha;
-  std::vector<float>       JpsiTau_tau_vprob;
-  std::vector<bool>        JpsiTau_tau_isRight;
-  std::vector<bool>        JpsiTau_tau_isRight1;
-  std::vector<bool>        JpsiTau_tau_isRight2;
-  std::vector<bool>        JpsiTau_tau_isRight3;
-  std::vector<float>        JpsiTau_tau_dr1;
-  std::vector<float>        JpsiTau_tau_dr2;
-  std::vector<float>        JpsiTau_tau_dr3;
-  std::vector<float>        JpsiTau_tau_ptres1;
-  std::vector<float>        JpsiTau_tau_ptres2;
-  std::vector<float>        JpsiTau_tau_ptres3;
-  std::vector<int>         JpsiTau_tau_matched_ppdgId;
-  std::vector<float>       JpsiTau_tau_matched_gentaupt;
-  std::vector<float>       JpsiTau_tau_sumofdnn; 
-  std::vector<int>       JpsiTau_tau_pfidx1;
-  std::vector<int>       JpsiTau_tau_pfidx2;
-  std::vector<int>       JpsiTau_tau_pfidx3;
-
-  std::vector<float>       JpsiTau_tau_pi1_dnn;
-  std::vector<float>       JpsiTau_tau_pi2_dnn;
-  std::vector<float>       JpsiTau_tau_pi3_dnn;
-
-
-  std::vector<float>                JpsiTau_tau_rhomass1     ;
-  std::vector<float>                JpsiTau_tau_rhomass2     ;
-
-  std::vector<float>       JpsiTau_tau_pi1_pt;
-  std::vector<float>       JpsiTau_tau_pi1_eta;
-  std::vector<float>       JpsiTau_tau_pi1_phi;
-  std::vector<float>       JpsiTau_tau_pi1_mass;
-  std::vector<int>       JpsiTau_tau_pi1_q;
-  std::vector<float>       JpsiTau_tau_pi2_pt;
-  std::vector<float>       JpsiTau_tau_pi2_eta;
-  std::vector<float>       JpsiTau_tau_pi2_phi;
-  std::vector<float>       JpsiTau_tau_pi2_mass;
-  std::vector<int>       JpsiTau_tau_pi2_q;
-  std::vector<float>       JpsiTau_tau_pi3_pt;
-  std::vector<float>       JpsiTau_tau_pi3_eta;
-  std::vector<float>       JpsiTau_tau_pi3_phi;
-  std::vector<float>       JpsiTau_tau_pi3_mass;
-  std::vector<int>       JpsiTau_tau_pi3_q;
-
-  std::vector<float>                JpsiTau_Jpsi_pt      ;
-  std::vector<float>                JpsiTau_Jpsi_eta     ;
-  std::vector<float>                JpsiTau_Jpsi_phi     ;
-  std::vector<float>                JpsiTau_Jpsi_mass       ;
-  std::vector<float>                JpsiTau_Jpsi_vprob    ;
-  std::vector<float>                JpsiTau_Jpsi_lip;
-  std::vector<float>                JpsiTau_Jpsi_lips;
-  std::vector<float>                JpsiTau_Jpsi_pvip;
-  std::vector<float>                JpsiTau_Jpsi_pvips;
-  std::vector<float>                JpsiTau_Jpsi_fl3d;
-  std::vector<float>                JpsiTau_Jpsi_fls3d;
-  std::vector<float>                JpsiTau_Jpsi_alpha;
-  std::vector<float>                JpsiTau_Jpsi_maxdoca;
-  std::vector<float>                JpsiTau_Jpsi_mindoca;
-  std::vector<float>                JpsiTau_Jpsi_vx      ;
-  std::vector<float>                JpsiTau_Jpsi_vy      ;
-  std::vector<float>                JpsiTau_Jpsi_vz      ;
-  std::vector<float>                JpsiTau_Jpsi_unfit_pt      ;
-  std::vector<float>                JpsiTau_Jpsi_unfit_mass       ;
-  std::vector<float>                JpsiTau_Jpsi_unfit_vprob    ;
-  std::vector<float>                JpsiTau_Jpsi_unfit_vx;
-  std::vector<float>                JpsiTau_Jpsi_unfit_vy;
-  std::vector<float>                JpsiTau_Jpsi_unfit_vz;
-
-
-  std::vector<float>                JpsiTau_B_pt      ;
-  std::vector<float>                JpsiTau_B_eta     ;
-  std::vector<float>                JpsiTau_B_phi     ;
-  std::vector<float>                JpsiTau_B_mass    ;
-  std::vector<float>                JpsiTau_B_vprob ;
-  std::vector<float>                JpsiTau_B_lip;
-  std::vector<float>                JpsiTau_B_lips;
-  std::vector<float>                JpsiTau_B_pvip;
-  std::vector<float>                JpsiTau_B_pvips;
-  std::vector<float>                JpsiTau_B_fl3d;
-  std::vector<float>                JpsiTau_B_fls3d;
-  std::vector<float>                JpsiTau_B_alpha;
-  std::vector<float>                JpsiTau_B_maxdoca;
-  std::vector<float>                JpsiTau_B_mindoca;
-  std::vector<float>                JpsiTau_B_vx      ;
-  std::vector<float>                JpsiTau_B_vy      ;
-  std::vector<float>                JpsiTau_B_vz      ;
-  std::vector<float>                JpsiTau_B_iso;
-  std::vector<int  >                JpsiTau_B_iso_ntracks;
-  std::vector<float>                JpsiTau_B_iso_mindoca;
-  std::vector<float>                JpsiTau_B_unfit_pt      ;
-  std::vector<float>                JpsiTau_B_unfit_mass       ;
-  std::vector<float>                JpsiTau_B_unfit_vprob    ;
-  std::vector<float>                JpsiTau_B_unfit_vx;
-  std::vector<float>                JpsiTau_B_unfit_vy;
-  std::vector<float>                JpsiTau_B_unfit_vz;
-  std::vector<float>                JpsiTau_B_q2;
-  std::vector<float>                JpsiTau_B_mm2;
-  std::vector<float>                JpsiTau_B_ptmiss;
-  std::vector<float>                JpsiTau_B_Es;
-  std::vector<float>                JpsiTau_B_ptback;
-
-  std::vector<float>                JpsiTau_PV_vx       ;
-  std::vector<float>                JpsiTau_PV_vy       ;
-  std::vector<float>                JpsiTau_PV_vz       ;
-
-  std::vector<float>                JpsiTau_bbPV_vx       ;
-  std::vector<float>                JpsiTau_bbPV_vy       ;
-  std::vector<float>                JpsiTau_bbPV_vz       ;
-
-  std::vector<float>                JpsiTau_bbPV_refit_vx       ;
-  std::vector<float>                JpsiTau_bbPV_refit_vy       ;
-  std::vector<float>                JpsiTau_bbPV_refit_vz       ;
-
-  std::vector<float>                JpsiTau_genPV_vx       ;
-  std::vector<float>                JpsiTau_genPV_vy       ;
-  std::vector<float>                JpsiTau_genPV_vz       ;
-
-  std::vector<int  >                JpsiTau_ngenmuons      ;
-  std::vector<int  >                JpsiTau_isgenmatched;
-  std::vector<int  >                JpsiTau_isgen3;
-  std::vector<int  >                JpsiTau_isgen3matched;
-  std::vector<int> JpsiTau_nch;
-  std::vector<int> JpsiTau_nch_after_dnn;
-  std::vector<int> JpsiTau_nch_before_dnn;
-  std::vector<int> JpsiTau_nch_qr;
-  std::vector<int> JpsiTau_ngentau3;
-  std::vector<int> JpsiTau_ngentau;
-  std::vector<float> JpsiTau_gentaupt;
-  std::vector<float> JpsiTau_gentaueta;
-  std::vector<float> JpsiTau_gentauphi;
-  std::vector<float> JpsiTau_gentaumass;
-  std::vector<float> JpsiTau_gentaupt_bd;
-  std::vector<float> JpsiTau_gentaueta_bd;
-  std::vector<float> JpsiTau_gentauphi_bd;
-  std::vector<float> JpsiTau_gentaumass_bd;
-  std::vector<int> JpsiTau_gentaudm;
-  std::vector<float> JpsiTau_q2_gen;
-  std::vector<float> JpsiTau_B_pt_gen;
-  std::vector<float> JpsiTau_B_eta_gen;
-  std::vector<float> JpsiTau_B_phi_gen;
-  std::vector<float> JpsiTau_B_mass_gen;
-
-//  std::vector<float> JpsiTau_ed_pfeta;
-//  std::vector<float> JpsiTau_ed_pfphi;
-//  std::vector<int> JpsiTau_ed_isRight;
-//  std::vector<int> JpsiTau_ed_id;
-//  std::vector<float> JpsiTau_ed_pfdnn;
-//  std::vector<float> JpsiTau_ed_genpt;
-    
-  std::vector<float> JpsiTau_hammer_ebe;
-
-  std::vector<float> JpsiTau_hammer_ebe_a0_up;
-  std::vector<float> JpsiTau_hammer_ebe_a0_down;
-  std::vector<float> JpsiTau_hammer_ebe_a1_up;
-  std::vector<float> JpsiTau_hammer_ebe_a1_down;
-  std::vector<float> JpsiTau_hammer_ebe_a2_up;
-  std::vector<float> JpsiTau_hammer_ebe_a2_down;
-
-  std::vector<float> JpsiTau_hammer_ebe_b0_up;
-  std::vector<float> JpsiTau_hammer_ebe_b0_down;
-  std::vector<float> JpsiTau_hammer_ebe_b1_up;
-  std::vector<float> JpsiTau_hammer_ebe_b1_down;
-  std::vector<float> JpsiTau_hammer_ebe_b2_up;
-  std::vector<float> JpsiTau_hammer_ebe_b2_down;
-
-  std::vector<float> JpsiTau_hammer_ebe_c1_up;
-  std::vector<float> JpsiTau_hammer_ebe_c1_down;
-  std::vector<float> JpsiTau_hammer_ebe_c2_up;
-  std::vector<float> JpsiTau_hammer_ebe_c2_down;
-
-  std::vector<float> JpsiTau_hammer_ebe_d0_up;
-  std::vector<float> JpsiTau_hammer_ebe_d0_down;
-  std::vector<float> JpsiTau_hammer_ebe_d1_up;
-  std::vector<float> JpsiTau_hammer_ebe_d1_down;
-  std::vector<float> JpsiTau_hammer_ebe_d2_up;
-  std::vector<float> JpsiTau_hammer_ebe_d2_down;
-
-  ////////////////////////
-
-
-
-  std::vector<int  >                BsTauTau_nCandidates ;
-
-  std::vector<float>                BsTauTau_mu1_pt      ;
-  std::vector<float>                BsTauTau_mu1_eta     ;
-  std::vector<float>                BsTauTau_mu1_phi     ;
-  std::vector<float>                BsTauTau_mu1_mass     ;
-  std::vector<float>                BsTauTau_mu1_unfit_pt      ;
-  std::vector<float>                BsTauTau_mu1_unfit_eta     ;
-  std::vector<float>                BsTauTau_mu1_unfit_phi     ;
-  std::vector<float>                BsTauTau_mu1_unfit_mass     ;
-  std::vector<int  >                BsTauTau_mu1_q      ;   
-  std::vector<int  >                BsTauTau_mu1_isLoose   ;
-  std::vector<int  >                BsTauTau_mu1_isTight   ;
-  std::vector<int  >                BsTauTau_mu1_isPF      ;
-  std::vector<int  >                BsTauTau_mu1_isGlobal  ;
-  std::vector<int  >                BsTauTau_mu1_isTracker ;
-  std::vector<int  >                BsTauTau_mu1_isSoft    ;
-  std::vector<float>                BsTauTau_mu1_vx       ;
-  std::vector<float>                BsTauTau_mu1_vy       ;
-  std::vector<float>                BsTauTau_mu1_vz       ;
-  std::vector<float>                BsTauTau_mu1_iso       ;
-  std::vector<float>                BsTauTau_mu1_dbiso       ;
-
-  std::vector<float>                BsTauTau_tau_pt      ;
-  std::vector<float>                BsTauTau_tau_eta     ;
-  std::vector<float>                BsTauTau_tau_phi     ;
-  std::vector<float>                BsTauTau_tau_mass     ;
-  std::vector<float>                BsTauTau_tau_rhomass1     ;
-  std::vector<float>                BsTauTau_tau_rhomass2     ;
-  std::vector<int  >                BsTauTau_tau_q   ;   
-  std::vector<float>                BsTauTau_tau_vx       ;
-  std::vector<float>                BsTauTau_tau_vy       ;
-  std::vector<float>                BsTauTau_tau_vz       ;
-
-  std::vector<float>       BsTauTau_tau_max_dr_3prong;
-  std::vector<float>       BsTauTau_tau_lip;
-  std::vector<float>       BsTauTau_tau_lips;
-  std::vector<float>       BsTauTau_tau_pvip;
-  std::vector<float>       BsTauTau_tau_pvips;
-  std::vector<float>       BsTauTau_tau_fl3d;
-  std::vector<float>       BsTauTau_tau_fls3d;
-  std::vector<float>       BsTauTau_tau_alpha;
-  std::vector<float>       BsTauTau_tau_vprob;
-  std::vector<bool>        BsTauTau_tau_isRight;
-  std::vector<bool>        BsTauTau_tau_isRight1;
-  std::vector<bool>        BsTauTau_tau_isRight2;
-  std::vector<bool>        BsTauTau_tau_isRight3;
-  std::vector<float>        BsTauTau_tau_dr1;
-  std::vector<float>        BsTauTau_tau_dr2;
-  std::vector<float>        BsTauTau_tau_dr3;
-  std::vector<float>        BsTauTau_tau_ptres1;
-  std::vector<float>        BsTauTau_tau_ptres2;
-  std::vector<float>        BsTauTau_tau_ptres3;
-  std::vector<int>         BsTauTau_tau_matched_ppdgId;
-  std::vector<float>       BsTauTau_tau_matched_gentaupt;
-  std::vector<float>       BsTauTau_tau_sumofdnn; 
-  std::vector<int>       BsTauTau_tau_pfidx1;
-  std::vector<int>       BsTauTau_tau_pfidx2;
-  std::vector<int>       BsTauTau_tau_pfidx3;
-  std::vector<float>       BsTauTau_tau_pi1_dnn;
-  std::vector<float>       BsTauTau_tau_pi2_dnn;
-  std::vector<float>       BsTauTau_tau_pi3_dnn;
-
-
-  std::vector<float>       BsTauTau_tau_pi1_pt;
-  std::vector<float>       BsTauTau_tau_pi1_eta;
-  std::vector<float>       BsTauTau_tau_pi1_phi;
-  std::vector<float>       BsTauTau_tau_pi1_mass;
-  std::vector<float>       BsTauTau_tau_pi2_pt;
-  std::vector<float>       BsTauTau_tau_pi2_eta;
-  std::vector<float>       BsTauTau_tau_pi2_phi;
-  std::vector<float>       BsTauTau_tau_pi2_mass;
-  std::vector<float>       BsTauTau_tau_pi3_pt;
-  std::vector<float>       BsTauTau_tau_pi3_eta;
-  std::vector<float>       BsTauTau_tau_pi3_phi;
-  std::vector<float>       BsTauTau_tau_pi3_mass;
-
-
-  std::vector<float>                BsTauTau_B_pt      ;
-  std::vector<float>                BsTauTau_B_eta     ;
-  std::vector<float>                BsTauTau_B_phi     ;
-  std::vector<float>                BsTauTau_B_mass    ;
-  std::vector<float>                BsTauTau_B_vprob ;
-  std::vector<float>                BsTauTau_B_lip;
-  std::vector<float>                BsTauTau_B_lips;
-  std::vector<float>                BsTauTau_B_pvip;
-  std::vector<float>                BsTauTau_B_pvips;
-  std::vector<float>                BsTauTau_B_fl3d;
-  std::vector<float>                BsTauTau_B_fls3d;
-  std::vector<float>                BsTauTau_B_alpha;
-  std::vector<float>                BsTauTau_B_maxdoca;
-  std::vector<float>                BsTauTau_B_mindoca;
-  std::vector<float>                BsTauTau_B_vx      ;
-  std::vector<float>                BsTauTau_B_vy      ;
-  std::vector<float>                BsTauTau_B_vz      ;
-  std::vector<float>                BsTauTau_B_iso;
-  std::vector<int  >                BsTauTau_B_iso_ntracks;
-  std::vector<float>                BsTauTau_B_iso_mindoca;
-  std::vector<float>                BsTauTau_B_unfit_pt      ;
-  std::vector<float>                BsTauTau_B_unfit_mass       ;
-  std::vector<float>                BsTauTau_B_unfit_vprob    ;
-  std::vector<float>                BsTauTau_B_unfit_vx;
-  std::vector<float>                BsTauTau_B_unfit_vy;
-  std::vector<float>                BsTauTau_B_unfit_vz;
-
-  std::vector<float>                BsTauTau_PV_vx       ;
-  std::vector<float>                BsTauTau_PV_vy       ;
-  std::vector<float>                BsTauTau_PV_vz       ;
-
-  std::vector<float>                BsTauTau_bbPV_vx       ;
-  std::vector<float>                BsTauTau_bbPV_vy       ;
-  std::vector<float>                BsTauTau_bbPV_vz       ;
-
-  std::vector<float>                BsTauTau_bbPV_refit_vx       ;
-  std::vector<float>                BsTauTau_bbPV_refit_vy       ;
-  std::vector<float>                BsTauTau_bbPV_refit_vz       ;
-
-  std::vector<float>                BsTauTau_genPV_vx       ;
-  std::vector<float>                BsTauTau_genPV_vy       ;
-  std::vector<float>                BsTauTau_genPV_vz       ;
-
-  std::vector<int  >                BsTauTau_ngenmuons      ;
-  std::vector<int  >                BsTauTau_isgen3;
-  std::vector<int  >                BsTauTau_isgen3matched;
-  std::vector<int> BsTauTau_nch;
-  std::vector<int> BsTauTau_nch_after_dnn;
-  std::vector<int> BsTauTau_nch_before_dnn;
-  std::vector<int> BsTauTau_nch_qr;
-  std::vector<int> BsTauTau_ngentau3;
-  std::vector<int> BsTauTau_ngentau;
-  std::vector<float> BsTauTau_gentaupt;
-  std::vector<int> BsTauTau_gentaudm;
-
-
-  //////////////////////
-
-
-
-  std::vector<int  >                BsTauTauFH_nCandidates ;
-  std::vector<int  >                BsTauTauFH_ntaus ;
-
-  std::vector<float>                BsTauTauFH_mu1_pt      ;
-  std::vector<float>                BsTauTauFH_mu1_eta     ;
-  std::vector<float>                BsTauTauFH_mu1_phi     ;
-  std::vector<float>                BsTauTauFH_mu1_mass     ;
-  std::vector<float>                BsTauTauFH_mu1_unfit_pt      ;
-  std::vector<float>                BsTauTauFH_mu1_unfit_eta     ;
-  std::vector<float>                BsTauTauFH_mu1_unfit_phi     ;
-  std::vector<float>                BsTauTauFH_mu1_unfit_mass     ;
-  std::vector<int  >                BsTauTauFH_mu1_q      ;   
-  std::vector<int  >                BsTauTauFH_mu1_isLoose   ;
-  std::vector<int  >                BsTauTauFH_mu1_isTight   ;
-  std::vector<int  >                BsTauTauFH_mu1_isPF      ;
-  std::vector<int  >                BsTauTauFH_mu1_isGlobal  ;
-  std::vector<int  >                BsTauTauFH_mu1_isTracker ;
-  std::vector<int  >                BsTauTauFH_mu1_isSoft    ;
-  std::vector<float>                BsTauTauFH_mu1_vx       ;
-  std::vector<float>                BsTauTauFH_mu1_vy       ;
-  std::vector<float>                BsTauTauFH_mu1_vz       ;
-  std::vector<float>                BsTauTauFH_mu1_iso       ;
-  std::vector<float>                BsTauTauFH_mu1_dbiso       ;
-
-  std::vector<float>                BsTauTauFH_tau1_pt      ;
-  std::vector<float>                BsTauTauFH_tau1_eta     ;
-  std::vector<float>                BsTauTauFH_tau1_phi     ;
-  std::vector<float>                BsTauTauFH_tau1_mass     ;
-  std::vector<float>                BsTauTauFH_tau1_rhomass1     ;
-  std::vector<float>                BsTauTauFH_tau1_rhomass2     ;
-  std::vector<int  >                BsTauTauFH_tau1_q   ;   
-  std::vector<float>                BsTauTauFH_tau1_vx       ;
-  std::vector<float>                BsTauTauFH_tau1_vy       ;
-  std::vector<float>                BsTauTauFH_tau1_vz       ;
-
-  std::vector<float>       BsTauTauFH_tau1_max_dr_3prong;
-  std::vector<float>       BsTauTauFH_tau1_lip;
-  std::vector<float>       BsTauTauFH_tau1_lips;
-  std::vector<float>       BsTauTauFH_tau1_pvip;
-  std::vector<float>       BsTauTauFH_tau1_pvips;
-  std::vector<float>       BsTauTauFH_tau1_fl3d;
-  std::vector<float>       BsTauTauFH_tau1_fls3d;
-  std::vector<float>       BsTauTauFH_tau1_alpha;
-  std::vector<float>       BsTauTauFH_tau1_vprob;
-  std::vector<bool>        BsTauTauFH_tau1_isRight;
-  std::vector<int>         BsTauTauFH_tau1_matched_ppdgId;
-  std::vector<float>       BsTauTauFH_tau1_matched_gentaupt;
-  std::vector<float>       BsTauTauFH_tau1_sumofdnn; 
-  std::vector<int>       BsTauTauFH_tau1_pfidx1;
-  std::vector<int>       BsTauTauFH_tau1_pfidx2;
-  std::vector<int>       BsTauTauFH_tau1_pfidx3;
-  std::vector<float>       BsTauTauFH_tau1_pi1_dnn;
-  std::vector<float>       BsTauTauFH_tau1_pi2_dnn;
-  std::vector<float>       BsTauTauFH_tau1_pi3_dnn;
-
-  std::vector<float>       BsTauTauFH_tau1_pi1_pt;
-  std::vector<float>       BsTauTauFH_tau1_pi1_eta;
-  std::vector<float>       BsTauTauFH_tau1_pi1_phi;
-  std::vector<float>       BsTauTauFH_tau1_pi1_mass;
-  std::vector<float>       BsTauTauFH_tau1_pi2_pt;
-  std::vector<float>       BsTauTauFH_tau1_pi2_eta;
-  std::vector<float>       BsTauTauFH_tau1_pi2_phi;
-  std::vector<float>       BsTauTauFH_tau1_pi2_mass;
-  std::vector<float>       BsTauTauFH_tau1_pi3_pt;
-  std::vector<float>       BsTauTauFH_tau1_pi3_eta;
-  std::vector<float>       BsTauTauFH_tau1_pi3_phi;
-  std::vector<float>       BsTauTauFH_tau1_pi3_mass;
-
-  std::vector<float>                BsTauTauFH_tau2_pt      ;
-  std::vector<float>                BsTauTauFH_tau2_eta     ;
-  std::vector<float>                BsTauTauFH_tau2_phi     ;
-  std::vector<float>                BsTauTauFH_tau2_mass     ;
-  std::vector<float>                BsTauTauFH_tau2_rhomass1     ;
-  std::vector<float>                BsTauTauFH_tau2_rhomass2     ;
-  std::vector<int  >                BsTauTauFH_tau2_q   ;   
-  std::vector<float>                BsTauTauFH_tau2_vx       ;
-  std::vector<float>                BsTauTauFH_tau2_vy       ;
-  std::vector<float>                BsTauTauFH_tau2_vz       ;
-
-  std::vector<float>       BsTauTauFH_tau2_max_dr_3prong;
-  std::vector<float>       BsTauTauFH_tau2_lip;
-  std::vector<float>       BsTauTauFH_tau2_lips;
-  std::vector<float>       BsTauTauFH_tau2_pvip;
-  std::vector<float>       BsTauTauFH_tau2_pvips;
-  std::vector<float>       BsTauTauFH_tau2_fl3d;
-  std::vector<float>       BsTauTauFH_tau2_fls3d;
-  std::vector<float>       BsTauTauFH_tau2_alpha;
-  std::vector<float>       BsTauTauFH_tau2_vprob;
-  std::vector<bool>        BsTauTauFH_tau2_isRight;
-  std::vector<int>         BsTauTauFH_tau2_matched_ppdgId;
-  std::vector<float>       BsTauTauFH_tau2_matched_gentaupt;
-  std::vector<float>       BsTauTauFH_tau2_sumofdnn; 
-  std::vector<int>       BsTauTauFH_tau2_pfidx1;
-  std::vector<int>       BsTauTauFH_tau2_pfidx2;
-  std::vector<int>       BsTauTauFH_tau2_pfidx3;
-  std::vector<float>       BsTauTauFH_tau2_pi1_dnn;
-  std::vector<float>       BsTauTauFH_tau2_pi2_dnn;
-  std::vector<float>       BsTauTauFH_tau2_pi3_dnn;
-
-  std::vector<float>       BsTauTauFH_tau2_pi1_pt;
-  std::vector<float>       BsTauTauFH_tau2_pi1_eta;
-  std::vector<float>       BsTauTauFH_tau2_pi1_phi;
-  std::vector<float>       BsTauTauFH_tau2_pi1_mass;
-  std::vector<float>       BsTauTauFH_tau2_pi2_pt;
-  std::vector<float>       BsTauTauFH_tau2_pi2_eta;
-  std::vector<float>       BsTauTauFH_tau2_pi2_phi;
-  std::vector<float>       BsTauTauFH_tau2_pi2_mass;
-  std::vector<float>       BsTauTauFH_tau2_pi3_pt;
-  std::vector<float>       BsTauTauFH_tau2_pi3_eta;
-  std::vector<float>       BsTauTauFH_tau2_pi3_phi;
-  std::vector<float>       BsTauTauFH_tau2_pi3_mass;
-
-  std::vector<float>                BsTauTauFH_B_pt      ;
-  std::vector<float>                BsTauTauFH_B_eta     ;
-  std::vector<float>                BsTauTauFH_B_phi     ;
-  std::vector<float>                BsTauTauFH_B_mass    ;
-  std::vector<float>                BsTauTauFH_B_vprob ;
-  std::vector<float>                BsTauTauFH_B_lip;
-  std::vector<float>                BsTauTauFH_B_lips;
-  std::vector<float>                BsTauTauFH_B_pvip;
-  std::vector<float>                BsTauTauFH_B_pvips;
-  std::vector<float>                BsTauTauFH_B_fl3d;
-  std::vector<float>                BsTauTauFH_B_fls3d;
-  std::vector<float>                BsTauTauFH_B_alpha;
-  std::vector<float>                BsTauTauFH_B_maxdoca;
-  std::vector<float>                BsTauTauFH_B_mindoca;
-  std::vector<float>                BsTauTauFH_B_vx      ;
-  std::vector<float>                BsTauTauFH_B_vy      ;
-  std::vector<float>                BsTauTauFH_B_vz      ;
-  std::vector<float>                BsTauTauFH_B_iso;
-  std::vector<int  >                BsTauTauFH_B_iso_ntracks;
-  std::vector<float>                BsTauTauFH_B_iso_mindoca;
-  std::vector<float>                BsTauTauFH_B_unfit_pt      ;
-  std::vector<float>                BsTauTauFH_B_unfit_mass       ;
-  std::vector<float>                BsTauTauFH_B_unfit_vprob    ;
-  std::vector<float>                BsTauTauFH_B_unfit_vx;
-  std::vector<float>                BsTauTauFH_B_unfit_vy;
-  std::vector<float>                BsTauTauFH_B_unfit_vz;
-
-  std::vector<float>                BsTauTauFH_PV_vx       ;
-  std::vector<float>                BsTauTauFH_PV_vy       ;
-  std::vector<float>                BsTauTauFH_PV_vz       ;
-
-  std::vector<float>                BsTauTauFH_bbPV_vx       ;
-  std::vector<float>                BsTauTauFH_bbPV_vy       ;
-  std::vector<float>                BsTauTauFH_bbPV_vz       ;
-
-  std::vector<float>                BsTauTauFH_bbPV_refit_vx       ;
-  std::vector<float>                BsTauTauFH_bbPV_refit_vy       ;
-  std::vector<float>                BsTauTauFH_bbPV_refit_vz       ;
-
-  std::vector<float>                BsTauTauFH_genPV_vx       ;
-  std::vector<float>                BsTauTauFH_genPV_vy       ;
-  std::vector<float>                BsTauTauFH_genPV_vz       ;
-
-  std::vector<int  >                BsTauTauFH_ngenmuons      ;
-  std::vector<int  >                BsTauTauFH_isgen3;
-  std::vector<int  >                BsTauTauFH_isgen3matched;
-  std::vector<int> BsTauTauFH_nch;
-  std::vector<int> BsTauTauFH_nch_after_dnn;
-  std::vector<int> BsTauTauFH_nch_before_dnn;
-  std::vector<int> BsTauTauFH_nch_qr;
-  std::vector<int> BsTauTauFH_ngentau3;
-  std::vector<int> BsTauTauFH_ngentau;
-  std::vector<float> BsTauTauFH_gentaupt;
-  std::vector<int> BsTauTauFH_gentaudm;
-
-
-  //////////////////////
 
   std::vector<float>       BsTauTauFH_mr_tau_pi1_pt;
   std::vector<float>       BsTauTauFH_mr_tau_pi1_eta;
@@ -997,53 +306,7 @@ public:
   std::vector<float>                BsDstarTauNu_mu1_iso       ;
   std::vector<float>                BsDstarTauNu_mu1_dbiso       ;
 
-  std::vector<float>                BsDstarTauNu_tau_fullfit_pt      ;
-  std::vector<float>                BsDstarTauNu_tau_fullfit_eta     ;
-  std::vector<float>                BsDstarTauNu_tau_fullfit_phi     ;
-  std::vector<float>                BsDstarTauNu_tau_fullfit_mass     ;
-  std::vector<float>                BsDstarTauNu_tau_pt      ;
-  std::vector<float>                BsDstarTauNu_tau_eta     ;
-  std::vector<float>                BsDstarTauNu_tau_phi     ;
-  std::vector<float>                BsDstarTauNu_tau_mass     ;
-  std::vector<float>                BsDstarTauNu_tau_rhomass1    ;
-  std::vector<float>                BsDstarTauNu_tau_rhomass2     ;
-  std::vector<int  >                BsDstarTauNu_tau_q   ;   
-  std::vector<float>                BsDstarTauNu_tau_vx       ;
-  std::vector<float>                BsDstarTauNu_tau_vy       ;
-  std::vector<float>                BsDstarTauNu_tau_vz       ;
-
-  std::vector<float>       BsDstarTauNu_tau_pi1_pt;
-  std::vector<float>       BsDstarTauNu_tau_pi1_eta;
-  std::vector<float>       BsDstarTauNu_tau_pi1_phi;
-  std::vector<float>       BsDstarTauNu_tau_pi1_mass;
-  std::vector<float> 	   BsDstarTauNu_tau_pi1_charge; 
-  std::vector<float>       BsDstarTauNu_tau_pi2_pt;
-  std::vector<float>       BsDstarTauNu_tau_pi2_eta;
-  std::vector<float>       BsDstarTauNu_tau_pi2_phi;
-  std::vector<float>       BsDstarTauNu_tau_pi2_mass;
-  std::vector<float>	   BsDstarTauNu_tau_pi2_charge; 
-  std::vector<float>       BsDstarTauNu_tau_pi3_pt;
-  std::vector<float>       BsDstarTauNu_tau_pi3_eta;
-  std::vector<float>       BsDstarTauNu_tau_pi3_phi;
-  std::vector<float>       BsDstarTauNu_tau_pi3_mass;
-  std::vector<float> 	   BsDstarTauNu_tau_pi3_charge; 
-
-  std::vector<float>       BsDstarTauNu_tau_max_dr_3prong;
-  std::vector<float>       BsDstarTauNu_tau_lip;
-  std::vector<float>       BsDstarTauNu_tau_lips;
-  std::vector<float>       BsDstarTauNu_tau_pvip;
-  std::vector<float>       BsDstarTauNu_tau_pvips;
-  std::vector<float>       BsDstarTauNu_tau_fl3d;
-  std::vector<float>       BsDstarTauNu_tau_fls3d;
-  std::vector<float>       BsDstarTauNu_tau_alpha;
-  std::vector<float>       BsDstarTauNu_tau_vprob;
-  std::vector<bool>        BsDstarTauNu_tau_isRight;
-  std::vector<int>         BsDstarTauNu_tau_matched_ppdgId;
-  std::vector<float>       BsDstarTauNu_tau_matched_gentaupt;
-  std::vector<float>       BsDstarTauNu_tau_sumofdnn; 
-  std::vector<int>       BsDstarTauNu_tau_pfidx1;
-  std::vector<int>       BsDstarTauNu_tau_pfidx2;
-  std::vector<int>       BsDstarTauNu_tau_pfidx3;
+  int nPi0; 
   std::vector<float> track_doca; 
   std::vector<float> track_docaerror; 
   std::vector<float> track_docasigma; 
@@ -1051,6 +314,12 @@ public:
   std::vector<float> track_doca2D; 
   std::vector<float> track_doca2Derror; 
   std::vector<float> track_doca2Dsigma; 
+  std::vector<float> track_PV_doca; 
+  std::vector<float> track_PV_docaerror; 
+  std::vector<float> track_PV_docasigma; 
+  std::vector<float> track_PV_doca2D; 
+  std::vector<float> track_PV_doca2Derror; 
+  std::vector<float> track_PV_doca2Dsigma; 
   std::vector<float> track_charge; 
   std::vector<float> track_mass; 
   std::vector<float> track_pvAssociationQuality; 
@@ -1071,45 +340,25 @@ public:
   std::vector<int> track_isgenmatched; 
   std::vector<float> gen_pi_eta; 
 
+  #include "D0variables.gcf"
+  #include "Dstarvariables.gcf"
+  #include "tauvariables.gcf"
+  #include "Bvariables.gcf"
+
   Int_t numGeneratedSignal; 
   Int_t DstarGenmatchedPtRank; 
   Int_t D0GenmatchedPtRank; 
   Int_t TauGenmatchedPtRank; 
   Int_t track_pre_multiplicity; 
   Int_t track_multiplicity; 
+  std::string genstring; 
+
+  std::vector<float> pfPi_dnn; 
+  std::vector<float> pfPi_dnn_1prong; 
+  std::vector<float> pfPi_dnn_otherB; 
+  std::vector<float> pfPi_dnn_pu; 
 
 
-
-  std::vector<float>                BsDstarTauNu_B_pt      ;
-  std::vector<float>                BsDstarTauNu_B_eta     ;
-  std::vector<float>                BsDstarTauNu_B_phi     ;
-  std::vector<float>                BsDstarTauNu_B_mass    ;
-  std::vector<float>                BsDstarTauNu_B_vprob ;
-  std::vector<float>                BsDstarTauNu_B_lip;
-  std::vector<float>                BsDstarTauNu_B_lips;
-  std::vector<float>                BsDstarTauNu_B_pvip;
-  std::vector<float>                BsDstarTauNu_B_pvips;
-  std::vector<float>                BsDstarTauNu_B_fl3d;
-  std::vector<float>                BsDstarTauNu_B_fls3d;
-  std::vector<float>                BsDstarTauNu_B_alpha;
-  std::vector<float>                BsDstarTauNu_B_maxdoca;
-  std::vector<float>                BsDstarTauNu_B_mindoca;
-  std::vector<float>                BsDstarTauNu_B_vx      ;
-  std::vector<float>                BsDstarTauNu_B_vy      ;
-  std::vector<float>                BsDstarTauNu_B_vz      ;
-  std::vector<float>                BsDstarTauNu_B_iso;
-  std::vector<int  >                BsDstarTauNu_B_iso_ntracks;
-  std::vector<float>                BsDstarTauNu_B_iso_mindoca;
-  std::vector<float>                BsDstarTauNu_B_unfit_pt      ;
-  std::vector<float>                BsDstarTauNu_B_unfit_mass       ;
-  std::vector<float>                BsDstarTauNu_B_unfit_vprob    ;
-  std::vector<float>                BsDstarTauNu_B_unfit_vx;
-  std::vector<float>                BsDstarTauNu_B_unfit_vy;
-  std::vector<float>                BsDstarTauNu_B_unfit_vz;
-  std::vector<float>                BsDstarTauNu_B_mm2;
-  std::vector<float>                BsDstarTauNu_B_q2;
-  std::vector<float>                BsDstarTauNu_B_Es;
-  std::vector<float>                BsDstarTauNu_B_ptback;
 
   std::vector<float>                BsDstarTauNu_PV_vx       ;
   std::vector<float>                BsDstarTauNu_PV_vy       ;
@@ -1128,48 +377,22 @@ public:
   std::vector<float> gen_ptmiss; 
   std::vector<float> gen_ptB; 
 
-
-  std::vector<float>                BsDstarTauNu_Ds_pt      ;
-  std::vector<float>                BsDstarTauNu_Ds_eta     ;
-  std::vector<float>                BsDstarTauNu_Ds_phi     ;
-  std::vector<float>                BsDstarTauNu_Ds_mass       ;
-  std::vector<float>                BsDstarTauNu_Ds_vprob    ;
-  std::vector<float>                BsDstarTauNu_Ds_lip;
-  std::vector<float>                BsDstarTauNu_Ds_lips;
-  std::vector<float>                BsDstarTauNu_Ds_pvip;
-  std::vector<float>                BsDstarTauNu_Ds_pvips;
-  std::vector<float>                BsDstarTauNu_Ds_fl3d;
-  std::vector<float>                BsDstarTauNu_Ds_fls3d;
-  std::vector<float>                BsDstarTauNu_Ds_alpha;
-  std::vector<float>                BsDstarTauNu_Ds_vx      ;
-  std::vector<float>                BsDstarTauNu_Ds_vy      ;
-  std::vector<float>                BsDstarTauNu_Ds_vz      ;
-  std::vector<float>                BsDstarTauNu_Ds_unfit_pt      ;
-  std::vector<float>                BsDstarTauNu_Ds_unfit_mass       ;
-  std::vector<float>                BsDstarTauNu_Ds_ptfrac       ;
-
   std::vector<float>                BsDstarTauNu_k_charge;
   std::vector<float>                BsDstarTauNu_pi_charge;
   std::vector<float>                BsDstarTauNu_spi_charge;
 
-  std::vector<float>                BsDstarTauNu_D0_pt      ;
-  std::vector<float>                BsDstarTauNu_D0_eta     ;
-  std::vector<float>                BsDstarTauNu_D0_phi     ;
-  std::vector<float>                BsDstarTauNu_D0_mass       ;
-  std::vector<float>                BsDstarTauNu_D0_vprob    ;
-  std::vector<float>                BsDstarTauNu_D0_lip;
-  std::vector<float>                BsDstarTauNu_D0_lips;
-  std::vector<float>                BsDstarTauNu_D0_pvip;
-  std::vector<float>                BsDstarTauNu_D0_pvips;
-  std::vector<float>                BsDstarTauNu_D0_fl3d;
-  std::vector<float>                BsDstarTauNu_D0_fls3d;
-  std::vector<float>                BsDstarTauNu_D0_alpha;
-  std::vector<float>                BsDstarTauNu_D0_vx      ;
-  std::vector<float>                BsDstarTauNu_D0_vy      ;
-  std::vector<float>                BsDstarTauNu_D0_vz      ;
-  std::vector<float>                BsDstarTauNu_D0_unfit_pt      ;
-  std::vector<float>                BsDstarTauNu_D0_unfit_mass       ;
-  std::vector<float>                BsDstarTauNu_D0_ptfrac       ;
+  std::vector<float> BsDstarTauNu_gen_K_pt; 
+  std::vector<float> BsDstarTauNu_gen_K_eta; 
+  std::vector<float> BsDstarTauNu_gen_K_phi; 
+  std::vector<float> BsDstarTauNu_gen_pi_pt; 
+  std::vector<float> BsDstarTauNu_gen_pi_eta; 
+  std::vector<float> BsDstarTauNu_gen_pi_phi; 
+  std::vector<float> BsDstarTauNu_gen_pis_pt; 
+  std::vector<float> BsDstarTauNu_gen_pis_eta; 
+  std::vector<float> BsDstarTauNu_gen_pis_phi; 
+
+  //std::vector<float> v_D0_mu_alpha; 
+  //std::vector<int> v_D0_match; 
 
   std::vector<float>                BsDstarTauNu_genPV_vx       ;
   std::vector<float>                BsDstarTauNu_genPV_vy       ;

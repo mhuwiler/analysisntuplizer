@@ -5,7 +5,7 @@
 #include "../interface/GenEventNtuplizer.h"
 #include "../interface/GenParticlesNtuplizer.h"
 #include "../interface/VerticesNtuplizer.h"
-#include "../interface/BsDstarTauNuNtuplizer.h"
+#include "../interface/B0DstarTauNuNtuplizer.h"
 
 #include "DataFormats/PatCandidates/interface/TriggerObjectStandAlone.h"
 #include "DataFormats/PatCandidates/interface/PackedTriggerPrescales.h"
@@ -36,7 +36,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 	//mvaValuesMapToken_          (consumes<edm::ValueMap<float> >(iConfig.getParameter<edm::InputTag>("mvaValuesMap"))),
 	//mvaCategoriesMapToken_      (consumes<edm::ValueMap<int> >(iConfig.getParameter<edm::InputTag>("mvaCategoriesMap"))),
-	ebRecHitsToken_             (consumes<edm::SortedCollection<EcalRecHit,edm::StrictWeakOrdering<EcalRecHit>>>(iConfig.getParameter<edm::InputTag>("ebRecHits"))),
+	//ebRecHitsToken_             (consumes<edm::SortedCollection<EcalRecHit,edm::StrictWeakOrdering<EcalRecHit>>>(iConfig.getParameter<edm::InputTag>("ebRecHits"))),
 
 	tauToken_	      	    (consumes<pat::TauCollection>(iConfig.getParameter<edm::InputTag>("taus"))),
 				     //tauBoostedTauToken_	    (consumes<pat::TauCollection>(iConfig.getParameter<edm::InputTag>("tausBoostedTau"))),
@@ -44,19 +44,20 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 	metToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets"))),
 	metpuppiToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_puppi"))),
 	metmvaToken_	      	    (consumes<pat::METCollection>(iConfig.getParameter<edm::InputTag>("mets_mva"))),
-	metSigToken_	      	    (consumes<double>(edm::InputTag("METSignificance","METSignificance"))),
-	metCovToken_	      	    (consumes<math::Error<2>::type>(edm::InputTag("METSignificance","METCovariance"))),
+	//metSigToken_	      	    (consumes<double>(edm::InputTag("METSignificance","METSignificance"))),
+	//metCovToken_	      	    (consumes<math::Error<2>::type>(edm::InputTag("METSignificance","METCovariance"))),
 
 	jetForMetCorrToken_   	    (consumes<pat::JetCollection>(iConfig.getParameter<edm::InputTag>("jetsForMetCorr"))),
 
 	triggerToken_	      	    (consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("HLT"))),
 	triggerObjects_	      	    (consumes<pat::TriggerObjectStandAloneCollection>(iConfig.getParameter<edm::InputTag>("triggerobjects"))),
 	triggerPrescales_     	    (consumes<pat::PackedTriggerPrescales>(iConfig.getParameter<edm::InputTag>("triggerprescales"))),
-        noiseFilterToken_     	    (consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("noiseFilter"))),
-        HBHENoiseFilterLooseResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseFilterLoose"))),
-        HBHENoiseFilterTightResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseFilterTight"))),
-	HBHENoiseIsoFilterResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseIsoFilter"))),
-	 ecalBadCalibFilterUpdateToken_(consumes< bool >(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_ecalBadCalibReducedMINIAODFilter")))
+        //noiseFilterToken_     	    (consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("noiseFilter"))),
+        //HBHENoiseFilterLooseResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseFilterLoose"))),
+        //HBHENoiseFilterTightResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseFilterTight"))),
+	//HBHENoiseIsoFilterResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseIsoFilter"))),
+	 //ecalBadCalibFilterUpdateToken_(consumes< bool >(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_ecalBadCalibReducedMINIAODFilter"))),
+   pdtToken_(esConsumes<ParticleDataTable, edm::DefaultRecord>())
 
 {
 
@@ -69,29 +70,32 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
   TTree* tree = fs->make<TTree>( "tree", "tree" );
  
   //std::map< std::string, bool > runFlags;
-  runFlags["runOnMC"] = iConfig.getParameter<bool>("runOnMC");
+  runStrings["sample"] = iConfig.getParameter<std::string>("sample");
   runFlags["useDNN"] = iConfig.getParameter<bool>("useDNN");
   runFlags["doGenParticles"] = iConfig.getParameter<bool>("doGenParticles");
   runFlags["doGenEvent"] = iConfig.getParameter<bool>("doGenEvent");
   runFlags["doPileUp"] = iConfig.getParameter<bool>("doPileUp");
   runFlags["doVertices"] = iConfig.getParameter<bool>("doVertices");
   runFlags["doMissingEt"] = iConfig.getParameter<bool>("doMissingEt");
-  runFlags["doJpsiMu"] = iConfig.getParameter<bool>("doJpsiMu");
-  runFlags["doJpsiTau"] = iConfig.getParameter<bool>("doJpsiTau");
-  runFlags["doBsTauTau"] = iConfig.getParameter<bool>("doBsTauTau");
-  runFlags["doBsTauTauFH"] = iConfig.getParameter<bool>("doBsTauTauFH");
-  runFlags["doBsTauTauFH_mr"] = iConfig.getParameter<bool>("doBsTauTauFH_mr");
-  runFlags["doBsDstarTauNu"] = iConfig.getParameter<bool>("doBsDstarTauNu");
   runFlags["doCutFlow"] = iConfig.getParameter<bool>("doCutFlow");
   runFlags["doGenHist"] = iConfig.getParameter<bool>("doGenHist");
-  runFlags["isTruth"] = iConfig.getParameter<bool>("isTruth");
+  runFlags["wrongSign"] = iConfig.getParameter<bool>("wrongSign"); 
+  runFlags["useGenDstar"] = iConfig.getParameter<bool>("useGenDstar"); 
   runValues["dzcut"] = iConfig.getParameter<double>("dzcut");
   runValues["fsigcut"] = iConfig.getParameter<double>("fsigcut");
   runValues["vprobcut"] = iConfig.getParameter<double>("vprobcut");
+  runValues["fsigThresTau"] = iConfig.getParameter<double>("fsigcuttau"); 
+  runValues["vprobThresTau"] = iConfig.getParameter<double>("vprobcuttau"); 
   runValues["dnncut"] = iConfig.getParameter<double>("dnncut");
-  runValues["tau_charge"] = iConfig.getParameter<unsigned int>("tau_charge");
+  runValues["tauCharge"] = iConfig.getParameter<unsigned int>("tau_charge");
+  runValues["verbosity"] = iConfig.getParameter<unsigned int>("verbosity"); 
+  runValues["D0MW"] = iConfig.getParameter<double>("D0MassWindow");
+  runValues["DstarMW"] = iConfig.getParameter<double>("DstarMassWindow"); 
 
   runStrings["dnnfile"] = iConfig.getParameter<std::string>("dnnfile");  
+  runFlags["runOnMC"] = (runStrings["sample"] != "data"); 
+
+  effs = fs->make<TTree>("EffCalc", "EffCalc"); 
 
 
   std::cout << "Ntuplizer: dnn file: " << runStrings["dnnfile"] << std::endl;
@@ -100,7 +104,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   std::string jecpath = iConfig.getParameter<std::string>("jecpath");
   jecpath = "EXOVVNtuplizerRunII/Ntuplizer/data/" + jecpath;
-  //  std::cout << "jecpath  "<< jecpath  <<std::endl;
+  std::cout << "jecpath  "<< jecpath  <<std::endl;
  
   nBranches_ = new NtupleBranches( runFlags, tree );
   
@@ -116,9 +120,75 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
   nBranches_->Dstarcutflow = new CutFlow("Dstarcutflow", "Cut flow for Dstar reconstruction", fs->getBareDirectory()); 
 
-  nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory()); 
+  nBranches_->GenMatchCutflow = new CutFlow("GenMatchCutflow", "Cut flow for genmatching", fs->getBareDirectory(), true); 
+
+  nBranches_->D0cutflowGenmatch = new CutFlow("D0cutflowGenmatch", "Cut flow for D0 genmatching", fs->getBareDirectory(), true); 
+
+  nBranches_->vertexFitStats = new CutFlow("vertexFitStats", "Statistics for the Dstar vertex fit", fs->getBareDirectory()); 
+
+  nBranches_->Taucutflow = new CutFlow("Taucutflow", "Cut flow for tau reconstruction", fs->getBareDirectory(), true); 
+
+  nBranches_->numMatchTau = new CutFlow("numMatchTau", "Number of gen matches for tau pions", fs->getBareDirectory()); 
+
+  nBranches_->genMatchDetails = new CutFlow("genMatchDetails", "Genmatching in details", fs->getBareDirectory()); 
+
+  nBranches_->TaucutflowNew = new CutFlow("TaucutflowNew", "Cut flow for tau reconstruction", fs->getBareDirectory(), true); 
+
+  nBranches_->mcContainsSignal = fs->make<TH1F>("mcContainsSignal", "MC sample contains signal", 3, -0.5, 2.5); 
+
+  nBranches_->dzDistribution = fs->make<TH1F>("dzDistribution", "dz of track without preselection", 1000, -1., 1.); 
+
+  nBranches_->histoDstarVProb = fs->make<TH1F>("histoDstarVProb", "Dstar vtx prob", 100, -0.1, 1.1); 
+
+  nBranches_->histoDstarFlsig = fs->make<TH1F>("histoDstarFlsig", "Dstar flight significance", 100, -0.1, 1.1); 
+
+  nBranches_->dzDistributionSlowPi = fs->make<TH1F>("dzDistributionSlowPi", "dz of slow pion without preselection", 100, -1., 1.); 
+
+  nBranches_->histoD0Flsig = fs->make<TH1F>("histoD0Flsig", "D0 flight significance",  100, -0.1, 1.1); 
+
+  nBranches_->histDstarVtxPisPt = fs->make<TH1F>("histDstarVtxPisPt", "pis pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxPisEta = fs->make<TH1F>("histDstarVtxPisEta", "pis eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPisPhi = fs->make<TH1F>("histDstarVtxPisPhi", "pis phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPisDz = fs->make<TH1F>("histDstarVtxPisDz", "pis dz for Dstar vtx fit",  100, -0.4, 0.4); 
+
+  nBranches_->histDstarVtxDstarFl = fs->make<TH1F>("histDstarVtxDstarFl", "Dstar flight length for Dstar vtx fit",  100, -0.1, 5.); 
+
+  nBranches_->histDstarVtxKaonPt = fs->make<TH1F>("histDstarVtxKaonPt", "K pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxKaonEta = fs->make<TH1F>("histDstarVtxKaonEta", "K eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxKaonPhi = fs->make<TH1F>("histDstarVtxKaonPhi", "K phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxKaonDz = fs->make<TH1F>("histDstarVtxKaonDz", "K dz for Dstar vtx fit",  100, -0.4, 0.4); 
+
+  nBranches_->histDstarVtxD0Fl = fs->make<TH1F>("histDstarVtxD0Fl", "D0 flight length for Dstar vtx fit",  100, -0.1, 5.); 
+
+  nBranches_->histDstarVtxPionPt = fs->make<TH1F>("histDstarVtxPionPt", "pi pT for Dstar vtx fit",  100, -0.1, 10.); 
+
+  nBranches_->histDstarVtxPionEta = fs->make<TH1F>("histDstarVtxPionEta", "pi eta for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPionPhi = fs->make<TH1F>("histDstarVtxPionPhi", "pi phi for Dstar vtx fit",  100, -3.5, 3.5); 
+
+  nBranches_->histDstarVtxPionDz = fs->make<TH1F>("histDstarVtxPionDz", "pi dz for Dstar vtx fit",  100, -0.4, 0.4); 
 
   nBranches_->hammer_width = fs->make<TH1F>("hammer_width", "Hammer width", 24, 0, 24);  
+
+  nBranches_->numgen = fs->make<TH1I>("numgen", "Number of gen events", 12, -1, 11); 
+
+  nBranches_->numMatchPerPF = fs->make<TH1I>("numMatchPerPF", "Number of gen matched per pf", 6, -1, 5); 
+
+  nBranches_->genmatchingCheck = fs->make<TH1I>("genmatchingCheck", "Check for correct genmatching", 4, -1, 2); 
+
+  nBranches_->DNNResponseMatch = fs->make<TH1F>("DNNResponseMatch", "DNN response on matched tracks", 200, -1.1, 1.1);
+
+  nBranches_->DNNResponseBackground = fs->make<TH1F>("DNNResponseBackground", "DNN response on background tracks", 200, -1.1, 1.1);  
+
+  nBranches_->muVertexIdx = fs->make<TH1I>("muVertexIdx", "Index of mu vertex in vertex collection", 22, -1, 21); 
+
+  nBranches_->genVertexIdx = fs->make<TH1I>("genVertexIdx", "Index of gen vertex in vertex collection", 22, -1, 21); 
   
   /* Histogram for genParticles */ 
   if (runFlags["doGenHist"]){
@@ -165,17 +235,14 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
        jecAK4Labels.push_back(edm::FileInPath(tmpString).fullPath());
     }
     
-    nTuplizers_["MET"] = new METsNtuplizer( metToken_          , 
+    nTuplizers_["MET"] = std::make_unique<METsNtuplizer>( metToken_          , 
 					    metpuppiToken_     , 
 					    metmvaToken_     , 
                         jetForMetCorrToken_, 
 					    muonToken_         ,
 					    rhoToken_	       ,
 					    vtxToken_	       ,
-					    metSigToken_       ,
-					    metCovToken_       ,
 					    jecAK4Labels       ,
-                        corrFormulas       ,
 					    nBranches_         ,
 					    runFlags  );
   }
@@ -190,7 +257,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 						      
   if (runFlags["doVertices"]) {
-    nTuplizers_["vertices"] = new VerticesNtuplizer( vtxTokens   , 
+    nTuplizers_["vertices"] = std::make_unique<VerticesNtuplizer>( vtxTokens   , 
 						     beamToken_,
                                                      nBranches_  ,
 						     runFlags    );
@@ -198,22 +265,24 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 
 
-  if (runFlags["doBsDstarTauNu"]) {
+  //if (runFlags["doBsDstarTauNu"]) {
     std::cout<<"\n\n --->GETTING INSIDE doBsDstarTauNu<---\n\n"<<std::endl;
-    nTuplizers_["BsDstarTauNu"] = new BsDstarTauNuNtuplizer( muonToken_   , 
+    nTuplizers_["BsDstarTauNu"] = std::make_unique<B0DstarTauNuNtuplizer>( muonToken_   , 
 							 vtxToken_   , 
 							 beamToken_ ,
 							 packedpfcandidatesToken_,
 							 losttrackToken_,
+               electronToken_,
 							 triggerToken_,
 							 triggerObjects_,
 							 genparticleToken_,
 							 gentauToken_,
+               pdtToken_,
 							 runFlags,
 							 runValues,
 							 runStrings,
 							 nBranches_ );
-  }
+  //}
   
 
  
@@ -225,13 +294,13 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
       std::vector<edm::EDGetTokenT<reco::GenParticleCollection>> genpTokens;
       genpTokens.push_back( genparticleToken_ );
 
-      nTuplizers_["genParticles"] = new GenParticlesNtuplizer( genpTokens, nBranches_, runFlags );
+      nTuplizers_["genParticles"] = std::make_unique<GenParticlesNtuplizer>( genpTokens, nBranches_, runFlags );
     }
 
     if (runFlags["doPileUp"]) {
       std::vector<edm::EDGetTokenT< std::vector<PileupSummaryInfo> > > puTokens;
       puTokens.push_back( puinfoToken_ );
-      nTuplizers_["PU"] = new PileUpNtuplizer( puTokens, nBranches_, runFlags );
+      nTuplizers_["PU"] = std::make_unique<PileUpNtuplizer>( puTokens, nBranches_, runFlags );
     }
 
     if (runFlags["doGenEvent"]) {
@@ -239,7 +308,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
       geneTokens.push_back( geneventToken_ );
       std::vector<edm::EDGetTokenT<  LHEEventProduct > > lheTokens;
       lheTokens.push_back( lheEventProductToken_);
-      nTuplizers_["genEvent"] = new GenEventNtuplizer( geneTokens, nBranches_ , lheTokens, runFlags);
+      nTuplizers_["genEvent"] = std::make_unique<GenEventNtuplizer>( geneTokens, nBranches_ , lheTokens, runFlags);
     }
   }
 
@@ -255,18 +324,29 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 Ntuplizer::~Ntuplizer()
 {
 	  
-  for( std::unordered_map<std::string,CandidateNtuplizer*>::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
+  //for( std::unordered_map<std::string, std::uCandidateNtuplizer*>::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
     //std::cout << "deconstructor: Branches: " << it->first << std::endl;
-    delete it->second;
-  }
+    //delete it->second;
+  //}
    nTuplizers_.clear();
 
    nBranches_->cutflow->WriteHistogram(); 
    nBranches_->D0cutflow->WriteHistogram(); 
    nBranches_->Dstarcutflow->WriteHistogram(); 
    nBranches_->GenMatchCutflow->WriteHistogram(); 
+   nBranches_->D0cutflowGenmatch->WriteHistogram(); 
+   nBranches_->vertexFitStats->WriteHistogram(); 
+   nBranches_->Taucutflow->WriteHistogram(); 
+   nBranches_->numMatchTau->WriteHistogram(); 
+   nBranches_->genMatchDetails->WriteHistogram(); 
+   nBranches_->TaucutflowNew->WriteHistogram(); 
    
    delete nBranches_;
+
+   // Dumping stats for efficiency calculation 
+   effs->Branch("numSelected", &nevents, "numSelected/I"); 
+   effs->Branch("numTotal", &nevents_all, "numTotal/I"); 
+   effs->Fill(); 
    
    std::cout << "Total number of filled events = " << nevents << "/" << nevents_all << ", eff = " << Float_t(nevents)/Float_t(nevents_all) << std::endl;
 
@@ -276,6 +356,8 @@ Ntuplizer::~Ntuplizer()
 void Ntuplizer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup){
   
   nBranches_->reset();
+
+  Checkpoint::reset(); 
 
   edm::Handle<reco::VertexCollection> vertices;
   iEvent.getByToken(vtxToken_, vertices);
@@ -288,7 +370,7 @@ void Ntuplizer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup)
   //  std::cout<<" ----------------- before the branches loop"<<std::endl; 
 
   bool isSave = true;
-  for( std::unordered_map<std::string,CandidateNtuplizer*>::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
+  for( std::unordered_map<std::string,std::unique_ptr<CandidateNtuplizer> >::iterator it = nTuplizers_.begin(); it != nTuplizers_.end(); ++it ){
 
     isSave = (it->second)->fillBranches( iEvent, iSetup );
     //    std::cout << "Fill Branchines: " << it->first << ", result = " << isSave << std::endl;

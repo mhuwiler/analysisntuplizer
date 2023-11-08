@@ -5,7 +5,9 @@
 #include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
 #include "TrackingTools/GeomPropagators/interface/AnalyticalImpactPointExtrapolator.h"
 #include "DataFormats/PatCandidates/interface/PackedCandidate.h"
+#include "DataFormats/TrackReco/interface/Track.h"
 #include "TLorentzVector.h"
+#include "../interface/CutFlowMonitor.h"
 
 
 
@@ -40,7 +42,12 @@ public:
   //inline RefCountedKinematicParticle& particle() { return particle; }; 
   void setParticle(RefCountedKinematicParticle newParticle) { particle = newParticle; }; 
 
-  void calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex); 
+  bool calculateIPvariables(const AnalyticalImpactPointExtrapolator& extrapolator, const reco::Vertex& wrtVertex, CutFlow* cutflow = nullptr); 
+
+  bool operator>(const Candidate& other) const 
+  { 
+      return particle->currentState().globalMomentum().perp() > other.particle->currentState().globalMomentum().perp();
+  };
 
 
   RefCountedKinematicParticle particle; // TODO: make them pointers to check existence 
@@ -66,6 +73,8 @@ public:
   
   // opening angle
   Float_t alpha;
+
+  double mu_alpha = -9999.; 
   
 }; 
 
@@ -109,14 +118,16 @@ public:
   Float_t eta = -999.; 
   Float_t phi = -999.; // TODO: remove? 
 
-  PiTrackCandidate(std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, bool isMatched = false) 
-    : element(otherElement), matched(isMatched) {}; 
+  PiTrackCandidate(std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, bool isMatched = false) //std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* otherElement, const reco::Track& otherCorrectedTrack, bool isMatched = false
+    : element(otherElement), matched(isMatched) {}; //element(otherElement), correctedTrack(otherCorrectedTrack), matched(isMatched)
 
   PiTrackCandidate() = delete; 
 
   //const edm::Ref<pat::PackedCandidateCollection>& pf; 
 
   std::pair<const edm::Ref<pat::PackedCandidateCollection>, reco::TransientTrack>* element; 
+
+  //reco::Track correctedTrack; 
 
   inline const edm::Ref<pat::PackedCandidateCollection> pf() const {return element->first; }; 
   inline reco::TransientTrack& track() {return element->second; }; 
@@ -131,29 +142,41 @@ public:
   //const reco::TransientTrack *track; 
 
    // Longitudinal impact parameter and its significance
-  Float_t lip; // TODO: change those to Measurement1D returned from IPTools 
-  Float_t lips;
+  Float_t lip = -999.; // TODO: change those to Measurement1D returned from IPTools 
+  Float_t lips = -999.;
   
   // Impact parameter for the PV and its significance
-  Float_t pvip;
-  Float_t pvips;
+  Float_t pvip = -999.;
+  Float_t pvips = -999.;
   
   // Flight length and its significance
-  Float_t fl3d;
-  Float_t fls3d;
+  Float_t fl3d = -999.;
+  Float_t fls3d = -999.;
   
   // opening angle
-  Float_t alpha;
+  Float_t alpha = -999.;
+
+  int matching = 0; 
 
   //Float_t pvAssociationQuality;
 
-  Bool_t isAssociatedToPV; 
+  Bool_t isAssociatedToPV = -1; 
 
-  Float_t dzToPV; 
+  Float_t dzToPV = -999.; 
 
-  Float_t dRwrtD; 
+  Float_t dRwrtD = -999.; 
 
-  bool matched = false; 
+  Float_t dzToClosestVtx = -999.; 
+
+  Int_t pvAssociationQuality = -999.; 
+
+  bool matched; 
+
+  // Variables for DNN score 
+  Float_t dnn = -1.; // TODO: change to double 
+  Float_t dnn_1prong = -1.; 
+  Float_t dnn_otherB = -1.; 
+  Float_t dnn_pu = -1.; 
   
 }; 
 
@@ -161,15 +184,11 @@ public:
 class D0Candidate : public Candidate
 {
 public: 
-    D0Candidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t kidx, Int_t pidx, Int_t chargek, Int_t chargep)
-      : Candidate(cand), kidx(kidx), pidx(pidx), qk(chargek), qp(chargep) {}; 
-
     D0Candidate() = default; 
 
-    Int_t kidx = -1;  // Index of pat::PackedCandidate inside collection std::vector 
-    Int_t pidx = -1;
-    Int_t qk = -9999;
-    Int_t qp = -9999;
+    // Variables written out to file 
+    #include "D0objectcontent.gcf"
+
     edm::Ref<pat::PackedCandidateCollection> Kaon; 
     edm::Ref<pat::PackedCandidateCollection> Pion; 
 }; 
@@ -177,26 +196,84 @@ public:
 class DstarCandidate : public Candidate
 {
 public: 
-    DstarCandidate(RefCountedKinematicParticle kinematicParticle, RefCountedKinematicVertex kinematicVertex, Candidate cand, TLorentzVector LorentzVector, Float_t pT, Int_t idx, Int_t charge, const D0Candidate& refD0)
-      : Candidate(cand), D0(refD0), spidx(idx), qsp(charge) {}; 
-
     DstarCandidate() = default; 
 
+    #include "Dstarobjectcontent.gcf"
+
     D0Candidate D0; 
-    Int_t spidx; 
-    Int_t qsp; 
     edm::Ref<pat::PackedCandidateCollection> sPion; 
 
 }; 
 
 // TODO: change indices to reference, to avoid undefined behaviour in case of different collections 
+//class TauCandidate : public TObject 
+//{
+//  public:
+//    TauCandidate() {}; //
+
+//    float pt = -999.; 
+//    float eta = -999.; 
+//    float phi = -999.; 
+//    int q = -999; 
+//    float m = -999.; //
+
+//    // Prefit kinematics
+//    float prefit_pt = -999.; 
+//    float prefit_eta = -999.; 
+//    float prefit_phi = -999.;
+//    float prefit_m = -999.; 
+//    float vprob = -999.; 
+//    float fsig = -999.; 
+//    float lip = -999.; 
+//    float lipsig = -999.; 
+//    int idx1 = -999; 
+//    int idx2 = -999; 
+//    int idx3 = -999; 
+//    float sumdnn = -999.; 
+//    float dnn1 = -999.; 
+//    float dnn2 = -999.; 
+//    float dnn3 = -999.; 
+//    float alpha = -999.; 
+//    float fl = -999.; 
+//    float pvip = -999.; 
+//    float pvips = -999.; 
+//    float dr = -999.; //
+
+//    float pi1pt = -999.; 
+//    float pi2pt = -999.; 
+//    float pi3pt = -999.; 
+//    float pi1eta = -999.; 
+//    float pi2eta = -999.; 
+//    float pi3eta = -999.; 
+//    float pi1phi = -999.; 
+//    float pi2phi = -999.; 
+//    float pi3phi = -999.; //
+
+//    float rhomass1; 
+//    float rhomass2; //
+
+//    ClassDef(TauCandidate, 0);//
+
+//    ~TauCandidate() {}; //
+
+//};//
+
+//class ExtendedTauCandidate : public TauCandidate
+//{
+//  public:
+//    // Any additional variables that will not be saved to file //
+
+//};
 
 
 struct taucand{
   
   Int_t cand_tau_id1;
   Int_t cand_tau_id2;
-  Int_t cand_tau_id3;
+  Int_t cand_tau_id3; 
+  PiTrackCandidate* pf1; 
+  PiTrackCandidate* pf2; 
+  PiTrackCandidate* pf3; 
 //  Float_t cand_tau_fullfit_pt;
 //  Float_t cand_tau_fullfit_eta;
 //  Float_t cand_tau_fullfit_phi;
@@ -252,11 +329,36 @@ struct taucand{
   Float_t cand_b_iso;
   Float_t cand_b_iso_ntracks;
   Float_t cand_b_iso_mindoca;
+  Float_t vtx4trkChi2; 
+  Float_t vtx4trkProb; 
+  Float_t vtx4trkChi2Ndof; 
+  Float_t vtx4trkDeltaChi2; 
+  Float_t vtx4trkDeltaChi2Ndof; 
     
   bool operator<(const taucand& another) const { 
     return cand_tau_pt > another.cand_tau_pt;
   }
 };
+
+class MatchCheck 
+{
+public: 
+
+  bool Dstar() { return (D0() && pis); }; 
+  bool D0() { return (K && pi); }; 
+  bool tau() { return (pi1 && pi2 && pi3); }; 
+  bool all() { return (Dstar() && tau()); }; 
+
+  bool K = false; 
+  bool pi = false; 
+  //bool D0 = false; 
+  bool pis = false; 
+  //bool Dstar = false; 
+  bool pi1 = false; 
+  bool pi2 = false; 
+  bool pi3 = false; 
+  
+}; 
 
 
 

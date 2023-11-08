@@ -22,16 +22,13 @@ def getOptions() :
     parser.add_option("-f", "--datasets", dest="datasets",
         help=("txt file listing datasets to run over"),
         metavar="FILE")
-    parser.add_option("-l", "--luminosity", dest="luminosity",
-        help=("Splitting job by lumi sections or by files"),
-        metavar="luminosity")
-    parser.add_option("-D", "--isData", dest="isData",
+    parser.add_option("--isData", dest="isData", action="store_true", default=False, 
         help=("If is data saving the run period in the name"),
         metavar="isData")
     parser.add_option('--runUpToEarlyF', dest='runUpToEarlyF',
         help=("If 2016 data, run F is split in 2 for JEC corrections"), default = False)
     parser.add_option("-s", "--string", dest="string_to_add",
-        help=("Splitting job by lumi sections or by files"),
+        help=("Additional string to add to the production name"),
         metavar="STRING")
 
 
@@ -40,11 +37,6 @@ def getOptions() :
 
     if options.config == None or options.dir == None:
         parser.error(usage)
-    if options.luminosity == None:
-        options.luminosity = False
-   
-    if options.isData == None:
-        options.isData = False
    
 
 
@@ -75,15 +67,15 @@ def main():
 
     config.JobType.allowUndistributedCMSSW = True
     config.JobType.sendExternalFolder = True
-    config.JobType.numCores = 4
-    mempecore = 2200
+    config.JobType.numCores = 2
+    mempercore = 2000
+    config.JobType.maxMemoryMB = config.JobType.numCores*mempercore
+    config.JobType.maxJobRuntimeMin = 3000
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
-        './JSON/Cert_294927-306462_13TeV_PromptReco_Collisions17_JSON.txt',
-        './JSON/Cert_271036-284044_13TeV_PromptReco_Collisions16_JSON_FromEarlyF.txt',
-        './JSON/Cert_271036-284044_13TeV_PromptReco_Collisions16_JSON_UpToEarlyF.txt',
-        './JSON/Cert_314472-325175_13TeV_17SeptEarlyReReco2018ABC_PromptEraD_Collisions18_JSON.txt',
+        "./JSON/Cert_314472-325175_13TeV_17SeptEarlyReReco2018ABC_PromptEraD_Collisions18_JSON.txt", # old json, kept for legacy purposes
+        "./JSON/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt",
         ]
 
     config.section_("Data")
@@ -91,27 +83,23 @@ def main():
     config.Data.allowNonValidInputDataset = True if ( not options.isData) else False #To allow to run on non valid dataset
     #config.Data.inputDBS = 'phys03' #to be commented in case of global#
 
-    print "1)options.luminosity ", options.luminosity
+    config.Data.lumiMask = "https://cms-service-dqmdc.web.cern.ch/CAF/certification/Collisions18/13TeV/Legacy_2018/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt"
 
-    if options.luminosity :
-        config.Data.splitting = 'Automatic' #'EventAwareLumiBased' #LumiBased'
-        #config.Data.unitsPerJob = #10000#25
-    else:
-        config.Data.splitting = 'FileBased'
-        config.Data.unitsPerJob = 10
+    config.Data.splitting = 'LumiBased'
+    config.Data.unitsPerJob = 12 #10 Lowest: 12 (otherwise too many jobs)
     
 
     config.Data.publication = False
     #config.Data.outLFNDirBase = '/store/user/cgalloni/Ntuple_2017_94v2_preliminary'
-    config.Data.outLFNDirBase = '/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelecction/first'
+    config.Data.outLFNDirBase = os.path.expandvars('/store/user/${USER}/production/Analysis/data/') #/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground
     #config.Data.outLFNDirBase = '/pnfs/psi.ch/cms/trivcat/store/t3groups/uniz-higgs/Fall17'
 
     config.section_("Site")
     config.Site.storageSite = 'T2_CH_CSCS' 
-    config.Data.ignoreLocality = True
+    #config.Data.ignoreLocality = True
     #config.Site.storageSite = 'T3_CH_PSI'
     #config.Site.blacklist=['T1_US_FNAL','T2_US_Wisconsin','T2_FR_IPHC','T2_EE_Estonia','T2_DE_RWTH','T2_KR_KNU','T2_KR_KISTI','T2_BR_SPRACE']
-    config.Site.whitelist=['T2_US_Nebraska','T2_US_Purdue','T2_CH_CSCS','T2_US_Wisconsin', 'T2_CH_CERN', 'T2_IT_Pisa','T2_US_MIT', 'T2_US_Florida', 'T2_US_UCSD', 'T2_IT_Bari','T2_IT_Legnaro']
+    #config.Site.whitelist=['T2_US_Nebraska','T2_US_Purdue','T2_CH_CSCS','T2_US_Wisconsin', 'T2_CH_CERN', 'T2_IT_Pisa','T2_US_MIT', 'T2_US_Florida', 'T2_US_UCSD', 'T2_IT_Bari','T2_IT_Legnaro']
     print 'Using config ' + options.config
     print 'Writing to directory ' + options.dir
 
@@ -143,7 +131,8 @@ def main():
         outputDatasetTag=""
 
         #config.General.requestName=  ptbin + (("_"+cond)if options.isData else "")  + options.string_to_add
-        requestName_string =  ptbin + (("_"+cond)if options.isData else "")  + options.string_to_add
+        datasetname = str(options.datasets).split("/")[-1].split(".")[0]
+        requestName_string =  ptbin + (("_"+cond) if options.isData else "")  + "_" + datasetname + "_" + options.string_to_add
         if "RunIIFall17MiniAOD" in requestName_string : requestName_string=requestName_string.replace("RunIIFall17MiniAOD","")
         if "realistic" in requestName_string : requestName_string=requestName_string.replace("_realistic","")
        

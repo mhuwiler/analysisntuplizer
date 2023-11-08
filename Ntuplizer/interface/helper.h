@@ -79,6 +79,9 @@
 
 
 #include "CommonTools/Statistics/interface/ChiSquaredProbability.h"
+#include "SimGeneral/HepPDTRecord/interface/ParticleDataTable.h"
+#include "DataFormats/HepMCCandidate/interface/GenParticle.h"
+#include "DataFormats/Common/interface/View.h"
 
 #include "PhysicsTools/JetMCUtils/interface/JetMCTag.h"
 
@@ -162,6 +165,8 @@ class helper{
   void printout(const RefCountedKinematicTree& myTree);
 
   static void printPoints(std::string, const TrajectoryStateOnSurface&, const RefCountedKinematicVertex&); 
+
+  static TLorentzVector momentumVector(const pat::PackedCandidate&); 
   
 
   // calculate IP related variables
@@ -169,6 +174,82 @@ class helper{
 				     RefCountedKinematicParticle particle,
 				     RefCountedKinematicVertex vertex,
 				     reco::Vertex wrtVertex);
+
+  static void calculateIPvariables(AnalyticalImpactPointExtrapolator extrapolator,
+             RefCountedKinematicParticle particle,
+             RefCountedKinematicVertex vertex,
+             reco::Vertex wrtVertex, 
+             TauCandidate& tau);
+
+  template <typename T>
+  static void calculateIPvariables(   // TODO: fix this hack!
+             AnalyticalImpactPointExtrapolator extrapolator, 
+             RefCountedKinematicParticle particle,
+             RefCountedKinematicVertex vertex,
+             reco::Vertex wrtVertex, 
+             T& tau
+             ){
+  
+    TrajectoryStateOnSurface tsos = extrapolator.extrapolate(particle->currentState().freeTrajectoryState(),
+                                                             RecoVertex::convertPos(wrtVertex.position()));
+
+
+    VertexDistance3D a3d;  
+
+    // Computing the longitudinal IP to PV (or reference vertex)
+    std::pair<bool,Measurement1D> longIp = IPTools::signedDecayLength3D(tsos, GlobalVector(0,0,1), wrtVertex); // OK 
+    std::pair<bool,Measurement1D> PVIP = IPTools::absoluteImpactParameter(tsos, wrtVertex, a3d); // Check difference between doca and IP3D
+  
+    // flight length
+    auto flightLength = a3d.distance(wrtVertex, vertex->vertexState()); // OK 
+    Float_t fl3d = flightLength.value();
+    Float_t fl3de = flightLength.error();
+    Float_t fls3d = -1;
+
+    if(fl3de!=0) fls3d = fl3d/fl3de;
+
+    // longitudinal impact parameters
+    Float_t lip = longIp.second.value();
+    Float_t lipe = longIp.second.error();
+    Float_t lips = -1;
+  
+    if(lipe!=0) lips = lip/lipe;
+
+    // impact parameter to the PV
+    Float_t pvip = PVIP.second.value();
+    Float_t pvipe = PVIP.second.error();
+    Float_t pvips = -1;
+  
+    if(pvipe!=0) pvips = pvip/pvipe;
+
+    // opening angle
+    TVector3 plab = TVector3(particle->currentState().globalMomentum().x(),
+                             particle->currentState().globalMomentum().y(),
+                             particle->currentState().globalMomentum().z());
+
+    const TVector3 tv3diff = TVector3(vertex->vertexState().position().x() - wrtVertex.position().x(),
+                                      vertex->vertexState().position().y() - wrtVertex.position().y(),
+                                      vertex->vertexState().position().z() - wrtVertex.position().z()
+                                      );
+
+    Float_t alpha = -1;
+
+    if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+    {
+        alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()); // OK 
+    }
+
+    tau.pvip = pvip;
+    tau.pvipsig = pvips;
+    tau.fl = fl3d;
+    tau.fsig = fls3d;
+    tau.lip = lip;
+    tau.lipsig = lips;
+    tau.alpha = alpha;
+
+  }
+
+  static IPvariables computeDoca(reco::TransientTrack& track, const reco::Vertex& vertex); 
 
   std::pair<float, float> calculateIPvariables(RefCountedKinematicVertex tauVertex,
 					       RefCountedKinematicVertex jpsiVertex,
@@ -212,6 +293,33 @@ class helper{
 			  std::vector<float> &pphi,
 			  bool verbose
 			  );
+
+  class genInfo 
+  {
+    public: 
+      genInfo() = default; 
+      std::string getGeneratedDecay(const edm::Handle<reco::GenParticleCollection > particles, const edm::ESHandle<ParticleDataTable> particleDataHandle);
+      static std::string getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle); 
+    private:
+      std::string decay(const reco::Candidate &, std::list<const reco::Candidate *> &, const edm::ESHandle<ParticleDataTable> particleDataHandle) const;
+      void printDecayRecursive(const reco::Candidate* p);
+      std::string printDecay(const reco::Candidate &c, const std::string &pre, const edm::ESHandle<ParticleDataTable> particleDataHandle) const;
+      void printInfo(const reco::Candidate &c) const; 
+      edm::ESHandle<ParticleDataTable> pdt_;
+      //edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_;
+      /// print parameters
+      bool printP4_ = false, printPtEtaPhi_ = false, printVertex_ = false, printStatus_ = false, printIndex_ = false;
+      /// print 4 momenta
+      std::string printP4(const reco::Candidate &) const;
+      /// accept candidate
+      bool accept(const reco::Candidate &, const std::list<const reco::Candidate *> &) const;
+      bool accept(const reco::Candidate &c /*, std::vector<int>&*/) const;
+      /// select candidate
+      bool select(const reco::Candidate &) const;
+      /// has valid daughters in the chain
+      bool hasValidDaughters(const reco::Candidate &) const;
+
+  };
   
 
 
@@ -221,7 +329,33 @@ class helper{
 
   bool basicPFcut(pat::PackedCandidate pf);
 
+  static reco::Track fix_track(const reco::Track *tk, double delta = 1e-8); 
+
+  static bool isDescendantOf(const reco::GenParticleRef& particle, const reco::GenParticleRef& potentialParent); 
+
 };
+
+
+class Checkpoint 
+{
+  public: 
+  Checkpoint() 
+  {
+    //std::call_once(firstInitFlag, firstInitFunc);
+    count++; 
+    std::cout << "Checpoint " << count << std::endl; 
+  }; 
+
+  Checkpoint(const std::string message) 
+  {
+    std::cout << "Checpoint " << message << std::endl; 
+  }
+
+  inline static int count = 0; 
+
+  inline static void reset() { count = 0; }; 
+
+}; 
 
 
 

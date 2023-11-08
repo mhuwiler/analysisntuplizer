@@ -7,8 +7,9 @@ Ntuplizer for searches for heavy resonances decaying to dibosons
 Setting up CMSSW (for september reprocessing):
 
 ```
-cmsrel CMSSW_10_2_10
-cd CMSSW_10_2_10/src
+export SCRAM_ARCH=slc7_amd64_gcc820
+cmsrel CMSSW_11_1_0
+cd CMSSW_11_1_0/src
 cmsenv
 git cms-init
 ```
