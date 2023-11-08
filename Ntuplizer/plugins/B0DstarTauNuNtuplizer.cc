@@ -3742,6 +3742,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 for (unsigned int i=0; i < packedpfcandidates_->size(); i++) 
                 {
                     auto& pf = packedpfcandidates_->at(i); 
+                    Double_t dz = TMath::Abs(pf.vz() - triggerMuon.vz()); 
                     //std::cout << "Pdgid of pf: " << pf.pdgId() << std::endl; 
                     if (pf.pdgId() == 130) 
                     { // It is a pi0 
@@ -3761,7 +3762,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                         }
                     
                     }
-                    else if (abs(pf.pdgId()) == 211) // Moved to prefiltered pf 
+                    else if (abs(pf.pdgId()) == 211 && (dz < dzThres)) // Moved to prefiltered pf 
                     {
                         if (!((&pf == &pf1) || (&pf == &pf2) || (&pf == &pf3) || (&pf == &*DstarCand.sPion) || (&pf == &*DstarCand.D0.Pion) || (&pf == &*DstarCand.D0.Kaon))) 
                         { 
@@ -3777,7 +3778,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             }
                         }
                     }
-                    else if (abs(pf.pdgId()) == 11) 
+                    else if (abs(pf.pdgId()) == 11 && (dz < dzThres)) 
                     {
                         if (pf.pt() > 10.) 
                         {
@@ -3789,7 +3790,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             if (dr < currentTau.r) currentTau.ne++; 
                         }
                     }
-                    else if (abs(pf.pdgId()) == 13) 
+                    else if (abs(pf.pdgId()) == 13 && (dz < dzThres)) 
                     {
                         double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()); 
                         if (dr < currentTau.min_dr_mu) 
