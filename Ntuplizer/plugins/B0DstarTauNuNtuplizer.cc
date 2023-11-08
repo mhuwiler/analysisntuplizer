@@ -384,7 +384,7 @@ math::PtEtaPhiMLorentzVector B0DstarTauNuNtuplizer::daughter_p4(std::vector< Ref
         state.mass());
 }
 
-void atomicDbg(const std::string& message) 
+void B0DstarTauNuNtuplizer::atomicDbg(const std::string& message) 
 {
     std::cout << "DBG: " << message << std::endl; 
 }
