@@ -29,6 +29,7 @@ float mcorr_phi = -999.;
 float proper_tau_E = -999.;
 float proper_alpha_Dstar_tau = -999.;
 float r = -999.;
+float maxdz = -999.;
 float proper_xi_rho1 = -999.;
 float proper_xi_rho2 = -999.;
 float proper_xi_rho_max = -999.;

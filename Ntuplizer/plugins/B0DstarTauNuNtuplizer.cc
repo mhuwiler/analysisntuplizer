@@ -3747,6 +3747,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
 
+                double muonz = triggerMuon.vz(); 
+                myBCandidate.maxdz = max(max(abs(pf1.vz() - muonz), abs(pf2.vz() - muonz)), abs(pf3.vz() - muonz)); 
+
                 // Now check how many pi0 and photons are inside the cone of the tau
                 for (unsigned int i=0; i < packedpfcandidates_->size(); i++) 
                 {
