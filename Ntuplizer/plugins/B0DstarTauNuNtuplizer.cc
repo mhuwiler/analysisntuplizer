@@ -3826,7 +3826,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     }
                     else if (abs(pf.pdgId()) == 11 && (dz < dzThres)) 
                     {
-                        if (pf.pt() > 10.) 
+                        //if (pf.pt() > 10.) 
                         {
                             double dr = reco::deltaR(currentTau.eta, currentTau.phi, pf.eta(), pf.phi()); 
                             if (dr < currentTau.min_dr_e) 
