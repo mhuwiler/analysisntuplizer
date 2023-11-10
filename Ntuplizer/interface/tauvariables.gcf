@@ -186,6 +186,8 @@ int pttau_tau_ne;
 std::vector<int> v_tau_ne;
 int pttau_tau_nh;
 std::vector<int> v_tau_nh;
+int pttau_tau_nhpresel;
+std::vector<int> v_tau_nhpresel;
 float pttau_tau_min_dr_mu;
 std::vector<float> v_tau_min_dr_mu;
 float pttau_tau_min_dr_e;

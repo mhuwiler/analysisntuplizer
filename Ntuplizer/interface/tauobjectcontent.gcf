@@ -92,6 +92,7 @@ int ngamma = 0;
 int nmu = 0;
 int ne = 0;
 int nh = 0;
+int nhpresel = 0;
 float min_dr_mu = 5.;
 float min_dr_e = 5.;
 float min_dr_h = 5.;

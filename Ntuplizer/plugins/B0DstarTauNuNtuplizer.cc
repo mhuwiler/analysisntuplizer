@@ -3077,7 +3077,7 @@ TLorentzVector B0DstarTauNuNtuplizer::convertLorentzVector(const math::XYZTLoren
 }
 
 
-std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon, std::vector<taucand>& finalcands) 
+std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon, const PFtrackCollection& preselectedtracks) 
 {
     gps.clear(); 
 
@@ -3825,6 +3825,16 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     }
                     if (dr < currentTau.r) currentTau.ne++; 
                 }*/
+
+                for (auto track : preselectedtracks) 
+                {
+                    double dr = reco::deltaR(currentTau.eta, currentTau.phi, track.first->eta(), track.first->phi()); 
+                    if (dr < currentTau.min_dr_mu) 
+                    {
+                        currentTau.min_dr_mu = dr; 
+                    }
+                    if (dr < currentTau.r) currentTau.nhpresel++; 
+                }
 
 
                 //  std::cout << "\t tau1 (pt, eta, phi) = "  << tau1_fit.Pt()  << "  " << tau1_fit.Eta() <<  " " << tau1_fit.Phi() << std::endl;
@@ -4943,7 +4953,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
     std::vector<taucand> cands; 
-    auto tauAndB = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0), cands); 
+    auto tauAndB = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0), tracksprefiltered); 
     const size_t numOfch = static_cast<size_t>(trackscollection.size()); 
 
     

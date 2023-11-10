@@ -92,6 +92,7 @@ branches.v_tau_ngamma.push_back(obj.ngamma);
 branches.v_tau_nmu.push_back(obj.nmu);
 branches.v_tau_ne.push_back(obj.ne);
 branches.v_tau_nh.push_back(obj.nh);
+branches.v_tau_nhpresel.push_back(obj.nhpresel);
 branches.v_tau_min_dr_mu.push_back(obj.min_dr_mu);
 branches.v_tau_min_dr_e.push_back(obj.min_dr_e);
 branches.v_tau_min_dr_h.push_back(obj.min_dr_h);

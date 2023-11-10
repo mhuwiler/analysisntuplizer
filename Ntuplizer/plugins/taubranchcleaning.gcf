@@ -186,6 +186,8 @@ v_tau_ne.clear();
 pttau_tau_ne = 0;
 v_tau_nh.clear();
 pttau_tau_nh = 0;
+v_tau_nhpresel.clear();
+pttau_tau_nhpresel = 0;
 v_tau_min_dr_mu.clear();
 pttau_tau_min_dr_mu = 5.;
 v_tau_min_dr_e.clear();

@@ -92,6 +92,7 @@ branches.pttau_tau_ngamma = obj.ngamma;
 branches.pttau_tau_nmu = obj.nmu;
 branches.pttau_tau_ne = obj.ne;
 branches.pttau_tau_nh = obj.nh;
+branches.pttau_tau_nhpresel = obj.nhpresel;
 branches.pttau_tau_min_dr_mu = obj.min_dr_mu;
 branches.pttau_tau_min_dr_e = obj.min_dr_e;
 branches.pttau_tau_min_dr_h = obj.min_dr_h;
