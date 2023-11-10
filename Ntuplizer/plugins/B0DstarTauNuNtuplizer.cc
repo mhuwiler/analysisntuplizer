@@ -3896,16 +3896,16 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 for (auto track : preselectedtracks) 
                 {
                     double dr = reco::deltaR(currentTau.eta, currentTau.phi, track.first->eta(), track.first->phi()); 
-                    if (dr < currentTau.min_dr_mu) 
+                    if (dr < currentTau.min_dr_hpre) 
                     {
-                        currentTau.min_dr_mu = dr; 
+                        currentTau.min_dr_hpre = dr; 
                     }
                     if (dr < currentTau.r) currentTau.nhpresel++; 
 
                     dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, track.first->eta(), track.first->phi()); 
-                    if (dr < myBCandidate.min_dr_mu) 
+                    if (dr < myBCandidate.min_dr_hpre) 
                     {
-                        myBCandidate.min_dr_mu = dr; 
+                        myBCandidate.min_dr_hpre = dr; 
                     }
                     if (dr < myBCandidate.r) myBCandidate.nhpresel++; 
                 }

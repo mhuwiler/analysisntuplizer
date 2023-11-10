@@ -97,6 +97,7 @@ int nhpresel = 0;
 float min_dr_mu = 5.;
 float min_dr_e = 5.;
 float min_dr_h = 5.;
+float min_dr_hpre = 5;
 int nh_doca3p = 0;
 float iso_mindoca = 1.;
 float vtx4trkDeltaChi2 = 999.;

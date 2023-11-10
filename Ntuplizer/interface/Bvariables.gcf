@@ -98,6 +98,8 @@ float pttau_B_min_dr_e;
 std::vector<float> v_B_min_dr_e;
 float pttau_B_min_dr_h;
 std::vector<float> v_B_min_dr_h;
+float pttau_B_min_dr_hpre;
+std::vector<float> v_B_min_dr_hpre;
 float pttau_B_proper_dr_tau_mu;
 std::vector<float> v_B_proper_dr_tau_mu;
 float pttau_B_proper_alpha_tau_mu;

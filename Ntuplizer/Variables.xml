@@ -217,6 +217,7 @@
     <Variable name="min_dr_mu" type="f" default="5." />
     <Variable name="min_dr_e" type="f" default="5."/>
     <Variable name="min_dr_h" type="f" default="5." />
+    <Variable name="min_dr_hpre" type="f" default="5"/>
     <Variable name="nh_doca3p" type="i" default="0" />
     <Variable name="iso_mindoca" type="f" default="1." />
     <Variable name="vtx4trkDeltaChi2" type="f" default="999." />
@@ -278,6 +279,7 @@
     <Variable name="min_dr_mu" type="f" default="5." />
     <Variable name="min_dr_e" type="f" default="5."/>
     <Variable name="min_dr_h" type="f" default="5." />
+    <Variable name="min_dr_hpre" type="f" default="5"/>
     <Variable name="proper_dr_tau_mu" type="f" /> 
     <Variable name="proper_alpha_tau_mu" type="f" /> 
 </Object>
