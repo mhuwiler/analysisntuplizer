@@ -309,6 +309,11 @@ cancelafter()
 	squeue -u $USER | awk '{if (NR!=1 && $1 > '$1') {print $1}}' | xargs -n 1 scancel
 }
 
+queuefull() 
+{
+	squeue -u $USER -o '%.18i %.9P %.8j %.8u %.2t %.10M %.6D %16R %V %12p %10y'
+}
+
 haddall()
 {
 	NAME=all.root
