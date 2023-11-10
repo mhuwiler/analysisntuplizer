@@ -20,6 +20,7 @@ float Dstar_pvlipsig;
 float Dstar_pvip;
 float Dstar_pvipsig;
 float Dstar_dr;
+float Dstar_dzpi;
 float Dstar_prefit_pispt;
 float Dstar_prefit_piseta;
 float Dstar_prefit_pisphi;

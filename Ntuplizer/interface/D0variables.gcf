@@ -20,6 +20,8 @@ float D0_pvlipsig;
 float D0_pvip;
 float D0_pvipsig;
 float D0_dr;
+float D0_dzK;
+float D0_dzpi;
 float D0_prefit_kpt;
 float D0_prefit_pipt;
 float D0_prefit_keta;

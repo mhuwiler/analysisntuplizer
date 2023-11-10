@@ -20,6 +20,7 @@ float pvlipsig = -999.;
 float pvip = -999.;
 float pvipsig = -999.;
 float dr = -999.;
+float dzpi = -999.;
 float prefit_pispt = -999.;
 float prefit_piseta = -999.;
 float prefit_pisphi = -999.;

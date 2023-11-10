@@ -28,6 +28,8 @@
     <Variable name="pvip" type="f" /> 
     <Variable name="pvipsig" type="f" /> 
     <Variable name="dr" type="f" /> 
+    <Variable name="dzK" type="f" />
+    <Variable name="dzpi" type="f" />
     <Variable name="prefit_kpt" type="f" /> 
     <Variable name="prefit_pipt" type="f" /> 
     <Variable name="prefit_keta" type="f" /> 
@@ -86,6 +88,7 @@
     <Variable name="pvip" type="f" /> 
     <Variable name="pvipsig" type="f" /> 
     <Variable name="dr" type="f" /> 
+    <Variable name="dzpi" type="f" />
     <Variable name="prefit_pispt" type="f" /> 
     <Variable name="prefit_piseta" type="f" /> 
     <Variable name="prefit_pisphi" type="f" /> 

@@ -20,6 +20,8 @@ tree_->Branch("D0_pvlipsig", &D0_pvlipsig, "D0_pvlipsig/F");
 tree_->Branch("D0_pvip", &D0_pvip, "D0_pvip/F");
 tree_->Branch("D0_pvipsig", &D0_pvipsig, "D0_pvipsig/F");
 tree_->Branch("D0_dr", &D0_dr, "D0_dr/F");
+tree_->Branch("D0_dzK", &D0_dzK, "D0_dzK/F");
+tree_->Branch("D0_dzpi", &D0_dzpi, "D0_dzpi/F");
 tree_->Branch("D0_prefit_kpt", &D0_prefit_kpt, "D0_prefit_kpt/F");
 tree_->Branch("D0_prefit_pipt", &D0_prefit_pipt, "D0_prefit_pipt/F");
 tree_->Branch("D0_prefit_keta", &D0_prefit_keta, "D0_prefit_keta/F");

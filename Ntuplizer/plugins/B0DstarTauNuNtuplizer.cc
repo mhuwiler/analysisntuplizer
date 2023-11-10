@@ -2067,6 +2067,8 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                 std::vector<RefCountedKinematicParticle> D0Particles;
 
+                double kz=-999., piz=-999.;
+
                 if(kp==0)
                 {
                     D0Particles.push_back(pFactory.particle(tracksprefiltered.at(iii).second, kaon_mass, chi, ndf, kaon_sigma)); 
@@ -2074,6 +2076,8 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                     tlv_kaon.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_kaon);
                     tlv_pion.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_pion);
+                    kz = pf1.vz();
+                    piz = pf2.vz();
 
                 }
                 else
@@ -2083,6 +2087,8 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
 
                     tlv_pion.SetPtEtaPhiM(pf1.pt(), pf1.eta(), pf1.phi(), mass_pion);
                     tlv_kaon.SetPtEtaPhiM(pf2.pt(), pf2.eta(), pf2.phi(), mass_kaon);
+                    kz = pf2.vz();
+                    piz = pf1.vz();
                 }
 
                 D0cand.vector = tlv_kaon + tlv_pion;
@@ -2248,6 +2254,9 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                     }
                 }
 
+
+                D0cand.dzK = kz - muon.vz();
+                D0cand.dzpi = piz - muon.vz();
 
 
                 //  std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
@@ -2694,6 +2703,8 @@ std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructDstarCandidate(con
             Dstarcand.spidx = kkk; 
             Dstarcand.sPion = tracksprefiltered.at(kkk).first; 
             Dstarcand.match = (D0cand.match && genmatched); 
+
+            Dstarcand.dzpi = pf->vz() - muon.vz();
 
             if (Dstarcand.match) 
             {
