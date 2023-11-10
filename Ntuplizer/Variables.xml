@@ -254,6 +254,7 @@
     <Variable name="mcorr_phi" type="f" /> 
     <Variable name="proper_tau_E" type="f" /> 
     <Variable name="proper_alpha_Dstar_tau" type="f" /> 
+    <Variable name="r" type="f" />
     <Variable name="proper_xi_rho1" type="f" /> 
     <Variable name="proper_xi_rho2" type="f" /> 
     <Variable name="proper_xi_rho_max" type="f" /> 
@@ -263,6 +264,15 @@
     <Variable name="proper_xi_phi_max" type="f" /> 
     <Variable name="proper_xi_phi_min" type="f" /> 
     <Variable name="mu_alpha" type="f" /> 
+    <Variable name="npi0" type="i" default="0" />
+    <Variable name="ngamma" type="i" default="0" />
+    <Variable name="nmu" type="i"  default="0" />
+    <Variable name="ne" type="i" default="0" />
+    <Variable name="nh" type="i" default="0" />
+    <Variable name="nhpresel" type="i" default="0" />
+    <Variable name="min_dr_mu" type="f" default="5." />
+    <Variable name="min_dr_e" type="f" default="5."/>
+    <Variable name="min_dr_h" type="f" default="5." />
     <Variable name="proper_dr_tau_mu" type="f" /> 
     <Variable name="proper_alpha_tau_mu" type="f" /> 
 </Object>

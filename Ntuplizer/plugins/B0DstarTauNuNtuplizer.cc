@@ -3654,6 +3654,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 currentTau.fitB_eta = tlv_tau_fit.Eta(); 
                 currentTau.fitB_phi = tlv_tau_fit.Phi(); 
 
+                // Getting the fit Dstar components
+                math::PtEtaPhiMLorentzVector tt4_fit = daughter_p4(Bchildren, 0); // TODO: save
+                math::PtEtaPhiMLorentzVector tt5_fit = daughter_p4(Bchildren, 1);
+                math::PtEtaPhiMLorentzVector tt6_fit = daughter_p4(Bchildren, 2);
+
 
 
                // calculation of the isolation
@@ -3736,6 +3741,10 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 currentTau.r = max(max(reco::deltaR(currentTau.eta, currentTau.phi, tau1_fit.Eta(), tau1_fit.Phi()), reco::deltaR(currentTau.eta, currentTau.phi, tau2_fit.Eta(), tau2_fit.Phi())), reco::deltaR(currentTau.eta, currentTau.phi, tau3_fit.Eta(), tau3_fit.Phi()));
 
+                double maxdrBtau = max(max(reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt1_fit.Eta(), tt1_fit.Phi()), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt2_fit.Eta(), tt2_fit.Phi())), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt3_fit.Eta(), tt3_fit.Phi()));
+                double maxdrBDstar = max(max(reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt4_fit.Eta(), tt4_fit.Phi()), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt5_fit.Eta(), tt5_fit.Phi())), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt6_fit.Eta(), tt6_fit.Phi()));
+                myBCandidate.r = max(maxdrBDstar, maxdrBtau);
+
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
 
                 // Now check how many pi0 and photons are inside the cone of the tau
@@ -3751,6 +3760,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.npi0++; 
                         }
+                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r) 
+                        {
+                            // Found a pi0 within Dr of 1 from Dstar
+                            myBCandidate.npi0++; 
+                        }
                     
                     }
                     else if (pf.pdgId() == 22) 
@@ -3759,6 +3773,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.ngamma++; 
+                        }
+                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r) 
+                        {
+                            // Found a pi0 within Dr of 1 from Dstar
+                            myBCandidate.ngamma++; 
                         }
                     
                     }
@@ -3776,6 +3795,17 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             {
                                 currentTau.min_dr_h = dr; 
                             }
+
+                            dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi());
+                            if (dr < myBCandidate.r) 
+                            {
+                                myBCandidate.nh++; 
+                            }   
+
+                            if (dr < myBCandidate.min_dr_h) 
+                            {
+                                myBCandidate.min_dr_h = dr; 
+                            }
                         }
                     }
                     else if (abs(pf.pdgId()) == 11 && (dz < dzThres)) 
@@ -3788,6 +3818,13 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                 currentTau.min_dr_e = dr; 
                             }
                             if (dr < currentTau.r) currentTau.ne++; 
+
+                            dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()); 
+                            if (dr < myBCandidate.min_dr_e) 
+                            {
+                                myBCandidate.min_dr_e = dr; 
+                            }
+                            if (dr < myBCandidate.r) myBCandidate.ne++; 
                         }
                     }
                     else if (abs(pf.pdgId()) == 13 && (dz < dzThres)) 
@@ -3798,6 +3835,13 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             currentTau.min_dr_mu = dr; 
                         }
                         if (dr < currentTau.r) currentTau.nmu++; 
+
+                        dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()); 
+                        if (dr < myBCandidate.min_dr_mu) 
+                        {
+                            myBCandidate.min_dr_mu = dr; 
+                        }
+                        if (dr < myBCandidate.r) myBCandidate.nmu++; 
                     }
                 }
 
@@ -3811,6 +3855,13 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                         currentTau.min_dr_mu = dr; 
                     }
                     if (dr < currentTau.r) currentTau.nmu++; 
+
+                    dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, muon.eta(), muon.phi()); 
+                    if (dr < myBCandidate.min_dr_mu) 
+                    {
+                        myBCandidate.min_dr_mu = dr; 
+                    }
+                    if (dr < myBCandidate.r) myBCandidate.nmu++; 
                 }
                 //currentTau.mu_dr_min = muDeltaRmin; 
 
@@ -3834,6 +3885,13 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                         currentTau.min_dr_mu = dr; 
                     }
                     if (dr < currentTau.r) currentTau.nhpresel++; 
+
+                    dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, track.first->eta(), track.first->phi()); 
+                    if (dr < myBCandidate.min_dr_mu) 
+                    {
+                        myBCandidate.min_dr_mu = dr; 
+                    }
+                    if (dr < myBCandidate.r) myBCandidate.nhpresel++; 
                 }
 
 
