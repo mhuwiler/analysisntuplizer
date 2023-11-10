@@ -142,6 +142,8 @@ float pttau_tau_r;
 std::vector<float> v_tau_r;
 float pttau_tau_legacyMaxdr;
 std::vector<float> v_tau_legacyMaxdr;
+float pttau_tau_maxdz;
+std::vector<float> v_tau_maxdz;
 float pttau_tau_fitB_pt;
 std::vector<float> v_tau_fitB_pt;
 float pttau_tau_fitB_eta;

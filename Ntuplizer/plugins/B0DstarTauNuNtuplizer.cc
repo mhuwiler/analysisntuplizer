@@ -1817,6 +1817,8 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     modifiableTau.proper_theta_rho_max = rhoTheta.at(0).second; 
     modifiableTau.proper_theta_rho_min = rhoTheta.at(1).second; 
+
+    theB.maxdz = max(max(abs(Dstarcand.D0.dzK), abs(Dstarcand.D0.dzpi)), max(abs(Dstarcand.dzpi), tauCand.maxdz)); 
     
 }
 
@@ -3759,7 +3761,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
 
                 double muonz = triggerMuon.vz(); 
-                myBCandidate.maxdz = max(max(abs(pf1.vz() - muonz), abs(pf2.vz() - muonz)), abs(pf3.vz() - muonz)); 
+                currentTau.maxdz = max(max(abs(pf1.vz() - muonz), abs(pf2.vz() - muonz)), abs(pf3.vz() - muonz)); 
 
                 // Now check how many pi0 and photons are inside the cone of the tau
                 for (unsigned int i=0; i < packedpfcandidates_->size(); i++) 

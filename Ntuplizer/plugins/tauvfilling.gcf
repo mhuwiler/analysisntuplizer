@@ -70,6 +70,7 @@ branches.v_tau_vy.push_back(obj.vy);
 branches.v_tau_vz.push_back(obj.vz);
 branches.v_tau_r.push_back(obj.r);
 branches.v_tau_legacyMaxdr.push_back(obj.legacyMaxdr);
+branches.v_tau_maxdz.push_back(obj.maxdz);
 branches.v_tau_fitB_pt.push_back(obj.fitB_pt);
 branches.v_tau_fitB_eta.push_back(obj.fitB_eta);
 branches.v_tau_fitB_phi.push_back(obj.fitB_phi);

@@ -142,6 +142,8 @@ v_tau_r.clear();
 pttau_tau_r = -999.;
 v_tau_legacyMaxdr.clear();
 pttau_tau_legacyMaxdr = -999.;
+v_tau_maxdz.clear();
+pttau_tau_maxdz = -999.;
 v_tau_fitB_pt.clear();
 pttau_tau_fitB_pt = -999.;
 v_tau_fitB_eta.clear();

@@ -70,6 +70,7 @@ float vy = -999.;
 float vz = -999.;
 float r = -999.;
 float legacyMaxdr = -999.;
+float maxdz = -999.;
 float fitB_pt = -999.;
 float fitB_eta = -999.;
 float fitB_phi = -999.;

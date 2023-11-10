@@ -190,6 +190,7 @@
     <Variable name="vz" type="f" />
     <Variable name="r" type="f" />
     <Variable name="legacyMaxdr" type="f" /> 
+    <Variable name="maxdz" type="f" />
     <Variable name="fitB_pt" type="f" />
     <Variable name="fitB_eta" type="f" />
     <Variable name="fitB_phi" type="f" />

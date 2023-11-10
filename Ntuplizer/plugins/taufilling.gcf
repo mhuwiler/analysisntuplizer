@@ -70,6 +70,7 @@ branches.pttau_tau_vy = obj.vy;
 branches.pttau_tau_vz = obj.vz;
 branches.pttau_tau_r = obj.r;
 branches.pttau_tau_legacyMaxdr = obj.legacyMaxdr;
+branches.pttau_tau_maxdz = obj.maxdz;
 branches.pttau_tau_fitB_pt = obj.fitB_pt;
 branches.pttau_tau_fitB_eta = obj.fitB_eta;
 branches.pttau_tau_fitB_phi = obj.fitB_phi;
