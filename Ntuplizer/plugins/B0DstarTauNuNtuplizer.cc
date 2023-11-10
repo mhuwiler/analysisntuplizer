@@ -3324,7 +3324,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
 
     // Start the tau reconstruction so to say 
-    std::vector<std::pair<TauCandidate&, bool>> cands; 
+    //std::vector<std::pair<TauCandidate&, bool>> cands; 
     //Float_t dnn1 = -1, dnn2 = -1, dnn3 = -1; 
 
     if (verbosity >= verbosityLevel::debug) std::cout << "DNN: Before tau loop" << std::endl; 
@@ -4049,6 +4049,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     }
                 }
 
+                currentTau.match = isRight;
+
 
                //  Float_t sumofdnn = -1;
                //  if(useDNN_)
@@ -4073,9 +4075,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 //}
                 // In case of data, we fill a vector with all candidates and sort them according to pT 
                 //else if (!isMC) 
-                {
-                    cands.push_back(std::pair<TauCandidate&, bool>(currentTau, isRight)); 
-                }
+                // {
+                //     cands.push_back(std::pair<TauCandidate&, bool>(currentTau, isRight)); 
+                // }
 
                 assert(kkk < numOfch); 
             }
