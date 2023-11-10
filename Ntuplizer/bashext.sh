@@ -304,6 +304,11 @@ checkfile()
 	root -q ${1} -e "ntuplizer->cd(); tree->GetEntries()"
 }
 
+cancelafter() 
+{
+	squeue -u $USER | awk '{if (NR!=1 && $1 > '$1') {print $1}}' | xargs -n 1 scancel
+}
+
 haddall()
 {
 	NAME=all.root
