@@ -4782,6 +4782,14 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
     merged.Print(); 
 
+    for (auto item : merged.Content()) 
+    {
+        if (item.second == 6) 
+        {
+            nBranches_->GenMatchCutflow->Increment(item.first); 
+        }
+    }
+
     assert(trackMatching.size() == tracksprefiltered.size());
     /*std::cout << "Track matching: "; 
     for (auto num : trackMatching) 
