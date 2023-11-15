@@ -4713,6 +4713,8 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         // Match tracks to gen tracks
         int matching = matchTrack(*pf); 
+        int category = (matching >= 4) ? 4 : matching; 
+
 
         /*TLorentzVector cand; 
         cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_kaon);
@@ -4746,7 +4748,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         // if(TMath::Abs(pf->eta()) > 2.5) continue; 
         if(!pf->hasTrackDetails()) continue; 
 
-        if (matching) perfilterMatching[matching].Increment("Track Details"); 
+        if (category) perfilterMatching[category].Increment("Track Details"); 
 
         // // PID cut 
         // if(TMath::Abs(pf->pdgId())!=211) continue; 
@@ -4755,7 +4757,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
          Float_t precut_dz = pf->vz() - muonVertex.position().z();
          if(TMath::Abs(precut_dz) > dzThres) continue; 
 
-        if (matching) perfilterMatching[matching].Increment("Delta z cut"); 
+        if (category) perfilterMatching[category].Increment("Delta z cut"); 
 
         // // Track quality cuts 
         // Bool_t hpflag = pf->trackHighPurity();
@@ -4784,9 +4786,16 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     for (auto item : merged.Content()) 
     {
-        if (item.second == 6) 
+        std::cout << item.first << std::endl; 
+        int K = perfilterMatching[1].Evaluate(item.first); 
+        int pi = perfilterMatching[2].Evaluate(item.first); 
+        int pis = perfilterMatching[3].Evaluate(item.first); 
+        int finalstates = perfilterMatching[4].Evaluate(item.first); 
+        std::cout << "Presel matching" << K << ", " << pi << ", " << pis << ", " << finalstates << std::endl; 
+        if (K && pi && pis && (finalstates >= 3)) 
         {
             nBranches_->GenMatchCutflow->Increment(item.first); 
+            std::cout << "Adding to genmatch cutflow" << std::endl; 
         }
     }
 

@@ -120,6 +120,19 @@ public:
 
     }
 
+    int Evaluate(const TString& cutname) 
+    {
+        auto it = std::find_if(cutyields.begin(), cutyields.end(), keymatch(cutname)); 
+        if (it != cutyields.end()) 
+        {
+            return it->second; 
+        }
+        else 
+        {
+            return 0; 
+        }
+    }
+
     void Print() 
     {
         std::cout << "CutFlow: " << histTitle << std::endl; 
