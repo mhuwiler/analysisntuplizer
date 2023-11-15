@@ -4702,10 +4702,17 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     //bool KaonMatched = false, PionMatched = false; 
 
+    std::unordered_map<int, CutFlow> perfilterMatching; 
+
+    // If needed add genmatching by closest radius 
+
     for( size_t ii = 0; ii < packedpfcandidates_->size(); ++ii )
     {
 
         const pat::PackedCandidate* const pf = &(packedpfcandidates_)->at(ii);
+
+        // Match tracks to gen tracks
+        int matching = matchTrack(*pf); 
 
         /*TLorentzVector cand; 
         cand.SetPtEtaPhiM(pf->pt(), pf->eta(), pf->phi(), mass_kaon);
@@ -4739,12 +4746,16 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         // if(TMath::Abs(pf->eta()) > 2.5) continue; 
         if(!pf->hasTrackDetails()) continue; 
 
+        if (matching) perfilterMatching[matching].Increment("Track Details"); 
+
         // // PID cut 
         // if(TMath::Abs(pf->pdgId())!=211) continue; 
 
         // // Require tracks within a dz windows of the trigger muon vertex 
          Float_t precut_dz = pf->vz() - muonVertex.position().z();
          if(TMath::Abs(precut_dz) > dzThres) continue; 
+
+        if (matching) perfilterMatching[matching].Increment("Delta z cut"); 
 
         // // Track quality cuts 
         // Bool_t hpflag = pf->trackHighPurity();
@@ -4763,6 +4774,13 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         ptsum += pf->pt();
 
     }
+
+    CutFlow merged("prefiltered", "prefiltered cutflow"); 
+    for (auto element : perfilterMatching) 
+    {
+        merged.Merge(element.second); 
+    }
+    merged.Print(); 
 
     assert(trackMatching.size() == tracksprefiltered.size());
     /*std::cout << "Track matching: "; 
