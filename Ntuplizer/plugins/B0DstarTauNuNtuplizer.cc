@@ -2353,62 +2353,62 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
     if (countGenmatched) 
     {
         nBranches_->D0cutflowGenmatch->Increment("Genmatched"); 
-        nBranches_->GenMatchCutflow->Increment("D0 genmatched"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 genmatched"); 
     }
     if (trackPt) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track pT"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track pT"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track pT"); 
     }
     if (trackEta) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track eta"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track eta"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track eta"); 
     }
     if (trackDetails) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track details"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track details"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track details"); 
     }
     if (trackPid) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track PID"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track PID"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track PID"); 
     }
     if (trackDeltaz) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track dz"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track dz"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track dz"); 
     }
     if (trackPurity) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track purity"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track purity"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track purity"); 
     }
     if (trackNumhits) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track num hits"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track num hits"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track num hits"); 
     }
     if (trackChi2) 
     {
         nBranches_->D0cutflowGenmatch->Increment("track Chi2"); 
-        nBranches_->GenMatchCutflow->Increment("D0 track Chi2"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 track Chi2"); 
     }
     if (countMasswindow) 
     {
         nBranches_->D0cutflowGenmatch->Increment("Mass window"); 
-        nBranches_->GenMatchCutflow->Increment("D0 mass window"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 mass window"); 
     }
     if (countVertex) 
     {
         nBranches_->D0cutflowGenmatch->Increment("Vertex fit"); 
-        nBranches_->GenMatchCutflow->Increment("D0 vertex fit"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 vertex fit"); 
     }
     if (countFlightsig) 
     {
         nBranches_->D0cutflowGenmatch->Increment("Flight significance"); 
-        nBranches_->GenMatchCutflow->Increment("D0 flight significance"); 
+        if (tracksmatched) nBranches_->GenMatchCutflow->Increment("D0 flight significance"); 
     }
 
     
@@ -2737,7 +2737,7 @@ std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructDstarCandidate(con
 	    }
 	}
 
-    if (countGenmatched) 
+    if (countGenmatched && tracksmatched) 
     {
         nBranches_->GenMatchCutflow->Increment("Dstar genmatched"); 
         if (trackPt) nBranches_->GenMatchCutflow->Increment("Dstar track pt"); 
@@ -4777,27 +4777,6 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     }
 
-    CutFlow merged("prefiltered", "prefiltered cutflow"); 
-    for (auto element : perfilterMatching) 
-    {
-        merged.Merge(element.second); 
-    }
-    merged.Print(); 
-
-    for (auto item : merged.Content()) 
-    {
-        std::cout << item.first << std::endl; 
-        int K = perfilterMatching[1].Evaluate(item.first); 
-        int pi = perfilterMatching[2].Evaluate(item.first); 
-        int pis = perfilterMatching[3].Evaluate(item.first); 
-        int finalstates = perfilterMatching[4].Evaluate(item.first); 
-        std::cout << "Presel matching" << K << ", " << pi << ", " << pis << ", " << finalstates << std::endl; 
-        if (K && pi && pis && (finalstates >= 3)) 
-        {
-            nBranches_->GenMatchCutflow->Increment(item.first); 
-            std::cout << "Adding to genmatch cutflow" << std::endl; 
-        }
-    }
 
     assert(trackMatching.size() == tracksprefiltered.size());
     /*std::cout << "Track matching: "; 
@@ -4817,6 +4796,30 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     //    }
 
     
+
+    CutFlow merged("prefiltered", "prefiltered cutflow"); 
+    for (auto element : perfilterMatching) 
+    {
+        merged.Merge(element.second); 
+    }
+    merged.Print(); 
+
+    for (auto item : merged.Content()) 
+    {
+        //std::cout << item.first << std::endl; 
+        int K = perfilterMatching[1].Evaluate(item.first); 
+        int pi = perfilterMatching[2].Evaluate(item.first); 
+        int pis = perfilterMatching[3].Evaluate(item.first); 
+        int finalstates = perfilterMatching[4].Evaluate(item.first); 
+        std::cout << "Presel matching" << K << ", " << pi << ", " << pis << ", " << finalstates << std::endl; 
+        if (K && pi && pis && (finalstates >= 3)) 
+        {
+            nBranches_->GenMatchCutflow->Increment(item.first); 
+            //std::cout << "Adding to genmatch cutflow" << std::endl; 
+            if (item == merged.Content().back()) tracksmatched = true; // back only works if the vector contains no duplicates
+        }
+    }
+
 
     std::unordered_map<std::string, TLorentzVector> genVectorsMatched; 
 

@@ -336,6 +336,8 @@ private:
     Double_t fGenMatchPtRmax = 1.15; 
     Double_t fGenMatchPtRmin = 0.85; 
 
+    bool tracksmatched = false; 
+
     std::vector<const reco::GenParticle*> genB0; 
     std::vector<const reco::GenParticle*> genDstar; 
     std::vector<const reco::GenParticle*> genD0; 
