@@ -6,6 +6,7 @@
 #include "../interface/GenParticlesNtuplizer.h"
 #include "../interface/VerticesNtuplizer.h"
 #include "../interface/B0DstarTauNuNtuplizer.h"
+#include "../interface/B0Dstar3piNtuplizer.h"
 
 #include "DataFormats/PatCandidates/interface/TriggerObjectStandAlone.h"
 #include "DataFormats/PatCandidates/interface/PackedTriggerPrescales.h"
@@ -265,7 +266,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 
 
 
-  //if (runFlags["doBsDstarTauNu"]) {
+  if (false) {
     std::cout<<"\n\n --->GETTING INSIDE doBsDstarTauNu<---\n\n"<<std::endl;
     nTuplizers_["BsDstarTauNu"] = std::make_unique<B0DstarTauNuNtuplizer>( muonToken_   , 
 							 vtxToken_   , 
@@ -282,7 +283,26 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 							 runValues,
 							 runStrings,
 							 nBranches_ );
-  //}
+  }
+
+  if (true) {
+    std::cout<<"\n\n --->GETTING INSIDE doBsDstarTauNu<---\n\n"<<std::endl;
+    nTuplizers_["BsDstarTauNu"] = std::make_unique<B0DstarTauNuNtuplizer>( muonToken_   , 
+               vtxToken_   , 
+               beamToken_ ,
+               packedpfcandidatesToken_,
+               losttrackToken_,
+               electronToken_,
+               triggerToken_,
+               triggerObjects_,
+               genparticleToken_,
+               gentauToken_,
+               pdtToken_,
+               runFlags,
+               runValues,
+               runStrings,
+               nBranches_ );
+  }
   
 
  

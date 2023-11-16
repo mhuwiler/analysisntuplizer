@@ -176,7 +176,7 @@ public:
 
     std::vector<D0Candidate> reconstructD0Candidate(edm::Event const & event, const PFtrackCollection& tracksprefiltered, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genParticles, const pat::Muon&); 
     std::vector<DstarCandidate> reconstructDstarCandidate(const PFtrackCollection& tracksprefiltered, const std::vector<D0Candidate>& D0cand, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched, const pat::Muon&); 
-    std::vector<std::pair<TauCandidate, BCandidate> > reconstructTauCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon&, std::vector<taucand>&); 
+    std::vector<BCandidate> reconstructBCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon&); 
     IPvariables computeDoca(reco::TransientTrack& track, const RefCountedKinematicVertex& vertex, const reco::Vertex& refVertex, const AnalyticalImpactPointExtrapolator& extrapolato); 
     //std::vector<pat::PackedCandidate> filterPFcandidates(const std::vector<PiTrackCandidate>& trackcandidates); 
     //std::vector<pat::PackedCandidate> 
@@ -213,14 +213,14 @@ private:
     // For tau and B collection sorting 
     struct 
     {
-        bool operator()(const std::pair<TauCandidate, BCandidate>& element1, const std::pair<TauCandidate, BCandidate>& element2) const 
+        bool operator()(const BCandidate& element1, const BCandidate& element2) const 
         { 
             return  measure(element1) > measure(element2); 
         }   
 
-        float measure(const std::pair<TauCandidate, BCandidate>& element) const 
+        float measure(const BCandidate& element) const 
         {
-            return element.first.pt; 
+            return element.pt; 
         }   
 
     } SortCandidates; 
@@ -395,8 +395,6 @@ private:
     std::map<std::tuple<Int_t, Float_t, Float_t, Float_t>, std::vector<Float_t>> DNNval; 
 
 };
-
-enum verbosityLevel { critical = 1, error = 2, assertion = 2, exception = 3, warning = 3, milestone = 4, debug = 3, info = 5, eventinfo = 1}; 
 
 
 

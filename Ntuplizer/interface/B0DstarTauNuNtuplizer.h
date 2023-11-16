@@ -396,8 +396,6 @@ private:
 
 };
 
-enum verbosityLevel { critical = 1, error = 2, assertion = 2, exception = 3, warning = 3, milestone = 4, debug = 3, info = 5, eventinfo = 1}; 
-
 
 
 
