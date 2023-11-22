@@ -3077,11 +3077,11 @@ TLorentzVector B0Dstar3piNtuplizer::convertLorentzVector(const math::XYZTLorentz
 }
 
 
-std::vector<BCandidate> B0Dstar3piNtuplizer::reconstructBCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon) 
+std::vector<std::pair<TauCandidate, BCandidate> > B0Dstar3piNtuplizer::reconstructBCandidate(edm::Event const & event, std::vector<PiTrackCandidate>& trackcandidates, const DstarCandidate& DstarCand, const std::vector<Float_t>& mydnn, const AnalyticalImpactPointExtrapolator& extrapolator, const pat::Muon& triggerMuon, std::vector<taucand>& finalcands) 
 {
     gps.clear(); 
 
-    std::vector<BCandidate> taus; 
+    std::vector<std::pair<TauCandidate, BCandidate> > taus; 
 
     const int mult = trackcandidates.size(); 
     const int mult3 = mult*mult*mult; 
@@ -3089,7 +3089,7 @@ std::vector<BCandidate> B0Dstar3piNtuplizer::reconstructBCandidate(edm::Event co
 
     if (trackcandidates.size() < 3) 
     {
-    	if (verbosity >= verbosityLevel::warning) std::cerr << "WARNING: less than 3 tracks provided to reconstructTauCandidate to build tau candidate. Returns empty collection. " << std::endl; 
+    	if (verbosity >= verbosityLevel::warning) std::cerr << "WARNING: less than 3 tracks provided to reconstructBCandidate to build tau candidate. Returns empty collection. " << std::endl; 
     	return taus; 
     }
 
@@ -3412,7 +3412,9 @@ std::vector<BCandidate> B0Dstar3piNtuplizer::reconstructBCandidate(edm::Event co
 
                 std::vector<RefCountedKinematicParticle> tauParticles;
 
-                
+                tauParticles.push_back(pFactory.particle(trackcandidates.at(iii).track(), pion_mass, chi, ndf, pion_sigma));
+                tauParticles.push_back(pFactory.particle(trackcandidates.at(jjj).track(), pion_mass, chi, ndf, pion_sigma));
+                tauParticles.push_back(pFactory.particle(trackcandidates.at(kkk).track(), pion_mass, chi, ndf, pion_sigma));
 
 
                 //reconstructing a tau decay
@@ -3974,11 +3976,11 @@ std::vector<BCandidate> B0Dstar3piNtuplizer::reconstructBCandidate(edm::Event co
                // //     std::cout << "dnn output: "<< sumofdnn << " " <<  mydnn[iii] << " " << mydnn[jjj] << " " << mydnn[kkk] << std::endl;
                //  }
 
-                //finaliseTau(currentTau); 
+                finaliseTau(currentTau); 
 
-                //finaliseBCandidate(myBCandidate, DstarCand, currentTau); 
+                finaliseBCandidate(myBCandidate, DstarCand, currentTau); 
 
-                taus.push_back(myBCandidate); 
+                taus.push_back(std::make_pair(currentTau, myBCandidate)); 
 
                 //auto obj = currentTau; 
 
@@ -4009,7 +4011,7 @@ std::vector<BCandidate> B0Dstar3piNtuplizer::reconstructBCandidate(edm::Event co
     {
         for (unsigned int i=0; i<taus.size(); i++) 
         {
-            if (taus.at(i).match) 
+            if (taus.at(i).first.match) 
             {
                 nBranches_->TauGenmatchedPtRank = i;
                 nBranches_->GenMatchCutflow->Increment("tau gen matched"); 
@@ -4941,7 +4943,8 @@ bool B0Dstar3piNtuplizer::fillBranches(edm::Event const & event, const edm::Even
     std::vector<bool> matched(trackscollection.size(), false); 
 
 
-    auto recoB = reconstructBCandidate(event, trackscandcollection, Dstarcand, extrapolator, muoncollection.at(0)); 
+    std::vector<taucand> cands; 
+    auto tauAndB = reconstructBCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0), cands); 
     const size_t numOfch = static_cast<size_t>(trackscollection.size()); 
 
     
@@ -4978,7 +4981,7 @@ bool B0Dstar3piNtuplizer::fillBranches(edm::Event const & event, const edm::Even
 //  int isRight_bS_n = 0;
 //  int isRight_aS_n = 0;
 
-    if(recoB.size()==0) return false;
+    if(tauAndB.size()==0) return false;
     nBranches_->cutflow_perevt->Fill(5);
 
     //if (verbosity >= verbosityLevel::debug) std::cout << "Dstar charge: " << Dstarcand.pisq << ", tau charge: " << cands.at(0).cand_tau_charge << std::endl; 
@@ -5058,16 +5061,16 @@ bool B0Dstar3piNtuplizer::fillBranches(edm::Event const & event, const edm::Even
 
     // Filling the tau candidates 
 
-    //fillTauVariables(recoB, *nBranches_); 
+    fillTauVariables(tauAndB, *nBranches_); 
 
     // MatchCheck genMatchStatus; 
     //if (isMC) nBranches_->genmatchingCheck->Fill(verifyGenMatching(Dstarcand, cands.at(ic), pf1, pf2, pf3, genMatchStatus)); // TODO: fix 
 
-    std::sort(recoB.begin(), recoB.end(), SortCandidates); 
+    std::sort(tauAndB.begin(), tauAndB.end(), SortCandidates); 
 
-    auto& selected = recoB.at(0); 
+    auto& selected = tauAndB.at(0); 
     bool tauWithOppositeCharge = false; 
-    /*for (auto element: recoB) 
+    for (auto element: tauAndB) 
     {
         if (element.first.q == -Dstarcand.q) 
         {
@@ -5075,18 +5078,18 @@ bool B0Dstar3piNtuplizer::fillBranches(edm::Event const & event, const edm::Even
             tauWithOppositeCharge = true; 
             break; 
         }
-    }*/
+    }
 
-    //TauCandidate& highestPtTau = selected.first; 
-    BCandidate & BhighestPtTau = selected; 
+    TauCandidate& highestPtTau = selected.first; 
+    BCandidate & BhighestPtTau = selected.second; 
 
     if (tauWithOppositeCharge) 
     {
-        //fillTauVariables(highestPtTau, *nBranches_); 
-        //fillBVariables(BhighestPtTau, *nBranches_); 
+        fillTauVariables(highestPtTau, *nBranches_); 
+        fillBVariables(BhighestPtTau, *nBranches_); 
     }
 
-    nBranches_->BsDstarTauNu_nCandidates.push_back(recoB.size()); // TODO: rename
+    nBranches_->BsDstarTauNu_nCandidates.push_back(tauAndB.size()); // TODO: rename
 
     //if (isMC) assert(genB0.size() == 1); 
 
