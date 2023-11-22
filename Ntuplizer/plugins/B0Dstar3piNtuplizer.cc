@@ -3541,7 +3541,8 @@ std::vector<BCandidate> B0Dstar3piNtuplizer::reconstructBCandidate(edm::Event co
                 currentTau.pvlipsig = fromPV.lips; 
                 // maybe also compute tip 
 
-                if(currentTau.fsig < flightSigThresTau) continue;
+                //if(currentTau.fsig < flightSigThresTau) continue;
+                if (myBCandidate.vprob < 0.5) continue; 
 
                 nBranches_->Taucutflow->Increment("Flight significance"); 
                 if (combinationMatched) nBranches_->TaucutflowNew->Increment("Flight significance");
