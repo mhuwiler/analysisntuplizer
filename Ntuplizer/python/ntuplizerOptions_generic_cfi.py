@@ -10,7 +10,7 @@ isMC = (not ("data" in config["SAMPLE"]))
 #-----------------------------------------#
 
 #--------- For D0 and Dstar ----------#
-config["DZCUT"] = 0.2 # this is fixed !!
+config["DZCUT"] = 0.12 # this is fixed !!
 config["FSIGCUT"] = 3
 config["VPROBCUT"] = 0.1
 config["useGenDstar"] = False
