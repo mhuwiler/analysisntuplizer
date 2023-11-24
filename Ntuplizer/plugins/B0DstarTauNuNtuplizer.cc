@@ -4754,8 +4754,8 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         // if(TMath::Abs(pf->pdgId())!=211) continue; 
 
         // // Require tracks within a dz windows of the trigger muon vertex 
-         Float_t precut_dz = pf->vz() - muonVertex.position().z();
-         if(TMath::Abs(precut_dz) > dzThres) continue; 
+        // Float_t precut_dz = pf->vz() - muonVertex.position().z();
+        // if(TMath::Abs(precut_dz) > dzThres) continue; 
 
         if (category) perfilterMatching[category].Increment("Delta z cut"); 
 
