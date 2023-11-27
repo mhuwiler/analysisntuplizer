@@ -1005,12 +1005,20 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             //    continue; // We possibly have D0 as intermediate resonance of the tau 
             //}
         }
-        auto tau = taus.at(0); // Same for tau
-        for (auto item : taus) {
-            if ((item != Dstar) && (item != localD0)) // Avoid overlap with the Dstar or Do in case of backgrounds
-            {
-                tau = item; 
-                break; 
+
+        //bool hasTauCand = false; 
+        reco::GenParticleRef *tau = nullptr; 
+        if (taus.size()) 
+        {
+            //hasTauCand = true; 
+            //tau = &(taus[0]); // Same for tau
+            for (auto item : taus) {
+                if ((item != Dstar) && (item != localD0)) // Avoid overlap with the Dstar or Do in case of backgrounds
+                {
+                    if (tau) delete tau; 
+                    tau = new reco::GenParticleRef(item); 
+                    break; 
+                }
             }
         }
 
@@ -1021,15 +1029,18 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 localK = K; 
                 localKSet++; 
             }
-            else if (helper::isDescendantOf(K, tau))
+            else if (tau) 
             {
-                if (sample!="Sig") localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
+                if (helper::isDescendantOf(K, *tau))
+                {
+                    if (sample!="Sig") localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
+                }
             }
         }
 
         for (auto pion : pis) 
         {
-            if (helper::isDescendantOf(pion, tau)) 
+            if (tau && helper::isDescendantOf(pion, *tau)) 
             {
                 localTauPis.push_back(&(*pion)); 
             }
@@ -1057,7 +1068,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genPi.insert(genPi.end(), localPi.begin(), localPi.end()); 
             genDstar.push_back(&(*Dstar)); 
             genPis.insert(genPis.end(), localPis.begin(), localPis.end()); 
-            genTau.push_back(&(*tau)); 
+            if (tau) genTau.push_back(tau->get()); 
             additionals.push_back(additionalparticles); 
             std::cout << "Local tau pis size before: " << localTauPis.size() << std::endl; 
             if (includePrompt) 
@@ -1072,6 +1083,8 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genTauPis.push_back(localTauPis); 
             neutrals.push_back(additionalneutrals); 
         }
+
+        delete tau; 
 
         
 
