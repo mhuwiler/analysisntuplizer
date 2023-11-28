@@ -934,10 +934,17 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 }
                 else
                 {
-                    additionalparticles.push_back(element); 
+                    additionalparticles.push_back(element); // Find pions and kaons from other generations
                 }
             }
 
+        }
+
+        reco::GenParticleRefVector prompts; 
+        if (includePrompt) 
+        {
+            findDescendents(particle, prompts, 1, 211); 
+            findDescendents(particle, prompts, 1, 321); 
         }
 
         std::cout << "Numberof additional particles: " << additionalparticles.size() << std::endl; 
@@ -1073,7 +1080,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             std::cout << "Local tau pis size before: " << localTauPis.size() << std::endl; 
             if (includePrompt) 
             {
-                for (auto item : additionalparticles) 
+                for (auto item : prompts) 
                 {
                     localTauPis.push_back(&(*item)); 
                 }
