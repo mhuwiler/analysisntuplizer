@@ -941,11 +941,6 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         }
 
         reco::GenParticleRefVector prompts; 
-        if (includePrompt) 
-        {
-            findDescendents(particle, prompts, 1, 211); 
-            findDescendents(particle, prompts, 1, 321); 
-        }
 
         std::cout << "Numberof additional particles: " << additionalparticles.size() << std::endl; 
         for (auto item : additionalparticles){
@@ -976,9 +971,11 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         reco::GenParticleRefVector pis;  
         findDescendents(particle, pis, 1, 211); // Final state particles
 
-        if (!(taus.size() > 0)) continue; 
+        //if (!(taus.size() > 0)) continue; 
 
         // TODO: also check size of pis?
+
+        if (!(pis.size() > 2)) continue; 
 
 
         // We assume we have only once each particle // No wrong! 
@@ -1043,6 +1040,10 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                     if (sample!="Sig") localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
                 }
             }
+            else 
+            {
+                prompts.push_back(K); 
+            }
         }
 
         for (auto pion : pis) 
@@ -1059,12 +1060,23 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             {
                 localPis.push_back(&(*pion)); 
             }
+            else 
+            {
+                prompts.push_back(pion); 
+            }
         }
 
-        std:cout << "Tau pi size: " << localTauPis.size() << std::endl; 
+        std::cout << "Gen unpacking results" << std::endl; 
+        std::cout << "Tau pi size: " << localTauPis.size() << std::endl; 
+        std::cout << "Prompt size: " << prompts.size() << std::endl; 
+        std::cout << "pi size: " << localPi.size() << std::endl; 
+        std::cout << "pis size: " << localPis.size() << std::endl; 
+        std::cout << "D0 set: " << localD0Set << std::endl; 
+        std::cout << "K set: " << localKSet << std::endl; 
 
 
-        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + additionalparticles.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+
+        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 

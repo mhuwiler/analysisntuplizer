@@ -299,6 +299,11 @@ import MCprod.PrivateProdB0toDstar3piNewFrag as B0toDstar3pi1
 BackgroundB0toDstar3pi = B0toDstar3pi1.FILES
 
 
+import MCprod.LocalPrivateProdB0toDstar3piAlternative as B0toDstar3piAlternative
+
+BackgroundB0toDstar3piAlternative = B0toDstar3piAlternative.FILES
+
+
 import MCprod.PrivateProdB0toDstar5pi as B0toDstar5pi1
 
 BackgroundB0toDstar5pi = B0toDstar5pi1.FILES
@@ -353,7 +358,7 @@ samples = {
 	"BstoDD": Sample(BackgroundBstoDDMix, 200, "BstoDD", "106X_upgrade2018_realistic_v16_L1v1"),
 	"ButoDstarXc": Sample(BackgroundButoDstarXc, 200, "ButoDstarD", "106X_upgrade2018_realistic_v16_L1v1"),
 	"ButoDstarDK": Sample(BackgroundButoDstarDK, 200, "ButoDstarD", "106X_upgrade2018_realistic_v16_L1v1"),
-	"B0toDstar3pi": Sample(BackgroundB0toDstar3pi, 250, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstar3pi": Sample(BackgroundB0toDstar3piAlternative, 250, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstar5pi": Sample(BackgroundB0toDstar5pi, 250, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 }
 
