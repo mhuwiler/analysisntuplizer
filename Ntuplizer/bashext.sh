@@ -324,6 +324,8 @@ haddall()
 	hadd $NAME flatTuple*
 }
 
+alias cdlatest='cd "$(ls -td -- */ | head -n 1)"'
+
 export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
 export Ana=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/scripts/Ana
 
