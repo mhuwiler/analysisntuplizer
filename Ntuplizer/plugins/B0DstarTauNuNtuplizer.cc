@@ -5251,7 +5251,11 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     for (unsigned int i=0; i<genB0.size(); i++) 
     {
         TLorentzVector genq2 = convertLorentzVector(genB0.at(i)->p4()) - convertLorentzVector(genDstar.at(i)->p4()); 
-        TLorentzVector missingM2 = convertLorentzVector(genB0.at(i)->p4()) - convertLorentzVector(genDstar.at(i)->p4()) - convertLorentzVector(genTau.at(i)->p4()); 
+        TLorentzVector missingM2; 
+        if (genTau.size() > 0) 
+        {
+            missingM2 = convertLorentzVector(genB0.at(i)->p4()) - convertLorentzVector(genDstar.at(i)->p4()) - convertLorentzVector(genTau.at(i)->p4()); 
+        }
         //TLorentzVector crosscheck = genB0P4.at(i) - genDstarP4.at(i); 
         //std::cout << "q2: " << genq2.M2() << ", " << crosscheck.M2() << std::endl; 
         //assert(genq2.M2()==crosscheck.M2()); 
