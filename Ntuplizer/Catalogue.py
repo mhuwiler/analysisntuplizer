@@ -358,7 +358,7 @@ samples = {
 	"BstoDD": Sample(BackgroundBstoDDMix, 200, "BstoDD", "106X_upgrade2018_realistic_v16_L1v1"),
 	"ButoDstarXc": Sample(BackgroundButoDstarXc, 200, "ButoDstarD", "106X_upgrade2018_realistic_v16_L1v1"),
 	"ButoDstarDK": Sample(BackgroundButoDstarDK, 200, "ButoDstarD", "106X_upgrade2018_realistic_v16_L1v1"),
-	"B0toDstar3pi": Sample(BackgroundB0toDstar3piAlternative, 250, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstar3pi": Sample(BackgroundB0toDstar3pi, 250, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstar5pi": Sample(BackgroundB0toDstar5pi, 250, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 }
 
