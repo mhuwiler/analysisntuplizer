@@ -150,8 +150,10 @@ if __name__ == "__main__":
 	#os.system(os.path.expandvars("xrdfs $EOS_MGM_URL// mv /eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root /eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root_bkp_{}".format(timestamp)))
 	#os.system(os.path.expandvars("xrdcp {} $EOS_MGM_URL//eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root".format(options.file)))
 	os.system(". ../bashext.sh; smartmounteos")
-	os.system("cp /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root_{}".format(timestamp))
-	os.system("cp {} /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root".format(options.file))
+	#os.system("cp /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root_{}".format(timestamp))
+	#os.system("cp {} /eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root".format(options.file))
+	os.system("scp lxplus7.cern.ch://eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root lxplus7.cern.ch://eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root_{}".format(timestamp))
+	os.system("scp {} lxplus7.cern.ch://eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/usr/flatTupleReference.root".format(options.file))
 
 
 	#HoldUntilKeyPress()
