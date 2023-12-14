@@ -4779,27 +4779,34 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         }*/
 
         // Quality cuts 
-        // if(pf->pt() < 0.5) continue; 
-        // if(TMath::Abs(pf->eta()) > 2.5) continue; 
+         if(pf->pt() < 0.5) continue; 
+         if (category) perfilterMatching[category].Increment("Track pt");
+         if(TMath::Abs(pf->eta()) > 2.5) continue; 
+         if (category) perfilterMatching[category].Increment("Track eta");
         if(!pf->hasTrackDetails()) continue; 
 
         if (category) perfilterMatching[category].Increment("Track Details"); 
 
         // // PID cut 
-        // if(TMath::Abs(pf->pdgId())!=211) continue; 
+         if(TMath::Abs(pf->pdgId())!=211) continue; 
+         if (category) perfilterMatching[category].Increment("Track PID");
 
         // // Require tracks within a dz windows of the trigger muon vertex 
          Float_t precut_dz = pf->vz() - muonVertex.position().z();
          if(TMath::Abs(precut_dz) > dzThres) continue; 
 
-        if (category) perfilterMatching[category].Increment("Delta z cut"); 
+         if (category) perfilterMatching[category].Increment("Delta z cut"); 
 
         // // Track quality cuts 
-        // Bool_t hpflag = pf->trackHighPurity();
-        // if(!hpflag) continue;
-        // if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
-        // if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
-        // if(pf->pseudoTrack().normalizedChi2() > 100) continue;
+         Bool_t hpflag = pf->trackHighPurity();
+         if(!hpflag) continue;
+         if (category) perfilterMatching[category].Increment("Track purity");
+         if(pf->pseudoTrack().hitPattern().numberOfValidPixelHits() < 0) continue;
+         if (category) perfilterMatching[category].Increment("Track pixel hit");
+         if(pf->pseudoTrack().hitPattern().numberOfValidHits() < 3) continue;
+         if (category) perfilterMatching[category].Increment("Track n hits");
+         if(pf->pseudoTrack().normalizedChi2() > 100) continue;
+         if (category) perfilterMatching[category].Increment("Track chi2");
         
 
         // Correct the track 
