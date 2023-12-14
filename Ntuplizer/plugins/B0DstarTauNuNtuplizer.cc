@@ -3574,6 +3574,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 myBCandidate.vprob = TMath::Prob(bd_vertex->chiSquared(), bd_vertex->degreesOfFreedom()); // TODO: write out 
 
+                myBCandidate.vChi2 = bd_vertex->chiSquared(); 
+                myBCandidate.vChi2Ndof = myBCandidate.vChi2/bd_vertex->degreesOfFreedom(); 
+
 
                 helper::calculateIPvariables(extrapolator, tau_part, tau_vertex, *bd_vertex, currentTau); // For this we need the B0 decay vertex 
 
