@@ -2245,6 +2245,7 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 D0cand.eta = D0cand.particle->currentState().globalMomentum().eta(); 
                 D0cand.phi = D0cand.particle->currentState().globalMomentum().phi();
 
+                D0cand.drFit = reco::deltaR(D0cand.vector.Eta(), D0cand.vector.Phi(), D0cand.eta, D0cand.phi); 
 
                 D0cand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi()); 
 
