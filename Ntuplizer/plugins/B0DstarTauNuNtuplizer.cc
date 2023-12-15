@@ -3500,7 +3500,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 tlv_pion3.SetPtEtaPhiM(pf3.pt(), pf3.eta(), pf3.phi(), pf3.mass());
 
                 TLorentzVector tlv_tau_pre = tlv_pion1 + tlv_pion2 + tlv_pion3;
-                if(tlv_tau_pre.Pt() < 2.) continue;
+                //if(tlv_tau_pre.Pt() < 2.) continue;
 
 
                 currentTau.prefit_pt = tlv_tau_pre.Pt(); 
@@ -3557,7 +3557,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 currentTau.phi = tau_part->currentState().globalMomentum().phi(); 
                 currentTau.m = tau_part->currentState().mass(); 
 
-                if(currentTau.pt < 3.) continue;
+                //if(currentTau.pt < 3.) continue;
 
                 nBranches_->Taucutflow->Increment("tau pt");
                 if (combinationMatched) nBranches_->TaucutflowNew->Increment("Tau pt");
