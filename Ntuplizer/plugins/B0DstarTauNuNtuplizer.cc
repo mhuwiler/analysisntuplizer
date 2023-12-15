@@ -3651,7 +3651,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 // maybe also compute tip 
 
                 //if(currentTau.fsig < flightSigThresTau) continue;
-                if (myBCandidate.vprob < 0.5) continue; 
+                if (myBCandidate.vprob < 0.1) continue; 
 
                 nBranches_->Taucutflow->Increment("Flight significance"); 
                 if (combinationMatched) nBranches_->TaucutflowNew->Increment("Flight significance");
