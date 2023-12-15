@@ -1857,10 +1857,11 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
 void B0DstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Dstar fit 
 {
-    D0.pt = D0.particle->currentState().globalMomentum().perp(); 
-    D0.eta = D0.particle->currentState().globalMomentum().eta(); 
-    D0.phi = D0.particle->currentState().globalMomentum().phi();
+    //D0.pt = D0.particle->currentState().globalMomentum().perp(); 
+    //D0.eta = D0.particle->currentState().globalMomentum().eta(); 
+    //D0.phi = D0.particle->currentState().globalMomentum().phi();
     D0.m = D0.particle->currentState().mass();
+    //Do not update here (after B fit)
 
     D0.prefit_kpt = D0.Kaon->pt(); 
     D0.prefit_keta = D0.Kaon->eta(); 
@@ -2240,6 +2241,10 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 countFlightsig = true; 
 
                 D0cand.pt = D0cand.particle->currentState().globalMomentum().perp();
+
+                D0cand.eta = D0cand.particle->currentState().globalMomentum().eta(); 
+                D0cand.phi = D0cand.particle->currentState().globalMomentum().phi();
+
 
                 D0cand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi()); 
 
