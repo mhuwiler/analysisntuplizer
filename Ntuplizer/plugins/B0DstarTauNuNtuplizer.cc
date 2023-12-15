@@ -1904,9 +1904,9 @@ void B0DstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
 {
     finaliseD0Candidate(Dstar.D0); 
 
-    Dstar.pt = Dstar.particle->currentState().globalMomentum().perp(); 
-    Dstar.eta = Dstar.particle->currentState().globalMomentum().eta(); 
-    Dstar.phi = Dstar.particle->currentState().globalMomentum().phi();
+    //Dstar.pt = Dstar.particle->currentState().globalMomentum().perp(); 
+    //Dstar.eta = Dstar.particle->currentState().globalMomentum().eta(); 
+    //Dstar.phi = Dstar.particle->currentState().globalMomentum().phi();
     Dstar.m = Dstar.particle->currentState().mass();
     assert(Dstar.D0.q == 0); 
     Dstar.q = Dstar.pisq; 
@@ -2663,6 +2663,9 @@ std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructDstarCandidate(con
             countFlightsig = true; 
 
             Dstarcand.pt = Dstarcand.particle->currentState().globalMomentum().perp();  
+
+            Dstarcand.eta = Dstarcand.particle->currentState().globalMomentum().eta(); 
+            Dstarcand.phi = Dstarcand.particle->currentState().globalMomentum().phi();
 
             Dstarcand.mu_alpha = reco::deltaR(muon.eta(), muon.phi(), Dstarcand.particle->currentState().globalMomentum().eta(), Dstarcand.particle->currentState().globalMomentum().phi()); 
 
