@@ -1862,6 +1862,10 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     theB.proper_xi_phi_max = phiAngles.at(0).second; 
     theB.proper_xi_phi_min = phiAngles.at(1).second; 
 
+
+    theB.vtx4trkDeltaChi2 = (theB.vtx4trkChi2 - theB.vChi2); 
+    theB.vtx4trkDeltaChi2Ndof = theB.vtx4trkChi2ndof - theB.vChi2Ndof; 
+
     
 
     TauCandidate& modifiableTau = const_cast<TauCandidate&>(tauCand); 
@@ -3819,11 +3823,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                     if(currentTau.iso_mindoca > pvip_pf) currentTau.iso_mindoca = pvip_pf;
 
-                    // Check the chi2 of the tau vertex fit with a 4th track
+                    // Check the chi2 of the B vertex fit with a 4th prompt track
                     KinematicParticleVertexFitter tau4trackFitter;
-                    std::vector<RefCountedKinematicParticle> tauTracks = tauParticles; // Initialise with actual tau content
-                    tauTracks.push_back(pFactory.particle(trackcandidates.at(itrk).track(), pion_mass, chi, ndf, pion_sigma));
-                    RefCountedKinematicTree tau4Tracks = tau4trackFitter.fit(tauTracks); 
+                    std::vector<RefCountedKinematicParticle> Btracks = Bparticles; // Initialise with actual B content
+                    Btracks.push_back(pFactory.particle(trackcandidates.at(itrk).track(), pion_mass, chi, ndf, pion_sigma));
+                    RefCountedKinematicTree tau4Tracks = tau4trackFitter.fit(Btracks); 
                     if(tau4Tracks->isEmpty() || !tau4Tracks->isValid() || !tau4Tracks->isConsistent()) continue;
                     tau4Tracks->movePointerToTheTop();
                     //if(!tau4Tracks->currentParticle()->currentState().isValid()) continue;
@@ -3831,13 +3835,13 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     if(!vertex4tracks->vertexIsValid()) continue; 
                     double chi2 = vertex4tracks->chiSquared(); 
                     double newVprob = TMath::Prob(vertex4tracks->chiSquared(), vertex4tracks->degreesOfFreedom()); 
-                    if (newVprob > currentTau.vtx4trkProb) 
+                    if (newVprob > myBCandidate.vtx4trkProb) 
                     {
-                        currentTau.vtx4trkChi2 = chi2; 
-                        currentTau.vtx4trkProb = newVprob; 
-                        currentTau.vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
+                        myBCandidate.vtx4trkChi2 = chi2; 
+                        myBCandidate.vtx4trkProb = newVprob; 
+                        myBCandidate.vtx4trkChi2ndof = vertex4tracks->chiSquared()/vertex4tracks->degreesOfFreedom(); 
                     }
-                    assert(currentTau.vtx4trkProb > -1.); 
+                    assert(myBCandidate.vtx4trkProb > -1.); 
                 }
 
 

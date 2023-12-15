@@ -272,6 +272,11 @@
     <Variable name="r_first" type="f" />
     <Variable name="r_second" type="f" />
     <Variable name="maxdz" type="f" />
+    <Variable name="vtx4trkProb" type="f" />
+    <Variable name="vtx4trkChi2" type="f" default="999." />
+    <Variable name="vtx4trkChi2ndof" type="f" default="999." />
+    <Variable name="vtx4trkDeltaChi2" type="f" default="999." />
+    <Variable name="vtx4trkDeltaChi2Ndof" type="f" default="999." />
     <Variable name="proper_xi_rho1" type="f" /> 
     <Variable name="proper_xi_rho2" type="f" /> 
     <Variable name="proper_xi_rho_max" type="f" /> 
