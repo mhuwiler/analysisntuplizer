@@ -182,7 +182,7 @@ process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_condD
 from Configuration.AlCa.GlobalTag import GlobalTag
 
 
-GT = '102X_upgrade2018_realistic_v18' #TODO: update GT
+GT = '106X_upgrade2018_realistic_v16_L1v1' #TODO: update GT
 
 print "*************************************** GLOBAL TAG *************************************************" 
 print GT
