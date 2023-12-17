@@ -30,7 +30,7 @@ build_code:
     # This is also set on LXPLUS
     CMS_PATH: /cvmfs/cms.cern.ch
     SCRAM_ARCH: slc7_amd64_gcc820
-    CMSSW_RELEASE: CMSSW_10_6_35_patch1
+    CMSSW_RELEASE: CMSSW_11_1_0
     GIT_USER_NAME: 'Marc Huwiler'
     GIT_USER_EMAIL: marc.huwiler@cern.ch
     GIT_USER_GITHUB: mhuwiler
@@ -83,7 +83,7 @@ run_code:
     # This is also set on LXPLUS
     CMS_PATH: /cvmfs/cms.cern.ch
     SCRAM_ARCH: slc7_amd64_gcc820
-    CMSSW_RELEASE: CMSSW_10_6_35_patch1
+    CMSSW_RELEASE: CMSSW_11_1_0
     GIT_USER_NAME: 'Marc Huwiler'
     GIT_USER_EMAIL: marc.huwiler@cern.ch
     GIT_USER_GITHUB: mhuwiler
@@ -92,7 +92,7 @@ run_code:
 
   artifacts: 
     paths: 
-      - /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_10_6_35_patch1/src/EXOVVNtuplizerRunII/Ntuplizer/flatTuple.root
+      - /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/flatTuple.root
 
 
   script:
@@ -141,7 +141,7 @@ physics_test:
     # This is also set on LXPLUS
     CMS_PATH: /cvmfs/cms.cern.ch
     SCRAM_ARCH: slc7_amd64_gcc820
-    CMSSW_RELEASE: CMSSW_10_6_35_patch1
+    CMSSW_RELEASE: CMSSW_11_1_0
     GIT_USER_NAME: 'Marc Huwiler'
     GIT_USER_EMAIL: marc.huwiler@cern.ch
     GIT_USER_GITHUB: mhuwiler
@@ -150,7 +150,7 @@ physics_test:
 
   artifacts: 
     paths: 
-      - /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_10_6_35_patch1/src/EXOVVNtuplizerRunII/Ntuplizer/plots.webloc
+      - /builds/mhuwiler/EXOVVNtuplizerRunII/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/plots.webloc
 
 
   script:
