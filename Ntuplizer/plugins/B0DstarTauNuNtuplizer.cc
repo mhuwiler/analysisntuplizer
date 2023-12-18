@@ -3723,11 +3723,14 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 currentTau.fitB_phi = tlv_tau_fit.Phi(); 
 
                 // Getting the fit Dstar components
-                math::PtEtaPhiMLorentzVector tt4_fit = daughter_p4(Bchildren, 3); // TODO: save
-                auto DstarParticleFit = bdTree->daughterParticles(); 
-                //bdTree->movePointerToTheFirstChild(); 
-                std::cout << "Btree" << std::endl; 
-                printout(bdTree); 
+                math::PtEtaPhiMLorentzVector sPion_fit = daughter_p4(Bchildren, 3); // TODO: save
+                math::PtEtaPhiMLorentzVector Pion_fit = daughter_p4(Bchildren, 4);
+                math::PtEtaPhiMLorentzVector Kaon_fit = daughter_p4(Bchildren, 5);
+
+
+                myBCandidate.drFitK = reco::deltaR(DstarCand.sPion->eta(), DstarCand.sPion->phi(), Kaon_fit.eta(), Kaon_fit.phi());
+                myBCandidate.drFitPi = reco::deltaR(DstarCand.D0.Pion->eta(), DstarCand.D0.Pion->phi(), Pion_fit.eta(), Pion_fit.phi());
+                myBCandidate.drFitPis = reco::deltaR(DstarCand.D0.Kaon->eta(), DstarCand.D0.Kaon->phi(), sPion_fit.eta(), sPion_fit.phi());
 
 
 
@@ -3813,7 +3816,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 currentTau.r = max(max(reco::deltaR(currentTau.eta, currentTau.phi, tau1_fit.Eta(), tau1_fit.Phi()), reco::deltaR(currentTau.eta, currentTau.phi, tau2_fit.Eta(), tau2_fit.Phi())), reco::deltaR(currentTau.eta, currentTau.phi, tau3_fit.Eta(), tau3_fit.Phi()));
 
                 double maxdrBtau = max(max(reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt1_fit.Eta(), tt1_fit.Phi()), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt2_fit.Eta(), tt2_fit.Phi())), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt3_fit.Eta(), tt3_fit.Phi()));
-                double maxdrBDstar = reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt4_fit.Eta(), tt4_fit.Phi()); //max(max(reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt4_fit.Eta(), tt4_fit.Phi()), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt5_fit.Eta(), tt5_fit.Phi())), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt6_fit.Eta(), tt6_fit.Phi()));
+                double maxdrBDstar = max(max(reco::deltaR(myBCandidate.eta, myBCandidate.phi, sPion_fit.Eta(), sPion_fit.Phi()), reco::deltaR(myBCandidate.eta, myBCandidate.phi, Pion_fit.Eta(), Pion_fit.Phi())), reco::deltaR(myBCandidate.eta, myBCandidate.phi, Kaon_fit.Eta(), Kaon_fit.Phi()));
                 myBCandidate.r = max(maxdrBDstar, maxdrBtau);
 
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 

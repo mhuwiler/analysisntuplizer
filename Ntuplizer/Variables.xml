@@ -281,6 +281,9 @@
     <Variable name="min_dr_h" type="f" default="5." />
     <Variable name="min_dr_hpre" type="f" default="5"/>
     <Variable name="proper_dr_tau_mu" type="f" /> 
+    <Variable name="drFitK" type="f" /> 
+    <Variable name="drFitPi" type="f" /> 
+    <Variable name="drFitPis" type="f" /> 
     <Variable name="proper_alpha_tau_mu" type="f" /> 
 </Object>
 </Candidates>

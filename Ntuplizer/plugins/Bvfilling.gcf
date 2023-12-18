@@ -50,4 +50,7 @@ branches.v_B_min_dr_e.push_back(obj.min_dr_e);
 branches.v_B_min_dr_h.push_back(obj.min_dr_h);
 branches.v_B_min_dr_hpre.push_back(obj.min_dr_hpre);
 branches.v_B_proper_dr_tau_mu.push_back(obj.proper_dr_tau_mu);
+branches.v_B_drFitK.push_back(obj.drFitK);
+branches.v_B_drFitPi.push_back(obj.drFitPi);
+branches.v_B_drFitPis.push_back(obj.drFitPis);
 branches.v_B_proper_alpha_tau_mu.push_back(obj.proper_alpha_tau_mu);

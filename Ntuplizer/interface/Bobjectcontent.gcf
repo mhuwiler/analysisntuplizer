@@ -50,4 +50,7 @@ float min_dr_e = 5.;
 float min_dr_h = 5.;
 float min_dr_hpre = 5;
 float proper_dr_tau_mu = -999.;
+float drFitK = -999.;
+float drFitPi = -999.;
+float drFitPis = -999.;
 float proper_alpha_tau_mu = -999.;
