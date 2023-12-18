@@ -3558,7 +3558,18 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 //Bparticles.push_back(pFactory.particle(trackcandidates.at(kkk).track(), pion_mass, chi, ndf, pion_sigma));
                 
                 Bparticles.push_back(tau_part); 
-                Bparticles.push_back(DstarCand.particle);
+                //Bparticles.push_back(DstarCand.particle);
+                std::vector<RefCountedKinematicParticle> DstarParticles; // Doing a fit with all final state particles
+                DstarParticles.push_back(pFactory.particle((*builder).build(DstarCand.sPion->pseudoTrack()), pion_mass, chi, ndf, pion_sigma));
+                std::vector<RefCountedKinematicParticle> D0Particles;
+                D0Particles.push_back(pFactory.particle((*builder).build(DstarCand.D0.Pion->pseudoTrack()), pion_mass, chi, ndf, pion_sigma));
+                D0Particles.push_back(pFactory.particle((*builder).build(DstarCand.D0.Kaon->pseudoTrack()), kaon_mass, chi, ndf, kaon_sigma));
+                RefCountedKinematicTree D0Tree = kpvFitter.fit(D0Particles);
+                D0Tree->movePointerToTheTop();
+                DstarParticles.push_back(D0Tree->currentParticle()); 
+                RefCountedKinematicTree DstarTree = kpvFitter.fit(DstarParticles);
+                Bparticles.push_back(DstarTree->currentParticle());
+
 
                 RefCountedKinematicTree bdTree = kpvFitter.fit(Bparticles);
 
@@ -3713,6 +3724,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 // Getting the fit Dstar components
                 math::PtEtaPhiMLorentzVector tt4_fit = daughter_p4(Bchildren, 3); // TODO: save
+                auto DstarParticleFit = bdTree->daughterParticles(); 
+                //bdTree->movePointerToTheFirstChild(); 
+                std::cout << "Btree" << std::endl; 
+                printout(bdTree); 
+
 
 
 
@@ -5583,6 +5599,7 @@ void B0DstarTauNuNtuplizer::printout(const RefCountedKinematicTree& myTree)
 
   	if (child)
   	{
+        printout(myTree->currentParticle());
     	while (myTree->movePointerToTheNextChild())
     	{
       		RefCountedKinematicParticle aChild = myTree->currentParticle();
