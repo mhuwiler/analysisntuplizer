@@ -102,5 +102,7 @@ v_B_min_dr_hpre.clear();
 pttau_B_min_dr_hpre = 5;
 v_B_proper_dr_tau_mu.clear();
 pttau_B_proper_dr_tau_mu = -999.;
+v_B_drFitDstar.clear();
+pttau_B_drFitDstar = -999.;
 v_B_proper_alpha_tau_mu.clear();
 pttau_B_proper_alpha_tau_mu = -999.;

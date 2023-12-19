@@ -50,4 +50,5 @@ branches.pttau_B_min_dr_e = obj.min_dr_e;
 branches.pttau_B_min_dr_h = obj.min_dr_h;
 branches.pttau_B_min_dr_hpre = obj.min_dr_hpre;
 branches.pttau_B_proper_dr_tau_mu = obj.proper_dr_tau_mu;
+branches.pttau_B_drFitDstar = obj.drFitDstar;
 branches.pttau_B_proper_alpha_tau_mu = obj.proper_alpha_tau_mu;

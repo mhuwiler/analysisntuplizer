@@ -3712,7 +3712,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 currentTau.fitB_phi = tlv_tau_fit.Phi(); 
 
                 // Getting the fit Dstar components
-                //math::PtEtaPhiMLorentzVector tt4_fit = daughter_p4(Bchildren, 3); // TODO: save
+                math::PtEtaPhiMLorentzVector tt4_fit = daughter_p4(Bchildren, 3); // TODO: save
+                myBCandidate.drFitDstar = reco::deltaR(DstarCand.eta, DstarCand.phi, tt4_fit.eta(), tt4_fit.phi());
 
 
 
