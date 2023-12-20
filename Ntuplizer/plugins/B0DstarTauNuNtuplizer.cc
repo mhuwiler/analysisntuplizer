@@ -1890,6 +1890,7 @@ void B0DstarTauNuNtuplizer::finaliseD0Candidate(D0Candidate& D0) // Run after Ds
 
     D0.drFit = reco::deltaR(D0.prefit_eta, D0.prefit_phi, D0.eta, D0.phi); 
     D0.deltaPtFit = D0.pt - D0.prefit_pt; 
+    D0.dr = reco::deltaR(D0.prefit_keta, D0.prefit_kphi, D0.prefit_pieta, D0.prefit_piphi);
 
     if (genD0.size() > 0) 
     {
