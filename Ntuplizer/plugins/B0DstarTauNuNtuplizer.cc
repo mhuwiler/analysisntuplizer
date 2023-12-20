@@ -1934,6 +1934,9 @@ void B0DstarTauNuNtuplizer::finaliseDstarCandidate(DstarCandidate& Dstar)
 
     Dstar.drFit = reco::deltaR(Dstar.prefit_eta, Dstar.prefit_phi, Dstar.eta, Dstar.phi); 
     Dstar.deltaPtFit = Dstar.pt - Dstar.prefit_pt; 
+    double dr1 = reco::deltaR(Dstar.D0.prefit_keta, Dstar.D0.prefit_kphi, Dstar.prefit_piseta, Dstar.prefit_pisphi);
+    double dr2 = reco::deltaR(Dstar.D0.prefit_pieta, Dstar.D0.prefit_piphi, Dstar.prefit_piseta, Dstar.prefit_pisphi);
+    Dstar.dr = max(max(static_cast<double>(Dstar.D0.dr), dr1), dr2);
 
     std::cout << "Neutrals size: " << neutrals.size() << std::endl; 
     if (neutrals.size() > 0) 
