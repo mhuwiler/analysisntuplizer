@@ -38,6 +38,12 @@
     <Variable name="prefit_piphi" type="f" /> 
     <Variable name="prefit_km" type="f" /> 
     <Variable name="prefit_pim" type="f" /> 
+    <Variable name="kpt" type="f" /> 
+    <Variable name="pipt" type="f" /> 
+    <Variable name="keta" type="f" /> 
+    <Variable name="pieta" type="f" /> 
+    <Variable name="kphi" type="f" /> 
+    <Variable name="piphi" type="f" /> 
     <Variable name="ptfrac" type="f" /> 
     <Variable name="kq" type="i" /> 
     <Variable name="piq" type="i" /> 
@@ -93,6 +99,9 @@
     <Variable name="prefit_piseta" type="f" /> 
     <Variable name="prefit_pisphi" type="f" /> 
     <Variable name="prefit_pism" type="f" /> 
+    <Variable name="pispt" type="f" /> 
+    <Variable name="piseta" type="f" /> 
+    <Variable name="pisphi" type="f" /> 
     <Variable name="ptfrac" type="f" /> 
     <Variable name="pisq" type="i" /> 
     <Variable name="spidx" type="i" /> 

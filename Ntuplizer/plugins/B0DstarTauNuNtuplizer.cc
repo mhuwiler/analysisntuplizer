@@ -2303,12 +2303,19 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
                 D0cand.dzpi = piz - muon.vz();
 
 
-                //  std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
+                std::vector< RefCountedKinematicParticle > children = D0Tree->finalStateParticles();
                 //
-                //  math::PtEtaPhiMLorentzVector part1 = daughter_p4(children, 0);
-                //  math::PtEtaPhiMLorentzVector part2 = daughter_p4(children, 1);
+                math::PtEtaPhiMLorentzVector fitKaon = daughter_p4(children, 0);
+                math::PtEtaPhiMLorentzVector fitPi = daughter_p4(children, 1);
                 //
                 //  math::PtEtaPhiMLorentzVector tlv_D0 = part1 + part2;
+
+                D0cand.kpt = fitKaon.Pt();
+                D0cand.keta = fitKaon.Eta();
+                D0cand.kphi = fitKaon.Phi();
+                D0cand.pipt = fitPi.Pt();
+                D0cand.pieta = fitPi.Eta();
+                D0cand.piphi = fitPi.Phi();
 
 
 
@@ -2684,6 +2691,10 @@ std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructDstarCandidate(con
             Dstarcand.legacyMaxdr = reco::deltaR(finalState1.eta(), finalState1.phi(), finalState2.eta(), finalState2.phi()); // We fill this here, as we don't want to have one refit value per B candidate 
             //double dR_13 = reco::deltaR(finalState1.eta(), finalState1.phi(), finalState3.eta(), finalState3.phi()); 
             //double dR_23 = reco::deltaR(finalState2.eta(), finalState2.phi(), finalState3.eta(), finalState3.phi()); 
+
+            Dstarcand.pispt = finalState1.Pt(); 
+            Dstarcand.eta = finalState1.Eta(); 
+            Dstarcand.phi = finalState1.Phi();
 
             Dstarcand.r = max(reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), finalState1.Eta(), finalState1.Phi()), reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), finalState2.Eta(), finalState2.Phi()));
     
