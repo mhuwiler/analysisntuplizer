@@ -116,6 +116,7 @@ def PrintDifferences(frame, variables, folder, reference):
 		hist.SetFillStyle(3356)
 		canvas.Draw()
 		os.system("mkdir -p "+folder)
+		time.sleep(2)
 		canvas.Print(folder+"/"+quantity+".png")
 		canvas.Print(folder+"/"+quantity+".root")
 
