@@ -95,7 +95,7 @@ def InitialiseWebfolder(webfolder):
 def PrintDifferences(frame, variables, folder, reference): 
 	file = ROOT.TFile.Open(reference, "r")
 	tree = file.Get(options.tree)
-	tree.Print()
+	#tree.Print()
 	referenceframe = ROOT.RDataFrame(tree)
 
 	for quantity in variables: 
