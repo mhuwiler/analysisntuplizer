@@ -181,10 +181,9 @@ if __name__ == "__main__":
 		print("\n")
 
 		# Copy the reference locally from EOS folder
-		#os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> xrdtransfers.txt".format(options.reference)))
-		#reference = os.path.basename(options.reference)
-		#time.sleep(10) # leave time for xrd copy to take place
-		reference = "$EOS_MGM_URL/"+options.reference
+		os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> xrdtransfers.txt".format(options.reference)))
+		reference = os.path.basename(options.reference)
+		time.sleep(10) # leave time for xrd copy to take place
 
 		PrintDifferences(frame, differences, folder, reference)
 
