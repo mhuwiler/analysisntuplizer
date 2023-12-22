@@ -1010,6 +1010,8 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             //}
         }
 
+        if (!localD0Set) continue; 
+
         //bool hasTauCand = false; 
         reco::GenParticleRef *tau = nullptr; 
         if (taus.size()) 
