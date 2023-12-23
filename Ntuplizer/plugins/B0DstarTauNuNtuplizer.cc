@@ -1077,8 +1077,39 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         std::cout << "K set: " << localKSet << std::endl; 
 
 
+        int nTauPions = 0;
+        int nTauOthers = 0; 
+        if (tau) 
+        {
+            const reco::GenParticleRefVector& tauDaughters = (*tau)->daughterRefVector(); 
+            int nu; 
+            for (auto daughter = tauDaughters.begin(); daughter != tauDaughters.end(); ++daughter) 
+            {
+                //if ((*daughter)->status() != 1) continue; // Final state
+                //if (abs((*daughter)->pdgId()) == 16) continue; // No neutrinos
 
-        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+                auto element = &(*(daughter->get())); 
+
+                if (abs((*daughter)->pdgId()) == 211) 
+                {
+                    nTauPions++; 
+                }
+                else if (abs((*daughter)->pdgId()) == 16) // The tau neutrino
+                {
+                    nu++;
+                }
+                else
+                {
+                    nTauOthers++;
+                }
+
+            }
+        }
+
+        bool pureSig = (nTauPions == 3) && (nTauOthers == 0); 
+
+
+        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
