@@ -10,6 +10,8 @@ python SubmitMCprod.py --sample Sig --match --name $PRODNAME
 sleep 2
 python SubmitMCprod.py --sample SigTest --match --name $PRODNAME 
 sleep 2
+python SubmitMCprod.py --sample SigTrain --match --name $PRODNAME 
+sleep 2
 python SubmitMCprod.py --sample B0toDstarDs --match --name $PRODNAME --fast
 sleep 2
 python SubmitMCprod.py --sample B0toDstarDsstar --match --name $PRODNAME --fast
@@ -39,4 +41,6 @@ sleep 2
 python SubmitMCprod.py --sample B0toDstar3pi --match --name $PRODNAME --fast
 sleep 2
 python SubmitMCprod.py --sample B0toDstar5pi --match --name $PRODNAME --fast
+sleep 2
+python SubmitMCprod.py --sample B0toDstar3pipi0 --match --name $PRODNAME --fast
 sleep 2
