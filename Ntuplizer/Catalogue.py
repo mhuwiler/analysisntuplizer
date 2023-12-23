@@ -322,8 +322,8 @@ dataD1 = PakringULD1.FILES
 
 samples = {
 	"Sig": Sample(SignalOfficialProdSample, 20, "Sig", "106X_upgrade2018_realistic_v16_L1v1"),
-	"SigTest": Sample(SignalOfficialProdTrain, 5, "Sig", "106X_upgrade2018_realistic_v16_L1v1"),
-	"SigTrain": Sample(SignalOfficialProdTrain, 5, "Sig", "106X_upgrade2018_realistic_v16_L1v1"),  
+	"SigTest": Sample(SignalOfficialProdTrain, 20, "Sig", "106X_upgrade2018_realistic_v16_L1v1"),
+	"SigTrain": Sample(SignalOfficialProdTrain, 20, "Sig", "106X_upgrade2018_realistic_v16_L1v1"),  
 	"SigPart": Sample(SignalOfficialProdSample, 5, "mcpart", "106X_upgrade2018_realistic_v16_L1v1"),
 	"BkgDstarDs": Sample(BackgroundDstarDsInclOld, 100, "B0toDstarDs"), 
 	"BkgDstarDsPart": Sample(BackgroundDstarDsInclOld, 1000, "mcpart"), 
