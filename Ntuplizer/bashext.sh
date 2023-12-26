@@ -49,30 +49,36 @@ push()
 
 		mkdir -p $DESTINATION
 
-		echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
-
 		cp $FILE $DESTINATION/$DESTNAME
 	fi
 }
 
 pushcustom() 
 {
-	if [ ! -d /eos/home-m/mhuwiler/ ]; then
-        mounteos
-        sleep 2s
-	fi
 	FILE=${1}
+	VERSION=${2}
 	
-	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}
+	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
-	mkdir -p $DESTINATION
 	if [[ $# -ge 3 ]]; then
 		DESTINATION=$DESTINATION/${3}
 	fi
 
-	echo "Copying file '${FILE}' to eos with version ${2}"
+	echo "Copying file '${FILE}' to eos with version ${VERSION}"
 
-	cp $FILE $DESTINATION
+	if [ $USEXROOTD = true ]; then
+		smartproxy
+
+		xrdfs $EOS_MGM_URL mkdir -p /${DESTINATION}/
+
+		xrdcp $FILE $EOS_MGM_URL/$DESTINATION
+	else
+		smartmounteos
+		
+		mkdir -p $DESTINATION	
+
+		cp $FILE $DESTINATION
+	fi
 }
 
 getgenlog() 
