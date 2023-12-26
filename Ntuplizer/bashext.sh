@@ -14,6 +14,14 @@ smartmounteos()
 	fi
 }
 
+smartproxy() 
+{
+	TIMETHRESHOLD=50
+	if [[ $(voms-proxy-info --all | grep timeleft | cut -d ":" -f 2 | tr -s " \t" | sort -n | head -n 1) -le $TIMETHRESHOLD ]]; then
+		proxy
+	fi
+}
+
 push() 
 {
 	FILE=all.root
@@ -28,6 +36,8 @@ push()
 	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION} #/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
 	if [ $USEXROOTD = true ]; then
+		smartproxy
+		
 		xrdfs $EOS_MGM_URL mkdir -p /${DESTINATION}/
 
 		xrdcp $FILE $EOS_MGM_URL/$DESTINATION/$DESTNAME
