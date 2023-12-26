@@ -2,6 +2,9 @@
 
 
 T2LOCATION=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/ #${T2STORE}
+EOS_MGM_URL=root://eosuser.cern.ch/
+
+USEXROOTD=false
 
 smartmounteos() 
 {
@@ -13,11 +16,8 @@ smartmounteos()
 
 push() 
 {
-	if [ ! -d /eos/home-m/mhuwiler/ ]; then
-        mounteos
-        sleep 2s
-	fi
 	FILE=all.root
+	VERSION=${1}
 	DESTNAME=${2}
 	PRODNAME=$(cat "./RootFile.txt")
 	if [ ! -z $PRODNAME ]; then
@@ -25,12 +25,22 @@ push()
 		DESTNAME=$FILE
 	fi
 
-	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${1}
-	mkdir -p $DESTINATION
+	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION} #/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
-	echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
+	if [ $USEXROOTD = true ]; then
+		xrdfs $EOS_MGM_URL mkdir -p /${DESTINATION}/
 
-	cp $FILE $DESTINATION/$DESTNAME
+		xrdcp $FILE $EOS_MGM_URL/$DESTINATION/$DESTNAME
+
+	else
+		smartmounteos
+		
+		mkdir -p $DESTINATION
+
+		echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
+
+		cp $FILE $DESTINATION/$DESTNAME
+	fi
 }
 
 pushcustom() 
