@@ -35,9 +35,11 @@ push()
 
 	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION} #/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
+	echo "Copying file '${FILE}' to eos with version '${VERSION}' and destination name '${DESTNAME}'"
+
 	if [ $USEXROOTD = true ]; then
 		smartproxy
-		
+
 		xrdfs $EOS_MGM_URL mkdir -p /${DESTINATION}/
 
 		xrdcp $FILE $EOS_MGM_URL/$DESTINATION/$DESTNAME
