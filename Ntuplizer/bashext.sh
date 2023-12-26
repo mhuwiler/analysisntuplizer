@@ -4,7 +4,7 @@
 T2LOCATION=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/ #${T2STORE}
 EOS_MGM_URL=root://eosuser.cern.ch/
 
-USEXROOTD=false
+USEXROOTD=true
 
 smartmounteos() 
 {
@@ -34,7 +34,7 @@ push()
 
 	else
 		smartmounteos
-		
+
 		mkdir -p $DESTINATION
 
 		echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
