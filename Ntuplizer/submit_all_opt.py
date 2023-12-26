@@ -70,7 +70,7 @@ def main():
     config.JobType.numCores = 2
     mempercore = 2000
     config.JobType.maxMemoryMB = config.JobType.numCores*mempercore
-    config.JobType.maxJobRuntimeMin = 1000
+    config.JobType.maxJobRuntimeMin = 2000
     # config.JobType.pyCfgParams = ['DataProcessing=MC25ns_MiniAODv2','lheLabel=externalLHEProducer']
     #config.JobType.pyCfgParams = ['RunPeriod']
     config.JobType.inputFiles = [
