@@ -3869,7 +3869,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.npi0++; 
                         }
-                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r) 
+                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r_first) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             myBCandidate.npi0++; 
@@ -3883,7 +3883,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.ngamma++; 
                         }
-                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r) 
+                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r_first) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             myBCandidate.ngamma++; 
@@ -3906,7 +3906,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             }
 
                             dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi());
-                            if (dr < myBCandidate.r) 
+                            if (dr < myBCandidate.r_first) 
                             {
                                 myBCandidate.nh++; 
                             }   
@@ -3933,7 +3933,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             {
                                 myBCandidate.min_dr_e = dr; 
                             }
-                            if (dr < myBCandidate.r) myBCandidate.ne++; 
+                            if (dr < myBCandidate.r_first) myBCandidate.ne++; 
                         }
                     }
                     // else if (abs(pf.pdgId()) == 13 && (dz < dzThres)) 
@@ -3950,7 +3950,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     //     {
                     //         myBCandidate.min_dr_mu = dr; 
                     //     }
-                    //     if (dr < myBCandidate.r) myBCandidate.nmu++; 
+                    //     if (dr < myBCandidate.r_first) myBCandidate.nmu++; 
                     // }
                 }
 
@@ -3970,7 +3970,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     {
                         myBCandidate.min_dr_mu = dr; 
                     }
-                    if (dr < myBCandidate.r) myBCandidate.nmu++; 
+                    if (dr < myBCandidate.r_first) myBCandidate.nmu++; 
                 }
                 //currentTau.mu_dr_min = muDeltaRmin; 
 
@@ -3983,7 +3983,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     {
                         currentTau.min_dr_e = dr; 
                     }
-                    if (dr < currentTau.r) currentTau.ne++; 
+                    if (dr < currentTau.r_first) currentTau.ne++; 
                 }*/
 
                 for (auto track : preselectedtracks) 
@@ -4000,7 +4000,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                     {
                         myBCandidate.min_dr_hpre = dr; 
                     }
-                    if (dr < myBCandidate.r) myBCandidate.nhpresel++; 
+                    if (dr < myBCandidate.r_first) myBCandidate.nhpresel++; 
                 }
 
 
