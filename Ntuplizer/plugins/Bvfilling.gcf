@@ -29,6 +29,8 @@ branches.v_B_mcorr_phi.push_back(obj.mcorr_phi);
 branches.v_B_proper_tau_E.push_back(obj.proper_tau_E);
 branches.v_B_proper_alpha_Dstar_tau.push_back(obj.proper_alpha_Dstar_tau);
 branches.v_B_r.push_back(obj.r);
+branches.v_B_r_first.push_back(obj.r_first);
+branches.v_B_r_second.push_back(obj.r_second);
 branches.v_B_maxdz.push_back(obj.maxdz);
 branches.v_B_proper_xi_rho1.push_back(obj.proper_xi_rho1);
 branches.v_B_proper_xi_rho2.push_back(obj.proper_xi_rho2);

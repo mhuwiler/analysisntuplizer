@@ -3847,6 +3847,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 double maxdrBtau = max(max(reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt1_fit.Eta(), tt1_fit.Phi()), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt2_fit.Eta(), tt2_fit.Phi())), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt3_fit.Eta(), tt3_fit.Phi()));
                 double maxdrBDstar = max(max(reco::deltaR(myBCandidate.eta, myBCandidate.phi, DstarCand.sPion->eta(), DstarCand.sPion->phi()), reco::deltaR(myBCandidate.eta, myBCandidate.phi, DstarCand.D0.Pion->eta(), DstarCand.D0.Pion->phi())), reco::deltaR(myBCandidate.eta, myBCandidate.phi, DstarCand.D0.Kaon->eta(), DstarCand.D0.Kaon->phi()));
+                myBCandidate.r_first = maxdrBtau; 
+                myBCandidate.r_second = max(static_cast<float>(maxdrBtau), reco::deltaR(myBCandidate.eta, myBCandidate.phi, tt4_fit.Eta(), tt4_fit.Phi()));
                 myBCandidate.r = max(maxdrBDstar, maxdrBtau);
 
                 currentTau.legacyMaxdr = max(max(dR_12, dR_23), dR_13); 
