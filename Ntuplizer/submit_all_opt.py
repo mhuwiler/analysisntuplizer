@@ -93,7 +93,7 @@ def main():
     #config.Data.outLFNDirBase = '/store/user/cgalloni/Ntuple_2017_94v2_preliminary'
     config.Data.outLFNDirBase = os.path.expandvars('/store/user/${USER}/production/Analysis/data/') #/store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/ABCDbackground
     #config.Data.outLFNDirBase = '/pnfs/psi.ch/cms/trivcat/store/t3groups/uniz-higgs/Fall17'
-    config.Data.ignoreLocality = True
+    #config.Data.ignoreLocality = True
 
     config.section_("Site")
     config.Site.storageSite = 'T2_CH_CSCS' 
