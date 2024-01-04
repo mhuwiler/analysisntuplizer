@@ -127,7 +127,7 @@ getgeneff()
 {
 	MAXNUM=200
 	USERNAME=${USER}
-	DEST=/work/mhuwiler/data/Analysis/filtereffs/
+	DEST=/afs/cern.ch/work/m/mhuwiler/data/Analysis/filtereffs/
 	DATABASE=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/normalisation/automatic/
 	PROD=${1}
 	if [[ $# -ge 2 ]]; then
@@ -374,6 +374,16 @@ haddall()
 }
 
 alias cdlatest='cd "$(ls -td -- */ | head -n 1)"'
+
+
+alias gfal-ls="LD_LIBRARY_PATH='' PYTHONPATH=''  gfal-ls"
+
+alias gfal-mkdir="LD_LIBRARY_PATH='' PYTHONPATH='' gfal-mkdir"
+
+alias gfal-copy="LD_LIBRARY_PATH='' PYTHONPATH='' gfal-copy"
+
+alias gfal-rm="LD_LIBRARY_PATH='' PYTHONPATH='' gfal-rm"
+
 
 export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
 export Ana=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/scripts/Ana
