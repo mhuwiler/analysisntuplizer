@@ -3988,19 +3988,23 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 for (auto track : preselectedtracks) 
                 {
-                    double dr = reco::deltaR(currentTau.eta, currentTau.phi, track.first->eta(), track.first->phi()); 
-                    if (dr < currentTau.min_dr_hpre) 
+                    auto pf = *track.first;
+                    if (!((&pf == &pf1) || (&pf == &pf2) || (&pf == &pf3) || (&pf == &*DstarCand.sPion) || (&pf == &*DstarCand.D0.Pion) || (&pf == &*DstarCand.D0.Kaon))) 
                     {
-                        currentTau.min_dr_hpre = dr; 
-                    }
-                    if (dr < currentTau.r) currentTau.nhpresel++; 
+                        double dr = reco::deltaR(currentTau.eta, currentTau.phi, track.first->eta(), track.first->phi()); 
+                        if (dr < currentTau.min_dr_hpre) 
+                        {
+                            currentTau.min_dr_hpre = dr; 
+                        }
+                        if (dr < currentTau.r) currentTau.nhpresel++; 
 
-                    dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, track.first->eta(), track.first->phi()); 
-                    if (dr < myBCandidate.min_dr_hpre) 
-                    {
-                        myBCandidate.min_dr_hpre = dr; 
+                        dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, track.first->eta(), track.first->phi()); 
+                        if (dr < myBCandidate.min_dr_hpre) 
+                        {
+                            myBCandidate.min_dr_hpre = dr; 
+                        }
+                        if (dr < myBCandidate.r_first) myBCandidate.nhpresel++; 
                     }
-                    if (dr < myBCandidate.r_first) myBCandidate.nhpresel++; 
                 }
 
 
