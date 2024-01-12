@@ -3988,8 +3988,8 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 for (auto track : preselectedtracks) 
                 {
-                    auto pf = *track.first;
-                    if (!((&pf == &pf1) || (&pf == &pf2) || (&pf == &pf3) || (&pf == &*DstarCand.sPion) || (&pf == &*DstarCand.D0.Pion) || (&pf == &*DstarCand.D0.Kaon))) 
+                    const pat::PackedCandidate *pf = &*track.first;
+                    if (!((pf == &pf1) || (pf == &pf2) || (pf == &pf3) || (pf == &*DstarCand.sPion) || (pf == &*DstarCand.D0.Pion) || (pf == &*DstarCand.D0.Kaon))) 
                     {
                         double dr = reco::deltaR(currentTau.eta, currentTau.phi, track.first->eta(), track.first->phi()); 
                         if (dr < currentTau.min_dr_hpre) 
