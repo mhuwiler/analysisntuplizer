@@ -60,8 +60,12 @@ pushcustom()
 	
 	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
+	NEEDCLEAN=false
 	if [[ $# -ge 3 ]]; then
-		DESTINATION=$DESTINATION/${3}
+		#DESTINATION=$DESTINATION/${3}
+		cp $FILE $3
+		FILE=${3}
+		NEEDCLEAN=true
 	fi
 
 	echo "Copying file '${FILE}' to eos with version ${VERSION}"
@@ -78,6 +82,10 @@ pushcustom()
 		mkdir -p $DESTINATION	
 
 		cp $FILE $DESTINATION
+	fi
+
+	if [ $USEXROOTD = true ]; then
+		rm $FILE
 	fi
 }
 
