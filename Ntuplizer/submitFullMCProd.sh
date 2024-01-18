@@ -37,8 +37,8 @@ while [[ "$1" != "" ]]; do # Looping over all arguments, see shift
 	shift
 done
 
-if [[ $REGULARARGUMENTS -ge 1 ]]; then
-		PRODNAME=${1}
+if [[ ${#REGULARARGUMENTS[@]} -ge 1 ]]; then
+		PRODNAME=${REGULARARGUMENTS[0]}
 fi
 
 if [ $MODEDEFINED = false ]; then

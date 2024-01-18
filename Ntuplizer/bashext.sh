@@ -60,8 +60,12 @@ pushcustom()
 	
 	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
+	NEEDCLEAN=false
 	if [[ $# -ge 3 ]]; then
-		DESTINATION=$DESTINATION/${3}
+		#DESTINATION=$DESTINATION/${3}
+		cp $FILE $3
+		FILE=${3}
+		NEEDCLEAN=true
 	fi
 
 	echo "Copying file '${FILE}' to eos with version ${VERSION}"
@@ -78,6 +82,10 @@ pushcustom()
 		mkdir -p $DESTINATION	
 
 		cp $FILE $DESTINATION
+	fi
+
+	if [ $USEXROOTD = true ]; then
+		rm $FILE
 	fi
 }
 
@@ -230,6 +238,27 @@ getlumireport()
 	#cmsenv
 	#cd $OLDDIR
 )
+
+haddprod() 
+{
+	USERNAME=${USER}
+	PRODNAME=${1}
+	DATASET=${2}
+
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+
+	OLDDIR=${PWD}
+	cd $CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/utils/t2hadd
+
+	STREAMNUMBER=${DATASET: -1:1}
+	ERA=${DATASET: -2:1}
+
+	sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/ParkingBPH${STREAMNUMBER}/ParkingBPH${STREAMNUMBER}_Run2018${ERA}-UL2018_MiniAODv2-v1${PRODNAME}
+
+	cd $OLDDIR
+}
 
 build() 
 {

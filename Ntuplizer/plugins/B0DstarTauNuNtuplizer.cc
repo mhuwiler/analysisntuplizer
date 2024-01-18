@@ -1623,6 +1623,23 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     pis.SetPtEtaPhiM(Dstarcand.sPion->pt(), Dstarcand.sPion->eta(), Dstarcand.sPion->phi(), Dstarcand.sPion->mass()); 
 
+
+    // Making B candidates with different mass hypotheses
+    TLorentzVector tauKKpi1; 
+    tauKKpi1.SetVectM(tau.Vect(), tauCand.m_KKpi1); 
+    TLorentzVector BKKpi1 = Dstar + tauKKpi1; 
+    theB.m_KKpi1 = BKKpi1.M(); 
+
+    TLorentzVector tauKKpi2; 
+    tauKKpi2.SetVectM(tau.Vect(), tauCand.m_KKpi2); 
+    TLorentzVector BKKpi2 = Dstar + tauKKpi2; 
+    theB.m_KKpi2 = BKKpi2.M(); 
+
+    TLorentzVector tauKpipi; 
+    tauKpipi.SetVectM(tau.Vect(), tauCand.m_Kpipi); 
+    TLorentzVector BKpipi = Dstar + tauKpipi; 
+    theB.m_Kpipi = BKpipi.M(); 
+
     TLorentzVector BframeD0(D0); 
 
     TLorentzVector originalTau(tau); 
@@ -3995,19 +4012,23 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                 for (auto track : preselectedtracks) 
                 {
-                    double dr = reco::deltaR(currentTau.eta, currentTau.phi, track.first->eta(), track.first->phi()); 
-                    if (dr < currentTau.min_dr_hpre) 
+                    const pat::PackedCandidate *pf = &*track.first;
+                    if (!((pf == &pf1) || (pf == &pf2) || (pf == &pf3) || (pf == &*DstarCand.sPion) || (pf == &*DstarCand.D0.Pion) || (pf == &*DstarCand.D0.Kaon))) 
                     {
-                        currentTau.min_dr_hpre = dr; 
-                    }
-                    if (dr < currentTau.r) currentTau.nhpresel++; 
+                        double dr = reco::deltaR(currentTau.eta, currentTau.phi, track.first->eta(), track.first->phi()); 
+                        if (dr < currentTau.min_dr_hpre) 
+                        {
+                            currentTau.min_dr_hpre = dr; 
+                        }
+                        if (dr < currentTau.r) currentTau.nhpresel++; 
 
-                    dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, track.first->eta(), track.first->phi()); 
-                    if (dr < myBCandidate.min_dr_hpre) 
-                    {
-                        myBCandidate.min_dr_hpre = dr; 
+                        dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, track.first->eta(), track.first->phi()); 
+                        if (dr < myBCandidate.min_dr_hpre) 
+                        {
+                            myBCandidate.min_dr_hpre = dr; 
+                        }
+                        if (dr < myBCandidate.r_first) myBCandidate.nhpresel++; 
                     }
-                    if (dr < myBCandidate.r_first) myBCandidate.nhpresel++; 
                 }
 
 
