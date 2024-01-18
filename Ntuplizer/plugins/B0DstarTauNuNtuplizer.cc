@@ -1623,6 +1623,23 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     pis.SetPtEtaPhiM(Dstarcand.sPion->pt(), Dstarcand.sPion->eta(), Dstarcand.sPion->phi(), Dstarcand.sPion->mass()); 
 
+
+    // Making B candidates with different mass hypotheses
+    TLorentzVector tauKKpi1; 
+    tauKKpi1.SetVectM(tau.Vect(), tauCand.m_KKpi1); 
+    TLorentzVector BKKpi1 = Dstar + tauKKpi1; 
+    theB.m_KKpi1 = BKKpi1.M(); 
+
+    TLorentzVector tauKKpi2; 
+    tauKKpi2.SetVectM(tau.Vect(), tauCand.m_KKpi2); 
+    TLorentzVector BKKpi2 = Dstar + tauKKpi2; 
+    theB.m_KKpi2 = BKKpi2.M(); 
+
+    TLorentzVector tauKpipi; 
+    tauKpipi.SetVectM(tau.Vect(), tauCand.m_Kpipi); 
+    TLorentzVector BKpipi = Dstar + tauKpipi; 
+    theB.m_Kpipi = BKpipi.M(); 
+
     TLorentzVector BframeD0(D0); 
 
     TLorentzVector originalTau(tau); 
