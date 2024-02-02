@@ -314,9 +314,15 @@ import MCprod.PrivateProdB0toDstar5pi as B0toDstar5pi1
 BackgroundB0toDstar5pi = B0toDstar5pi1.FILES
 
 
+import MCprod.PrivateProdB0toDstarKpipi as B0toDstarKpipi
 import MCprod.PrivateProdB0toDstarKpipilocal as B0toDstarKpipilocal
 
-BackgroundB0toDstarKpipi = B0toDstarKpipilocal.FILES
+BackgroundB0toDstarKpipi = B0toDstarKpipi.FILES + B0toDstarKpipilocal.FILES
+
+
+import MCprod.PrivateProdB0toDstarKKstar as B0toDstarKKstar
+
+BackgroundB0toDstarKKstar = B0toDstarKKstar.FILES
 
 
 # data 
@@ -372,6 +378,7 @@ samples = {
 	"B0toDstar3pipi0": Sample(BackgroundB0toDstar3pipi0, 1000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstar5pi": Sample(BackgroundB0toDstar5pi, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarKpipi": Sample(BackgroundB0toDstarKpipi, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarKKstar": Sample(BackgroundB0toDstarKKstar, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 }
 
 
