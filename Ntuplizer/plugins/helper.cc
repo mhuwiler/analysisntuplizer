@@ -1002,12 +1002,19 @@ std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Ca
 
 std::string helper::genInfo::getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) { // Works
   const ParticleData *pd = particleDataHandle->particle(id);
-  if (!pd) {
-    std::ostringstream ss;
+  std::ostringstream ss;
+  if (!pd) 
+  { 
     ss << "P" << id;
-    return ss.str();
-  } else
-    return pd->name();
+  } 
+  else
+  {
+    std::string name = pd->name(); 
+    std::string output = (name.size()>0) ? name : std::to_string(id); 
+    std::cout << output << std::endl; 
+    ss << output;
+  }
+  return ss.str();
 }
 
 
