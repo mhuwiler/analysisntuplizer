@@ -36,6 +36,7 @@
 //#include "DataFormats/Common/interface/TriggerResults.h"
 //#include "DataFormats/PatCandidates/interface/TriggerObjectStandAlone.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
+#include "DataFormats/PatCandidates/interface/PackedGenParticle.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticleFwd.h"
 //#include "DataFormats/PatCandidates/interface/TriggerEvent.h"
 
@@ -136,6 +137,7 @@ public:
 		edm::EDGetTokenT<edm::TriggerResults> triggertoken, 
 		edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject, 
 		edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
+        edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenparticlestoken, 
 		edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
         edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_,
 		std::map< std::string, bool >& runFlags, 
@@ -233,6 +235,7 @@ private:
     edm::EDGetTokenT<edm::TriggerResults> HLTtriggersToken_; 
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerObjects_; 
     edm::EDGetTokenT<reco::GenParticleCollection> genParticlesToken_; 
+    edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenParticlesToken_; 
     edm::EDGetTokenT<std::vector<reco::GenJet>> genTauToken_; 
     edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> particleDataToken; 
 
@@ -245,6 +248,7 @@ private:
     edm::Handle<edm::TriggerResults> HLTtriggers_; 
     edm::Handle<pat::TriggerObjectStandAloneCollection> triggerObjects; 
     edm::Handle<reco::GenParticleCollection> genParticles_; 
+    edm::Handle<pat::PackedGenParticleCollection> packedgenParticles_; 
     edm::Handle<std::vector<reco::GenJet>> genTaus_; 
     edm::ESHandle<ParticleDataTable> particleDataHandle;
 

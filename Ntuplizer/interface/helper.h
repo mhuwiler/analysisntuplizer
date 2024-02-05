@@ -323,7 +323,7 @@ class helper{
   
 
 
-  bool isAncestor(const reco::Candidate* ancestor, const reco::Candidate * particle);
+  static bool isAncestor(const reco::Candidate* ancestor, const reco::Candidate * particle);
   
   std::tuple<Bool_t, RefCountedKinematicParticle, RefCountedKinematicVertex, RefCountedKinematicTree> KinematicFit(std::vector<RefCountedKinematicParticle> particles, Float_t constrain_mass, Float_t constrain_error);
 

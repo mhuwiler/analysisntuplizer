@@ -18,6 +18,7 @@ B0DstarTauNuNtuplizer::B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     edm::EDGetTokenT<edm::TriggerResults> triggertoken,
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject,
     edm::EDGetTokenT<reco::GenParticleCollection> genptoken,
+    edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenParticlesToken,
     edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken,
     edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken,
     std::map<std::string,
@@ -37,6 +38,7 @@ B0DstarTauNuNtuplizer::B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , HLTtriggersToken_(triggertoken)
     , triggerObjects_(triggerobject)
     , genParticlesToken_(genptoken)
+    , packedgenParticlesToken_(packedgenParticlesToken)
     , genTauToken_(genttoken)
     , particleDataToken(pdtToken)
     , dzThres(runValues["dzcut"])
@@ -772,7 +774,7 @@ void B0DstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, const TString& sample) 
 {
     event.getByToken(genParticlesToken_ , genParticles_);   
-    //event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
+    event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
 
     using namespace GenParticlesHelper;
 
@@ -838,6 +840,22 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         //findDescendents(particle, finalStates, 1); 
 
         //if (!(finalStates.size() > 7)) continue; 
+
+
+
+        auto packedB = (*packedgenParticles_)[0]; 
+        for(size_t j=0; j<packedgenParticles_->size();j++)
+        {
+            auto * bMeson = &(*particle);
+            //get the pointer to the first survied ancestor of a given packed GenParticle in the prunedCollection 
+            const reco::Candidate * motherInPrunedCollection = (*packedgenParticles_)[j].mother(0);
+            if(motherInPrunedCollection != nullptr && helper::isAncestor( bMeson , motherInPrunedCollection))
+            {
+                std::cout << "     PdgID: " << (*packedgenParticles_)[j].pdgId() << " pt " << (*packedgenParticles_)[j].pt() << " eta: " << (*packedgenParticles_)[j].eta() << " phi: " << (*packedgenParticles_)[j].phi() << std::endl;
+                packedB = (*packedgenParticles_)[j];
+            }
+        }
+
 
         // Find the Dstar 
         reco::GenParticleRefVector Dstars;  
