@@ -843,7 +843,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
 
 
-        auto packedB = (*packedgenParticles_)[0]; 
+        /*auto packedB = (*packedgenParticles_)[0]; 
         for(size_t j=0; j<packedgenParticles_->size();j++)
         {
             auto * bMeson = &(*particle);
@@ -854,6 +854,13 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 std::cout << "     PdgID: " << (*packedgenParticles_)[j].pdgId() << " pt " << (*packedgenParticles_)[j].pt() << " eta: " << (*packedgenParticles_)[j].eta() << " phi: " << (*packedgenParticles_)[j].phi() << std::endl;
                 packedB = (*packedgenParticles_)[j];
             }
+        }*/
+
+        auto packedB = helper::packedEquivalent(&(*particle), packedgenParticles_); 
+        std::cout << "Packed B daughters: " << packedB->numberOfDaughters() << std::endl; 
+        for (unsigned int i=0; i<packedB->numberOfDaughters(); i++) 
+        {
+            std::cout << "Packed B daughter: " << packedB->daughter(i)->pdgId() << std::endl; 
         }
 
 
