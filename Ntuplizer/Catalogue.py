@@ -325,6 +325,13 @@ import MCprod.PrivateProdB0toDstarKKstar as B0toDstarKKstar
 BackgroundB0toDstarKKstar = B0toDstarKKstar.FILES
 
 
+import MCprod.PrivateProdB0toDstarRho0pi as B0toDstarRho0pi
+import MCprod.PrivateProdB0toDstarRho0pi_second as B0toDstarRho0pisecond
+import MCprod.PrivateProdB0toDstarRho0pi_first as B0toDstarRho0pifirst
+
+BackgroundB0toDstarRho0pi = B0toDstarRho0pi.FILES # + B0toDstarRho0pisecond.FILES + B0toDstarRho0pifirst.FILES
+
+
 # data 
 import ParkingBPH1Run2018DUL as PakringULD1
 
@@ -379,6 +386,7 @@ samples = {
 	"B0toDstar5pi": Sample(BackgroundB0toDstar5pi, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarKpipi": Sample(BackgroundB0toDstarKpipi, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarKKstar": Sample(BackgroundB0toDstarKKstar, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarrho0pi": Sample(BackgroundB0toDstarRho0pi, 2000, "B0toDstara1", "106X_upgrade2018_realistic_v16_L1v1"), 
 }
 
 
