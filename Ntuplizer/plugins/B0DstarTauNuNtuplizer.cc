@@ -941,7 +941,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                             std::cout << " " << part->mother(j)->pdgId(); 
                         }
                         std::cout << std::endl; 
-                        if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*item)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*particle)), part)))
+                        if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*item)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*particle)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*Dstars.at(0))), part))
                         {
                             std::cout << part->pdgId() << " "; 
                             promptPacked.push_back(part);
@@ -951,6 +951,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 }
                 std::cout << " " << std::endl; 
             }
+            std::cout << "Packed pion: " << promptPacked.size() << std::endl;
         }
         else if (decay == "DD") // TODO: order this from highest resonance
         {
@@ -1021,12 +1022,14 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         reco::GenParticleRefVector D0s;  
         findDescendents(particle, D0s, 2, 421);
 
+        Checkpoint("Before D0 check");
         if (!(D0s.size() > 0)) continue; 
 
         // Find the K 
         reco::GenParticleRefVector Ks;  
         findDescendents(particle, Ks, 1, 321); // Final state particles
 
+        Checkpoint("Before Dstar check");
         if (!(Ks.size() > 0)) continue; 
 
         // Find the pis 
@@ -1037,7 +1040,8 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         // TODO: also check size of pis?
 
-        if (!(pis.size() > 2)) continue; 
+        Checkpoint("Before pis check");
+        if (!(pis.size() >= 2)) continue; 
 
 
         // We assume we have only once each particle // No wrong! 
@@ -1072,6 +1076,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             //}
         }
 
+        Checkpoint("Before D0 set");
         if (!localD0Set) continue; 
 
         //bool hasTauCand = false; 
@@ -1170,6 +1175,8 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         bool pureSig = (nTauPions == 3) && (nTauOthers == 0); 
 
+
+        std::cout << "Pion matching: " << localTauPis.size() << " " << prompts.size() << " " << promptPacked.size() << std::endl;
 
         if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size() + promptPacked.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
