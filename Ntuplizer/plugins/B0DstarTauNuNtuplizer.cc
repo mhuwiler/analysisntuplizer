@@ -1196,7 +1196,11 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 }
                 for (auto item : promptPacked) 
                 {
-                    localTauPis.push_back(static_cast<const reco::Candidate*>(&(*item))); 
+                    auto cand = static_cast<const reco::Candidate*>(&(*item));
+                    if (!checkOverlap(cand, prompts) && !checkOverlap(cand, localTauPis))
+                    {
+                        localTauPis.push_back(cand); 
+                    }
                 }
                 //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
             }
@@ -1234,6 +1238,20 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
     if (foundGenDecay) nBranches_->numMatchTau->Increment("GEN tree full"); 
 
 
+}
+
+
+template <typename T>
+bool B0DstarTauNuNtuplizer::checkOverlap(const reco::Candidate *cand, const T& collection) 
+{
+    for (auto item : collection) 
+    {
+        if (cand == static_cast<const reco::Candidate*>(&(*item))) 
+        {
+            return true; 
+        }
+    }
+    return false;
 }
 
 
