@@ -1022,14 +1022,12 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         reco::GenParticleRefVector D0s;  
         findDescendents(particle, D0s, 2, 421);
 
-        Checkpoint("Before D0 check");
         if (!(D0s.size() > 0)) continue; 
 
         // Find the K 
         reco::GenParticleRefVector Ks;  
         findDescendents(particle, Ks, 1, 321); // Final state particles
 
-        Checkpoint("Before Dstar check");
         if (!(Ks.size() > 0)) continue; 
 
         // Find the pis 
@@ -1040,7 +1038,6 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         // TODO: also check size of pis?
 
-        Checkpoint("Before pis check");
         if (!(pis.size() >= 2)) continue; 
 
 
@@ -1076,7 +1073,6 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             //}
         }
 
-        Checkpoint("Before D0 set");
         if (!localD0Set) continue; 
 
         //bool hasTauCand = false; 
