@@ -875,6 +875,8 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         if (!(Dstars.size() > 0)) continue; 
 
+        auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
+
         std::vector<const pat::PackedGenParticle*> promptPacked; 
 
         // Find the tau 
@@ -919,37 +921,19 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             includePrompt = true; 
             for (auto item : taus) 
             {
-                std::cout << "a1 daughter: " << item; 
-                for (unsigned int i=0; i<item->numberOfDaughters(); i++) 
-                {
-                    const reco::GenParticle* part = static_cast<const reco::GenParticle*>(item->daughter(i));
-                    if (part) 
-                    {
-                        std::cout << part->pdgId() << " "; 
-                    }
-                }
-                std::cout << " " << std::endl;
-
-                for (unsigned int i=0; i<packedgenParticles_->size(); i++) 
-                {
-                    const pat::PackedGenParticle* part = &packedgenParticles_->at(i); 
-                    if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
-                    {
-                        std::cout << part->pdgId() << ": "; 
-                        for (unsigned int j=0; j<part->numberOfMothers(); j++) 
-                        {
-                            std::cout << " " << part->mother(j)->pdgId(); 
-                        }
-                        std::cout << std::endl; 
-                        if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*item)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*particle)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*Dstars.at(0))), part))
-                        {
-                            std::cout << part->pdgId() << " "; 
-                            promptPacked.push_back(part);
-                            std::cout << "Particle matched" << std::endl;
-                        }
-                    }
-                }
-                std::cout << " " << std::endl; 
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+                // for (unsigned int i=0; i<packedgenParticles_->size(); i++) 
+                // {
+                //     const pat::PackedGenParticle* part = &packedgenParticles_->at(i); 
+                //     if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
+                //     {
+                //         if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*item)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*particle)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*Dstar)), part))
+                //         {
+                //             promptPacked.push_back(part);
+                //             std::cout << "Particle matched" << std::endl;
+                //         }
+                //     }
+                // }
             }
             std::cout << "Packed pion: " << promptPacked.size() << std::endl;
         }
@@ -1053,7 +1037,6 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
 
         std::cout << "sizes: " << Dstars.size() << ", " << taus.size() << std::endl; 
-        auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
         // Todo: check directness of Dstar 
         int localD0Set = 0, localKSet = 0; 
 
@@ -1252,6 +1235,24 @@ bool B0DstarTauNuNtuplizer::checkOverlap(const reco::Candidate *cand, const T& c
         }
     }
     return false;
+}
+
+
+void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directAncestor, const reco::GenParticleRef& initialAncestor, const reco::GenParticleRef& vetoedAncestor, std::vector<const pat::PackedGenParticle*>& collection) 
+{
+    for (unsigned int i=0; i<packedgenParticles_->size(); i++) 
+    {
+        const pat::PackedGenParticle* part = &packedgenParticles_->at(i); 
+        if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
+        {
+            if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*directAncestor)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*initialAncestor)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*vetoedAncestor)), part))
+            {
+                collection.push_back(part);
+                std::cout << "Particle matched" << std::endl;
+            }
+        }
+    }
+    std::cout << "Packed pion: " << collection.size() << std::endl;
 }
 
 
