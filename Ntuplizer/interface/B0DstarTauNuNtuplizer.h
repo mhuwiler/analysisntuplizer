@@ -351,7 +351,7 @@ private:
     std::vector<const reco::GenParticle*> genPi; 
     std::vector<const reco::GenParticle*> genNuBar; 
     std::vector<const reco::GenParticle*> genNu;  
-    std::vector<std::vector<const reco::GenParticle*> > genTauPis;  
+    std::vector<std::vector<const reco::Candidate*> > genTauPis;  
     std::vector<std::vector<const reco::GenParticle*> > genTauPi0; 
     std::vector<std::vector<const reco::GenParticle*> > additionals; 
     std::vector<std::vector<reco::GenParticle> > neutrals; 
