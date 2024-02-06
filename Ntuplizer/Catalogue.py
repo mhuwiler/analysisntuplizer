@@ -326,8 +326,8 @@ BackgroundB0toDstarKKstar = B0toDstarKKstar.FILES
 
 
 import MCprod.PrivateProdB0toDstarRho0pi as B0toDstarRho0pi
-import MCprod.PrivateProdB0toDstarRho0pi_second as B0toDstarRho0pisecond
-import MCprod.PrivateProdB0toDstarRho0pi_first as B0toDstarRho0pifirst
+import MCprod.PrivateProdB0toDstarRho0pisecond as B0toDstarRho0pisecond
+import MCprod.PrivateProdB0toDstarRho0pifirst as B0toDstarRho0pifirst
 
 BackgroundB0toDstarRho0pi = B0toDstarRho0pi.FILES # + B0toDstarRho0pisecond.FILES + B0toDstarRho0pifirst.FILES
 
