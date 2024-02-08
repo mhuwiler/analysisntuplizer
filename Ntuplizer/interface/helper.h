@@ -10,6 +10,7 @@
 #include "DataFormats/PatCandidates/interface/PackedCandidate.h"
 #include "DataFormats/PatCandidates/interface/PackedGenParticle.h"
 #include "DataFormats/Candidate/interface/Candidate.h"
+#include "DataFormats/PatCandidates/interface/PackedGenParticle.h"
 
 
 #include "JetMETCorrections/Modules/interface/JetResolution.h"
@@ -323,7 +324,7 @@ class helper{
   
 
 
-  bool isAncestor(const reco::Candidate* ancestor, const reco::Candidate * particle);
+  static bool isAncestor(const reco::Candidate* ancestor, const reco::Candidate * particle);
   
   std::tuple<Bool_t, RefCountedKinematicParticle, RefCountedKinematicVertex, RefCountedKinematicTree> KinematicFit(std::vector<RefCountedKinematicParticle> particles, Float_t constrain_mass, Float_t constrain_error);
 
@@ -332,6 +333,8 @@ class helper{
   static reco::Track fix_track(const reco::Track *tk, double delta = 1e-8); 
 
   static bool isDescendantOf(const reco::GenParticleRef& particle, const reco::GenParticleRef& potentialParent); 
+
+  static const pat::PackedGenParticle* packedEquivalent(const reco::GenParticle *part, const edm::Handle<std::vector<pat::PackedGenParticle> >& packedGenParticles);
 
 };
 

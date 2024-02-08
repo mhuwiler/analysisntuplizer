@@ -36,6 +36,7 @@
 //#include "DataFormats/Common/interface/TriggerResults.h"
 //#include "DataFormats/PatCandidates/interface/TriggerObjectStandAlone.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
+#include "DataFormats/PatCandidates/interface/PackedGenParticle.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticleFwd.h"
 //#include "DataFormats/PatCandidates/interface/TriggerEvent.h"
 
@@ -136,6 +137,7 @@ public:
 		edm::EDGetTokenT<edm::TriggerResults> triggertoken, 
 		edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject, 
 		edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
+        edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenparticlestoken, 
 		edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
         edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_,
 		std::map< std::string, bool >& runFlags, 
@@ -186,6 +188,9 @@ public:
     std::vector<DstarCandidate> reconstructGenDstarCandidate(const edm::Handle<std::vector<pat::PackedCandidate> >& trackcandidates, const std::vector<D0Candidate>&, const AnalyticalImpactPointExtrapolator& extrapolator, std::unordered_map<std::string, TLorentzVector>& genVectorsMatched); 
     TLorentzVector convertLorentzVector(const math::XYZTLorentzVectorD& myLorentzVector); 
     void alternativeGenUnpacking(const edm::Event& event, const TString&); 
+    template <typename T>
+    bool checkOverlap(const reco::Candidate *cand, const T& collection);
+    void recoverPackedGen(const reco::GenParticleRef& directAncestor, const reco::GenParticleRef& initialAncestor, const reco::GenParticleRef& vetoedAncestor, std::vector<const pat::PackedGenParticle*>& collection);
     void genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection);
     TLorentzVector getGenKinematics(const reco::GenParticle* genCand);
     void genMatchTracks(const PFtrackCollection& trackCandidateCollection); 
@@ -233,6 +238,7 @@ private:
     edm::EDGetTokenT<edm::TriggerResults> HLTtriggersToken_; 
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerObjects_; 
     edm::EDGetTokenT<reco::GenParticleCollection> genParticlesToken_; 
+    edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenParticlesToken_; 
     edm::EDGetTokenT<std::vector<reco::GenJet>> genTauToken_; 
     edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> particleDataToken; 
 
@@ -245,6 +251,7 @@ private:
     edm::Handle<edm::TriggerResults> HLTtriggers_; 
     edm::Handle<pat::TriggerObjectStandAloneCollection> triggerObjects; 
     edm::Handle<reco::GenParticleCollection> genParticles_; 
+    edm::Handle<pat::PackedGenParticleCollection> packedgenParticles_; 
     edm::Handle<std::vector<reco::GenJet>> genTaus_; 
     edm::ESHandle<ParticleDataTable> particleDataHandle;
 
@@ -347,7 +354,7 @@ private:
     std::vector<const reco::GenParticle*> genPi; 
     std::vector<const reco::GenParticle*> genNuBar; 
     std::vector<const reco::GenParticle*> genNu;  
-    std::vector<std::vector<const reco::GenParticle*> > genTauPis;  
+    std::vector<std::vector<const reco::Candidate*> > genTauPis;  
     std::vector<std::vector<const reco::GenParticle*> > genTauPi0; 
     std::vector<std::vector<const reco::GenParticle*> > additionals; 
     std::vector<std::vector<reco::GenParticle> > neutrals; 

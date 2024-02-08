@@ -18,6 +18,7 @@ B0DstarTauNuNtuplizer::B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     edm::EDGetTokenT<edm::TriggerResults> triggertoken,
     edm::EDGetTokenT<pat::TriggerObjectStandAloneCollection> triggerobject,
     edm::EDGetTokenT<reco::GenParticleCollection> genptoken,
+    edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenParticlesToken,
     edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken,
     edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken,
     std::map<std::string,
@@ -37,6 +38,7 @@ B0DstarTauNuNtuplizer::B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , HLTtriggersToken_(triggertoken)
     , triggerObjects_(triggerobject)
     , genParticlesToken_(genptoken)
+    , packedgenParticlesToken_(packedgenParticlesToken)
     , genTauToken_(genttoken)
     , particleDataToken(pdtToken)
     , dzThres(runValues["dzcut"])
@@ -718,7 +720,7 @@ void B0DstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
             genD0.push_back(localD0); 
             genTau.push_back(localTau); 
             genPis.push_back(localPis); 
-            genTauPis.push_back(localTauPis); 
+            //genTauPis.push_back(localTauPis); 
             genPi.push_back(localPi); 
             genK.push_back(localK); 
             genNu.push_back(localNu); 
@@ -772,7 +774,7 @@ void B0DstarTauNuNtuplizer::doGenMatching(edm::Event const & event)
 void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, const TString& sample) 
 {
     event.getByToken(genParticlesToken_ , genParticles_);   
-    //event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
+    event.getByToken(packedgenParticlesToken_ , packedgenParticles_); 
 
     using namespace GenParticlesHelper;
 
@@ -839,6 +841,29 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         //if (!(finalStates.size() > 7)) continue; 
 
+
+
+        /*auto packedB = (*packedgenParticles_)[0]; 
+        for(size_t j=0; j<packedgenParticles_->size();j++)
+        {
+            auto * bMeson = &(*particle);
+            //get the pointer to the first survied ancestor of a given packed GenParticle in the prunedCollection 
+            const reco::Candidate * motherInPrunedCollection = (*packedgenParticles_)[j].mother(0);
+            if(motherInPrunedCollection != nullptr && helper::isAncestor( bMeson , motherInPrunedCollection))
+            {
+                std::cout << "     PdgID: " << (*packedgenParticles_)[j].pdgId() << " pt " << (*packedgenParticles_)[j].pt() << " eta: " << (*packedgenParticles_)[j].eta() << " phi: " << (*packedgenParticles_)[j].phi() << std::endl;
+                packedB = (*packedgenParticles_)[j];
+            }
+        }*/
+
+        auto packedB = helper::packedEquivalent(&(*particle), packedgenParticles_); 
+        std::cout << "Packed B daughters: " << packedB->numberOfDaughters() << std::endl; 
+        for (unsigned int i=0; i<(*particle).numberOfDaughters(); i++) 
+        {
+            std::cout << "Packed B daughter: " << (*particle).daughter(i)->pdgId() << std::endl; 
+        }
+
+
         // Find the Dstar 
         reco::GenParticleRefVector Dstars;  
         findDescendents(particle, Dstars, 2, 413);
@@ -849,6 +874,10 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         //}
 
         if (!(Dstars.size() > 0)) continue; 
+
+        auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
+
+        std::vector<const pat::PackedGenParticle*> promptPacked; 
 
         // Find the tau 
         reco::GenParticleRefVector taus; // What plays the role of the tau 
@@ -889,6 +918,42 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         else if (decay == "Dstara1")
         {
             findDescendents(particle, taus, 2, 20213); 
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+                // for (unsigned int i=0; i<packedgenParticles_->size(); i++) 
+                // {
+                //     const pat::PackedGenParticle* part = &packedgenParticles_->at(i); 
+                //     if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
+                //     {
+                //         if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*item)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*particle)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*Dstar)), part))
+                //         {
+                //             promptPacked.push_back(part);
+                //             std::cout << "Particle matched" << std::endl;
+                //         }
+                //     }
+                // }
+            }
+            std::cout << "Packed pion: " << promptPacked.size() << std::endl;
+        }
+        else if (decay == "Dstarrho0pi") 
+        {
+            findDescendents(particle, taus, 2, 113); 
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
+        }
+        else if (decay == "DstarKKstar") 
+        {
+            findDescendents(particle, taus, 2, 313); 
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DD") // TODO: order this from highest resonance
         {
@@ -975,7 +1040,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         // TODO: also check size of pis?
 
-        if (!(pis.size() > 2)) continue; 
+        if (!(pis.size() >= 2)) continue; 
 
 
         // We assume we have only once each particle // No wrong! 
@@ -986,11 +1051,10 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         edm::Ref<std::vector<reco::GenParticle> > localK; 
         std::vector<const reco::GenParticle*> localPi; 
         std::vector<const reco::GenParticle*> localPis; 
-        std::vector<const reco::GenParticle*> localTauPis; 
+        std::vector<const reco::Candidate*> localTauPis; 
 
 
         std::cout << "sizes: " << Dstars.size() << ", " << taus.size() << std::endl; 
-        auto Dstar = Dstars.at(0); // If more than 1 Dstar, not the signal decay... 
         // Todo: check directness of Dstar 
         int localD0Set = 0, localKSet = 0; 
 
@@ -1109,7 +1173,9 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         bool pureSig = (nTauPions == 3) && (nTauOthers == 0); 
 
 
-        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        std::cout << "Pion matching: " << localTauPis.size() << " " << prompts.size() << " " << promptPacked.size() << std::endl;
+
+        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size() + promptPacked.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
@@ -1127,7 +1193,15 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             {
                 for (auto item : prompts) 
                 {
-                    localTauPis.push_back(&(*item)); 
+                    localTauPis.push_back(static_cast<const reco::Candidate*>(&(*item))); 
+                }
+                for (auto item : promptPacked) 
+                {
+                    auto cand = static_cast<const reco::Candidate*>(&(*item));
+                    if (!checkOverlap(cand, prompts) && !checkOverlap(cand, localTauPis))
+                    {
+                        localTauPis.push_back(cand); 
+                    }
                 }
                 //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
             }
@@ -1168,6 +1242,38 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 }
 
 
+template <typename T>
+bool B0DstarTauNuNtuplizer::checkOverlap(const reco::Candidate *cand, const T& collection) 
+{
+    for (auto item : collection) 
+    {
+        if (cand == static_cast<const reco::Candidate*>(&(*item))) 
+        {
+            return true; 
+        }
+    }
+    return false;
+}
+
+
+void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directAncestor, const reco::GenParticleRef& initialAncestor, const reco::GenParticleRef& vetoedAncestor, std::vector<const pat::PackedGenParticle*>& collection) 
+{
+    for (unsigned int i=0; i<packedgenParticles_->size(); i++) 
+    {
+        const pat::PackedGenParticle* part = &packedgenParticles_->at(i); 
+        if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
+        {
+            if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*directAncestor)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*initialAncestor)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*vetoedAncestor)), part))
+            {
+                collection.push_back(part);
+                std::cout << "Particle matched" << std::endl;
+            }
+        }
+    }
+    std::cout << "Packed pion: " << collection.size() << std::endl;
+}
+
+
 void B0DstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection) // TODO: also use lost track collection to increase efficiency 
 {
     int numMatchK = 0, numMatchPi = 0, numMatchPis = 0, numMatchPi1 = 0, numMatchPi2 = 0, numMatchPi3 = 0; 
@@ -1194,9 +1300,9 @@ void B0DstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::Pa
         TLorentzVector K = getGenKinematics(genK.at(0)); 
         TLorentzVector pi = getGenKinematics(genPi.at(0)); 
         TLorentzVector pis = getGenKinematics(genPis.at(0)); 
-        TLorentzVector pi1 = getGenKinematics(genTauPis.at(0).at(0)); 
-        TLorentzVector pi2 = getGenKinematics(genTauPis.at(0).at(1)); 
-        TLorentzVector pi3 = getGenKinematics(genTauPis.at(0).at(2)); 
+        TLorentzVector pi1 = getKinematics(genTauPis.at(0).at(0), genTauPis.at(0).at(0)->mass()); 
+        TLorentzVector pi2 = getKinematics(genTauPis.at(0).at(1), genTauPis.at(0).at(1)->mass()); 
+        TLorentzVector pi3 = getKinematics(genTauPis.at(0).at(2), genTauPis.at(0).at(2)->mass()); 
         
         // Check which gen particle the pf candidate matches 
         bool isMatchedK = false, isMatchedPi = false, isMatchedPis = false, isMatchedPi1 = false, isMatchedPi2 = false, isMatchedPi3 = false; 
@@ -3253,7 +3359,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
             std::vector<TLorentzVector> gp; 
             for (size_t m=0; m<genTauPis.at(0).size(); m++) 
             {
-                const reco::GenParticle* genparticle = genTauPis.at(0).at(m); 
+                const reco::Candidate* genparticle = genTauPis.at(0).at(m); 
                 
                 if (TMath::Abs(genparticle->pdgId()) == 211) 
                 {
@@ -4054,11 +4160,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             Bool_t isRight2 = false;
                             Bool_t isRight3 = false;
 
-                            std::vector<const reco::GenParticle*> tlvs = genTauPis.at(iGen);
+                            std::vector<const reco::Candidate*> tlvs = genTauPis.at(iGen);
 
                             for(unsigned int iPion=0; iPion < tlvs.size(); iPion++)
                             {
-                                const reco::GenParticle& particle = (*(tlvs.at(iPion))); 
+                                const reco::Candidate& particle = (*(tlvs.at(iPion))); 
                                 //if(reco::deltaR(tau1_fit.Eta(), tau1_fit.Phi(), tlvs.at(iPion).Eta(), tlvs.at(iPion).Phi()) < fGenMatchDrThres &&
                                 //    tau1_fit.Pt()/tlvs.at(iPion).Pt() > fGenMatchPtRmin &&
                                 //    tau1_fit.Pt()/tlvs.at(iPion).Pt() < fGenMatchPtRmax)

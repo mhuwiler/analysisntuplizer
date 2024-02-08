@@ -204,6 +204,44 @@ bool helper::isDescendantOf(const reco::GenParticleRef& particle, const reco::Ge
     return particleFound; 
 }
 
+/*
+void findDescendents(const reco::GenParticleRef& base,
+                       reco::GenParticleRefVector& descendents,
+                       int status,
+                       int pdgId) 
+{
+    const GenParticleRefVector& daughterRefs = base->daughterRefVector();
+
+    for (IGR idr = daughterRefs.begin(); idr != daughterRefs.end(); ++idr) 
+    {
+      if ((*idr)->status() == status && (!pdgId || std::abs((*idr)->pdgId()) == pdgId)) 
+      {
+        // cout<<"adding "<<(*idr)<<endl;
+        descendents.push_back(*idr);
+      } 
+      else
+      {
+        findDescendents(*idr, descendents, status, pdgId);
+      }
+    }
+}*/
+
+const pat::PackedGenParticle* helper::packedEquivalent(const reco::GenParticle *part, const edm::Handle<std::vector<pat::PackedGenParticle> >& packedGenParticles) 
+{
+    pat::PackedGenParticle *packedParticle = nullptr; 
+    for(size_t i=0; i<packedGenParticles->size(); i++)
+    {
+        //get the pointer to the first survied ancestor of a given packed GenParticle in the prunedCollection 
+        const reco::Candidate * motherInPrunedCollection = (*packedGenParticles)[i].mother(0);
+        if(motherInPrunedCollection != nullptr && helper::isAncestor( part , motherInPrunedCollection))
+        {
+            std::cout << "     PdgID: " << (*packedGenParticles)[i].pdgId() << " pt " << (*packedGenParticles)[i].pt() << " eta: " << (*packedGenParticles)[i].eta() << " phi: " << (*packedGenParticles)[i].phi() << std::endl;
+            packedParticle = const_cast<pat::PackedGenParticle*>(&(*packedGenParticles)[i]);
+        }
+    }
+    return packedParticle; 
+}
+
 
 TLorentzVector helper::momentumVector(const pat::PackedCandidate& pf) 
 {
@@ -1002,12 +1040,19 @@ std::string helper::genInfo::decay(const reco::Candidate &c, list<const reco::Ca
 
 std::string helper::genInfo::getParticleName(int id, const edm::ESHandle<ParticleDataTable> particleDataHandle) { // Works
   const ParticleData *pd = particleDataHandle->particle(id);
-  if (!pd) {
-    std::ostringstream ss;
+  std::ostringstream ss;
+  if (!pd) 
+  { 
     ss << "P" << id;
-    return ss.str();
-  } else
-    return pd->name();
+  } 
+  else
+  {
+    std::string name = pd->name(); 
+    std::string output = (name.size()>0) ? name : std::to_string(id); 
+    std::cout << output << std::endl; 
+    ss << output;
+  }
+  return ss.str();
 }
 
 
