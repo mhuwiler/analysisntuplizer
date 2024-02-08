@@ -385,7 +385,7 @@ samples = {
 	"B0toDstar3pipi0": Sample(BackgroundB0toDstar3pipi0, 1000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstar5pi": Sample(BackgroundB0toDstar5pi, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarKpipi": Sample(BackgroundB0toDstarKpipi, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
-	"B0toDstarKKstar": Sample(BackgroundB0toDstarKKstar, 200, "B0toDstarKKstar", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarKKstar": Sample(BackgroundB0toDstarKKstar, 2000, "B0toDstarKKstar", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarrho0pi": Sample(BackgroundB0toDstarRho0pi, 2000, "B0toDstarrho0pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarKKstar": Sample(BackgroundB0toDstarKKstar, 2000, "B0toDstar3pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 }
