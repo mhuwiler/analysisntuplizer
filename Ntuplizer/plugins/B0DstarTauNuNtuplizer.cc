@@ -937,6 +937,24 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
             std::cout << "Packed pion: " << promptPacked.size() << std::endl;
         }
+        else if (decay == "Dstarrho0pi") 
+        {
+            findDescendents(particle, taus, 2, 113); 
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
+        }
+        else if (decay == "DstarKKstar") 
+        {
+            findDescendents(particle, taus, 2, 313); 
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
+        }
         else if (decay == "DD") // TODO: order this from highest resonance
         {
             findDescendents(particle, taus, 2, 20433); // D_s1+/- (2460)
