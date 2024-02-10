@@ -888,14 +888,29 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 15);
             if (!(taus.size() > 0)) continue; // For signal case we want a strict matching
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDs") 
         {
             findDescendents(particle, taus, 2, 431);
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDsstar") // TODO: add also 435? 
         {
             findDescendents(particle, taus, 2, 433); 
+            includePrompt = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDs1") 
         {
