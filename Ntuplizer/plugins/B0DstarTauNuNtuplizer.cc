@@ -884,11 +884,12 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         std::vector<const reco::GenParticle*> additionalparticles; 
         std::vector<reco::GenParticle> additionalneutrals;
         bool includePrompt = false; 
+        bool includePacked = false;
         if (sample == "Sig") 
         {
             findDescendents(particle, taus, 2, 15);
             if (!(taus.size() > 0)) continue; // For signal case we want a strict matching
-            includePrompt = true; 
+            includePacked = true; 
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -897,7 +898,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         else if (decay == "DstarDs") 
         {
             findDescendents(particle, taus, 2, 431);
-            includePrompt = true; 
+            includePacked = true; 
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -906,7 +907,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         else if (decay == "DstarDsstar") // TODO: add also 435? 
         {
             findDescendents(particle, taus, 2, 433); 
-            includePrompt = true; 
+            includePacked = true; 
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -934,6 +935,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 20213); 
             includePrompt = true; 
+            includePacked = true;
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -956,6 +958,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 113); 
             includePrompt = true; 
+            includePacked = true;
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -965,6 +968,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 313); 
             includePrompt = true; 
+            includePacked = true;
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -1210,6 +1214,9 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
                 {
                     localTauPis.push_back(static_cast<const reco::Candidate*>(&(*item))); 
                 }
+            }
+            if (includePacked) 
+            {
                 for (auto item : promptPacked) 
                 {
                     auto cand = static_cast<const reco::Candidate*>(&(*item));
