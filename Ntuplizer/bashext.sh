@@ -260,6 +260,12 @@ haddprod()
 	cd $OLDDIR
 }
 
+rmcheckpoints() 
+{
+	grep -v "^ *Checkpoint" ${1} > stripped.tmp
+	mv stripped.tmp ${1}
+}
+
 build() 
 {
 	NCORES=${1:-"4"}
