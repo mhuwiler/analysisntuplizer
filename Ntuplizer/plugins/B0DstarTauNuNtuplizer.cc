@@ -1296,6 +1296,24 @@ void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directA
 }
 
 
+void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directAncestor, const reco::GenParticleRef& vetoedAncestor, std::vector<const pat::PackedGenParticle*>& collection) 
+{
+    for (unsigned int i=0; i<packedgenParticles_->size(); i++) 
+    {
+        const pat::PackedGenParticle* part = &packedgenParticles_->at(i); 
+        if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
+        {
+            if(part != nullptr && helper::isAncestor(static_cast<const reco::Candidate*>(&(*directAncestor)), part) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*vetoedAncestor)), part))
+            {
+                collection.push_back(part);
+                std::cout << "Particle matched" << std::endl;
+            }
+        }
+    }
+    std::cout << "Packed pion: " << collection.size() << std::endl;
+}
+
+
 void B0DstarTauNuNtuplizer::genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection) // TODO: also use lost track collection to increase efficiency 
 {
     int numMatchK = 0, numMatchPi = 0, numMatchPis = 0, numMatchPi1 = 0, numMatchPi2 = 0, numMatchPi3 = 0; 
