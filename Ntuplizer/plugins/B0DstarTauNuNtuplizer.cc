@@ -892,7 +892,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             includePacked = true; 
             for (auto item : taus) 
             {
-                recoverPackedGen(item, particle, Dstar, promptPacked); 
+                recoverPackedGen(item, Dstar, promptPacked); 
             }
         }
         else if (decay == "DstarDs") 
@@ -901,7 +901,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             includePacked = true; 
             for (auto item : taus) 
             {
-                recoverPackedGen(item, particle, Dstar, promptPacked); 
+                recoverPackedGen(item, Dstar, promptPacked); 
             }
         }
         else if (decay == "DstarDsstar") // TODO: add also 435? 
