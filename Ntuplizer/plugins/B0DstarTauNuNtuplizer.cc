@@ -856,12 +856,12 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
         }*/
 
-        auto packedB = helper::packedEquivalent(&(*particle), packedgenParticles_); 
+        /*auto packedB = helper::packedEquivalent(&(*particle), packedgenParticles_); 
         std::cout << "Packed B daughters: " << packedB->numberOfDaughters() << std::endl; 
         for (unsigned int i=0; i<(*particle).numberOfDaughters(); i++) 
         {
             std::cout << "Packed B daughter: " << (*particle).daughter(i)->pdgId() << std::endl; 
-        }
+        }*/
 
 
         // Find the Dstar 
