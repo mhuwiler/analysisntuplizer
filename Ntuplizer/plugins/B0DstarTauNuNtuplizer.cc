@@ -1212,7 +1212,11 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             {
                 for (auto item : prompts) 
                 {
-                    localTauPis.push_back(static_cast<const reco::Candidate*>(&(*item))); 
+                    auto cand = static_cast<const reco::Candidate*>(&(*item));
+                    if (!checkOverlap(cand, localTauPis)) 
+                    {
+                        localTauPis.push_back(cand); 
+                    }
                 }
             }
             if (includePacked) 
