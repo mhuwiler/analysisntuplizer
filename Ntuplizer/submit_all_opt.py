@@ -19,6 +19,9 @@ def getOptions() :
     parser.add_option("-d", "--dir", dest="dir",
         help=("The crab directory you want to use "),
         metavar="DIR")
+    parser.add_option("-p", "--sample", dest="sample", default="data",
+        help=("The sample to process "),
+        metavar="CONFIG")
     parser.add_option("-f", "--datasets", dest="datasets",
         help=("txt file listing datasets to run over"),
         metavar="FILE")
@@ -48,6 +51,8 @@ def main():
 
     options = getOptions()
 
+    sample = options.sample if (not options.isData) else "data"
+
     #from WMCore.Configuration import Configuration
     from CRABClient.UserUtilities import config
     config = config()
@@ -64,6 +69,7 @@ def main():
     config.section_("JobType")
     config.JobType.pluginName = 'Analysis'
     config.JobType.psetName = options.config
+    config.JobType.pyCfgParams = ["sample={}".format(sample), "genmatch={}".format("True" if (not "data" in sample) else "False")]
 
     config.JobType.allowUndistributedCMSSW = True
     config.JobType.sendExternalFolder = True
@@ -80,12 +86,13 @@ def main():
 
     config.section_("Data")
     config.Data.inputDataset = None
+    # Use inputBlocks to only run on some blocks of the dataset
     config.Data.allowNonValidInputDataset = True if ( not options.isData) else False #To allow to run on non valid dataset
     #config.Data.inputDBS = 'phys03' #to be commented in case of global#
 
-    config.Data.lumiMask = "https://cms-service-dqmdc.web.cern.ch/CAF/certification/Collisions18/13TeV/Legacy_2018/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt"
+    config.Data.lumiMask = "https://cms-service-dqmdc.web.cern.ch/CAF/certification/Collisions18/13TeV/Legacy_2018/Cert_314472-325175_13TeV_Legacy2018_Collisions18_JSON.txt" if ("data" in sample) else ""
 
-    config.Data.splitting = 'LumiBased'
+    config.Data.splitting = 'LumiBased' if (options.isData) else "FileBased"
     config.Data.unitsPerJob = 12 #10 Lowest: 12 (otherwise too many jobs)
     
 

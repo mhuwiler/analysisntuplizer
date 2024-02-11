@@ -856,12 +856,12 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
         }*/
 
-        auto packedB = helper::packedEquivalent(&(*particle), packedgenParticles_); 
+        /*auto packedB = helper::packedEquivalent(&(*particle), packedgenParticles_); 
         std::cout << "Packed B daughters: " << packedB->numberOfDaughters() << std::endl; 
         for (unsigned int i=0; i<(*particle).numberOfDaughters(); i++) 
         {
             std::cout << "Packed B daughter: " << (*particle).daughter(i)->pdgId() << std::endl; 
-        }
+        }*/
 
 
         // Find the Dstar 
@@ -884,18 +884,34 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         std::vector<const reco::GenParticle*> additionalparticles; 
         std::vector<reco::GenParticle> additionalneutrals;
         bool includePrompt = false; 
+        bool includePacked = false;
         if (sample == "Sig") 
         {
             findDescendents(particle, taus, 2, 15);
             if (!(taus.size() > 0)) continue; // For signal case we want a strict matching
+            includePacked = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDs") 
         {
             findDescendents(particle, taus, 2, 431);
+            includePacked = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDsstar") // TODO: add also 435? 
         {
             findDescendents(particle, taus, 2, 433); 
+            includePacked = true; 
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDs1") 
         {
@@ -919,6 +935,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 20213); 
             includePrompt = true; 
+            includePacked = true;
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -941,6 +958,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 113); 
             includePrompt = true; 
+            includePacked = true;
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -950,6 +968,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         {
             findDescendents(particle, taus, 2, 313); 
             includePrompt = true; 
+            includePacked = true;
             for (auto item : taus) 
             {
                 recoverPackedGen(item, particle, Dstar, promptPacked); 
@@ -1193,8 +1212,15 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             {
                 for (auto item : prompts) 
                 {
-                    localTauPis.push_back(static_cast<const reco::Candidate*>(&(*item))); 
+                    auto cand = static_cast<const reco::Candidate*>(&(*item));
+                    if (!checkOverlap(cand, localTauPis)) 
+                    {
+                        localTauPis.push_back(cand); 
+                    }
                 }
+            }
+            if (includePacked) 
+            {
                 for (auto item : promptPacked) 
                 {
                     auto cand = static_cast<const reco::Candidate*>(&(*item));
@@ -1264,6 +1290,24 @@ void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directA
         if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
         {
             if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*directAncestor)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*initialAncestor)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*vetoedAncestor)), part))
+            {
+                collection.push_back(part);
+                std::cout << "Particle matched" << std::endl;
+            }
+        }
+    }
+    std::cout << "Packed pion: " << collection.size() << std::endl;
+}
+
+
+void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directAncestor, const reco::GenParticleRef& vetoedAncestor, std::vector<const pat::PackedGenParticle*>& collection) 
+{
+    for (unsigned int i=0; i<packedgenParticles_->size(); i++) 
+    {
+        const pat::PackedGenParticle* part = &packedgenParticles_->at(i); 
+        if (part->status() == 1 && ((abs(part->pdgId()) == 211) || (abs(part->pdgId() == 321)))) 
+        {
+            if(part != nullptr && helper::isAncestor(static_cast<const reco::Candidate*>(&(*directAncestor)), part) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*vetoedAncestor)), part))
             {
                 collection.push_back(part);
                 std::cout << "Particle matched" << std::endl;

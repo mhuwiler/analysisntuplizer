@@ -191,6 +191,7 @@ public:
     template <typename T>
     bool checkOverlap(const reco::Candidate *cand, const T& collection);
     void recoverPackedGen(const reco::GenParticleRef& directAncestor, const reco::GenParticleRef& initialAncestor, const reco::GenParticleRef& vetoedAncestor, std::vector<const pat::PackedGenParticle*>& collection);
+    void recoverPackedGen(const reco::GenParticleRef& directAncestor, const reco::GenParticleRef& vetoedAncestor, std::vector<const pat::PackedGenParticle*>& collection);
     void genMatchTracks(const edm::Handle<std::vector<pat::PackedCandidate> >& pfCollection);
     TLorentzVector getGenKinematics(const reco::GenParticle* genCand);
     void genMatchTracks(const PFtrackCollection& trackCandidateCollection); 
