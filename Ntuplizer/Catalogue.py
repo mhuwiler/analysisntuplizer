@@ -397,7 +397,7 @@ samples = {
 	"B0toDstarrho0pi": Sample(BackgroundB0toDstarRho0pi, 2000, "B0toDstarrho0pi", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarDsOfficial": Sample(B0toDstarDsOfficial.FILES, 30, "B0toDstarDs", "106X_upgrade2018_realistic_v4"), 
 	"B0toDstarDsstarOfficial": Sample(B0toDstarDsstarOfficial.FILES, 40, "B0toDstarDsstar", "106X_upgrade2018_realistic_v16_L1v1"), 
-	"B0toDstarD0KOfficial": Sample(B0toDstarD0KOfficial.FILES, 20, "B0toDstarD0", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarD0KOfficial": Sample(B0toDstarD0KOfficial.FILES, 50, "B0toDstarD0", "106X_upgrade2018_realistic_v16_L1v1"), 
 }
 
 
