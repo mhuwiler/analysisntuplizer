@@ -916,20 +916,42 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         else if (decay == "DstarDs1") 
         {
             findDescendents(particle, taus, 2, 20433);
+            includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDs0star") 
         {
             findDescendents(particle, taus, 2, 10431);
+            includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarD") 
         {
             findDescendents(particle, taus, 2, 411);
             includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarD0") 
         {
             findDescendents(particle, taus, 2, 421);
             includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "Dstara1")
         {
