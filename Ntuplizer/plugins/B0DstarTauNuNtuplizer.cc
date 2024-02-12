@@ -1825,6 +1825,16 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     TLorentzVector BKpipi = Dstar + tauKpipi; 
     theB.m_Kpipi = BKpipi.M(); 
 
+    TLorentzVector tauKpipi1; 
+    tauKpipi1.SetVectM(tau.Vect(), tauCand.m_Kpipi1); 
+    TLorentzVector BKpipi1 = Dstar + tauKpipi1; 
+    theB.m_Kpipi1 = BKpipi1.M(); 
+
+    TLorentzVector tauKpipi2; 
+    tauKpipi2.SetVectM(tau.Vect(), tauCand.m_Kpipi2); 
+    TLorentzVector BKpipi2 = Dstar + tauKpipi2; 
+    theB.m_Kpipi2 = BKpipi2.M(); 
+
     TLorentzVector BframeD0(D0); 
 
     TLorentzVector originalTau(tau); 
