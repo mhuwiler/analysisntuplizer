@@ -1636,7 +1636,7 @@ bool B0DstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const T
 void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau) 
 {
     // Compute rhomasses
-    std::vector<double> rhomasses, phimasses, KKpimasses, Kpipimass;
+    std::vector<double> rhomasses, phimasses, KKpimasses, Kpipimass, Kpipimasses;
 
     rhomasses.reserve(2); 
     phimasses.reserve(2); 
@@ -1649,7 +1649,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     TLorentzVector Kaon2;
     TLorentzVector Kaon3;
 
-    TLorentzVector rho, phi, KKpitau; 
+    TLorentzVector rho, phi, KKpitau, Kpipitau; 
 
     pi1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, tau.pi1m); // TODO: use method to get P4
     pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
@@ -1670,6 +1670,8 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         phimasses.push_back(phi.M()); 
         KKpitau = phi + pi3; 
         KKpimasses.push_back(KKpitau.M()); 
+        Kpipitau = rho + Kaon3; 
+        Kpipimasses.push_back(Kpipitau.M());
     }
 
     if(tau.pi1q*tau.pi3q == -1)
@@ -1681,6 +1683,8 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         phimasses.push_back(phi.M()); 
         KKpitau = phi + pi2; 
         KKpimasses.push_back(KKpitau.M()); 
+        Kpipitau = rho + Kaon2; 
+        Kpipimasses.push_back(Kpipitau.M());
     }
 
     if(tau.pi2q*tau.pi3q == -1)
@@ -1692,6 +1696,8 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         phimasses.push_back(phi.M()); 
         KKpitau = phi + pi1; 
         KKpimasses.push_back(KKpitau.M()); 
+        Kpipitau = rho + Kaon1; 
+        Kpipimasses.push_back(Kpipitau.M());
     }
     if(tau.pi1q*tau.pi2q == 1)
     {
@@ -1733,6 +1739,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         rhomasses.erase(rhomasses.end()-1); 
         phimasses.erase(phimasses.end()-1); 
         KKpimasses.erase(KKpimasses.end()-1); 
+        Kpipimasses = std::vector<double>(Kpipimass.begin()+1, Kpipimass.end());
         Kpipimass.resize(1); 
         std::cout << rhomasses.size() << std::endl; 
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
@@ -1741,6 +1748,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     assert(phimasses.size()==2); 
     assert(KKpimasses.size()==2); 
     assert(Kpipimass.size() == 1); 
+    assert(Kpipimasses.size() == 2); 
     if (oppositeCharge) assert(abs(tau.q) == 1); // TODO: remove
     else assert(abs(tau.q) == 3); 
     tau.rhomass1 = rhomasses[0]; 
@@ -1753,6 +1761,9 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     tau.m_KKpi2 = KKpimasses[1]; 
 
     tau.m_Kpipi = Kpipimass[0]; 
+
+    tau.m_Kpipi1 = Kpipimasses[0]; 
+    tau.m_Kpipi2 = Kpipimasses[1]; 
 
     tau.match = (tau.match1 && tau.match2 && tau.match3); 
 
