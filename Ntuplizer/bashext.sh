@@ -260,6 +260,25 @@ haddprod()
 	cd $OLDDIR
 }
 
+haddMC() 
+{
+	USERNAME=${USER}
+	PRODNAME=${1}
+	DATASET=${2}
+
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+
+	OLDDIR=${PWD}
+	cd $CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/utils/t2hadd
+	
+
+	sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/${DATASET}/${DATASET}${PRODNAME}
+
+	cd $OLDDIR
+}
+
 rmcheckpoints() 
 {
 	grep -v "^ *Checkpoint" ${1} > stripped.tmp
