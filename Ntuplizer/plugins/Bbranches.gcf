@@ -31,6 +31,8 @@ tree_->Branch("v_B_proper_alpha_Dstar_tau", &v_B_proper_alpha_Dstar_tau);
 tree_->Branch("v_B_m_KKpi1", &v_B_m_KKpi1);
 tree_->Branch("v_B_m_KKpi2", &v_B_m_KKpi2);
 tree_->Branch("v_B_m_Kpipi", &v_B_m_Kpipi);
+tree_->Branch("v_B_m_Kpipi1", &v_B_m_Kpipi1);
+tree_->Branch("v_B_m_Kpipi2", &v_B_m_Kpipi2);
 tree_->Branch("v_B_r", &v_B_r);
 tree_->Branch("v_B_r_first", &v_B_r_first);
 tree_->Branch("v_B_r_second", &v_B_r_second);
@@ -95,6 +97,8 @@ tree_->Branch("pttau_B_proper_alpha_Dstar_tau", &pttau_B_proper_alpha_Dstar_tau,
 tree_->Branch("pttau_B_m_KKpi1", &pttau_B_m_KKpi1, "pttau_B_m_KKpi1/F");
 tree_->Branch("pttau_B_m_KKpi2", &pttau_B_m_KKpi2, "pttau_B_m_KKpi2/F");
 tree_->Branch("pttau_B_m_Kpipi", &pttau_B_m_Kpipi, "pttau_B_m_Kpipi/F");
+tree_->Branch("pttau_B_m_Kpipi1", &pttau_B_m_Kpipi1, "pttau_B_m_Kpipi1/F");
+tree_->Branch("pttau_B_m_Kpipi2", &pttau_B_m_Kpipi2, "pttau_B_m_Kpipi2/F");
 tree_->Branch("pttau_B_r", &pttau_B_r, "pttau_B_r/F");
 tree_->Branch("pttau_B_r_first", &pttau_B_r_first, "pttau_B_r_first/F");
 tree_->Branch("pttau_B_r_second", &pttau_B_r_second, "pttau_B_r_second/F");

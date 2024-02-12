@@ -181,6 +181,8 @@
     <Variable name="m_KKpi1" type="f" /> 
     <Variable name="m_KKpi2" type="f" /> 
     <Variable name="m_Kpipi" type="f" /> 
+    <Variable name="m_Kpipi1" type="f" /> 
+    <Variable name="m_Kpipi2" type="f" /> 
     <Variable name="match1" type="b" /> 
     <Variable name="match2" type="b" /> 
     <Variable name="match3" type="b" /> 
@@ -271,6 +273,8 @@
     <Variable name="m_KKpi1" type="f" /> 
     <Variable name="m_KKpi2" type="f" /> 
     <Variable name="m_Kpipi" type="f" /> 
+    <Variable name="m_Kpipi1" type="f" /> 
+    <Variable name="m_Kpipi2" type="f" /> 
     <Variable name="r" type="f" />
     <Variable name="r_first" type="f" />
     <Variable name="r_second" type="f" />

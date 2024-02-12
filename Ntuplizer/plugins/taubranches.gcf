@@ -52,6 +52,8 @@ tree_->Branch("v_tau_phimass2", &v_tau_phimass2);
 tree_->Branch("v_tau_m_KKpi1", &v_tau_m_KKpi1);
 tree_->Branch("v_tau_m_KKpi2", &v_tau_m_KKpi2);
 tree_->Branch("v_tau_m_Kpipi", &v_tau_m_Kpipi);
+tree_->Branch("v_tau_m_Kpipi1", &v_tau_m_Kpipi1);
+tree_->Branch("v_tau_m_Kpipi2", &v_tau_m_Kpipi2);
 tree_->Branch("v_tau_match1", &v_tau_match1);
 tree_->Branch("v_tau_match2", &v_tau_match2);
 tree_->Branch("v_tau_match3", &v_tau_match3);
@@ -161,6 +163,8 @@ tree_->Branch("pttau_tau_phimass2", &pttau_tau_phimass2, "pttau_tau_phimass2/F")
 tree_->Branch("pttau_tau_m_KKpi1", &pttau_tau_m_KKpi1, "pttau_tau_m_KKpi1/F");
 tree_->Branch("pttau_tau_m_KKpi2", &pttau_tau_m_KKpi2, "pttau_tau_m_KKpi2/F");
 tree_->Branch("pttau_tau_m_Kpipi", &pttau_tau_m_Kpipi, "pttau_tau_m_Kpipi/F");
+tree_->Branch("pttau_tau_m_Kpipi1", &pttau_tau_m_Kpipi1, "pttau_tau_m_Kpipi1/F");
+tree_->Branch("pttau_tau_m_Kpipi2", &pttau_tau_m_Kpipi2, "pttau_tau_m_Kpipi2/F");
 tree_->Branch("pttau_tau_match1", &pttau_tau_match1, "pttau_tau_match1/I");
 tree_->Branch("pttau_tau_match2", &pttau_tau_match2, "pttau_tau_match2/I");
 tree_->Branch("pttau_tau_match3", &pttau_tau_match3, "pttau_tau_match3/I");

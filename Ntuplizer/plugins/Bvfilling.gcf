@@ -31,6 +31,8 @@ branches.v_B_proper_alpha_Dstar_tau.push_back(obj.proper_alpha_Dstar_tau);
 branches.v_B_m_KKpi1.push_back(obj.m_KKpi1);
 branches.v_B_m_KKpi2.push_back(obj.m_KKpi2);
 branches.v_B_m_Kpipi.push_back(obj.m_Kpipi);
+branches.v_B_m_Kpipi1.push_back(obj.m_Kpipi1);
+branches.v_B_m_Kpipi2.push_back(obj.m_Kpipi2);
 branches.v_B_r.push_back(obj.r);
 branches.v_B_r_first.push_back(obj.r_first);
 branches.v_B_r_second.push_back(obj.r_second);

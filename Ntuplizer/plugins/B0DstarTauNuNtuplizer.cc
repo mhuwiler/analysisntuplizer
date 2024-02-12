@@ -916,20 +916,42 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
         else if (decay == "DstarDs1") 
         {
             findDescendents(particle, taus, 2, 20433);
+            includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarDs0star") 
         {
             findDescendents(particle, taus, 2, 10431);
+            includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarD") 
         {
             findDescendents(particle, taus, 2, 411);
             includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "DstarD0") 
         {
             findDescendents(particle, taus, 2, 421);
             includePrompt = true; 
+            includePacked = true;
+            for (auto item : taus) 
+            {
+                recoverPackedGen(item, particle, Dstar, promptPacked); 
+            }
         }
         else if (decay == "Dstara1")
         {
@@ -1194,7 +1216,33 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         std::cout << "Pion matching: " << localTauPis.size() << " " << prompts.size() << " " << promptPacked.size() << std::endl;
 
-        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size() + promptPacked.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        std::cout << "Local tau pis size before: " << localTauPis.size() << std::endl; 
+        if (includePrompt) 
+        {
+            for (auto item : prompts) 
+            {
+                auto cand = static_cast<const reco::Candidate*>(&(*item));
+                if (!checkOverlap(cand, localTauPis)) 
+                {
+                    localTauPis.push_back(cand); 
+                }
+            }
+        }
+        if (includePacked) 
+        {
+            for (auto item : promptPacked) 
+            {
+                auto cand = static_cast<const reco::Candidate*>(&(*item));
+                if (!checkOverlap(cand, prompts) && !checkOverlap(cand, localTauPis))
+                {
+                    localTauPis.push_back(cand); 
+                }
+            }
+            //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
+        }
+        std::cout << "Local tau pis size after: " << localTauPis.size() << std::endl; 
+
+        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
@@ -1207,31 +1255,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genPis.insert(genPis.end(), localPis.begin(), localPis.end()); 
             if (tau) genTau.push_back(tau->get()); 
             additionals.push_back(additionalparticles); 
-            std::cout << "Local tau pis size before: " << localTauPis.size() << std::endl; 
-            if (includePrompt) 
-            {
-                for (auto item : prompts) 
-                {
-                    auto cand = static_cast<const reco::Candidate*>(&(*item));
-                    if (!checkOverlap(cand, localTauPis)) 
-                    {
-                        localTauPis.push_back(cand); 
-                    }
-                }
-            }
-            if (includePacked) 
-            {
-                for (auto item : promptPacked) 
-                {
-                    auto cand = static_cast<const reco::Candidate*>(&(*item));
-                    if (!checkOverlap(cand, prompts) && !checkOverlap(cand, localTauPis))
-                    {
-                        localTauPis.push_back(cand); 
-                    }
-                }
-                //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
-            }
-            std::cout << "Local tau pis size after: " << localTauPis.size() << std::endl; 
+            
             genTauPis.push_back(localTauPis); 
             neutrals.push_back(additionalneutrals); 
         }
@@ -1612,7 +1636,7 @@ bool B0DstarTauNuNtuplizer::isGenMatch(const TLorentzVector& candVector, const T
 void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau) 
 {
     // Compute rhomasses
-    std::vector<double> rhomasses, phimasses, KKpimasses, Kpipimass;
+    std::vector<double> rhomasses, phimasses, KKpimasses, Kpipimass, Kpipimasses;
 
     rhomasses.reserve(2); 
     phimasses.reserve(2); 
@@ -1625,7 +1649,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     TLorentzVector Kaon2;
     TLorentzVector Kaon3;
 
-    TLorentzVector rho, phi, KKpitau; 
+    TLorentzVector rho, phi, KKpitau, Kpipitau; 
 
     pi1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, tau.pi1m); // TODO: use method to get P4
     pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
@@ -1646,6 +1670,8 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         phimasses.push_back(phi.M()); 
         KKpitau = phi + pi3; 
         KKpimasses.push_back(KKpitau.M()); 
+        Kpipitau = rho + Kaon3; 
+        Kpipimasses.push_back(Kpipitau.M());
     }
 
     if(tau.pi1q*tau.pi3q == -1)
@@ -1657,6 +1683,8 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         phimasses.push_back(phi.M()); 
         KKpitau = phi + pi2; 
         KKpimasses.push_back(KKpitau.M()); 
+        Kpipitau = rho + Kaon2; 
+        Kpipimasses.push_back(Kpipitau.M());
     }
 
     if(tau.pi2q*tau.pi3q == -1)
@@ -1668,6 +1696,8 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         phimasses.push_back(phi.M()); 
         KKpitau = phi + pi1; 
         KKpimasses.push_back(KKpitau.M()); 
+        Kpipitau = rho + Kaon1; 
+        Kpipimasses.push_back(Kpipitau.M());
     }
     if(tau.pi1q*tau.pi2q == 1)
     {
@@ -1709,6 +1739,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         rhomasses.erase(rhomasses.end()-1); 
         phimasses.erase(phimasses.end()-1); 
         KKpimasses.erase(KKpimasses.end()-1); 
+        Kpipimasses = std::vector<double>(Kpipimass.begin()+1, Kpipimass.end());
         Kpipimass.resize(1); 
         std::cout << rhomasses.size() << std::endl; 
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
@@ -1717,6 +1748,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     assert(phimasses.size()==2); 
     assert(KKpimasses.size()==2); 
     assert(Kpipimass.size() == 1); 
+    assert(Kpipimasses.size() == 2); 
     if (oppositeCharge) assert(abs(tau.q) == 1); // TODO: remove
     else assert(abs(tau.q) == 3); 
     tau.rhomass1 = rhomasses[0]; 
@@ -1729,6 +1761,9 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     tau.m_KKpi2 = KKpimasses[1]; 
 
     tau.m_Kpipi = Kpipimass[0]; 
+
+    tau.m_Kpipi1 = Kpipimasses[0]; 
+    tau.m_Kpipi2 = Kpipimasses[1]; 
 
     tau.match = (tau.match1 && tau.match2 && tau.match3); 
 
@@ -1789,6 +1824,16 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     tauKpipi.SetVectM(tau.Vect(), tauCand.m_Kpipi); 
     TLorentzVector BKpipi = Dstar + tauKpipi; 
     theB.m_Kpipi = BKpipi.M(); 
+
+    TLorentzVector tauKpipi1; 
+    tauKpipi1.SetVectM(tau.Vect(), tauCand.m_Kpipi1); 
+    TLorentzVector BKpipi1 = Dstar + tauKpipi1; 
+    theB.m_Kpipi1 = BKpipi1.M(); 
+
+    TLorentzVector tauKpipi2; 
+    tauKpipi2.SetVectM(tau.Vect(), tauCand.m_Kpipi2); 
+    TLorentzVector BKpipi2 = Dstar + tauKpipi2; 
+    theB.m_Kpipi2 = BKpipi2.M(); 
 
     TLorentzVector BframeD0(D0); 
 
