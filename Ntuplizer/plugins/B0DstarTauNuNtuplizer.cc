@@ -1216,7 +1216,33 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
 
         std::cout << "Pion matching: " << localTauPis.size() << " " << prompts.size() << " " << promptPacked.size() << std::endl;
 
-        if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + prompts.size() + promptPacked.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
+        std::cout << "Local tau pis size before: " << localTauPis.size() << std::endl; 
+        if (includePrompt) 
+        {
+            for (auto item : prompts) 
+            {
+                auto cand = static_cast<const reco::Candidate*>(&(*item));
+                if (!checkOverlap(cand, localTauPis)) 
+                {
+                    localTauPis.push_back(cand); 
+                }
+            }
+        }
+        if (includePacked) 
+        {
+            for (auto item : promptPacked) 
+            {
+                auto cand = static_cast<const reco::Candidate*>(&(*item));
+                if (!checkOverlap(cand, prompts) && !checkOverlap(cand, localTauPis))
+                {
+                    localTauPis.push_back(cand); 
+                }
+            }
+            //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
+        }
+        std::cout << "Local tau pis size after: " << localTauPis.size() << std::endl; 
+
+        if (localD0Set && localKSet && (localTauPis.size() >= 3) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1) && pureSig) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
         {
             nBranches_->numgen->Fill(1); 
             foundGenDecay = true; 
@@ -1229,31 +1255,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             genPis.insert(genPis.end(), localPis.begin(), localPis.end()); 
             if (tau) genTau.push_back(tau->get()); 
             additionals.push_back(additionalparticles); 
-            std::cout << "Local tau pis size before: " << localTauPis.size() << std::endl; 
-            if (includePrompt) 
-            {
-                for (auto item : prompts) 
-                {
-                    auto cand = static_cast<const reco::Candidate*>(&(*item));
-                    if (!checkOverlap(cand, localTauPis)) 
-                    {
-                        localTauPis.push_back(cand); 
-                    }
-                }
-            }
-            if (includePacked) 
-            {
-                for (auto item : promptPacked) 
-                {
-                    auto cand = static_cast<const reco::Candidate*>(&(*item));
-                    if (!checkOverlap(cand, prompts) && !checkOverlap(cand, localTauPis))
-                    {
-                        localTauPis.push_back(cand); 
-                    }
-                }
-                //localTauPis.insert(localTauPis.end(), additionalparticles.begin(), additionalparticles.end()); 
-            }
-            std::cout << "Local tau pis size after: " << localTauPis.size() << std::endl; 
+            
             genTauPis.push_back(localTauPis); 
             neutrals.push_back(additionalneutrals); 
         }
