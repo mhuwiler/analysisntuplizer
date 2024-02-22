@@ -3,7 +3,7 @@
 #SBATCH --mem=2400
 #SBATCH --account=t3
 #SBATCH --cpus-per-task=8
-#SBATCH --time=7:00:00
+#SBATCH --time=12:00:00
 #SBATCH --partition=standard
 
 # now start our executable
