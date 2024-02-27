@@ -5,6 +5,9 @@ if [[ $# -lt 2 ]]; then
 	return 10
 fi
 
+cmsenv
+voms-proxy-init  --voms cms --valid 190:00:00
+
 FILENAME=SendToMarc_$(date "+%Y_%m_%d__%H_%M_%S").txt
 
 echo "" > $FILENAME
