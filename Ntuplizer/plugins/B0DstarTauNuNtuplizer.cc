@@ -1144,7 +1144,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             {
                 if (helper::isDescendantOf(K, *tau))
                 {
-                    if (sample!="Sig") localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
+                    if ((sample!="Sig") && (sample!="B0toDstar3pi") && (sample!="B0toDstarrho0pi") && (sample!="B0toDstara1")) localTauPis.push_back(&(*K)); ; // TODO: check for kaon in tau decay 
                 }
             }
             else 
