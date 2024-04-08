@@ -14,7 +14,7 @@ PRODNAME=${1}
 LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/runhadd$PRODNAME.log
 FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
 FILENAME=${PRODNAME}.root
-DESTINATION=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
+DESTINATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/hadding/ #/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
 PATTERN=${3}
 NEVENTS=100000
 
@@ -37,7 +37,29 @@ echo "Working node: "$(hostname) >> $LOGFILE
 ENDTIME=$(date +%s.%N)
 echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S") >> $LOGFILE
 
-cp ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
-cp ${LOGFILE} ${DESTINATION}
+#cp ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
+#cp ${LOGFILE} ${DESTINATION}
+sleep 1000000
+xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
+STATUS=$?
+COUNT=0
+while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
+do
+	xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
+	STATUS=$?
+	sleep 30s
+	((COUNT++))
+done
+xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
+STATUS=$?
+COUNT=0
+while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
+do
+	xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
+	STATUS=$?
+	sleep 30s
+	((COUNT++))
+done
+#sleep 180s
 rm -r ${FOLDER}
 
