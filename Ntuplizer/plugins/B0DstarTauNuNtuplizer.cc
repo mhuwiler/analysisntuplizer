@@ -1654,7 +1654,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     pi1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, tau.pi1m); // TODO: use method to get P4
     pi2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, tau.pi2m);
     pi3.SetPtEtaPhiM(tau.pi3pt, tau.pi3eta, tau.pi3phi, tau.pi3m);
-
+    
     Kaon1.SetPtEtaPhiM(tau.pi1pt, tau.pi1eta, tau.pi1phi, kaon_mass); // TODO: use method to get P4
     Kaon2.SetPtEtaPhiM(tau.pi2pt, tau.pi2eta, tau.pi2phi, kaon_mass);
     Kaon3.SetPtEtaPhiM(tau.pi3pt, tau.pi3eta, tau.pi3phi, kaon_mass);
@@ -1710,10 +1710,10 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     if(tau.pi2q*tau.pi3q == 1)
     {
         Kpipimass.push_back((pi3 + pi2 + Kaon1).M()); 
-    }
-
+    } 
+ 
     //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // Also sort them by pT for opposit  sign
-
+    //std::cout << Kpipimass.size() << std::endl;
     if (!oppositeCharge) // All charges are the same, tau WS sample
     {
         rhomasses.reserve(3);
@@ -1728,9 +1728,6 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         KKpimasses.push_back(((Kaon1 + Kaon2) + pi3).M());
         KKpimasses.push_back(((Kaon1 + Kaon3) + pi2).M());
         KKpimasses.push_back(((Kaon2 + Kaon3) + pi1).M());
-        Kpipimass.push_back((pi1 + pi2 + Kaon3).M());
-        Kpipimass.push_back((pi1 + pi3 + Kaon2).M());
-        Kpipimass.push_back((pi2 + pi3 + Kaon1).M());
         //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
         for (auto element : rhomasses) 
         {
@@ -1739,9 +1736,12 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         rhomasses.erase(rhomasses.end()-1); 
         phimasses.erase(phimasses.end()-1); 
         KKpimasses.erase(KKpimasses.end()-1); 
-        Kpipimasses = std::vector<double>(Kpipimass.begin()+1, Kpipimass.end());
-        Kpipimass.resize(1); 
-        std::cout << rhomasses.size() << std::endl; 
+        Kpipimasses = std::vector<double>(Kpipimass.begin()+1, Kpipimass.end()); //Why is it treated specially? Makes no sense
+        Kpipimass.resize(1);
+        for (auto element : Kpipimasses)
+        {
+            std::cout << "Rhomasses in tau Kpipimasses: " << element << std::endl;
+        }
         //std::transform(rhomasses.begin(), rhomasses.end(), rhomass.begin(), [](double x) { return static_cast<Float_t>(x); } );
     } 
     assert(rhomasses.size()==2); 
@@ -1749,6 +1749,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     assert(KKpimasses.size()==2); 
     assert(Kpipimass.size() == 1); 
     assert(Kpipimasses.size() == 2); 
+    
     if (oppositeCharge) assert(abs(tau.q) == 1); // TODO: remove
     else assert(abs(tau.q) == 3); 
     tau.rhomass1 = rhomasses[0]; 
@@ -1774,6 +1775,7 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
     tau.drFitB = reco::deltaR(tau.prefit_eta, tau.prefit_phi, tau.fitB_eta, tau.fitB_phi); 
     tau.deltaPtFit = tau.pt - tau.prefit_pt; 
     tau.deltaPtFitB = tau.fitB_pt - tau.prefit_pt; 
+
 }
 
 
@@ -3694,9 +3696,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 if ((!wrongSign) && (TMath::Abs(currentTau.q)!=fTauCharge)) continue; 
 
                 std::cout << "Charge debugging: " << wrongSign << ", " << DstarCand.pisq << ", " << currentTau.q << std::endl; 
-
+     
                 std::cout << "Charge combination kept " << std::endl; 
-
+                std::cout << "Debugging pf tracks : " << iii << ":" << jjj << ":" << kkk << pf1.p() << " " << pf2.p() << " " << pf3.p() << std::endl;
                 nBranches_->Taucutflow->Increment("Tau charge"); 
                 if (combinationMatched) nBranches_->TaucutflowNew->Increment("Tau charge");
 
@@ -4371,9 +4373,9 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                //  }
 
                 finaliseTau(currentTau); 
-
+                std::cout << "Tau is finilized" << std::endl;
                 finaliseBCandidate(myBCandidate, DstarCand, currentTau); 
-
+                std::cout << "B is finalized" << std::endl;
                 taus.push_back(std::make_pair(currentTau, myBCandidate)); 
 
                 //auto obj = currentTau; 

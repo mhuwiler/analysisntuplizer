@@ -57,7 +57,7 @@ config["SAMPLE"] = "data"
 
 isMC = (not ("data" in config["SAMPLE"]))
 
-config["wrongSign"] = False
+config["wrongSign"] = True
 config["TAU_CHARGE"] = 1
 
 				   
