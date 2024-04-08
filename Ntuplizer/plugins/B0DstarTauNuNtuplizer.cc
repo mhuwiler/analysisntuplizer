@@ -1700,9 +1700,6 @@ void B0DstarTauNuNtuplizer::finaliseTau(TauCandidate& tau)
         KKpimasses.push_back(((Kaon1 + Kaon2) + pi3).M());
         KKpimasses.push_back(((Kaon1 + Kaon3) + pi2).M());
         KKpimasses.push_back(((Kaon2 + Kaon3) + pi1).M());
-        Kpipimass.push_back((pi1 + pi2 + Kaon3).M());
-        Kpipimass.push_back((pi1 + pi3 + Kaon2).M());
-        Kpipimass.push_back((pi2 + pi3 + Kaon1).M());
         //std::sort(rhomasses.begin(), rhomasses.end(), std::greater<double>()); // We order them according the rhomass in descending order
         for (auto element : rhomasses) 
         {
