@@ -39,7 +39,6 @@ echo "Execution time:" $(date -u -d "0 $ENDTIME sec - $STARTTIME sec" +"%H:%M:%S
 
 #cp ${FOLDER}${FILENAME} ${DESTINATION}${FILENAME}
 #cp ${LOGFILE} ${DESTINATION}
-sleep 1000000
 xrdcp -f -C adler32 ${FOLDER}${FILENAME} root://t3dcachedb03.psi.ch/${DESTINATION}
 STATUS=$?
 COUNT=0
