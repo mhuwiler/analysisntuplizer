@@ -2907,8 +2907,8 @@ std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructDstarCandidate(con
             //double dR_23 = reco::deltaR(finalState2.eta(), finalState2.phi(), finalState3.eta(), finalState3.phi()); 
 
             Dstarcand.pispt = finalState1.Pt(); 
-            Dstarcand.eta = finalState1.Eta(); 
-            Dstarcand.phi = finalState1.Phi();
+            Dstarcand.piseta = finalState1.Eta(); 
+            Dstarcand.pisphi = finalState1.Phi();
 
             Dstarcand.r = max(reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), finalState1.Eta(), finalState1.Phi()), reco::deltaR(D0cand.particle->currentState().globalMomentum().eta(), D0cand.particle->currentState().globalMomentum().phi(), finalState2.Eta(), finalState2.Phi()));
     
