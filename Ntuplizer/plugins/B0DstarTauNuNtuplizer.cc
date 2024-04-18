@@ -1288,11 +1288,11 @@ void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directA
             if(part != nullptr && (helper::isAncestor(static_cast<const reco::Candidate*>(&(*directAncestor)), part) || helper::isAncestor(static_cast<const reco::Candidate*>(&(*initialAncestor)), part)) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*vetoedAncestor)), part))
             {
                 collection.push_back(part);
-                std::cout << "Particle matched" << std::endl;
+                //std::cout << "Particle matched" << std::endl;
             }
         }
     }
-    std::cout << "Packed pion: " << collection.size() << std::endl;
+    //std::cout << "Packed pion: " << collection.size() << std::endl;
 }
 
 
@@ -1306,11 +1306,11 @@ void B0DstarTauNuNtuplizer::recoverPackedGen(const reco::GenParticleRef& directA
             if(part != nullptr && helper::isAncestor(static_cast<const reco::Candidate*>(&(*directAncestor)), part) && !helper::isAncestor(static_cast<const reco::Candidate*>(&(*vetoedAncestor)), part))
             {
                 collection.push_back(part);
-                std::cout << "Particle matched" << std::endl;
+                //std::cout << "Particle matched" << std::endl;
             }
         }
     }
-    std::cout << "Packed pion: " << collection.size() << std::endl;
+    //std::cout << "Packed pion: " << collection.size() << std::endl;
 }
 
 
@@ -5087,7 +5087,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         merged.Merge(element.second); 
     }
-    merged.Print(); 
+    //merged.Print(); 
 
     for (auto item : merged.Content()) 
     {
