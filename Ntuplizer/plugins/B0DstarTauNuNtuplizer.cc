@@ -2064,6 +2064,8 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     modifiableTau.proper_theta_rho_max = rhoTheta.at(0).second; 
     modifiableTau.proper_theta_rho_min = rhoTheta.at(1).second; 
 
+    theB.match = Dstarcand.match && tauCand.match; 
+
     theB.maxdz = max(max(abs(Dstarcand.D0.dzK), abs(Dstarcand.D0.dzpi)), max(abs(Dstarcand.dzpi), tauCand.maxdz)); 
     
 }
