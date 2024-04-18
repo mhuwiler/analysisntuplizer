@@ -2066,6 +2066,9 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     TVector2 Dstaretaphi(Dstarcand.eta, Dstarcand.phi);
     TVector2 tauetaphi(tauCand.eta, tauCand.phi); 
+    TVector2 Betaphi(theB.eta, theB.phi); 
+    Dstaretaphi = Dstaretaphi - Betaphi; 
+    tauetaphi = tauetaphi - Betaphi;
     theB.alpha_etaphi_Dstar_tau = Dstaretaphi*tauetaphi/(Dstaretaphi.Mod()*tauetaphi.Mod());
 
 
