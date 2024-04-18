@@ -23,6 +23,7 @@ branches.pttau_B_vy = obj.vy;
 branches.pttau_B_vz = obj.vz;
 branches.pttau_B_q2 = obj.q2;
 branches.pttau_B_mm2 = obj.mm2;
+branches.pttau_B_alpha_etaphi_Dstar_tau = obj.alpha_etaphi_Dstar_tau;
 branches.pttau_B_mcorr_pt = obj.mcorr_pt;
 branches.pttau_B_mcorr_eta = obj.mcorr_eta;
 branches.pttau_B_mcorr_phi = obj.mcorr_phi;

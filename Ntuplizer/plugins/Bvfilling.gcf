@@ -23,6 +23,7 @@ branches.v_B_vy.push_back(obj.vy);
 branches.v_B_vz.push_back(obj.vz);
 branches.v_B_q2.push_back(obj.q2);
 branches.v_B_mm2.push_back(obj.mm2);
+branches.v_B_alpha_etaphi_Dstar_tau.push_back(obj.alpha_etaphi_Dstar_tau);
 branches.v_B_mcorr_pt.push_back(obj.mcorr_pt);
 branches.v_B_mcorr_eta.push_back(obj.mcorr_eta);
 branches.v_B_mcorr_phi.push_back(obj.mcorr_phi);

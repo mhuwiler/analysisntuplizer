@@ -48,6 +48,8 @@ float pttau_B_q2;
 std::vector<float> v_B_q2;
 float pttau_B_mm2;
 std::vector<float> v_B_mm2;
+float pttau_B_alpha_etaphi_Dstar_tau;
+std::vector<float> v_B_alpha_etaphi_Dstar_tau;
 float pttau_B_mcorr_pt;
 std::vector<float> v_B_mcorr_pt;
 float pttau_B_mcorr_eta;

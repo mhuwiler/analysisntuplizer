@@ -48,6 +48,8 @@ v_B_q2.clear();
 pttau_B_q2 = -999.;
 v_B_mm2.clear();
 pttau_B_mm2 = -999.;
+v_B_alpha_etaphi_Dstar_tau.clear();
+pttau_B_alpha_etaphi_Dstar_tau = -999.;
 v_B_mcorr_pt.clear();
 pttau_B_mcorr_pt = -999.;
 v_B_mcorr_eta.clear();

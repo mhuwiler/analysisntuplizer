@@ -265,6 +265,7 @@
     <Variable name="vz" type="f" />
     <Variable name="q2" type="f" /> 
     <Variable name="mm2" type="f" /> 
+    <Variable name="alpha_etaphi_Dstar_tau" type="f" /> 
     <Variable name="mcorr_pt" type="f" /> 
     <Variable name="mcorr_eta" type="f" /> 
     <Variable name="mcorr_phi" type="f" /> 
