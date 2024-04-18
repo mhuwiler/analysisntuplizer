@@ -49,7 +49,6 @@ process.TFileService = cms.Service("TFileService",
                                    )
 
 process.options.numberOfThreads=cms.untracked.uint32(options.nThreads)
-
 process.maxEvents = cms.untracked.PSet( 
   input = cms.untracked.int32(options.N) 
   #output = cms.untracked.int32(10000) 

@@ -11,10 +11,10 @@ RANDOMSTRING=$(echo $RANDOM | md5sum | head -c 20; echo;)
 PATTERN=""
 
 PRODNAME=${1}
-LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/runhadd$PRODNAME.log
-FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
+LOGFILE=$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/runhadd$PRODNAME.log
+FOLDER=$CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/production/${RANDOMSTRING}/
 FILENAME=${PRODNAME}.root
-DESTINATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/hadding/ #/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
+DESTINATION=/work/valukash/RDstar/
 PATTERN=${3}
 NEVENTS=100000
 
@@ -24,6 +24,7 @@ NEVENTS=100000
 echo Starting job
 
 mkdir -p $FOLDER
+mkdir -p $DESTINATION
 
 STARTTIME=$(date +%s.%N)
 #cmsRun config_MCfull.py 2>&1 | tee runtest.log
