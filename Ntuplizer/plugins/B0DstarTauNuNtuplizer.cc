@@ -1834,6 +1834,8 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     }
 
 
+    theB.q2_uncorrected = (B - Dstar).M2();
+
     // Correcting B0 mass 
     B *= (mass_B0/B.M()); 
     theB.mcorr_pt = B.Pt();

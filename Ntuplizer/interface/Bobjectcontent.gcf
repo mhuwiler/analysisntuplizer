@@ -23,6 +23,7 @@ float vy = -999.;
 float vz = -999.;
 float q2 = -999.;
 float mm2 = -999.;
+float q2_uncorrected = -999.;
 float alpha_etaphi_Dstar_tau = -999.;
 float mcorr_pt = -999.;
 float mcorr_eta = -999.;
