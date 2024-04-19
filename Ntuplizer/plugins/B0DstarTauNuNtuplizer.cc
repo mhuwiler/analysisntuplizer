@@ -4337,6 +4337,63 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                         }
 
                     }
+                    for(unsigned int i=0; i < packedgenParticles_->size(); i++)
+                    {
+                        const pat::PackedGenParticle* currentGen = &(packedgenParticles_->at(i)); 
+    
+                        if(reco::deltaR(tau1_fit.eta(), tau1_fit.phi(), currentGen->eta(), currentGen->phi()) < fGenMatchDrThres &&
+                            tau1_fit.pt()/currentGen->pt() > fGenMatchPtRmin &&
+                            tau1_fit.pt()/currentGen->pt() < fGenMatchPtRmax)
+                        {
+                             match1++;
+                             currentTau.gen1str = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
+                             const reco::GenParticle *currentNode = nullptr;
+                             if (currentNode->motherRef() != edm::Ref<reco::GenParticleCollection>())
+                               currentNode  = currentGen->motherRef().get(); 
+                             do
+                             {
+                                currentTau.gen1str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen1str;  
+                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother());
+                             }
+                             while(currentNode && currentNode->mother() != nullptr); 
+                                
+                        }
+
+                        if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), currentGen->eta(), currentGen->phi()) < fGenMatchDrThres &&
+                            tau2_fit.Pt()/currentGen->pt() > fGenMatchPtRmin &&
+                            tau2_fit.Pt()/currentGen->pt() < fGenMatchPtRmax)
+                        {
+                            match2++;
+                            currentTau.gen2str = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
+                            const reco::GenParticle *currentNode = nullptr;
+                            if (currentNode->motherRef() != edm::Ref<reco::GenParticleCollection>())
+                                currentNode  = currentGen->motherRef().get(); 
+                            do
+                            {
+                                currentTau.gen2str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen2str; 
+                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                            }
+                            while(currentNode && currentNode->mother() != nullptr); 
+                        }
+
+                        if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), currentGen->eta(), currentGen->phi()) < fGenMatchDrThres &&
+                            tau3_fit.Pt()/currentGen->pt() > fGenMatchPtRmin &&
+                            tau3_fit.Pt()/currentGen->pt() < fGenMatchPtRmax)
+                        {
+                            match3++;
+                            currentTau.gen3str = helper::genInfo::getParticleName(currentGen->pdgId(), particleDataHandle);
+                            const reco::GenParticle *currentNode = nullptr;
+                            if (currentNode->motherRef() != edm::Ref<reco::GenParticleCollection>())
+                                currentNode  = currentGen->motherRef().get(); 
+                            do
+                            {
+                                currentTau.gen3str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen3str; 
+                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                            }
+                            while(currentNode && currentNode->mother() != nullptr); 
+                        }
+
+                    }
                 }
 
                 currentTau.match = isRight;
