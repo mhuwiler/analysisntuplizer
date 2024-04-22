@@ -4350,14 +4350,16 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                              match1++;
                              currentTau.gen1str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle);
                              const reco::GenParticle *currentNode = nullptr;
-                             if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>())
-                               currentNode  = packedGen->motherRef().get(); 
-                             do
+                             if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) 
                              {
-                                currentTau.gen1str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen1str;  
-                                currentNode = static_cast<const reco::GenParticle*>(currentNode->mother());
-                             }
-                             while(currentNode && currentNode->mother() != nullptr); 
+                                currentNode  = packedGen->motherRef().get(); 
+                                do
+                                 {
+                                    currentTau.gen1str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen1str;  
+                                    currentNode = static_cast<const reco::GenParticle*>(currentNode->mother());
+                                 }
+                                 while(currentNode && currentNode->mother() != nullptr); 
+                            }
                                 
                         }
 
@@ -4368,14 +4370,16 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             match2++;
                             currentTau.gen2str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle);
                             const reco::GenParticle *currentNode = nullptr;
-                            if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>())
+                            if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) {
                                 currentNode  = packedGen->motherRef().get(); 
+                            
                             do
                             {
                                 currentTau.gen2str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen2str; 
                                 currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
                             }
                             while(currentNode && currentNode->mother() != nullptr); 
+                        }
                         }
 
                         if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), packedGen->eta(), packedGen->phi()) < fGenMatchDrThres &&
@@ -4385,7 +4389,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             match3++;
                             currentTau.gen3str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle);
                             const reco::GenParticle *currentNode = nullptr;
-                            if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>())
+                            if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) {
                                 currentNode  = packedGen->motherRef().get(); 
                             do
                             {
@@ -4393,6 +4397,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                 currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
                             }
                             while(currentNode && currentNode->mother() != nullptr); 
+                        }
                         }
 
                     }
