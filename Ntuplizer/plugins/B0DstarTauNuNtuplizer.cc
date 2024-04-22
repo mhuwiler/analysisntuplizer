@@ -4348,7 +4348,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             tau1_fit.pt()/packedGen->pt() < fGenMatchPtRmax)
                         {
                              match1++;
-                             currentTau.gen1str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle);
+                             currentTau.gen1str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen1str;
                              const reco::GenParticle *currentNode = nullptr;
                              if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) 
                              {
@@ -4368,7 +4368,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             tau2_fit.Pt()/packedGen->pt() < fGenMatchPtRmax)
                         {
                             match2++;
-                            currentTau.gen2str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle);
+                            currentTau.gen2str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen2str;
                             const reco::GenParticle *currentNode = nullptr;
                             if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) {
                                 currentNode  = packedGen->motherRef().get(); 
@@ -4387,7 +4387,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             tau3_fit.Pt()/packedGen->pt() < fGenMatchPtRmax)
                         {
                             match3++;
-                            currentTau.gen3str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle);
+                            currentTau.gen3str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen3str;
                             const reco::GenParticle *currentNode = nullptr;
                             if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) {
                                 currentNode  = packedGen->motherRef().get(); 
