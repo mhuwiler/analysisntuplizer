@@ -42,7 +42,7 @@ push()
 
 		xrdfs $EOS_MGM_URL mkdir -p /${DESTINATION}/
 
-		xrdcp $FILE $EOS_MGM_URL/$DESTINATION/$DESTNAME
+		xrdcp -f $FILE $EOS_MGM_URL/$DESTINATION/$DESTNAME
 
 	else
 		smartmounteos
