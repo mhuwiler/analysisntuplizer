@@ -3,8 +3,8 @@
 
 #include "../interface/CandidateNtuplizer.h"
 #include "../interface/MyStruct.h"
-//#include "SimDataFormats/JetMatching/interface/JetFlavourMatching.h"
-//#include "SimDataFormats/JetMatching/interface/JetFlavour.h"
+//#include "DataFormats/JetMatching/interface/JetFlavourMatching.h"
+//#include "DataFormats/JetMatching/interface/JetFlavour.h"
 
 #include "DataFormats/VertexReco/interface/VertexFwd.h"
 #include "DataFormats/VertexReco/interface/Vertex.h"

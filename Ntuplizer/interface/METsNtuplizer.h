@@ -1,6 +1,6 @@
 #ifndef METsNtuplizer_H
 #define METsNtuplizer_H
-
+#include <memory>
 #include "../interface/CandidateNtuplizer.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 class TFormula;
@@ -41,8 +41,8 @@ public:
     std::vector<std::string>			 corrFormulas_   ;
 
     std::vector<std::string>			 offsetCorrLabel_;   
-    boost::shared_ptr<FactorizedJetCorrector>	 jecAK4_	 ;
-    boost::shared_ptr<FactorizedJetCorrector>	 jecOffset_	 ;
+    std::shared_ptr<FactorizedJetCorrector>	 jecAK4_	 ;
+    std::shared_ptr<FactorizedJetCorrector>	 jecOffset_	 ;
     
     edm::Handle<pat::METCollection>		 METs_  	 ;
     edm::Handle<pat::METCollection>		 METspuppi_  	 ;

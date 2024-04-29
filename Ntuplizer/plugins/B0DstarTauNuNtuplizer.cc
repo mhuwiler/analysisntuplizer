@@ -1043,7 +1043,7 @@ void B0DstarTauNuNtuplizer::alternativeGenUnpacking(const edm::Event& event, con
             }
         }
 
-        std:cout << "Tau pi size: " << localTauPis.size() << std::endl; 
+        std::cout << "Tau pi size: " << localTauPis.size() << std::endl; 
 
 
         if (localD0Set && localKSet && ((localTauPis.size() >= 3) || (((localTauPis.size() + additionalparticles.size()) >= 3) && includePrompt)) && (localPi.size() >= 1) && (localPis.size()  >= 1) && (((localTauPis.size() == 3) && (localPi.size() == 1) && (localPis.size()  == 1)) || !(sample == "Sig"))) // TODO: maybe check that we have only one D0 respectively K candidate 
@@ -1959,7 +1959,7 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructD0Candidate(edm::Even
     }
 
 
-    std:vector<std::pair<double, bool> > matchtable; 
+    std::vector<std::pair<double, bool> > matchtable; 
 
     for(int iii = 0; iii < numCand; iii ++)
     {
@@ -2437,7 +2437,7 @@ std::vector<DstarCandidate> B0DstarTauNuNtuplizer::reconstructDstarCandidate(con
         }
     }
 
-    std:vector<std::pair<double, bool> > matchtable; 
+    std::vector<std::pair<double, bool> > matchtable; 
 
     bool countGenmatched = false, countMasswindow = false, countVertex = false, countFlightsig = false, countDstarcharge = false; 
     bool trackPt = false, trackEta = false, trackDetails = false, trackPid = false, trackDeltaz = false, trackPurity = false, trackNumhits = false, trackChi2 = false; 
