@@ -4062,10 +4062,19 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.npi0++; 
                         }
-                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r_first) 
+                        double dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi());
+                        if (dr < myBCandidate.r_first) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             myBCandidate.npi0++; 
+                        }
+                        if (dr < myBCandidate.r) 
+                        {
+                            myBCandidate.npi0_baseline++;
+                        }
+                        if (dr < myBCandidate.r_second) 
+                        {
+                            myBCandidate.npi0_second++;
                         }
                     
                     }
@@ -4076,10 +4085,19 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.ngamma++; 
                         }
-                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r_first) 
+                        double dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi());
+                        if (dr < myBCandidate.r_first) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             myBCandidate.ngamma++; 
+                        }
+                        if (dr < myBCandidate.r) 
+                        {
+                            myBCandidate.ngamma_baseline++;
+                        }
+                        if (dr < myBCandidate.r_second) 
+                        {
+                            myBCandidate.ngamma_second++;
                         }
                     
                     }
@@ -4108,6 +4126,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             {
                                 myBCandidate.min_dr_h = dr; 
                             }
+                            if (dr < myBCandidate.r) 
+                            {
+                                myBCandidate.nh_baseline++; 
+                            }
+                            if (dr < myBCandidate.r_second) myBCandidate.nh_second++;
                         }
                     }
                     else if (abs(pf.pdgId()) == 11 && (dz < dzThres)) 
@@ -4127,6 +4150,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                 myBCandidate.min_dr_e = dr; 
                             }
                             if (dr < myBCandidate.r_first) myBCandidate.ne++; 
+                            if (dr < myBCandidate.r) 
+                            {
+                                myBCandidate.ne_baseline++; 
+                            }
+                            if (dr < myBCandidate.r_second) myBCandidate.ne_second++;
                         }
                     }
                     // else if (abs(pf.pdgId()) == 13 && (dz < dzThres)) 
@@ -4164,6 +4192,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                         myBCandidate.min_dr_mu = dr; 
                     }
                     if (dr < myBCandidate.r_first) myBCandidate.nmu++; 
+                    if (dr < myBCandidate.r_first) myBCandidate.nmu_baseline++; 
                 }
                 //currentTau.mu_dr_min = muDeltaRmin; 
 
@@ -4197,6 +4226,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             myBCandidate.min_dr_hpre = dr; 
                         }
                         if (dr < myBCandidate.r_first) myBCandidate.nhpresel++; 
+                        if (dr < myBCandidate.r_first) myBCandidate.nhpresel_baseline++; 
                     }
                 }
 
@@ -4392,7 +4422,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) 
                             {
                                 currentNode  = packedGen->motherRef().get(); 
-                            do
+                                do
                                 {
                                     currentTau.gen3str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen3str; 
                                     currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 

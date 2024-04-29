@@ -296,6 +296,18 @@
     <Variable name="ne" type="i" default="0" />
     <Variable name="nh" type="i" default="0" />
     <Variable name="nhpresel" type="i" default="0" />
+    <Variable name="npi0_baseline" type="i" default="0" />
+    <Variable name="ngamma_baseline" type="i" default="0" />
+    <Variable name="nmu_baseline" type="i"  default="0" />
+    <Variable name="ne_baseline" type="i" default="0" />
+    <Variable name="nh_baseline" type="i" default="0" />
+    <Variable name="nhpresel_baseline" type="i" default="0" />
+    <Variable name="npi0_second" type="i" default="0" />
+    <Variable name="ngamma_second" type="i" default="0" />
+    <Variable name="nmu_second" type="i"  default="0" />
+    <Variable name="ne_second" type="i" default="0" />
+    <Variable name="nh_second" type="i" default="0" />
+    <Variable name="nhpresel_second" type="i" default="0" />
     <Variable name="min_dr_mu" type="f" default="5." />
     <Variable name="min_dr_e" type="f" default="5."/>
     <Variable name="min_dr_h" type="f" default="5." />
