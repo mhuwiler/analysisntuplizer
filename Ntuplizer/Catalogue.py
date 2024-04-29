@@ -233,6 +233,9 @@ import InclusiveMuMCfiles as InclusiveMu
 
 BackgroundInclusive = InclusiveMu.FILES
 
+import MCprod.InclusiveDileptonMinBias as inclusiveMuRun3
+
+BackgroundInclusiveRun3 = inclusiveMuRun3.FILES
 # ---- New campaign ------
 
 import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
@@ -339,6 +342,7 @@ samples = {
 	"BkgDstarDsDalitz": Sample(BackgroundDstarDsDalitz, 100, "B0toDstarDs"), 
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), # 106X_dataRun2_v32
+        "InclusiveRun3" : Sample(BackgroundInclusiveRun3, 1, "mcpart"), 
 	# ---- New campaign ---- 
 	"data": Sample(dataD1, 2, "data", "106X_dataRun2_v35"), # For automatic global tag fetching 
 	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 100, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), 
