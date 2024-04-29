@@ -4345,7 +4345,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
     
                         if(reco::deltaR(tau1_fit.eta(), tau1_fit.phi(), packedGen->eta(), packedGen->phi()) < fGenMatchDrThres &&
                             tau1_fit.pt()/packedGen->pt() > fGenMatchPtRmin &&
-                            tau1_fit.pt()/packedGen->pt() < fGenMatchPtRmax)
+                            tau1_fit.pt()/packedGen->pt() < fGenMatchPtRmax && currentTau.gen1str == "")
                         {
                              match1++;
                              currentTau.gen1str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen1str;
@@ -4365,7 +4365,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                         if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), packedGen->eta(), packedGen->phi()) < fGenMatchDrThres &&
                             tau2_fit.Pt()/packedGen->pt() > fGenMatchPtRmin &&
-                            tau2_fit.Pt()/packedGen->pt() < fGenMatchPtRmax)
+                            tau2_fit.Pt()/packedGen->pt() < fGenMatchPtRmax && currentTau.gen2str == "")
                         {
                             match2++;
                             currentTau.gen2str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen2str;
@@ -4384,7 +4384,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
 
                         if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), packedGen->eta(), packedGen->phi()) < fGenMatchDrThres &&
                             tau3_fit.Pt()/packedGen->pt() > fGenMatchPtRmin &&
-                            tau3_fit.Pt()/packedGen->pt() < fGenMatchPtRmax)
+                            tau3_fit.Pt()/packedGen->pt() < fGenMatchPtRmax && currentTau.gen3str == "")
                         {
                             match3++;
                             currentTau.gen3str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen3str;
