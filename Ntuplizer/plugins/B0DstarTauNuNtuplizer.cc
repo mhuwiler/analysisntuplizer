@@ -4388,7 +4388,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                     currentTau.gen1str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen1str;  
                                     currentNode = static_cast<const reco::GenParticle*>(currentNode->mother());
                                  }
-                                 while(currentNode != nullptr && currentNode->mother() != nullptr); 
+                                 while(currentNode && currentNode->mother() != nullptr); 
                             }
                                 
                         }
@@ -4408,7 +4408,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                     currentTau.gen2str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen2str; 
                                     currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
                                 }
-                                while(currentNode != nullptr && currentNode->mother() != nullptr); 
+                                while(currentNode && currentNode->mother() != nullptr); 
                             }
                         }
 
@@ -4427,7 +4427,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                     currentTau.gen3str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen3str; 
                                     currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
                                 }
-                                while(currentNode != nullptr && currentNode->mother() != nullptr); 
+                                while(currentNode && currentNode->mother() != nullptr); 
                             }
                         }
 
