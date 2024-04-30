@@ -34,8 +34,8 @@ if __name__ == "__main__": # Do this only if it is the main file (to prevent int
   options.parseArguments()
 
 
-print "Using options: "
-print options 
+print( "Using options: ")
+print( options )
 
 
 process.options  = cms.untracked.PSet( 
@@ -54,6 +54,7 @@ process.maxEvents = cms.untracked.PSet(
   input = cms.untracked.int32(options.N) 
   #output = cms.untracked.int32(10000) 
 )
+process.options.numberOfConcurrentLuminosityBlocks = 1
 
 #from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_data_cfi import config
 from EXOVVNtuplizerRunII.Ntuplizer.ntuplizerOptions_generic_cfi import config
@@ -65,9 +66,9 @@ config["useGenDstar"] = False
 isMC = bool(options.genmatch) and (not ("data" in config["SAMPLE"])) #False #(not ("data" in config["SAMPLE"]))
 wrongSign = bool(options.wrongsign)
 config["USEJSON"] = False # Otherwise no MC event gets processed 
-print "Flag isMC: {}".format(isMC)
+print( "Flag isMC: {}".format(isMC))
 config["wrongSign"] = wrongSign 
-print "WS: {}".format(wrongSign)
+print( "WS: {}".format(wrongSign))
 #config["TAU_CHARGE"] = 1
 
 # change from its original value
@@ -85,7 +86,7 @@ import Catalogue
 
 sample = Catalogue.samples[config["SAMPLE"]]
 files = sample.FILES #Catalogue.PrivateProd Catalogue.SignalOldSample # Setting multiple times actually appends to options 
-print files
+print( files)
 
 if (len(options.filelist)!=0): 
   options.inputFiles = options.filelist
@@ -95,11 +96,11 @@ else:
     numfiles = len(files)
     assert(options.min < numfiles), "ERROR: chunk of files out of range! You requested to process files {} to {} out of {} files.".format(options.min, options.max, numfiles)
     maxidx = options.max+1 if (options.max+1 < numfiles) else numfiles # Last value in range not visited
-    print "Runing on files {} to {}.".format(options.min, maxidx)
+    print( "Runing on files {} to {}.".format(options.min, maxidx))
     #if (options.min == maxidx): maxidx+=1 # Dirty hack to fix single file case 
     options.inputFiles = [files[i] for i in range(options.min, maxidx)]
     options.N = -1
-    #print options.inputFiles 
+    #print( options.inputFiles 
 
   else: 
     options.inputFiles = files
@@ -119,7 +120,7 @@ else:
                               #duplicateCheckMode = cms.untracked.string("noDuplicateCheck"),
                               ) 
 
-print " process source filenames %s" %(process.source) 
+print( " process source filenames %s" %(process.source) )
 ######## Sequence settings ##########
 
 hltFiltersProcessName = 'RECO'  # TODO: understand
@@ -130,7 +131,10 @@ if isMC or config["JSONFILE"].find('reMiniAOD') != -1:
 process.load("FWCore.MessageLogger.MessageLogger_cfi")
 
 process.MessageLogger.cerr.threshold = 'INFO'
-process.MessageLogger.categories.append('Ntuple')
+
+#print(dir(process.MessageLogger.categories))
+#print("I AM HERE: ", process.MessageLogger.categories, type(process.MessageLogger.categories))
+#process.MessageLogger.categories.append('Ntuple')
 process.MessageLogger.cerr.INFO = cms.untracked.PSet(
     limit = cms.untracked.int32(1)
 )
@@ -143,7 +147,6 @@ process.MessageLogger.cerr.FwkReport.reportEvery = 1000
    
 ######### read JSON file for data ##########					                                                             
 if (not(isMC) and config["USEJSON"]):
-
   import FWCore.PythonUtilities.LumiList as LumiList
   import FWCore.ParameterSet.Types as CfgTypes
   process.source.lumisToProcess = CfgTypes.untracked(CfgTypes.VLuminosityBlockRange())
@@ -180,19 +183,18 @@ METS_uncorr = "slimmedMETsUncorrected"
 
 jecLevelsForMET = []
 
-  
-process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_condDBv2_cff')
+process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 from Configuration.AlCa.GlobalTag import GlobalTag
 
 
 GT = options.GT if (options.GT != "") else sample.GT #'102X_upgrade2018_realistic_v18' #TODO: update GT
 
-print "*************************************** GLOBAL TAG *************************************************" 
-print GT
-print "****************************************************************************************************" 
+print( "*************************************** GLOBAL TAG *************************************************" )
+print( GT)
+print( "****************************************************************************************************" )
 
 process.GlobalTag = GlobalTag(process.GlobalTag, GT)      			    
-
+print("here0")
                                                                        
 ################## Ntuplizer ###################
 process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
@@ -299,7 +301,8 @@ process.ecalBadCalibReducedMINIAODFilter = cms.EDFilter(
 
 
 
-
+print("here1")
+ 
 process.TransientTrackBuilderESProducer = cms.ESProducer("TransientTrackBuilderESProducer",
     ComponentName = cms.string('TransientTrackBuilder')
 )
@@ -320,10 +323,11 @@ if isMC:
   process.tauGenJets.GenParticles = cms.InputTag('prunedGenParticles')
   process.p += process.tauGenJets
 
-
+print("here2")
+ 
 process.p += process.ntuplizer
 process.p.associate(pattask)
 
-print pattask
+print( pattask)
 
 #  LocalWords:  tauIdMVAIsoDBoldDMwLT

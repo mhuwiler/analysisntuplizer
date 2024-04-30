@@ -9,7 +9,7 @@ class Sample:
 		elif (isinstance(fileCollection, Sample)): 
 			self.FILES = fileCollection.FILES
 		else: 
-			print "ERROR: Constructor requires either another Sample or a list of files."
+			print("ERROR: Constructor requires either another Sample or a list of files.")
 		self.splitting = splitting
 		self.genmatchscheme = genmatchscheme
 		self.GT = GT
@@ -21,7 +21,7 @@ class Sample:
 		elif (isinstance(other, list)): 
 			self.FILES += other
 		else: 
-			print "ERROR: Operator + requires either another Sample or a list of files."
+			print("ERROR: Operator + requires either another Sample or a list of files.")
 		return self
 
 # Signal MC productions
@@ -342,7 +342,7 @@ samples = {
 	"BkgDstarDsDalitz": Sample(BackgroundDstarDsDalitz, 100, "B0toDstarDs"), 
 	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), # 106X_dataRun2_v32
-        "InclusiveRun3" : Sample(BackgroundInclusiveRun3, 1, "mcpart", "124X_mcRun3_2022_realistic_v12-v5"), 
+        "InclusiveRun3" : Sample(BackgroundInclusiveRun3, 250, "mcpart", "124X_mcRun3_2023_realistic_v11"), 
 	# ---- New campaign ---- 
 	"data": Sample(dataD1, 2, "data", "106X_dataRun2_v35"), # For automatic global tag fetching 
 	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 100, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), 
