@@ -4446,7 +4446,10 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     //iSetup.get<IdealMagneticFieldRecord>().get(fieldHandle);    // TODO: put this at top 
     //fMagneticField = fieldHandle.product();
-    fMagneticField = &(iSetup.getData(magneticFieldToken));
+    //fMagneticField = &(iSetup.getData(magneticFieldToken));
+
+    fieldHandle = iSetup.getHandle(magneticFieldToken);
+    fMagneticField = fieldHandle.product();
 
     AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
 

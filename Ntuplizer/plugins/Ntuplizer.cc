@@ -58,7 +58,7 @@ Ntuplizer::Ntuplizer(const edm::ParameterSet& iConfig):
 	//HBHENoiseIsoFilterResultToken_(consumes<bool>(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_HBHENoiseIsoFilter"))),
 	 //ecalBadCalibFilterUpdateToken_(consumes< bool >(iConfig.getParameter<edm::InputTag>("noiseFilterSelection_ecalBadCalibReducedMINIAODFilter"))),
    pdtToken_(esConsumes<ParticleDataTable, edm::DefaultRecord>()),
-   ttbToken_(esConsumes<TransientTrackBuilder, TransientTrackRecord>()),
+   ttbToken_(esConsumes<TransientTrackBuilder, TransientTrackRecord>(edm::ESInputTag("", "TransientTrackBuilder"))),
    mfToken_(esConsumes<MagneticField, IdealMagneticFieldRecord>())
 {
 
