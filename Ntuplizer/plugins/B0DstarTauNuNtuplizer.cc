@@ -20,6 +20,8 @@ B0DstarTauNuNtuplizer::B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     edm::EDGetTokenT<reco::GenParticleCollection> genptoken,
     edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken,
     edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken,
+    edm::ESGetToken<TransientTrackBuilder, TransientTrackRecord> ttbToken,
+    edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> mfToken,
     std::map<std::string,
     bool>& runFlags,
     std::map<std::string,
@@ -39,6 +41,8 @@ B0DstarTauNuNtuplizer::B0DstarTauNuNtuplizer(edm::EDGetTokenT<pat::MuonCollectio
     , genParticlesToken_(genptoken)
     , genTauToken_(genttoken)
     , particleDataToken(pdtToken)
+    , transientTrackBuilderToken(ttbToken)
+    , magneticFieldToken(mfToken)
     , dzThres(runValues["dzcut"])
     , flightSigThres(runValues["fsigcut"])
     , c_vprob(runValues["vprobcut"])
@@ -272,7 +276,7 @@ std::tuple<Float_t, TransientVertex> B0DstarTauNuNtuplizer::vertexProb( const st
     {
         vertex = kalman_fitter.vertex(tracks);
     }
-    catch(std::exception e)
+    catch(std::exception const& e)
     {
         if (verbosity >= verbosityLevel::exception) std::cout << "No vertex found ... return" << std::endl;
         return std::forward_as_tuple(-9, vertex);
@@ -4095,7 +4099,7 @@ std::vector<D0Candidate> B0DstarTauNuNtuplizer::reconstructGenD0Candidate(const 
         D0Particles.push_back(pFactory.particle(tt_track, kaon_mass, chi, ndf, kaon_sigma)); 
         reco::TransientTrack  other_track = (*builder).build(pi->pseudoTrack());
         D0Particles.push_back(pFactory.particle(other_track, pion_mass, chi, ndf, pion_sigma)); 
-        //reco::TransientTrack  pis_track = (*builder).build(pis->pseudoTrack());
+        //reco::TransientTrack  pis_track = (*(*builder)).build(pis->pseudoTrack());
         //D0Particles.push_back(pFactory.particle(pis_track, pion_mass, chi, ndf, pion_sigma));
 
         RefCountedKinematicTree D0Tree = kpvFitter.fit(D0Particles);
@@ -4437,10 +4441,12 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     // Identifying the muon vertex 
 
     // Setting up TransienTrackBuilder and extrapolator 
-    iSetup.get<TransientTrackRecord>().get("TransientTrackBuilder", builder); // TODO: move this into the constructor  no here it is only built if needed (more efficient)
+    builder = iSetup.getHandle(transientTrackBuilderToken); //.get("TransientTrackBuilder", builder); 
+    //builder = iSetup.getData(transientTrackBuilderToken).get("TransientTrackBuilder", builder); // TODO: move this into the constructor  no here it is only built if needed (more efficient)
 
-    iSetup.get<IdealMagneticFieldRecord>().get(fieldHandle);    // TODO: put this at top 
-    fMagneticField = fieldHandle.product();
+    //iSetup.get<IdealMagneticFieldRecord>().get(fieldHandle);    // TODO: put this at top 
+    //fMagneticField = fieldHandle.product();
+    fMagneticField = &(iSetup.getData(magneticFieldToken));
 
     AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
 

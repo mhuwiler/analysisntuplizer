@@ -138,6 +138,8 @@ public:
 		edm::EDGetTokenT<reco::GenParticleCollection> genptoken, 
 		edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
         edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_,
+        edm::ESGetToken<TransientTrackBuilder, TransientTrackRecord> ttbToken_,
+        edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> mfToken_,
 		std::map< std::string, bool >& runFlags, 
 		std::map< std::string, double >& runValues, 
 		std::map< std::string, std::string >& runStrings, 
@@ -235,6 +237,8 @@ private:
     edm::EDGetTokenT<reco::GenParticleCollection> genParticlesToken_; 
     edm::EDGetTokenT<std::vector<reco::GenJet>> genTauToken_; 
     edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> particleDataToken; 
+    edm::ESGetToken<TransientTrackBuilder, TransientTrackRecord> transientTrackBuilderToken;
+    edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> magneticFieldToken;
 
     edm::Handle<pat::MuonCollection> muons_; 
     edm::Handle<reco::VertexCollection> vertices_; 
