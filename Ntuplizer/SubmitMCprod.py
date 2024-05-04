@@ -4,7 +4,6 @@ import os
 import sys
 import time
 from datetime import datetime
-import parse
 from argparse import ArgumentParser
 import ROOT
 import numpy as np
@@ -63,7 +62,7 @@ if __name__ == "__main__":
 
 	foldername = options.sample+options.name
 	if (options.WS): foldername+="WS"
-	prodname = "/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production{}/".format(foldername) #"TauCutflowNoCuts"
+	prodname = os.path.expandvars("/pnfs/psi.ch/cms/trivcat/store/user/${USER}/Analysis/submit/production{}/").format(foldername)#"TauCutflowNoCuts"
 
 	thisSample = Catalogue.samples[options.sample] # Get the sample from the catalogue 
 	allfiles = thisSample.FILES #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
@@ -79,7 +78,7 @@ if __name__ == "__main__":
 	#if (options.globalTag != ""): 
 	globalTag = options.globalTag # The option is just to override the default global tag querried in the config file
 
-	print chunksize
+	print(chunksize)
 
 	os.system("mkdir -p "+prodname)
 	with open(prodname+"RootFile.txt", "w") as namefile: # TODO: Fix as this filename is also defined in submitMCprod.sh and needs to match 
@@ -99,7 +98,7 @@ if __name__ == "__main__":
 		minnumber = currentmax
 		currentmax = minnumber+chunksize
 
-		print "Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, wrong sign status {}, global tag {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, options.WS, globalTag, prodname)
+		print("Submitting preselection jobs for {} with files between {} and {} with genmatching status {}, wrong sign status {}, global tag {}, with production name '{}'.".format(options.sample, minnumber, currentmax-1, options.match, options.WS, globalTag, prodname))
 		if options.fast:
 			assert(not options.long), "ERROR: The options '--fast' and '--long' are exclusive."
 			os.system("sbatch submitMCprodFast.sh {} {} {} {} {} {}".format(minnumber, currentmax-1, prodname, options.sample, options.match, options.WS, globalTag))

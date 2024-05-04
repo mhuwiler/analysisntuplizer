@@ -3,8 +3,8 @@
 
 #include "../interface/CandidateNtuplizer.h"
 #include "../interface/MyStruct.h"
-//#include "SimDataFormats/JetMatching/interface/JetFlavourMatching.h"
-//#include "SimDataFormats/JetMatching/interface/JetFlavour.h"
+//#include "DataFormats/JetMatching/interface/JetFlavourMatching.h"
+//#include "DataFormats/JetMatching/interface/JetFlavour.h"
 
 #include "DataFormats/VertexReco/interface/VertexFwd.h"
 #include "DataFormats/VertexReco/interface/Vertex.h"
@@ -140,6 +140,8 @@ public:
         edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenparticlestoken, 
 		edm::EDGetTokenT<std::vector<reco::GenJet>> genttoken, 
         edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> pdtToken_,
+        edm::ESGetToken<TransientTrackBuilder, TransientTrackRecord> ttbToken_,
+        edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> mfToken_,
 		std::map< std::string, bool >& runFlags, 
 		std::map< std::string, double >& runValues, 
 		std::map< std::string, std::string >& runStrings, 
@@ -242,6 +244,8 @@ private:
     edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenParticlesToken_; 
     edm::EDGetTokenT<std::vector<reco::GenJet>> genTauToken_; 
     edm::ESGetToken<ParticleDataTable, edm::DefaultRecord> particleDataToken; 
+    edm::ESGetToken<TransientTrackBuilder, TransientTrackRecord> transientTrackBuilderToken;
+    edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> magneticFieldToken;
 
     edm::Handle<pat::MuonCollection> muons_; 
     edm::Handle<reco::VertexCollection> vertices_; 

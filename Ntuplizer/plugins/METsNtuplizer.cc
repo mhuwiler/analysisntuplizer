@@ -51,7 +51,7 @@ void METsNtuplizer::initJetCorrFactors( void ){
   }
   
   // Make the FactorizedJetCorrector
-  jecAK4_ = boost::shared_ptr<FactorizedJetCorrector> ( new FactorizedJetCorrector(vPar) );
+  jecAK4_ = std::shared_ptr<FactorizedJetCorrector> ( new FactorizedJetCorrector(vPar) );
   
   vPar.clear();
   for ( std::vector<std::string>::const_iterator payloadBegin = offsetCorrLabel_.begin(), payloadEnd = offsetCorrLabel_.end(), ipayload = payloadBegin; ipayload != payloadEnd; ++ipayload ) {
@@ -59,7 +59,7 @@ void METsNtuplizer::initJetCorrFactors( void ){
      vPar.push_back(pars);
   }
   
-  jecOffset_ = boost::shared_ptr<FactorizedJetCorrector> ( new FactorizedJetCorrector(vPar) );  
+  jecOffset_ = std::shared_ptr<FactorizedJetCorrector> ( new FactorizedJetCorrector(vPar) );  
 }
 
 //===================================================================================================================
