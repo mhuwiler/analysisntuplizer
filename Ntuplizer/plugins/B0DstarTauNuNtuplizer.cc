@@ -453,7 +453,8 @@ bool B0DstarTauNuNtuplizer::checkTriggers(edm::Handle<edm::TriggerResults>& HLTt
             //trigNames.triggerName(i).find("HLT_Mu8p5_IP3p5")!= std::string::npos || 
             //trigNames.triggerName(i).find("HLT_Mu9_IP4")!= std::string::npos || 
             //trigNames.triggerName(i).find("HLT_Mu9_IP5")!= std::string::npos || 
-            trigNames.triggerName(i).find("HLT_Mu9_IP6")!= std::string::npos //|| 
+            //trigNames.triggerName(i).find("HLT_Mu9_IP6")!= std::string::npos //|| 
+            trigNames.triggerName(i).find("HLT_DoubleMu4_3_LowMass")!= std::string::npos 
             //trigNames.triggerName(i).find("HLT_Mu10p5_IP3p5")!= std::string::npos || 
             //trigNames.triggerName(i).find("HLT_Mu12_IP6")!= std::string::npos || 
             //trigNames.triggerName(i).find("HLT_Mu7_IP4")!= std::string::npos
@@ -4826,17 +4827,60 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     event.getByToken(triggerObjects_ , triggerObjects);
     event.getByToken(electronToken_ , electrons_ );
 
-    std::vector<pat::Muon> muoncollection;
+    std::vector<std::pair<const pat::Muon*, float> > muoncollection;
     muoncollection.clear();
 
 
+
     // Getting trigger matched muons
+
+    pat::TriggerObjectStandAlone triggerObj;
+
+    for (pat::TriggerObjectStandAlone obj : *triggerObjects)
+    {
+
+        obj.unpackPathNames(trigNames);
+        obj.unpackFilterLabels(event, *HLTtriggers_);
+
+        std::vector<std::string> pathNamesAll  = obj.pathNames(false);
+
+        bool isPathExist = false;
+
+        for (unsigned h = 0, n = pathNamesAll.size(); h < n; ++h)
+        {
+            for(int iname=0; iname < (int)firedTriggerNames.size(); iname ++)
+            {
+                if(pathNamesAll[h]==firedTriggerNames[iname]) isPathExist = true;
+            }
+        }
+
+        if(!isPathExist) continue;
+
+        //            bool isFilterExist = false;
+        //
+        //            for (unsigned hh = 0; hh < obj.filterLabels().size(); ++hh){
+        //
+        //                if(obj.filterLabels()[hh].find(finalTriggerFilterObjName) != std::string::npos){
+        //                    isFilterExist = true;
+        //                }
+        //            }
+        //
+        //            if(!isFilterExist) continue;
+
+        std::cout << "trigger obj mass: " << obj.vz() << std::endl; 
+
+        //if (obj) 
+        {
+            triggerObj = obj; 
+            break; 
+        }
+    }
 
     for(size_t imuon = 0; imuon < muons_->size(); ++ imuon)
     {
         const pat::Muon & muon = (*muons_)[imuon];
 
-        if(muon.pt() < 4) continue;
+        if(muon.pt() < 0.5) continue;
         if(TMath::Abs(muon.eta()) > 2.4) continue;
         if(!(muon.track().isNonnull())) continue;
         //    bool isSoft = muon.isSoftMuon(*firstGoodVertex);
@@ -4851,54 +4895,79 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         // Trigger matching of muon 
 
-        bool trigMatch = false;
+        Float_t trigger_dR = reco::deltaR(triggerObj.eta(), triggerObj.phi(), muon.eta(), muon.phi());
 
-        for (pat::TriggerObjectStandAlone obj : *triggerObjects)
-        {
+        muoncollection.push_back(std::make_pair<const pat::Muon*, double>(&((*muons_)[imuon]), trigger_dR));
 
-            obj.unpackPathNames(trigNames);
-            obj.unpackFilterLabels(event, *HLTtriggers_);
+        //if(trigger_dR < 0.1) trigMatch = true;
 
-            std::vector<std::string> pathNamesAll  = obj.pathNames(false);
+        //bool trigMatch = false;
 
-            bool isPathExist = false;
+        
 
-            for (unsigned h = 0, n = pathNamesAll.size(); h < n; ++h)
-            {
-                for(int iname=0; iname < (int)firedTriggerNames.size(); iname ++)
-                {
-                    if(pathNamesAll[h]==firedTriggerNames[iname]) isPathExist = true;
-                }
-            }
-
-            if(!isPathExist) continue;
-
-            //            bool isFilterExist = false;
-            //
-            //            for (unsigned hh = 0; hh < obj.filterLabels().size(); ++hh){
-            //
-            //                if(obj.filterLabels()[hh].find(finalTriggerFilterObjName) != std::string::npos){
-            //                    isFilterExist = true;
-            //                }
-            //            }
-            //
-            //            if(!isFilterExist) continue;
-
-            Float_t trigger_dR = reco::deltaR(obj.eta(), obj.phi(), muon.eta(), muon.phi());
-
-            if(trigger_dR < 0.1) trigMatch = true;
-        }
-
-        if(!trigMatch) continue;
+        //if(!trigMatch) continue;
 
         //	std::cout << "imuon = " << imuon << " "  << muon.pt() << std::endl;
 
-        muoncollection.push_back(muon);
+        //muoncollection.push_back(muon);
     }
+
+    //std::cout << "Muon pt: " << muoncollection.at(0).first->pt() << std::endl; 
+
+    struct 
+    {
+        bool operator()(const std::pair<const pat::Muon*, float>& B1, const std::pair<const pat::Muon*, float>& B2) const 
+        { 
+            return  measure(B1) < measure(B2); 
+        }   
+
+        float measure(const std::pair<const pat::Muon*, float>& B) const 
+        {
+            return B.second; 
+        }
+
+    } Sort_dr; 
+
+    std::sort(muoncollection.begin(), muoncollection.end(), Sort_dr); 
 
     //  std::cout << "number of matched muon = " << muoncollection.size() << std::endl;
     
-    if(!(muoncollection.size() >= 1)) return false;
+    if((muoncollection.size() < 2)) return false;
+
+    TLorentzVector mu1, mu2; 
+    const pat::Muon *proxy1 = muoncollection.at(0).first; 
+    const pat::Muon *proxy2 = muoncollection.at(1).first;
+    mu1.SetPtEtaPhiM(proxy1->pt(), proxy1->eta(), proxy1->phi(), proxy1->mass());
+    mu2.SetPtEtaPhiM(proxy2->pt(), proxy2->eta(), proxy2->phi(), proxy2->mass()); 
+
+    TLorentzVector diMuon = mu1 + mu2; 
+
+    std::vector<RefCountedKinematicParticle> diMuonVtx;
+
+
+    reco::Track correctedMuon1 = helper::fix_track(proxy1->bestTrack()); 
+    reco::TransientTrack  transientmu1 = (*builder).build(correctedMuon1);
+    reco::Track correctedMuon2 = helper::fix_track(proxy2->bestTrack()); 
+    reco::TransientTrack  transientmu2 = (*builder).build(correctedMuon2);
+
+    diMuonVtx.push_back(pFactory.particle(transientmu1, muon_mass, chi, ndf, muon_sigma)); 
+    diMuonVtx.push_back(pFactory.particle(transientmu2, muon_mass, chi, ndf, muon_sigma));
+
+    RefCountedKinematicTree diMuonTree = kpvFitter.fit(diMuonVtx);
+
+    if(diMuonTree->isEmpty() || !diMuonTree->isValid() || !diMuonTree->isConsistent()) return false;
+
+    diMuonTree->movePointerToTheTop();
+    if(!diMuonTree->currentParticle()->currentState().isValid()) return false;
+
+    RefCountedKinematicVertex thediMuonVtx = diMuonTree->currentDecayVertex();
+    if(!thediMuonVtx->vertexIsValid()) return false;
+
+    const pat::Muon fakeTriggerMuon; 
+    math::PtEtaPhiMLorentzVector muonP(triggerObj.pt(), triggerObj.eta(), triggerObj.phi(), muon_mass);
+    const_cast<pat::Muon*>(&fakeTriggerMuon)->setP4(muonP); 
+    
+
     nBranches_->cutflow_perevt->Fill(2);
 
     nBranches_->cutflow->Increment("Muon trigger match"); 
@@ -4922,8 +4991,8 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     AnalyticalImpactPointExtrapolator extrapolator(fMagneticField); 
 
 
-    const reco::TrackRef muonTrackRef = muoncollection[0].muonBestTrack();
-    reco::TransientTrack muonTrack = (*builder).build(muonTrackRef);    
+    //const reco::TrackRef muonTrackRef = muoncollection[0].muonBestTrack();
+    //reco::TransientTrack muonTrack = (*builder).build(muonTrackRef);    
 
     event.getByToken(packedpfcandidatesToken_, packedpfcandidates_);
     event.getByToken(losttrackToken_, losttrack_); // not used? // TODO: remove 
@@ -5031,19 +5100,31 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
     }
 
-    
 
     // Looping over all vertices and finding the colosest in z 
-    Float_t dzMuonVtx = 9999.;
+    Float_t alphaClosestVtx = 9999.;
     muonVertex = *(vertices_->begin());
     int count = 0; 
     int closest = -1; 
     double deltaRecoGenVtx = 9999.; 
     int closestToGen = -1; 
+    TVector3 plab = diMuon.Vect();
     for( reco::VertexCollection::const_iterator vtx = vertices_->begin(); vtx != vertices_->end(); ++vtx)
     {
+
+        const TVector3 tv3diff = TVector3(thediMuonVtx->vertexState().position().x() - vtx->position().x(),
+                                      thediMuonVtx->vertexState().position().y() - vtx->position().y(),
+                                      thediMuonVtx->vertexState().position().z() - vtx->position().z()
+                                      );
+
+        Float_t alpha = -1;
+
+        if(plab.Mag() != 0. && tv3diff.Mag()!=0)
+        {
+            alpha = plab.Dot(tv3diff) / (plab.Mag() * tv3diff.Mag()); // OK 
+        }
+
         //std::cout << "Vertex pt2: " << vtx->pt2() << std::endl;
-        Float_t localDz = TMath::Abs(vtx->position().z() - muoncollection[0].vz());
 
         //bool isFake = (vtx->chi2()==0 && vtx->ndof()==0);
         //if( !isFake && vtx->ndof()>=4. && vtx->position().Rho()<=2.0 && fabs(vtx->position().Z())<=24.0) {
@@ -5055,9 +5136,9 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         //TMath::Abs(vtx->position().z() - GenVertexB.z()); 
 
 
-        if(localDz < dzMuonVtx)
+        if(alpha > alphaClosestVtx)
         {
-            dzMuonVtx = localDz; 
+            alphaClosestVtx = alpha; 
             muonVertex = *vtx; 
             closest = count; 
         }
@@ -5070,6 +5151,8 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
     nBranches_->muVertexIdx->Fill(closest); 
     nBranches_->genVertexIdx->Fill(closestToGen); 
+    //const_cast<pat::Muon*>(&fakeTriggerMuon)->setVertex(muonVertex.position());
+    //const_cast<pat::Muon*>(&fakeTriggerMuon)->setCharge(0);
     
 
     // now muonVertex contains the reco::Vertex closest in z to the muon vertex 
@@ -5222,7 +5305,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::unordered_map<std::string, TLorentzVector> genVectorsMatched; 
 
     std::vector<D0Candidate> D0cands; 
-    if (!tauonly) D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched, muoncollection.at(0)); 
+    if (!tauonly) D0cands = reconstructD0Candidate(event, tracksprefiltered, extrapolator, genVectorsMatched, fakeTriggerMuon); 
     else D0cands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
 
     //std::vector<D0Candidate> D0gencands = reconstructGenD0Candidate(packedpfcandidates_, extrapolator, genVectorsMatched); 
@@ -5252,7 +5335,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     std::vector<DstarCandidate> Dstarcands; 
     if (!tauonly) 
     {
-        Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator, genVectorsMatched, muoncollection.at(0)); 
+        Dstarcands = reconstructDstarCandidate(tracksprefiltered, D0cands, extrapolator, genVectorsMatched, fakeTriggerMuon); 
     }
     else 
     {
@@ -5465,7 +5548,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
     std::vector<taucand> cands; 
-    auto tauAndB = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, muoncollection.at(0), tracksprefiltered); 
+    auto tauAndB = reconstructTauCandidate(event, trackscandcollection, Dstarcand, mydnn, extrapolator, fakeTriggerMuon, tracksprefiltered); 
     const size_t numOfch = static_cast<size_t>(trackscollection.size()); 
 
     
@@ -5531,22 +5614,22 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
 
     // Filling the branches
-    nBranches_->BsDstarTauNu_mu1_pt.push_back(muoncollection[0].pt()); // TODO: fix this 
-    nBranches_->BsDstarTauNu_mu1_eta.push_back(muoncollection[0].eta());
-    nBranches_->BsDstarTauNu_mu1_phi.push_back(muoncollection[0].phi());
-    nBranches_->BsDstarTauNu_mu1_mass.push_back(muoncollection[0].mass());
-    nBranches_->BsDstarTauNu_mu1_q.push_back(muoncollection[0].charge());
-    nBranches_->BsDstarTauNu_mu1_isLoose.push_back(muoncollection[0].isLooseMuon());
-    nBranches_->BsDstarTauNu_mu1_isTight.push_back(muoncollection[0].isTightMuon(muonVertex));
-    nBranches_->BsDstarTauNu_mu1_isPF.push_back(muoncollection[0].isPFMuon());
-    nBranches_->BsDstarTauNu_mu1_isGlobal.push_back(muoncollection[0].isGlobalMuon());
-    nBranches_->BsDstarTauNu_mu1_isTracker.push_back(muoncollection[0].isTrackerMuon());
-    nBranches_->BsDstarTauNu_mu1_isSoft.push_back(muoncollection[0].isSoftMuon(muonVertex));
-    nBranches_->BsDstarTauNu_mu1_vx.push_back(muoncollection[0].vx());
-    nBranches_->BsDstarTauNu_mu1_vy.push_back(muoncollection[0].vy());
-    nBranches_->BsDstarTauNu_mu1_vz.push_back(muoncollection[0].vz());
-    nBranches_->BsDstarTauNu_mu1_iso.push_back(1.);
-    nBranches_->BsDstarTauNu_mu1_dbiso.push_back(MuonPFIso(muoncollection[0]));
+    // nBranches_->BsDstarTauNu_mu1_pt.push_back(muoncollection[0].pt()); // TODO: fix this 
+    // nBranches_->BsDstarTauNu_mu1_eta.push_back(muoncollection[0].eta());
+    // nBranches_->BsDstarTauNu_mu1_phi.push_back(muoncollection[0].phi());
+    // nBranches_->BsDstarTauNu_mu1_mass.push_back(muoncollection[0].mass());
+    // nBranches_->BsDstarTauNu_mu1_q.push_back(muoncollection[0].charge());
+    // nBranches_->BsDstarTauNu_mu1_isLoose.push_back(muoncollection[0].isLooseMuon());
+    // nBranches_->BsDstarTauNu_mu1_isTight.push_back(muoncollection[0].isTightMuon(muonVertex));
+    // nBranches_->BsDstarTauNu_mu1_isPF.push_back(muoncollection[0].isPFMuon());
+    // nBranches_->BsDstarTauNu_mu1_isGlobal.push_back(muoncollection[0].isGlobalMuon());
+    // nBranches_->BsDstarTauNu_mu1_isTracker.push_back(muoncollection[0].isTrackerMuon());
+    // nBranches_->BsDstarTauNu_mu1_isSoft.push_back(muoncollection[0].isSoftMuon(muonVertex));
+    // nBranches_->BsDstarTauNu_mu1_vx.push_back(muoncollection[0].vx());
+    // nBranches_->BsDstarTauNu_mu1_vy.push_back(muoncollection[0].vy());
+    // nBranches_->BsDstarTauNu_mu1_vz.push_back(muoncollection[0].vz());
+    // nBranches_->BsDstarTauNu_mu1_iso.push_back(1.);
+    // nBranches_->BsDstarTauNu_mu1_dbiso.push_back(MuonPFIso(muoncollection[0]));
 
     nBranches_->BsDstarTauNu_PV_vx.push_back(vertices_->begin()->position().x());
     nBranches_->BsDstarTauNu_PV_vy.push_back(vertices_->begin()->position().y());
