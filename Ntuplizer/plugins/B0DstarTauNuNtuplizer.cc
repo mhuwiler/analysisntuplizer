@@ -1834,6 +1834,8 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
     }
 
 
+    theB.q2_uncorrected = (B - Dstar).M2();
+
     // Correcting B0 mass 
     B *= (mass_B0/B.M()); 
     theB.mcorr_pt = B.Pt();
@@ -2063,6 +2065,14 @@ void B0DstarTauNuNtuplizer::finaliseBCandidate(BCandidate& theB, const DstarCand
 
     modifiableTau.proper_theta_rho_max = rhoTheta.at(0).second; 
     modifiableTau.proper_theta_rho_min = rhoTheta.at(1).second; 
+
+    TVector2 Dstaretaphi(Dstarcand.eta, Dstarcand.phi);
+    TVector2 tauetaphi(tauCand.eta, tauCand.phi); 
+    TVector2 Betaphi(theB.eta, theB.phi); 
+    Dstaretaphi = Dstaretaphi - Betaphi; 
+    tauetaphi = tauetaphi - Betaphi;
+    theB.alpha_etaphi_Dstar_tau = Dstaretaphi*tauetaphi/(Dstaretaphi.Mod()*tauetaphi.Mod());
+
 
     theB.match = Dstarcand.match && tauCand.match; 
 
@@ -4052,10 +4062,19 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.npi0++; 
                         }
-                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r_first) 
+                        double dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi());
+                        if (dr < myBCandidate.r_first) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             myBCandidate.npi0++; 
+                        }
+                        if (dr < myBCandidate.r) 
+                        {
+                            myBCandidate.npi0_baseline++;
+                        }
+                        if (dr < myBCandidate.r_second) 
+                        {
+                            myBCandidate.npi0_second++;
                         }
                     
                     }
@@ -4066,10 +4085,19 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             // Found a pi0 within Dr of 1 from Dstar
                             currentTau.ngamma++; 
                         }
-                        if (reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi()) < myBCandidate.r_first) 
+                        double dr = reco::deltaR(myBCandidate.eta, myBCandidate.phi, pf.eta(), pf.phi());
+                        if (dr < myBCandidate.r_first) 
                         {
                             // Found a pi0 within Dr of 1 from Dstar
                             myBCandidate.ngamma++; 
+                        }
+                        if (dr < myBCandidate.r) 
+                        {
+                            myBCandidate.ngamma_baseline++;
+                        }
+                        if (dr < myBCandidate.r_second) 
+                        {
+                            myBCandidate.ngamma_second++;
                         }
                     
                     }
@@ -4098,6 +4126,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             {
                                 myBCandidate.min_dr_h = dr; 
                             }
+                            if (dr < myBCandidate.r) 
+                            {
+                                myBCandidate.nh_baseline++; 
+                            }
+                            if (dr < myBCandidate.r_second) myBCandidate.nh_second++;
                         }
                     }
                     else if (abs(pf.pdgId()) == 11 && (dz < dzThres)) 
@@ -4117,6 +4150,11 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                 myBCandidate.min_dr_e = dr; 
                             }
                             if (dr < myBCandidate.r_first) myBCandidate.ne++; 
+                            if (dr < myBCandidate.r) 
+                            {
+                                myBCandidate.ne_baseline++; 
+                            }
+                            if (dr < myBCandidate.r_second) myBCandidate.ne_second++;
                         }
                     }
                     // else if (abs(pf.pdgId()) == 13 && (dz < dzThres)) 
@@ -4154,6 +4192,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                         myBCandidate.min_dr_mu = dr; 
                     }
                     if (dr < myBCandidate.r_first) myBCandidate.nmu++; 
+                    if (dr < myBCandidate.r_first) myBCandidate.nmu_baseline++; 
                 }
                 //currentTau.mu_dr_min = muDeltaRmin; 
 
@@ -4187,6 +4226,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                             myBCandidate.min_dr_hpre = dr; 
                         }
                         if (dr < myBCandidate.r_first) myBCandidate.nhpresel++; 
+                        if (dr < myBCandidate.r_first) myBCandidate.nhpresel_baseline++; 
                     }
                 }
 
@@ -4326,6 +4366,69 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                                 currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
                                 currentTau.gen3str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen3str; 
                              }
+                        }
+
+                    }
+                    for(unsigned int i=0; i < packedgenParticles_->size(); i++)
+                    {
+                        const pat::PackedGenParticle* packedGen = &(packedgenParticles_->at(i)); 
+    
+                        if(reco::deltaR(tau1_fit.eta(), tau1_fit.phi(), packedGen->eta(), packedGen->phi()) < fGenMatchDrThres &&
+                            tau1_fit.pt()/packedGen->pt() > fGenMatchPtRmin &&
+                            tau1_fit.pt()/packedGen->pt() < fGenMatchPtRmax && currentTau.gen1str == "")
+                        {
+                             match1++;
+                             currentTau.gen1str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen1str;
+                             const reco::GenParticle *currentNode = nullptr;
+                             if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) 
+                             {
+                                currentNode  = packedGen->motherRef().get(); 
+                                do
+                                 {
+                                    currentTau.gen1str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen1str;  
+                                    currentNode = static_cast<const reco::GenParticle*>(currentNode->mother());
+                                 }
+                                 while(currentNode != nullptr && currentNode->mother() != nullptr); 
+                            }
+                                
+                        }
+
+                        if(reco::deltaR(tau2_fit.Eta(), tau2_fit.Phi(), packedGen->eta(), packedGen->phi()) < fGenMatchDrThres &&
+                            tau2_fit.Pt()/packedGen->pt() > fGenMatchPtRmin &&
+                            tau2_fit.Pt()/packedGen->pt() < fGenMatchPtRmax && currentTau.gen2str == "")
+                        {
+                            match2++;
+                            currentTau.gen2str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen2str;
+                            const reco::GenParticle *currentNode = nullptr;
+                            if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) 
+                            {
+                                currentNode  = packedGen->motherRef().get(); 
+                                do
+                                {
+                                    currentTau.gen2str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen2str; 
+                                    currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                                }
+                                while(currentNode != nullptr && currentNode->mother() != nullptr); 
+                            }
+                        }
+
+                        if(reco::deltaR(tau3_fit.Eta(), tau3_fit.Phi(), packedGen->eta(), packedGen->phi()) < fGenMatchDrThres &&
+                            tau3_fit.Pt()/packedGen->pt() > fGenMatchPtRmin &&
+                            tau3_fit.Pt()/packedGen->pt() < fGenMatchPtRmax && currentTau.gen3str == "")
+                        {
+                            match3++;
+                            currentTau.gen3str = helper::genInfo::getParticleName(packedGen->pdgId(), particleDataHandle) + "  |  " + currentTau.gen3str;
+                            const reco::GenParticle *currentNode = nullptr;
+                            if (packedGen->motherRef() != edm::Ref<reco::GenParticleCollection>()) 
+                            {
+                                currentNode  = packedGen->motherRef().get(); 
+                                do
+                                {
+                                    currentTau.gen3str = helper::genInfo::getParticleName(currentNode->pdgId(), particleDataHandle) + " -> " + currentTau.gen3str; 
+                                    currentNode = static_cast<const reco::GenParticle*>(currentNode->mother()); 
+                                }
+                                while(currentNode != nullptr && currentNode->mother() != nullptr); 
+                            }
                         }
 
                     }

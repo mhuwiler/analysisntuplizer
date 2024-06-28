@@ -224,9 +224,12 @@ BackgroundB0DD = B0DD.FILES
 
 import MCprod.PrivateProdFullInclusive as FullIncl1
 import MCprod.PrivateProdFullInclusiveTight as FullInclTight
+import MCprod.PrivateProdFullInclusiveUpdated as FullInclUpdate
 
 BackgroundFullInclusive = FullIncl1.FILES
 BackgroundFullInclusiveTight = FullInclTight.FILES
+
+BackgroundFullInclusiveUpdate = FullInclUpdate.FILES
 
 
 import InclusiveMuMCfiles as InclusiveMu
@@ -390,7 +393,7 @@ samples = {
 	"BkgBuDXc": Sample(BackgroundBuDXcIncl, 100, "mcpart"), 
 	"BkgB0DD": Sample(BackgroundB0DD, 100, "mcpart"), 
 	"BkgDstarDsDalitz": Sample(BackgroundDstarDsDalitz, 100, "B0toDstarDs"), 
-	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
+	"FullIncl": Sample(BackgroundFullInclusiveUpdate, 250, "mcpart", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), # 106X_dataRun2_v32
 	# ---- New campaign ---- 
 	"data": Sample(dataD1, 1, "data", "106X_dataRun2_v35"), # For automatic global tag fetching 
