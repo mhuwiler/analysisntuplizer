@@ -268,12 +268,36 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_pvAssociationQuality", &track_pvAssociationQuality); 
     tree_->Branch("track_pt", &track_pt); 
     tree_->Branch("track_eta", &track_eta); 
-    tree_->Branch("track_phi", &track_phi); 
+    tree_->Branch("track_phi", &track_phi_orig); 
     tree_->Branch("track_charge", &track_charge); 
     tree_->Branch("track_mass", &track_mass); 
     tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
     tree_->Branch("track_dzToPV", &track_dzToPV); 
     tree_->Branch("track_dzToClosestVertex", &track_dzToClosestVertex); 
+    tree_->Branch("track_chi2", &track_chi2); 
+    tree_->Branch("track_ndof", &track_ndof); 
+    tree_->Branch("track_qoverp", &track_qoverp);
+    tree_->Branch("track_lambda", &track_lambda);
+    tree_->Branch("track_phi", &track_phi);
+    tree_->Branch("track_theta", &track_theta);
+    tree_->Branch("track_dxy", &track_dxy);
+    tree_->Branch("track_dsz", &track_dsz);
+    tree_->Branch("track_dz", &track_dz);
+    tree_->Branch("track_vz", &track_vz);
+    tree_->Branch("track_vy", &track_vy);
+    tree_->Branch("track_vx", &track_vx);
+    tree_->Branch("track_bet", &track_beta); 
+    tree_->Branch("track_pz", &track_pz);
+    tree_->Branch("track_py", &track_py);
+    tree_->Branch("track_px", &track_px);
+ 
+
+
+
+       
+
+
+
     // Same for the genmatched tracks 
     tree_->Branch("track_genmatched_doca", &track_genmatched_doca); 
     tree_->Branch("track_genmatched_docaerror", &track_genmatched_docaerror); 
@@ -289,6 +313,23 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_genmatched_charge", &track_genmatched_charge); 
     tree_->Branch("track_genmatched_isAssociatedToPV", &track_genmatched_isAssociatedToPV); 
     tree_->Branch("track_genmatched_dzToPV", &track_genmatched_dzToPV); 
+    tree_->Branch("track_genmatched_chi2", &track_genmatched_chi2); 
+    tree_->Branch("track_genmatched_ndof", &track_genmatched_ndof); 
+    tree_->Branch("track_genmatched_qoverp", &track_genmatched_qoverp);
+    tree_->Branch("track_genmatched_lambda", &track_genmatched_lambda);
+    tree_->Branch("track_genmatched_phi", &track_genmatched_phi_orig);
+    tree_->Branch("track_genmatched_theta", &track_genmatched_theta);
+    tree_->Branch("track_genmatched_dxy", &track_genmatched_dxy);
+    tree_->Branch("track_genmatched_dsz", &track_genmatched_dsz);
+    tree_->Branch("track_genmatched_dz", &track_genmatched_dz);
+    tree_->Branch("track_genmatched_vz", &track_genmatched_vz);
+    tree_->Branch("track_genmatched_vy", &track_genmatched_vy);
+    tree_->Branch("track_genmatched_vx", &track_genmatched_vx);
+    tree_->Branch("track_genmatched_bet", &track_genmatched_beta); 
+    tree_->Branch("track_genmatched_pz", &track_genmatched_pz);
+    tree_->Branch("track_genmatched_py", &track_genmatched_py);
+    tree_->Branch("track_genmatched_px", &track_genmatched_px);
+ 
     tree_->Branch("track_isgenmatched", &track_isgenmatched); 
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
 

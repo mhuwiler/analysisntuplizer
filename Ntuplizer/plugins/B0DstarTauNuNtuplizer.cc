@@ -3517,7 +3517,7 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
             Int_t idx = i; 
             if (trackcandidates.at(i).pf() == DstarCand.D0.Kaon || trackcandidates.at(i).pf() == DstarCand.D0.Pion || trackcandidates.at(i).pf() == DstarCand.sPion) continue; 
             const pat::PackedCandidate *pf = trackcandidates.at(i).pf().get(); 
-
+            const reco::TransientTrack& track = trackcandidates.at(i).track();
             Float_t dR1 = reco::deltaR(pi1.Eta(), pi1.Phi(), pf->eta(), pf->phi());
             Float_t dR2 = reco::deltaR(pi1.Eta(), pi2.Phi(), pf->eta(), pf->phi());
             Float_t dR3 = reco::deltaR(pi3.Eta(), pi3.Phi(), pf->eta(), pf->phi());
@@ -3585,7 +3585,26 @@ std::vector<std::pair<TauCandidate, BCandidate> > B0DstarTauNuNtuplizer::reconst
                 nBranches_->track_genmatched_charge.push_back(pf->charge()); 
                 nBranches_->track_genmatched_isAssociatedToPV.push_back(isAssociate); 
                 nBranches_->track_genmatched_dzToPV.push_back(deltaZtoPV); 
-                nBranches_->track_genmatched_pvAssociationQuality.push_back(pf->pvAssociationQuality()); 
+                nBranches_->track_genmatched_pvAssociationQuality.push_back(pf->pvAssociationQuality());             
+
+                nBranches_->track_genmatched_chi2.push_back(track.chi2());
+		nBranches_->track_genmatched_ndof.push_back(track.ndof());   
+                nBranches_->track_genmatched_qoverp.push_back(track.track().qoverp());
+                nBranches_->track_genmatched_lambda.push_back(track.track().lambda());
+                nBranches_->track_genmatched_phi_orig.push_back(track.track().phi());
+                nBranches_->track_genmatched_theta.push_back(track.track().theta());
+                nBranches_->track_genmatched_dxy.push_back(track.track().dxy());
+                nBranches_->track_genmatched_dsz.push_back(track.track().dsz());
+                nBranches_->track_genmatched_dz.push_back(track.track().dz());
+         	nBranches_->track_genmatched_vx.push_back(track.track().vx());
+                nBranches_->track_genmatched_vy.push_back(track.track().vy());
+                nBranches_->track_genmatched_vz.push_back(track.track().vz());
+                nBranches_->track_genmatched_beta.push_back(track.track().beta());
+                nBranches_->track_genmatched_px.push_back(track.track().px());
+                nBranches_->track_genmatched_py.push_back(track.track().py());
+                nBranches_->track_genmatched_pz.push_back(track.track().pz());
+
+
             }
 
 
@@ -5318,7 +5337,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     {
         if (tracksprefiltered.at(i).first == Dstarcand.D0.Kaon || tracksprefiltered.at(i).first == Dstarcand.D0.Pion || tracksprefiltered.at(i).first == Dstarcand.sPion) continue; 
         const pat::PackedCandidate* pf = &(*tracksprefiltered.at(i).first); 
-        
+           
         // Accessing the Dstar vertex 
         RefCountedKinematicVertex& DstarVertex = Dstarcand.vertex; 
         if (verbosity >= verbosityLevel::debug) helper::printout(DstarVertex); 
@@ -5397,7 +5416,27 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
         nBranches_->track_dzToClosestVertex.push_back(dzToClosestVertex);
         nBranches_->track_pvAssociationQuality.push_back(pf->pvAssociationQuality()); 
- 
+        nBranches_->track_chi2.push_back(track.chi2());
+        nBranches_->track_ndof.push_back(track.ndof());
+        nBranches_->track_qoverp.push_back(track.track().qoverp());
+        nBranches_->track_lambda.push_back(track.track().lambda());
+        nBranches_->track_phi_orig.push_back(track.track().phi());
+        nBranches_->track_theta.push_back(track.track().theta());
+        nBranches_->track_dxy.push_back(track.track().dxy());
+        nBranches_->track_dsz.push_back(track.track().dsz());
+        nBranches_->track_dz.push_back(track.track().dz());
+        nBranches_->track_vx.push_back(track.track().vx());
+        nBranches_->track_vy.push_back(track.track().vy());
+        nBranches_->track_vz.push_back(track.track().vz());
+        nBranches_->track_beta.push_back(track.track().beta());
+        nBranches_->track_px.push_back(track.track().px());
+        nBranches_->track_py.push_back(track.track().py());
+        nBranches_->track_pz.push_back(track.track().pz());
+
+
+
+       
+
         PiTrackCandidate trackCandidate(&(tracksprefiltered.at(i))); 
         trackCandidate.isAssociatedToPV = isAssociate; 
         trackCandidate.dzToPV = deltaZtoPV; 
@@ -5479,7 +5518,26 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
             nBranches_->track_genmatched_phi.push_back(tau.pf()->phi()); 
             nBranches_->track_genmatched_charge.push_back(tau.pf()->charge()); 
             nBranches_->track_genmatched_isAssociatedToPV.push_back(static_cast<bool>(tau.pf()->vertexRef()->z()==muonVertex.position().z())); //TODO: Do not compute this several times
-            nBranches_->track_genmatched_dzToPV.push_back(tau.pf()->vertexRef()->z() - closestVertex.position().z()); 
+            nBranches_->track_genmatched_dzToPV.push_back(tau.pf()->vertexRef()->z() - closestVertex.position().z());
+
+            nBranches_->track_genmatched_chi2.push_back(tau.track().chi2());
+            nBranches_->track_genmatched_ndof.push_back(tau.track().ndof());   
+            nBranches_->track_genmatched_qoverp.push_back(tau.track().track().qoverp());
+            nBranches_->track_genmatched_lambda.push_back(tau.track().track().lambda());
+            nBranches_->track_genmatched_phi_orig.push_back(tau.track().track().phi());
+            nBranches_->track_genmatched_theta.push_back(tau.track().track().theta());
+            nBranches_->track_genmatched_dxy.push_back(tau.track().track().dxy());
+            nBranches_->track_genmatched_dsz.push_back(tau.track().track().dsz());
+            nBranches_->track_genmatched_dz.push_back(tau.track().track().dz());
+	    nBranches_->track_genmatched_vx.push_back(tau.track().track().vx());
+            nBranches_->track_genmatched_vy.push_back(tau.track().track().vy());
+            nBranches_->track_genmatched_vz.push_back(tau.track().track().vz());
+            nBranches_->track_genmatched_beta.push_back(tau.track().track().beta());
+            nBranches_->track_genmatched_px.push_back(tau.track().track().px());
+            nBranches_->track_genmatched_py.push_back(tau.track().track().py());
+            nBranches_->track_genmatched_pz.push_back(tau.track().track().pz());
+
+
         }
     }
     assert(nBranches_->track_isgenmatched.size() == nBranches_->track_pt.size()); 
