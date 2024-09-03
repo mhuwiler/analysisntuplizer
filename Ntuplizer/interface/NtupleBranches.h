@@ -335,6 +335,24 @@ public:
   std::vector<float> track_beta; 
   std::vector<float> track_dxy; 
   std::vector<float> track_dsz; 
+
+  std::vector<float> track_cov_00;
+  std::vector<float> track_cov_01;
+  std::vector<float> track_cov_02;
+  std::vector<float> track_cov_03;
+  std::vector<float> track_cov_04;
+  std::vector<float> track_cov_11;
+  std::vector<float> track_cov_12;
+  std::vector<float> track_cov_13;
+  std::vector<float> track_cov_14;
+  std::vector<float> track_cov_22;
+  std::vector<float> track_cov_23;
+  std::vector<float> track_cov_24;
+  std::vector<float> track_cov_33;
+  std::vector<float> track_cov_34;
+  std::vector<float> track_cov_44;
+
+
   std::vector<float> track_vx; 
   std::vector<float> track_vy; 
   std::vector<float> track_vz; 

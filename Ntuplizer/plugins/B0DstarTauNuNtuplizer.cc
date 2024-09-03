@@ -5399,7 +5399,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
 
         assert(IPvars.doca() == doca3d); // TODO: remove 
         //assert(IPvars.doca2D() == ip2D.second.value()); 
-
+        std::cout << "Filling a track " << std::endl;
         nBranches_->track_doca.push_back(IPvars.doca()); 
         nBranches_->track_docaerror.push_back(IPvars.docaError()); 
         nBranches_->track_docasigma.push_back(IPvars.docaSigma()); 
@@ -5407,17 +5407,21 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_doca2D.push_back(IPvars.doca2D()); 
         nBranches_->track_doca2Derror.push_back(IPvars.doca2DError()); 
         nBranches_->track_doca2Dsigma.push_back(IPvars.doca2DSigma()); // TODO: fix this
+        std::cout << "DOCA info done " <<std::endl;
         nBranches_->track_eta.push_back(pf->eta()); 
         nBranches_->track_pt.push_back(pf->pt()); 
         nBranches_->track_phi.push_back(pf->phi()); 
         nBranches_->track_charge.push_back(pf->charge()); 
         nBranches_->track_mass.push_back(pf->mass()); 
+        std::cout << "Basic info done" << std::endl;
         nBranches_->track_isAssociatedToPV.push_back(isAssociate); 
         nBranches_->track_dzToPV.push_back(deltaZtoPV); 
         nBranches_->track_dzToClosestVertex.push_back(dzToClosestVertex);
         nBranches_->track_pvAssociationQuality.push_back(pf->pvAssociationQuality()); 
+        std::cout << "PV info done" <<std::endl;
         nBranches_->track_chi2.push_back(track.chi2());
         nBranches_->track_ndof.push_back(track.ndof());
+        std::cout << "chi2/etc done " << std::endl;
         nBranches_->track_qoverp.push_back(track.track().qoverp());
         nBranches_->track_lambda.push_back(track.track().lambda());
         nBranches_->track_phi_orig.push_back(track.track().phi());
@@ -5425,6 +5429,33 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         nBranches_->track_dxy.push_back(track.track().dxy());
         nBranches_->track_dsz.push_back(track.track().dsz());
         nBranches_->track_dz.push_back(track.track().dz());
+    
+        auto Cov = track.track().covariance();
+        nBranches_->track_cov_00.push_back(Cov(0,0));
+        nBranches_->track_cov_01.push_back(Cov(0,1));
+        nBranches_->track_cov_02.push_back(Cov(0,2));
+        nBranches_->track_cov_03.push_back(Cov(0,3));
+        nBranches_->track_cov_04.push_back(Cov(0,4));
+        nBranches_->track_cov_11.push_back(Cov(1,1));
+        nBranches_->track_cov_12.push_back(Cov(1,2));
+        nBranches_->track_cov_13.push_back(Cov(1,3));
+        nBranches_->track_cov_14.push_back(Cov(1,4));
+        nBranches_->track_cov_22.push_back(Cov(2,2));
+        nBranches_->track_cov_23.push_back(Cov(2,3));
+        nBranches_->track_cov_24.push_back(Cov(2,4));
+        nBranches_->track_cov_33.push_back(Cov(3,3));
+        nBranches_->track_cov_34.push_back(Cov(3,4));
+        nBranches_->track_cov_44.push_back(Cov(4,4));
+
+       
+ 
+
+
+
+
+
+
+
         nBranches_->track_vx.push_back(track.track().vx());
         nBranches_->track_vy.push_back(track.track().vy());
         nBranches_->track_vz.push_back(track.track().vz());
@@ -5477,7 +5508,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
         assert(trackCandidate.IPvars["Dstarvtx"].doca() == doca3d); 
 
         assert(trackCandidate.pf() == tracksprefiltered.at(i).first); 
-
+        std::cout << "Finished filling a track " << std::endl;
 
         // TODO: implement doca2d, dz, pvAssociationQuality, pt, eta, phi 
 

@@ -236,6 +236,9 @@ import InclusiveMuMCfiles as InclusiveMu
 
 BackgroundInclusive = InclusiveMu.FILES
 
+import MCprod.InclusiveRun2 as InclusiveRun2_RK
+InclusiveRun2 = InclusiveRun2_RK.FILES
+
 # ---- New campaign ------
 
 import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
@@ -395,6 +398,7 @@ samples = {
 	"BkgDstarDsDalitz": Sample(BackgroundDstarDsDalitz, 100, "B0toDstarDs"), 
 	"FullIncl": Sample(BackgroundFullInclusiveUpdate, 250, "mcpart", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), # 106X_dataRun2_v32
+	"InclusiveRun2": Sample(InclusiveRun2, 15, "mcpart", "102X_upgrade2018_realistic_v15"), # 106X_dataRun2_v32	
 	# ---- New campaign ---- 
 	"data": Sample(dataD1, 1, "data", "106X_dataRun2_v35"), # For automatic global tag fetching 
 	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 3000, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), 
