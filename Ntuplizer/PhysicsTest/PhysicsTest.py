@@ -95,7 +95,7 @@ def InitialiseWebfolder(webfolder):
 def PrintDifferences(frame, variables, folder, reference): 
 	file = ROOT.TFile.Open(reference, "r")
 	tree = file.Get(options.tree)
-	tree.Print()
+	#tree.Print()
 	referenceframe = ROOT.RDataFrame(tree)
 
 	for quantity in variables: 
@@ -116,6 +116,7 @@ def PrintDifferences(frame, variables, folder, reference):
 		hist.SetFillStyle(3356)
 		canvas.Draw()
 		os.system("mkdir -p "+folder)
+		time.sleep(2)
 		canvas.Print(folder+"/"+quantity+".png")
 		canvas.Print(folder+"/"+quantity+".root")
 
@@ -182,6 +183,7 @@ if __name__ == "__main__":
 		# Copy the reference locally from EOS folder
 		os.system(os.path.expandvars("xrdcp $EOS_MGM_URL/{} . &>> xrdtransfers.txt".format(options.reference)))
 		reference = os.path.basename(options.reference)
+		time.sleep(10) # leave time for xrd copy to take place
 
 		PrintDifferences(frame, differences, folder, reference)
 

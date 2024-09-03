@@ -2,6 +2,9 @@
 
 
 T2LOCATION=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/ #${T2STORE}
+EOS_MGM_URL=root://eosuser.cern.ch/
+
+USEXROOTD=true
 
 smartmounteos() 
 {
@@ -11,13 +14,18 @@ smartmounteos()
 	fi
 }
 
+smartproxy() 
+{
+	TIMETHRESHOLD=50
+	if [[ $(voms-proxy-info --all | grep timeleft | cut -d ":" -f 2 | tr -s " \t" | sort -n | head -n 1) -le $TIMETHRESHOLD ]]; then
+		proxy
+	fi
+}
+
 push() 
 {
-	if [ ! -d /eos/home-m/mhuwiler/ ]; then
-        mounteos
-        sleep 2s
-	fi
 	FILE=all.root
+	VERSION=${1}
 	DESTNAME=${2}
 	PRODNAME=$(cat "./RootFile.txt")
 	if [ ! -z $PRODNAME ]; then
@@ -25,32 +33,60 @@ push()
 		DESTNAME=$FILE
 	fi
 
-	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${1}
-	mkdir -p $DESTINATION
+	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION} #/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
-	echo "Copying file '${FILE}' to eos with destination name '${DESTNAME}'"
+	echo "Copying file '${FILE}' to eos with version '${VERSION}' and destination name '${DESTNAME}'"
 
-	cp $FILE $DESTINATION/$DESTNAME
+	if [ $USEXROOTD = true ]; then
+		smartproxy
+
+		xrdfs $EOS_MGM_URL mkdir -p /${DESTINATION}/
+
+		xrdcp -f $FILE $EOS_MGM_URL/$DESTINATION/$DESTNAME
+
+	else
+		smartmounteos
+
+		mkdir -p $DESTINATION
+
+		cp $FILE $DESTINATION/$DESTNAME
+	fi
 }
 
 pushcustom() 
 {
-	if [ ! -d /eos/home-m/mhuwiler/ ]; then
-        mounteos
-        sleep 2s
-	fi
 	FILE=${1}
+	VERSION=${2}
 	
-	DESTINATION=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/data/${2}
+	DESTINATION=/eos/user/m/mhuwiler/DoctoralThesis/Analysis/data/${VERSION}
 
-	mkdir -p $DESTINATION
+	NEEDCLEAN=false
 	if [[ $# -ge 3 ]]; then
-		DESTINATION=$DESTINATION/${3}
+		#DESTINATION=$DESTINATION/${3}
+		cp $FILE $3
+		FILE=${3}
+		NEEDCLEAN=true
 	fi
 
-	echo "Copying file '${FILE}' to eos with version ${2}"
+	echo "Copying file '${FILE}' to eos with version ${VERSION}"
 
-	cp $FILE $DESTINATION
+	if [ $USEXROOTD = true ]; then
+		smartproxy
+
+		xrdfs $EOS_MGM_URL mkdir -p /${DESTINATION}/
+
+		xrdcp $FILE $EOS_MGM_URL/$DESTINATION
+	else
+		smartmounteos
+		
+		mkdir -p $DESTINATION	
+
+		cp $FILE $DESTINATION
+	fi
+
+	if [ $USEXROOTD = true ]; then
+		rm $FILE
+	fi
 }
 
 getgenlog() 
@@ -203,6 +239,52 @@ getlumireport()
 	#cd $OLDDIR
 )
 
+haddprod() 
+{
+	USERNAME=${USER}
+	PRODNAME=${1}
+	DATASET=${2}
+
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+
+	OLDDIR=${PWD}
+	cd $CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/utils/t2hadd
+
+	STREAMNUMBER=${DATASET: -1:1}
+	ERA=${DATASET: -2:1}
+
+	sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/ParkingBPH${STREAMNUMBER}/ParkingBPH${STREAMNUMBER}_Run2018${ERA}-UL2018_MiniAODv2-v1${PRODNAME}
+
+	cd $OLDDIR
+}
+
+haddMC() 
+{
+	USERNAME=${USER}
+	PRODNAME=${1}
+	DATASET=${2}
+
+	if [[ $# -ge 3 ]]; then
+		USERNAME=${3}
+	fi
+
+	OLDDIR=${PWD}
+	cd $CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/utils/t2hadd
+	
+
+	sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/${DATASET}/${DATASET}${PRODNAME}
+
+	cd $OLDDIR
+}
+
+rmcheckpoints() 
+{
+	grep -v "^ *Checkpoint" ${1} > stripped.tmp
+	mv stripped.tmp ${1}
+}
+
 build() 
 {
 	NCORES=${1:-"4"}
@@ -304,6 +386,16 @@ checkfile()
 	root -q ${1} -e "ntuplizer->cd(); tree->GetEntries()"
 }
 
+cancelafter() 
+{
+	squeue -u $USER | awk '{if (NR!=1 && $1 > '$1') {print $1}}' | xargs -n 1 scancel
+}
+
+queuefull() 
+{
+	squeue -u $USER -o '%.18i %.9P %.8j %.8u %.2t %.10M %.6D %16R %V %12p %10y'
+}
+
 haddall()
 {
 	NAME=all.root
@@ -313,6 +405,8 @@ haddall()
 	fi
 	hadd $NAME flatTuple*
 }
+
+alias cdlatest='cd "$(ls -td -- */ | head -n 1)"'
 
 export SE=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit
 export Ana=/eos/home-m/mhuwiler/DoctoralThesis/Analysis/scripts/Ana

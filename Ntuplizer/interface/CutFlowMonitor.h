@@ -25,6 +25,13 @@ public:
     {
         doRelEff = wantRelEff; 
     }
+    CutFlow() 
+    {
+        TString name = TString::Format("cutflow_%d", no); 
+        histName = name; 
+        histTitle = name; 
+        no++; 
+    }
     void Add(const TString& cutname, Int_t value) 
     {
         cutyields.push_back(std::pair<TString, Int_t>(cutname, value)); 
@@ -99,6 +106,33 @@ public:
         return histo;
     }
 
+    const std::vector<std::pair<TString, Int_t> >& Content() const
+    {
+        return cutyields; 
+    }
+
+    void Merge(const CutFlow& other) 
+    {
+        for (auto element : other.Content()) 
+        {
+            Increment(element.first, element.second); 
+        }
+
+    }
+
+    int Evaluate(const TString& cutname) 
+    {
+        auto it = std::find_if(cutyields.begin(), cutyields.end(), keymatch(cutname)); 
+        if (it != cutyields.end()) 
+        {
+            return it->second; 
+        }
+        else 
+        {
+            return 0; 
+        }
+    }
+
     void Print() 
     {
         std::cout << "CutFlow: " << histTitle << std::endl; 
@@ -152,6 +186,8 @@ private:
     TString histName; 
     TString histTitle; 
     bool doRelEff = false; 
+
+    inline static int no; 
 
 
 }; 

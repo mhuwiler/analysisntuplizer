@@ -24,7 +24,7 @@ options.register('genmatch', default=False, mult=VarParsing.multiplicity.singlet
 options.register('debug', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('nThreads', default=2, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
-options.register('wrongsign', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
+options.register('wrongsign', default=True, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('filelist', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)
@@ -49,7 +49,6 @@ process.TFileService = cms.Service("TFileService",
                                    )
 
 process.options.numberOfThreads=cms.untracked.uint32(options.nThreads)
-
 process.maxEvents = cms.untracked.PSet( 
   input = cms.untracked.int32(options.N) 
   #output = cms.untracked.int32(10000) 
@@ -247,6 +246,7 @@ process.ntuplizer = cms.EDAnalyzer("Ntuplizer",
     #dupCluster          = cms.InputTag("particleFlowEGammaGSFixed:dupECALClusters"),
     #hitsNotReplaced     = cms.InputTag("ecalMultiAndGSGlobalRecHitEB:hitsNotReplaced"),
     genparticles = cms.InputTag("prunedGenParticles"),
+    packedgenparticles = cms.InputTag("packedGenParticles"),
     gentaus = cms.InputTag("tauGenJets"),
     PUInfo = cms.InputTag("slimmedAddPileupInfo"),
     genEventInfo = cms.InputTag("generator"),

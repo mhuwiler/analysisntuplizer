@@ -18,6 +18,7 @@
 
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenRunInfoProduct.h"
+#include "DataFormats/PatCandidates/interface/PackedGenParticle.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "SimGeneral/HepPDTRecord/interface/ParticleDataTable.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHEEventProduct.h"
@@ -68,6 +69,7 @@ private:
   edm::EDGetTokenT<LHEEventProduct>	                    lheEventProductToken_;
   
   edm::EDGetTokenT<reco::GenParticleCollection>             genparticleToken_   ;
+  edm::EDGetTokenT<pat::PackedGenParticleCollection> packedgenParticlesToken_; 
   edm::EDGetTokenT<std::vector<reco::GenJet>>               gentauToken_   ;
  
   edm::EDGetTokenT<pat::MuonCollection>     		    muonToken_  	;	

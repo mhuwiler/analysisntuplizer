@@ -268,12 +268,52 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_pvAssociationQuality", &track_pvAssociationQuality); 
     tree_->Branch("track_pt", &track_pt); 
     tree_->Branch("track_eta", &track_eta); 
-    tree_->Branch("track_phi", &track_phi); 
+    tree_->Branch("track_phi", &track_phi_orig); 
     tree_->Branch("track_charge", &track_charge); 
     tree_->Branch("track_mass", &track_mass); 
     tree_->Branch("track_isAssociatedToPV", &track_isAssociatedToPV); 
     tree_->Branch("track_dzToPV", &track_dzToPV); 
     tree_->Branch("track_dzToClosestVertex", &track_dzToClosestVertex); 
+    tree_->Branch("track_chi2", &track_chi2); 
+    tree_->Branch("track_ndof", &track_ndof); 
+    tree_->Branch("track_qoverp", &track_qoverp);
+    tree_->Branch("track_lambda", &track_lambda);
+    tree_->Branch("track_phi", &track_phi);
+    tree_->Branch("track_theta", &track_theta);
+    tree_->Branch("track_dxy", &track_dxy);
+    tree_->Branch("track_dsz", &track_dsz);
+    tree_->Branch("track_dz", &track_dz);
+    tree_->Branch("track_cov_00", &track_cov_00);
+    tree_->Branch("track_cov_01", &track_cov_01);
+    tree_->Branch("track_cov_02", &track_cov_02);
+    tree_->Branch("track_cov_03", &track_cov_03);
+    tree_->Branch("track_cov_04", &track_cov_04);
+    tree_->Branch("track_cov_11", &track_cov_11);
+    tree_->Branch("track_cov_12", &track_cov_12);
+    tree_->Branch("track_cov_13", &track_cov_13);
+    tree_->Branch("track_cov_14", &track_cov_14);
+    tree_->Branch("track_cov_22", &track_cov_22);
+    tree_->Branch("track_cov_23", &track_cov_23);
+    tree_->Branch("track_cov_24", &track_cov_24);
+    tree_->Branch("track_cov_33", &track_cov_33);
+    tree_->Branch("track_cov_34", &track_cov_34);
+    tree_->Branch("track_cov_44", &track_cov_44);
+
+    tree_->Branch("track_vz", &track_vz);
+    tree_->Branch("track_vy", &track_vy);
+    tree_->Branch("track_vx", &track_vx);
+    tree_->Branch("track_beta", &track_beta); 
+    tree_->Branch("track_pz", &track_pz);
+    tree_->Branch("track_py", &track_py);
+    tree_->Branch("track_px", &track_px);
+ 
+
+
+
+       
+
+
+
     // Same for the genmatched tracks 
     tree_->Branch("track_genmatched_doca", &track_genmatched_doca); 
     tree_->Branch("track_genmatched_docaerror", &track_genmatched_docaerror); 
@@ -289,6 +329,23 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_genmatched_charge", &track_genmatched_charge); 
     tree_->Branch("track_genmatched_isAssociatedToPV", &track_genmatched_isAssociatedToPV); 
     tree_->Branch("track_genmatched_dzToPV", &track_genmatched_dzToPV); 
+    tree_->Branch("track_genmatched_chi2", &track_genmatched_chi2); 
+    tree_->Branch("track_genmatched_ndof", &track_genmatched_ndof); 
+    tree_->Branch("track_genmatched_qoverp", &track_genmatched_qoverp);
+    tree_->Branch("track_genmatched_lambda", &track_genmatched_lambda);
+    tree_->Branch("track_genmatched_phi", &track_genmatched_phi_orig);
+    tree_->Branch("track_genmatched_theta", &track_genmatched_theta);
+    tree_->Branch("track_genmatched_dxy", &track_genmatched_dxy);
+    tree_->Branch("track_genmatched_dsz", &track_genmatched_dsz);
+    tree_->Branch("track_genmatched_dz", &track_genmatched_dz);
+    tree_->Branch("track_genmatched_vz", &track_genmatched_vz);
+    tree_->Branch("track_genmatched_vy", &track_genmatched_vy);
+    tree_->Branch("track_genmatched_vx", &track_genmatched_vx);
+    tree_->Branch("track_genmatched_beta", &track_genmatched_beta); 
+    tree_->Branch("track_genmatched_pz", &track_genmatched_pz);
+    tree_->Branch("track_genmatched_py", &track_genmatched_py);
+    tree_->Branch("track_genmatched_px", &track_genmatched_px);
+ 
     tree_->Branch("track_isgenmatched", &track_isgenmatched); 
     tree_->Branch("gen_pi_eta", &gen_pi_eta); 
 
@@ -521,6 +578,38 @@ void NtupleBranches::reset( void ){
   track_isAssociatedToPV.clear(); 
   track_dzToPV.clear(); 
   track_dzToClosestVertex.clear(); 
+  track_chi2.clear();
+  track_ndof.clear();
+  track_qoverp.clear();
+  track_lambda.clear();
+  track_phi.clear();
+  track_theta.clear();
+  track_dxy.clear();
+  track_dsz.clear();
+  track_dz.clear();
+  track_cov_00.clear();
+  track_cov_01.clear();
+  track_cov_02.clear();
+  track_cov_03.clear();
+  track_cov_04.clear();
+  track_cov_11.clear();
+  track_cov_12.clear();
+  track_cov_13.clear();
+  track_cov_14.clear();
+  track_cov_22.clear();
+  track_cov_23.clear();
+  track_cov_24.clear();
+  track_cov_33.clear();
+  track_cov_34.clear();
+  track_cov_44.clear();
+  track_vz.clear();
+  track_vy.clear();
+  track_vx.clear();
+  track_beta.clear(); 
+  track_pz.clear();
+  track_py.clear();
+  track_px.clear();
+
   track_genmatched_doca.clear(); 
   track_genmatched_docaerror.clear(); 
   track_genmatched_docasigma.clear(); 
@@ -535,6 +624,23 @@ void NtupleBranches::reset( void ){
   track_genmatched_charge.clear(); 
   track_genmatched_isAssociatedToPV.clear(); 
   track_genmatched_dzToPV.clear(); 
+  track_genmatched_chi2.clear();
+  track_genmatched_ndof.clear();
+  track_genmatched_qoverp.clear();
+  track_genmatched_lambda.clear();
+  track_genmatched_phi.clear();
+  track_genmatched_theta.clear();
+  track_genmatched_dxy.clear();
+  track_genmatched_dsz.clear();
+  track_genmatched_dz.clear();
+  track_genmatched_vz.clear();
+  track_genmatched_vy.clear();
+  track_genmatched_vz.clear();
+  track_genmatched_beta.clear();
+  track_genmatched_pz.clear();
+  track_genmatched_py.clear();
+  track_genmatched_px.clear();
+
   track_isgenmatched.clear(); 
   gen_pi_eta.clear(); 
   numGeneratedSignal = 0; 

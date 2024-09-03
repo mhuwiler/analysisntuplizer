@@ -14,6 +14,8 @@ PRODLOCATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/
 
 . bashext.sh
 
+#USEXROOTD=true # enfore usage of a given protocol
+
 
 haddsample() 
 (
@@ -27,10 +29,10 @@ haddsample()
 
 
 
-SAMPLES=( Sig SigTest B0toDstarDs B0toDstarDsstar B0toDstarDs1 B0toDstarDs0star B0toDstarD B0toDstarD0K B0toDstarD0Kstar B0toDstarDsX ButoDstarXc ButoDstarDK BstoDD B0toDstara1 B0toDstar3pi B0toDstar5pi)
+SAMPLES=( Sig SigTest SigTrain B0toDstarDs B0toDstarDsstar B0toDstarDs1 B0toDstarDs0star B0toDstarD B0toDstarD0K B0toDstarD0Kstar B0toDstarDsX ButoDstarXc ButoDstarDK BstoDD B0toDstara1 B0toDstar3pi B0toDstar3pipi0 B0toDstar5pi)
 
 
-smartmounteos 
+#smartmounteos 
 
 for item in ${SAMPLES[@]}; do
 	haddsample $item $PRODNAME $VERSION
