@@ -306,6 +306,12 @@ void NtupleBranches::branch( std::map< std::string, bool >& runFlags ){
     tree_->Branch("track_pz", &track_pz);
     tree_->Branch("track_py", &track_py);
     tree_->Branch("track_px", &track_px);
+
+    tree_->Branch("vertex_x", &vertex_x); 
+    tree_->Branch("vertex_y", &vertex_y); 
+    tree_->Branch("vertex_z", &vertex_z); 
+    tree_->Branch("vertex_chi2", &vertex_chi2); 
+    tree_->Branch("vertex_prob", &vertex_prob); 
  
 
 
@@ -609,6 +615,11 @@ void NtupleBranches::reset( void ){
   track_pz.clear();
   track_py.clear();
   track_px.clear();
+  vertex_x.clear();
+  vertex_y.clear();
+  vertex_z.clear();
+  vertex_chi2.clear();
+  vertex_prob.clear();
 
   track_genmatched_doca.clear(); 
   track_genmatched_docaerror.clear(); 

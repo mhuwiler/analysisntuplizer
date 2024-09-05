@@ -5187,6 +5187,50 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
     }
 
 
+    nBranches_->vertex_x = std::vector<std::vector<float> >(tracksprefiltered.size(), std::vector<float>(tracksprefiltered.size(), -999.)); 
+    nBranches_->vertex_y = std::vector<std::vector<float> >(tracksprefiltered.size(), std::vector<float>(tracksprefiltered.size(), -999.)); 
+    nBranches_->vertex_z = std::vector<std::vector<float> >(tracksprefiltered.size(), std::vector<float>(tracksprefiltered.size(), -999.)); 
+    nBranches_->vertex_chi2 = std::vector<std::vector<float> >(tracksprefiltered.size(), std::vector<float>(tracksprefiltered.size(), -999.)); 
+    nBranches_->vertex_prob = std::vector<std::vector<float> >(tracksprefiltered.size(), std::vector<float>(tracksprefiltered.size(), -999.)); 
+    for (unsigned int i=0; i<tracksprefiltered.size(); i++) 
+    {
+        reco::TransientTrack& track1 = tracksprefiltered.at(i).second; 
+        for (unsigned int j=0; j<i; j++) 
+        {
+            if (!(i == j )) 
+            {
+                reco::TransientTrack& track2 = tracksprefiltered.at(j).second; 
+
+                std::vector<RefCountedKinematicParticle> particles;
+                particles.push_back(pFactory.particle(track1, kaon_mass, chi, ndf, kaon_sigma)); 
+                particles.push_back(pFactory.particle(track2, pion_mass, chi, ndf, pion_sigma));
+
+                RefCountedKinematicTree TwoTrackTree = kpvFitter.fit(particles);
+
+                if(TwoTrackTree->isEmpty() || !TwoTrackTree->isValid() || !TwoTrackTree->isConsistent()) continue;
+
+                TwoTrackTree->movePointerToTheTop();
+                if(!TwoTrackTree->currentParticle()->currentState().isValid()) continue;
+
+                auto vertex = TwoTrackTree->currentDecayVertex();
+                if(vertex->vertexIsValid()) continue;
+
+                double vprob = TMath::Prob(vertex->chiSquared(), vertex->degreesOfFreedom()); 
+
+                nBranches_->vertex_x[i][j] = vertex->position().x(); 
+                nBranches_->vertex_y[i][j] = vertex->position().y(); 
+                nBranches_->vertex_z[i][j] = vertex->position().z(); 
+
+                nBranches_->vertex_chi2[i][j] = vertex->chiSquared();
+
+                nBranches_->vertex_prob[i][j] = vprob; 
+            
+            }
+
+        }
+    }
+
+
     assert(trackMatching.size() == tracksprefiltered.size());
     /*std::cout << "Track matching: "; 
     for (auto num : trackMatching) 

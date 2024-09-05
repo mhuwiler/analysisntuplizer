@@ -390,6 +390,12 @@ public:
   std::vector<int> track_isgenmatched; 
   std::vector<float> gen_pi_eta; 
 
+  std::vector<std::vector<float> > vertex_x; 
+  std::vector<std::vector<float> > vertex_y; 
+  std::vector<std::vector<float> > vertex_z; 
+  std::vector<std::vector<float> > vertex_prob; 
+  std::vector<std::vector<float> > vertex_chi2; 
+
   #include "D0variables.gcf"
   #include "Dstarvariables.gcf"
   #include "tauvariables.gcf"
