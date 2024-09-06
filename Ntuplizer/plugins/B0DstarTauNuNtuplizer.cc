@@ -5202,7 +5202,7 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 reco::TransientTrack& track2 = tracksprefiltered.at(j).second; 
 
                 std::vector<RefCountedKinematicParticle> particles;
-                particles.push_back(pFactory.particle(track1, kaon_mass, chi, ndf, kaon_sigma)); 
+                particles.push_back(pFactory.particle(track1, pion_mass, chi, ndf, pion_sigma)); 
                 particles.push_back(pFactory.particle(track2, pion_mass, chi, ndf, pion_sigma));
 
                 RefCountedKinematicTree TwoTrackTree = kpvFitter.fit(particles);
@@ -5213,9 +5213,11 @@ bool B0DstarTauNuNtuplizer::fillBranches(edm::Event const & event, const edm::Ev
                 if(!TwoTrackTree->currentParticle()->currentState().isValid()) continue;
 
                 auto vertex = TwoTrackTree->currentDecayVertex();
-                if(vertex->vertexIsValid()) continue;
+                if(!vertex->vertexIsValid()) continue;
 
                 double vprob = TMath::Prob(vertex->chiSquared(), vertex->degreesOfFreedom()); 
+
+                std::cout << "Vertex probability: " << vprob << std::endl; 
 
                 nBranches_->vertex_x[i][j] = vertex->position().x(); 
                 nBranches_->vertex_y[i][j] = vertex->position().y(); 
