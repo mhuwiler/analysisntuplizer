@@ -63,7 +63,7 @@ if __name__ == "__main__":
 
 	foldername = options.sample+options.name
 	if (options.WS): foldername+="WS"
-	prodname = "/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/production{}/".format(foldername) #"TauCutflowNoCuts"
+	prodname = os.path.expandvars("/pnfs/psi.ch/cms/trivcat/store/user/${USER}/Analysis/submit/production{}/".format(foldername)) #"TauCutflowNoCuts"
 
 	thisSample = Catalogue.samples[options.sample] # Get the sample from the catalogue 
 	allfiles = thisSample.FILES #config_MCfrag.files #FirstProductionB0bar.FILES #FirstProductionB0.FILES
