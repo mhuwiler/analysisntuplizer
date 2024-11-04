@@ -15,8 +15,12 @@ LOGFILE=/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Nt
 FOLDER=/scratch/mhuwiler/Analysis/production/${RANDOMSTRING}/
 FILENAME=${PRODNAME}.root
 DESTINATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/hadding/ #/work/mhuwiler/software/Analysis/CMSSW_11_1_0/src/EXOVVNtuplizerRunII/Ntuplizer/submit/
-PATTERN=${3}
-NEVENTS=100000
+PATTERN=${4}
+STAGEOUT=""
+
+if [[ $# -ge 3 ]]; then
+	STAGEOUT=${3}
+fi
 
 # Usage: 
 # sbatch submithadd.sh ProductionName /pnfs/lcg.cscs.ch/cms/trivcat//store/user/mhuwiler/DATA/BtoDstarTauNu/TauSelection/FirstRun/ParkingBPH2/ParkingBPH2_Run2018B-UL2018_MiniAODv2-v1ULFirstWithFix/220906_152308/
@@ -59,6 +63,11 @@ do
 	sleep 30s
 	((COUNT++))
 done
+
+if [ "$STAGEOUT" != "" ]; then
+	. bashext.sh
+	pushcustom ${FOLDER}${FILENAME} $STAGEOUT
+fi
 #sleep 180s
 rm -r ${FOLDER}
 
