@@ -1,7 +1,7 @@
 #!/bin/bash
 
 
-T2LOCATION=gsiftp://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/ #${T2STORE}
+T2LOCATION=root://storage01.lcg.cscs.ch/pnfs/lcg.cscs.ch/cms/trivcat/ #${T2STORE}
 EOS_MGM_URL=root://eosuser.cern.ch/
 
 USEXROOTD=true
@@ -245,8 +245,13 @@ haddprod()
 	PRODNAME=${1}
 	DATASET=${2}
 
+	DEST=""
 	if [[ $# -ge 3 ]]; then
-		USERNAME=${3}
+		DEST=${3}
+	fi
+
+	if [[ $# -ge 4 ]]; then
+		USERNAME=${4}
 	fi
 
 	OLDDIR=${PWD}
@@ -255,7 +260,7 @@ haddprod()
 	STREAMNUMBER=${DATASET: -1:1}
 	ERA=${DATASET: -2:1}
 
-	sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/ParkingBPH${STREAMNUMBER}/ParkingBPH${STREAMNUMBER}_Run2018${ERA}-UL2018_MiniAODv2-v1${PRODNAME}
+	sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/ParkingBPH${STREAMNUMBER}/ParkingBPH${STREAMNUMBER}_Run2018${ERA}-UL2018_MiniAODv2-v1${PRODNAME} $DEST
 
 	cd $OLDDIR
 }
@@ -389,6 +394,11 @@ checkfile()
 cancelafter() 
 {
 	squeue -u $USER | awk '{if (NR!=1 && $1 > '$1') {print $1}}' | xargs -n 1 scancel
+}
+
+cancelbefore() 
+{
+	squeue -u $USER | awk '{if (NR!=1 && $1  '$1') {print $1}}' | xargs -n 1 scancel
 }
 
 queuefull() 
