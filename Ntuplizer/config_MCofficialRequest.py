@@ -24,7 +24,7 @@ options.register('genmatch', default=False, mult=VarParsing.multiplicity.singlet
 options.register('debug', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('N', default=-1, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('nThreads', default=2, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
-options.register('wrongsign', default=False, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
+options.register('wrongsign', default=True, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.bool)
 options.register('min', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('max', default=-999, mult=VarParsing.multiplicity.singleton, mytype=VarParsing.varType.int)
 options.register('filelist', default=[], mult=VarParsing.multiplicity.list, mytype=VarParsing.varType.string)

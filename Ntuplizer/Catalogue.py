@@ -224,9 +224,12 @@ BackgroundB0DD = B0DD.FILES
 
 import MCprod.PrivateProdFullInclusive as FullIncl1
 import MCprod.PrivateProdFullInclusiveTight as FullInclTight
+import MCprod.PrivateProdFullInclusiveUpdated as FullInclUpdate
 
 BackgroundFullInclusive = FullIncl1.FILES
 BackgroundFullInclusiveTight = FullInclTight.FILES
+
+BackgroundFullInclusiveUpdate = FullInclUpdate.FILES
 
 
 import InclusiveMuMCfiles as InclusiveMu
@@ -357,6 +360,8 @@ dataD1 = PakringULD1.FILES
 import MCprod.B0toDstarDsFiles as B0toDstarDsOfficial
 import MCprod.B0toDstarDsstarFiles as B0toDstarDsstarOfficial
 import MCprod.B0toDstarD0KFiles as B0toDstarD0KOfficial
+import MCprod.B0toDstarDs1Files as B0toDstarDs1Official
+import MCprod.B0toDstarInclusive as B0toDstarX
 
 
 
@@ -388,7 +393,7 @@ samples = {
 	"BkgBuDXc": Sample(BackgroundBuDXcIncl, 100, "mcpart"), 
 	"BkgB0DD": Sample(BackgroundB0DD, 100, "mcpart"), 
 	"BkgDstarDsDalitz": Sample(BackgroundDstarDsDalitz, 100, "B0toDstarDs"), 
-	"FullIncl": Sample(BackgroundFullInclusiveTight, 250, "mcpart"), 
+	"FullIncl": Sample(BackgroundFullInclusiveUpdate, 250, "mcpart", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), # 106X_dataRun2_v32
 	# ---- New campaign ---- 
 	"data": Sample(dataD1, 1, "data", "106X_dataRun2_v35"), # For automatic global tag fetching 
@@ -416,6 +421,8 @@ samples = {
 	"B0toDstarDsOfficial": Sample(B0toDstarDsOfficial.FILES, 30, "B0toDstarDs", "106X_upgrade2018_realistic_v4"), 
 	"B0toDstarDsstarOfficial": Sample(B0toDstarDsstarOfficial.FILES, 40, "B0toDstarDsstar", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarD0KOfficial": Sample(B0toDstarD0KOfficial.FILES, 50, "B0toDstarD0", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarDs1Official": Sample(B0toDstarDs1Official.FILES, 20, "B0toDstarDs1", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarXOfficial": Sample(B0toDstarX.FILES, 10, "B0toDD", "106X_upgrade2018_realistic_v16_L1v1"), 
 }
 
 

@@ -253,9 +253,9 @@ public:
   std::vector<int>  	            MET_Nmva;
 
   /*------------------------EVENT infos-------------------------*/    
-  int                               EVENT_event            ;
-  int                               EVENT_run              ;
-  int                               EVENT_lumiBlock        ;
+  unsigned long long                EVENT_event            ;
+  unsigned int                      EVENT_run              ;
+  unsigned int                      EVENT_lumiBlock        ;
   /*-------------------------JPSI VARIABLES---------------------*/
   std::vector<int  >                IsBsDstarTauNu   ;
 
