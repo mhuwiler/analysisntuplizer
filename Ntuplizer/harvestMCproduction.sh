@@ -10,6 +10,12 @@ PRODNAME=${1}
 
 VERSION=${2}
 
+DEST=""
+if [[ $# -ge 3 ]]; then
+	DEST=${3}
+fi
+
+
 PRODLOCATION=/pnfs/psi.ch/cms/trivcat/store/user/mhuwiler/Analysis/submit/
 
 . bashext.sh
@@ -36,4 +42,7 @@ SAMPLES=( Sig SigTest SigTrain B0toDstarDs B0toDstarDsstar B0toDstarDs1 B0toDsta
 
 for item in ${SAMPLES[@]}; do
 	haddsample $item $PRODNAME $VERSION
+	if [ "$DEST" != "" ]; then
+		push $DEST
+	fi
 done
