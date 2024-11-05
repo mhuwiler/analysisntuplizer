@@ -399,7 +399,7 @@ samples = {
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), # 106X_dataRun2_v32
 	# ---- New campaign ---- 
 	"data": Sample(dataD1, 1, "data", "106X_dataRun2_v35"), # For automatic global tag fetching 
-	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 3000, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 200, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), #3000
 	"B0toDstarDsstar": Sample(BackgroundB0toDstarDsstarIncl, 2500, "B0toDstarDsstar", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstara1": Sample(BackgroundDstara1, 2500, "B0toDstara1", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 2500, "B0toDstarDs1", "106X_upgrade2018_realistic_v16_L1v1"), 
