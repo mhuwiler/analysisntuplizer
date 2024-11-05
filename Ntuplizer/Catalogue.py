@@ -47,7 +47,7 @@ SignalOfficialProd = OfficialRequest.FILES
 
 SignalInclusive = SignalOfficialProd + SignalSampleRelease + ProductionOfficialRequestSample.FILES
 
-SignalOfficialProdSample = OfficialRequestSmall.FILES
+SignalOfficialProdSample = OfficialRequest.FILES
 
 # Feb 2022 private production campaign 
 import MCprod.PrivateProdMH1 as pp1
