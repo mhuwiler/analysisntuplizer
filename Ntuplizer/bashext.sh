@@ -257,10 +257,22 @@ haddprod()
 	OLDDIR=${PWD}
 	cd $CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/utils/t2hadd
 
-	STREAMNUMBER=${DATASET: -1:1}
-	ERA=${DATASET: -2:1}
+	if [[ ${#DATASET} == 2 ]]; then
+		STREAMNUMBER=${DATASET: -1:1}
+		ERA=${DATASET: -2:1}
+		
+		sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/ParkingBPH${STREAMNUMBER}/ParkingBPH${STREAMNUMBER}_Run2018${ERA}-UL2018_MiniAODv2-v1${PRODNAME} $DEST
 
-	sbatch submithadd.sh data${DATASET}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/ParkingBPH${STREAMNUMBER}/ParkingBPH${STREAMNUMBER}_Run2018${ERA}-UL2018_MiniAODv2-v1${PRODNAME} $DEST
+	elif [[ ${#DATASET} == 1 ]]; then
+		ERA=${DATASET}
+
+		for STREAMNUMBER in 1 2 3 4 5; do
+			sbatch submithadd.sh data${DATASET}${STREAMNUMBER}${PRODNAME} /pnfs/lcg.cscs.ch/cms/trivcat//store/user/${USERNAME}/production/Analysis/data/ParkingBPH${STREAMNUMBER}/ParkingBPH${STREAMNUMBER}_Run2018${ERA}-UL2018_MiniAODv2-v1${PRODNAME} $DEST
+		done
+	else
+		echo "Invalid dataset name: "${DATASET}
+	fi
+
 
 	cd $OLDDIR
 }
