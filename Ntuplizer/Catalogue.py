@@ -242,7 +242,9 @@ import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
 
 import MCprod.PrivateProdB0DstarDsDalitz as B0DstarDsDalitz
 
-BackgroundB0toDstarDsIncl = B0DstarDsIncl.FILES 
+import OfficialMC.B0toDstarDsFiles as OfficialDstarDs
+
+BackgroundB0toDstarDsIncl =  OfficialDstarDs.FILES #B0DstarDsIncl.FILES 
 
 BackgroundDstarDsDalitz = B0DstarDsDalitz.FILES
 
