@@ -57,7 +57,7 @@ xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${L
 STATUS=$?
 COUNT=0
 while [ $STATUS -ne 0 ] && [ $COUNT -le $RETRY ]
-do
+dobashe
 	xrdcp -f -C adler32 ${LOGFILE} root://t3dcachedb03.psi.ch/${DESTINATION}logs/${LOGFILENAME}
 	STATUS=$?
 	sleep 30s
@@ -65,7 +65,7 @@ do
 done
 
 if [ "$STAGEOUT" != "" ]; then
-	. bashext.sh
+	. $CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/bashext.sh
 	pushcustom ${FOLDER}${FILENAME} $STAGEOUT
 fi
 #sleep 180s
