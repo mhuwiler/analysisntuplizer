@@ -47,7 +47,7 @@ SignalOfficialProd = OfficialRequest.FILES
 
 SignalInclusive = SignalOfficialProd + SignalSampleRelease + ProductionOfficialRequestSample.FILES
 
-SignalOfficialProdSample = OfficialRequestSmall.FILES
+SignalOfficialProdSample = OfficialRequest.FILES
 
 # Feb 2022 private production campaign 
 import MCprod.PrivateProdMH1 as pp1
@@ -242,19 +242,25 @@ import MCprod.PrivateProdB0DstarDsInclEffCalc as B0DstarDsIncl
 
 import MCprod.PrivateProdB0DstarDsDalitz as B0DstarDsDalitz
 
-BackgroundB0toDstarDsIncl = B0DstarDsIncl.FILES 
+import OfficialMC.B0toDstarDsFiles as OfficialDstarDs
+
+BackgroundB0toDstarDsIncl =  OfficialDstarDs.FILES #B0DstarDsIncl.FILES 
 
 BackgroundDstarDsDalitz = B0DstarDsDalitz.FILES
 
 import MCprod.PrivateProdB0DstarDsstarInclEffCalc as B0DstarDsstarIncl
 
-BackgroundB0toDstarDsstarIncl = B0DstarDsstarIncl.FILES
+import OfficialMC.B0toDstarDsstarFiles as OfficialDstarDs
+
+BackgroundB0toDstarDsstarIncl = OfficialDstarDs.FILES #B0DstarDsstarIncl.FILES
 
 
 
 import MCprod.PrivateProdB0toDstarDs1InclNewFrag as B0toDstarDs1Incl1
 
-BackgroundB0toDstarDs1 = B0toDstarDs1Incl1.FILES
+import OfficialMC.B0toDstarDs1Files as OfficialDstarDs1
+
+BackgroundB0toDstarDs1 = OfficialDstarDs1.FILES #B0toDstarDs1Incl1.FILES
 
 
 import MCprod.PrivateProdB0toDstarDs0starNewFrag as B0toDstarDs0star1
@@ -274,7 +280,9 @@ BackgroundB0toDstarD0Kstar = B0toDstarD0Kstar1.FILES
 
 import MCprod.PrivateProdB0toDstarD0KNewFrag as B0toDstarD0K1
 
-BackgroundB0toDstarD0K = B0toDstarD0K1.FILES 
+import OfficialMC.B0toDstarD0KFiles as OfficialDstarD0K
+
+BackgroundB0toDstarD0K = OfficialDstarD0K.FILES #B0toDstarD0K1.FILES 
 
 
 import MCprod.PrivateProdB0toDstarDsX as B0toDstarDsX1
@@ -397,13 +405,13 @@ samples = {
 	"BkgIncl": Sample(BackgroundInclusive, 10, "mcpart"), # 106X_dataRun2_v32
 	# ---- New campaign ---- 
 	"data": Sample(dataD1, 1, "data", "106X_dataRun2_v35"), # For automatic global tag fetching 
-	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 3000, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), 
-	"B0toDstarDsstar": Sample(BackgroundB0toDstarDsstarIncl, 2500, "B0toDstarDsstar", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarDs": Sample(BackgroundB0toDstarDsIncl, 200, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"), #3000
+	"B0toDstarDsstar": Sample(BackgroundB0toDstarDsstarIncl, 200, "B0toDstarDsstar", "106X_upgrade2018_realistic_v16_L1v1"), #2500
 	"B0toDstara1": Sample(BackgroundDstara1, 2500, "B0toDstara1", "106X_upgrade2018_realistic_v16_L1v1"), 
-	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 2500, "B0toDstarDs1", "106X_upgrade2018_realistic_v16_L1v1"), 
+	"B0toDstarDs1": Sample(BackgroundB0toDstarDs1, 200, "B0toDstarDs1", "106X_upgrade2018_realistic_v16_L1v1"), #2500
 	"B0toDstarDs0star": Sample(BackgroundB0toDstarDs0star, 2500, "B0toDstarDs0star", "106X_upgrade2018_realistic_v16_L1v1"), 
 	"B0toDstarD": Sample(BackgroundB0toDstarDIncl, 1000, "B0toDstarD", "106X_upgrade2018_realistic_v16_L1v1"), 
-	"B0toDstarD0K": Sample(BackgroundB0toDstarD0K, 1000, "B0toDstarD0", "106X_upgrade2018_realistic_v16_L1v1"),
+	"B0toDstarD0K": Sample(BackgroundB0toDstarD0K, 100, "B0toDstarD0", "106X_upgrade2018_realistic_v16_L1v1"), #1000
 	"B0toDstarD0Kstar": Sample(BackgroundB0toDstarD0Kstar, 1000, "B0toDstarD0", "106X_upgrade2018_realistic_v16_L1v1"),
 	"B0toDstarDsX": Sample(BackgroundB0toDstarDsX, 100, "B0toDstarDs", "106X_upgrade2018_realistic_v16_L1v1"),
 	"BstoDD": Sample(BackgroundBstoDDMix, 200, "BstoDD", "106X_upgrade2018_realistic_v16_L1v1"),

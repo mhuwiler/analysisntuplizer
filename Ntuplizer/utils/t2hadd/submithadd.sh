@@ -65,7 +65,7 @@ do
 done
 
 if [ "$STAGEOUT" != "" ]; then
-	. bashext.sh
+	. $CMSSW_BASE/src/EXOVVNtuplizerRunII/Ntuplizer/bashext.sh
 	pushcustom ${FOLDER}${FILENAME} $STAGEOUT
 fi
 #sleep 180s
